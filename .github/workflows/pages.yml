@@ -91,7 +91,7 @@ jobs:
           echo "paper.pdf shipped to the site ($(du -h _site/paper.pdf | cut -f1))."
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
