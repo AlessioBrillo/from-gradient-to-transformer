@@ -1,6 +1,8 @@
-# CI gate, the only one: GitHub Actions keeps just the Pages deploy. Local: `ci-local`.
+# CI gate, the only one: GitHub Actions keeps just the Pages deploy. Local: `ci-local`
+# (a Docker wrapper around `woodpecker-cli exec`, installed on the maintainer machine, not in
+# this repository) or `make ci-check`, which runs the same steps without Docker.
 # The commitlint step needs git history, which `ci-local` does not copy (it ships the working
-# tree only); there it skips, and the commit-msg hook is what enforces the messages.
+# tree only); there it skips, and the commit-msg hook (`make hooks`) is what enforces the messages.
 #
 # `docs-audit` (added 2026-10-20) is the record ratchet: `verify-claims` checks that the
 # manifests exist and that every tag resolves, but not the prose around the tags, and on

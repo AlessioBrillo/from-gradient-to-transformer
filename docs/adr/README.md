@@ -8,6 +8,7 @@
 | [0033](0033-content-based-induction-task.md) | The induction claim needs a task without the fixed-offset shortcut |
 | [0034](0034-gpt2-small-real-model-test.md) | Test the hand-written instrumentation on GPT-2 small, with the criteria frozen first |
 | [0035](0035-gpt2-mean-ablation-and-direct-path-patching.md) | Re-ask the two failed GPT-2 stages with mean ablation, and measure the direct path of the name movers |
+| [0036](0036-sae-dictionary-size-sweep.md) | Ask whether a smaller dictionary removes the dead features of the Rung 5 sparse autoencoder |
 
 Numbers 0011-0022 and 0026 were never written (see ADR-0031). All ledgers up to 0030 are
 historical and closed, and were moved to the process archive on 2026-11-16; read them as a

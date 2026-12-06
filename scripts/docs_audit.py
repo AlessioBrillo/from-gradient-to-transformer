@@ -935,6 +935,7 @@ NUMBER_WORDS = {
     "eleven",
     "twelve",
     "thirteen",
+    "fourteen",
 }
 
 

@@ -11,7 +11,8 @@
 	docs-audit reproduce-induction-content reproduce-induction-content-quick \
 	reproduce-induction-content-derisk reproduce-induction-content-derisk-fixed \
 	reproduce-induction-content-derisk-standard content-verdict \
-	remote-dry-induction-content remote-run-induction-content
+	remote-dry-induction-content remote-run-induction-content \
+	reproduce-sae-sweep markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs
 
 # --- Shell ---
 # The recipes are POSIX verbatim (the CI mirror); Windows GNU Make defaults
@@ -84,10 +85,10 @@ typecheck-strict:
 # Blocking: a small, deliberately-growing allowlist of modules held to
 # `mypy --strict` with zero tolerance from the day they were written. New
 # modules land here; existing modules move here as their error count is
-# paid down — a ratchet, not a someday-fix-it-all pass. (src/reproducibility.py
-# and src/models/ were considered for this list and turned out NOT to be
-# clean — real pre-existing errors, not yet fixed — so they stay in the
-# non-blocking full-tree check instead of being wrongly promised here.)
+# paid down — a ratchet, not a someday-fix-it-all pass. src/reproducibility.py,
+# src/experiments/checkpointing.py, merge_manifests.py and src/data/datasets.py joined
+# on 2026-12-06 once mypy reported no issues on them; exp1-6 and the models are still
+# in the non-blocking strict run below.
 # The induction modules joined the list on 2026-10-20, when the content task
 # made the detector task-aware: a detector whose offsets are wrong is worse
 # than no detector, so its types are held to the strict bar from the start.
@@ -99,41 +100,46 @@ typecheck-strict:
 # errors in whatever these two files transitively import (caught in CI —
 # see .woodpecker/ci.yml's blocking step comment).
 typecheck-new:
-	uv run python -m mypy src/results.py src/experiments/runner.py src/experiments/induction_tasks.py src/experiments/induction_detection.py src/experiments/copy_circuit.py src/experiments/content_verdict.py src/models/gpt2.py src/models/attention_only_transformer.py src/models/one_layer_transformer.py src/training/optim.py src/training/loop.py src/evaluation/metrics.py src/evaluation/leakage.py src/experiments/exp7_gpt2_small.py --ignore-missing-imports --follow-imports=silent
+	uv run python -m mypy src/results.py src/experiments/runner.py src/experiments/induction_tasks.py src/experiments/induction_detection.py src/experiments/copy_circuit.py src/experiments/content_verdict.py src/models/gpt2.py src/models/attention_only_transformer.py src/models/one_layer_transformer.py src/training/optim.py src/training/loop.py src/evaluation/metrics.py src/evaluation/leakage.py src/experiments/exp7_gpt2_small.py src/reproducibility.py src/experiments/checkpointing.py src/experiments/merge_manifests.py src/data/datasets.py --ignore-missing-imports --follow-imports=silent
 
 # --- CI mirror (local replica of .woodpecker/ci.yml) ---
-# commitlint-head is part of the mirror since 2026-08-08: the PR-only
-# Conventional Commits workflow never runs on a local push, and that gap let
-# the micro-phase-20 step-0 commit ship with a >200-char body line (caught by
-# GitHub's PR check, exactly like micro-18/19). The mirror lints the HEAD
-# commit against the same config:
-#   npx --yes commitlint --from HEAD~1 --to HEAD --config commitlint.config.mjs
-# commitlint-new closes the gap that let a roadmap commit ship with a
-# >200-char footer line (2026-08-18): commitlint-head lints the existing HEAD
-# (usually the reconcile merge), never the commit being created, so a
-# violation introduced by the new commit escapes it. The new-commit mirror
-# lints exactly what the push will add:
-#   npx --yes commitlint --from origin/dev --to HEAD --config commitlint.config.mjs
-ci-check: lint vault-check typecheck-new typecheck test-cov check-refs docs-audit commitlint-new commitlint-head
+# Same steps as the pipeline, in the same order: the `gate` step (lint ... docs-audit and
+# `src.results verify`), `paper-check`, `markdown-lint`, `commitlint` on HEAD. commitlint
+# is pinned at @19 and installed beside a copy of the config, exactly as the pipeline does:
+# the config extends @commitlint/config-conventional, which `npx commitlint` alone
+# cannot resolve. `commitlint-new` lints everything the push will add (origin/dev..HEAD):
+# HEAD alone misses a bad commit that sits below a merge commit.
+ci-check: lint vault-check typecheck-new typecheck test-cov check-refs docs-audit verify-claims paper-check markdown-lint commitlint-new commitlint-head
+
+markdown-lint:
+	@echo "=== markdownlint (same invocation as the pipeline) ==="
+	npx --yes markdownlint-cli2@0.18 "**/*.md" "#.github" "#LICENSE" "#.venv" "#node_modules"
+
+# Run commitlint@19 on a range: $(call commitlint,FROM)  (TO is always HEAD).
+define commitlint
+	@T=$$(mktemp -d) && npm install --no-save --silent --prefix "$$T" @commitlint/cli@19 @commitlint/config-conventional@19 \
+		&& cp commitlint.config.mjs "$$T"/ \
+		&& "$$T"/node_modules/.bin/commitlint --from "$(1)" --to HEAD --config "$$T"/commitlint.config.mjs
+endef
 
 # Run the gate on HEAD and post the GitHub status `ci/local` (see scripts/gate_status.sh).
 gate-status:
 	bash scripts/gate_status.sh
 
 commitlint-new:
-	@echo "=== commitlint (unpushed commits origin/dev..HEAD, mirror of the PR range) ==="
-	@BASE=$$(git rev-parse --verify --quiet origin/dev >/dev/null && echo origin/dev || echo main); \
-	if git rev-parse --verify --quiet "$$BASE" >/dev/null; then \
-		npx --yes commitlint --from "$$BASE" --to HEAD --config commitlint.config.mjs; \
-	else \
-		npx --yes commitlint --from HEAD~1 --to HEAD --config commitlint.config.mjs; \
-	fi
+	@echo "=== commitlint (unpushed commits origin/dev..HEAD) ==="
+	$(call commitlint,$(shell git rev-parse --verify --quiet origin/dev >/dev/null && echo origin/dev || echo HEAD~1))
 	@echo "commitlint: unpushed commit messages conform."
 
 commitlint-head:
-	@echo "=== commitlint (HEAD commit vs parent, mirror of the PR-only check) ==="
-	@npx --yes commitlint --from HEAD~1 --to HEAD --config commitlint.config.mjs
+	@echo "=== commitlint (HEAD commit vs parent) ==="
+	$(call commitlint,HEAD~1)
 	@echo "commitlint: HEAD commit message conforms."
+
+# Install the commit-msg hook that runs commitlint on every message (scripts/hooks/commit-msg).
+hooks:
+	git config core.hooksPath scripts/hooks
+	@echo "hooks: core.hooksPath = scripts/hooks"
 
 # --- Reproducibility ---
 # Full-scale run of every surviving rung (Rung 6 was descoped — see
@@ -341,6 +347,15 @@ reproduce-patching:
 	@echo "=== Rung 4: Circuit verification via activation/path patching ==="
 	uv run python -m src.experiments.exp4_circuit_patching
 
+# ADR-0036: the Rung 5 dictionary-size sweep. One manifest per size from the SAME checkpoint,
+# arguments and seed as the 512 reference (results/exp5_real_activations.json); only
+# --n-features changes. Hours on CPU: run it one size at a time (`make reproduce-sae-sweep SAE_N=64`)
+# from a clean clone, so the manifests record git_dirty: false.
+SAE_CKPT ?= results/remote/induction-standard-v2/output/repo/checkpoints/induction_standard/exp1_checkpoint_seed0.pt
+SAE_N ?= 64 128 256
+reproduce-sae-sweep:
+	@for n in $(SAE_N); do 		echo "=== Rung 5 sweep: dictionary of $$n features ==="; 		uv run python -m src.experiments.exp5_sae_dashboard --n-features $$n --seeds 42 			--activations-from "$(SAE_CKPT)" --source-vocab-size 2048 --source-seq-len 64 			--source-d-model 64 --source-n-layers 2 --source-n-heads 4 --source-task periodic 			--source-model-seed 0 --source-git-sha 191cde3 --source-epochs 3000 			--manifest-path results/exp5_sae_n$$n.json || exit 1; 	done
+
 reproduce-sae:
 	@echo "=== Rung 5: SAE feature dashboard ==="
 	uv run python -m src.experiments.exp5_sae_dashboard
@@ -448,8 +463,8 @@ paper-check:
 
 
 # --- Remote GPU runs (Kaggle/Colab; see docs/agents/gpu-runs.md) ---
-# The GPU work this repo still owes (issue #200: the content-based induction
-# task, and issue #168: the phase-diagram protocol ablation) runs on free
+# The GPU work this repo ran (issue #200, the content-based induction task) and the
+# work it descoped (issue #168, the phase-diagram protocol ablation) runs on free
 # Kaggle/Colab GPUs through one contract: the notebook clones a pinned ref,
 # the experiment writes its own manifest via --seeds --manifest-path, the
 # driver downloads it, and pin_remote_run.py validates + installs it.
@@ -504,6 +519,6 @@ remote-pin:
 # --- Cleanup ---
 clean:
 	@echo "=== Cleaning temporary artifacts ==="
-	-python -c "import shutil, pathlib; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__')]"
-	-python -c "import pathlib; [p.unlink() for p in pathlib.Path('.').rglob('*.pyc')]"
+	-uv run python -c "import shutil, pathlib; [shutil.rmtree(p) for p in pathlib.Path('.').rglob('__pycache__')]"
+	-uv run python -c "import pathlib; [p.unlink() for p in pathlib.Path('.').rglob('*.pyc')]"
 	-rm -rf .pytest_cache .ruff_cache .mypy_cache

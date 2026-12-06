@@ -89,10 +89,10 @@ class TestTheAuditFires:
         target = REPO_ROOT / "README.md"
         original = target.read_bytes()
         text = original.decode("utf-8")
-        assert "thirteen audits" in text
+        assert "fourteen audits" in text
         try:
             target.write_bytes(
-                text.replace("thirteen audits", "nine audits", 1).encode("utf-8")
+                text.replace("fourteen audits", "nine audits", 1).encode("utf-8")
             )
             problems = check_audit_count()
             assert any("README.md" in p and "nine" in p for p in problems), problems

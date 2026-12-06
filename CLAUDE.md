@@ -106,7 +106,7 @@ GitHub Actions is not the gate. The single source of truth is `.woodpecker/ci.ym
   working copy is on the container's own filesystem (a bind-mounted `.venv` makes mypy ~50x
   slower): `lint vault-check typecheck-new typecheck check-refs docs-audit`, `src.results verify`,
   pytest in 6 chunks with `--cov-append` (floor 73), then `make paper-check` in the texlive image.
-- **In the gate:** `lint vault-check typecheck-new typecheck test-cov check-refs docs-audit`, `src.results verify`, `paper-check`, `markdown-lint`, and `commitlint` on HEAD. `ci-local` ships no git history, so commitlint skips there and the commit-msg hook enforces messages. GitHub Actions only deploys Pages (`pages.yml`).
+- **In the gate:** `lint vault-check typecheck-new typecheck test-cov check-refs docs-audit`, `src.results verify`, `paper-check`, `markdown-lint`, and `commitlint` on HEAD. `ci-local` ships no git history, so commitlint skips there and the commit-msg hook (`make hooks` installs it) enforces messages. GitHub Actions only deploys Pages (`pages.yml`).
 - **Status:** first green run recorded 2026-10-16 (lint, vault-check, test-cov 393 passed,
   verify-claims=0). `typecheck-new`/mypy require the CI Docker image and are blocked on this
   host by an Application Control policy — they run in CI. If a step fails for an environment

@@ -14,7 +14,7 @@ needing texlive:
   wired up,
 - includegraphics targets that do not exist as tracked files.
 
-This is not a substitute for compiling in CI (paper.yml does that); it is the
+This is not a substitute for compiling in CI (the `paper-check` pipeline step does that); it is the
 part that fails fast and locally.
 """
 

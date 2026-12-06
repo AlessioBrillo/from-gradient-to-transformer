@@ -94,6 +94,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from src.experiments.copy_circuit import classify_mechanism
+from src.results import same_commit
 
 VERDICT_POSITIVE = "POSITIVE"
 VERDICT_PARTIAL = "PARTIAL"
@@ -403,14 +404,6 @@ def _manifest_arg(manifest: Mapping[str, Any], name: str) -> Any:
     return args.get(name)
 
 
-def _same_commit(left: str, right: str) -> bool:
-    """True when two git SHAs name the same commit, allowing abbreviations."""
-    left, right = left.strip(), right.strip()
-    return bool(left and right) and (
-        left == right or left.startswith(right) or right.startswith(left)
-    )
-
-
 def _exp1_problem(exp1: Mapping[str, Any]) -> str:
     """Why the exp1 manifest is not a measurement of the content task, or "".
 
@@ -477,7 +470,7 @@ def _commit_drift(exp1: Mapping[str, Any], exp4: Mapping[str, Any]) -> dict[str,
         return {}
     if str(exp1_sha) == "unknown" or str(exp4_sha) == "unknown":
         return {}
-    if _same_commit(str(exp1_sha), str(exp4_sha)):
+    if same_commit(str(exp1_sha), str(exp4_sha)):
         return {}
     return {
         "exp1_git_sha": str(exp1_sha),
@@ -558,7 +551,7 @@ def _cascade_problem(
                     and checkpoint_sha != "unknown"
                     and exp1_sha
                     and exp1_sha != "unknown"
-                    and not _same_commit(str(checkpoint_sha), str(exp1_sha))
+                    and not same_commit(str(checkpoint_sha), str(exp1_sha))
                 ):
                     return (
                         f"seed {seed}: the checkpoint was trained at "

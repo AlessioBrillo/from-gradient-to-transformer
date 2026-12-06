@@ -6,7 +6,7 @@ export default {
     'header-max-length': [2, 'always', 121],
     'type-enum': [2, 'always', ['feat', 'fix', 'docs', 'style', 'refactor', 'test', 'build', 'ci', 'chore', 'revert', 'merge', 'config']],
   },
-  // Scoped, auditable exceptions (2026-08-08 .. 2026-08-18). Each entry
+  // Scoped, auditable exceptions (2026-08-08 .. 2026-11-21). Each entry
   // names one exact message permanently in merged history that violates a
   // rule and cannot be rewritten (force-push blocked on dev; squash bodies
   // are GitHub-generated). Exact-message scope, never rule-relaxing. These

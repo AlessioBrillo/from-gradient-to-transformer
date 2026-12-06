@@ -39,9 +39,11 @@ task** <!-- manifest: results/induction_content.json -->, **Grokking**
 
 ## Rung → module map
 
+This table is a summary. `portfolio/RESULTS.md` is the single source of rung status; when the two differ, RESULTS wins and this table is the bug.
+
 | Rung | Module | Status |
 |---|---|---|
-| 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` | **A head forms at standard scale (GPU, 3 seeds, 2026-10-20)** and the causal interventions land (ablation 0.59, path patching 0.71) — but the copy is *positional*, not content-based: the periodic task admits the shortcut. On the **content-based** task (ADR-0033, GPU run 2026-11-09, repeated 2026-11-17 after the seeding fix) the copy is content-based on 3/3 seeds, but the pre-registered per-head rule confirms **no** head on any seed (it confirmed one on 1/3 before the fix): both verdicts, the pre-registered one and the causal addendum, are **NEGATIVE**, and the circuit is not stable across seeds. Two verdicts, kept apart |
+| 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` | **A head forms at standard scale (GPU, 3 seeds, 2026-10-20)**, causal interventions land (ablation 0.59, path patching 0.71), but the copy is *positional*. On the content-based task (ADR-0033) both verdicts are **NEGATIVE** on 3/3 seeds. Details: `portfolio/RESULTS.md` |
 | 2 Grokking (flagship) | `src/experiments/exp2_grokking.py` | **REPRODUCED 2026-10-14**: sparse circuit on the Nanda protocol and the repo protocol, GPU, 3 seeds each |
 | 3 Superposition | `src/experiments/exp3_superposition.py` | **Fully reproduced** (the first rung to be; Rung 2 followed on 2026-10-14) |
 | 4 Circuit patching | `src/experiments/exp4_circuit_patching.py` | **The cascade ran end to end on Rung 1's own checkpoint**: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 — on a prefix-copying head, so it validates the method, not yet an induction circuit |

@@ -18,7 +18,8 @@ def set_seed(seed: int = 42, deterministic: bool = True) -> None:
     """Set all random seeds for reproducibility.
 
     Controls Python random, NumPy, PyTorch CPU/CUDA/MPS, and enables PyTorch
-    deterministic algorithms where possible.
+    deterministic algorithms where possible. See the comments below for what
+    PYTHONHASHSEED and ``warn_only`` do and do not guarantee.
 
     Args:
         seed: Random seed value.
@@ -27,6 +28,10 @@ def set_seed(seed: int = 42, deterministic: bool = True) -> None:
     """
     random.seed(seed)
     np.random.seed(seed)
+    # Python fixes its own hash seed at interpreter start, so this does NOT change
+    # string-hash order in the running process. It only reaches child processes
+    # (DataLoader workers, subprocesses). For set/dict-of-strings order in this
+    # process, export PYTHONHASHSEED before launching Python.
     os.environ["PYTHONHASHSEED"] = str(seed)
 
     try:
@@ -43,6 +48,9 @@ def set_seed(seed: int = 42, deterministic: bool = True) -> None:
 
     if deterministic:
         try:
+            # warn_only: some CUDA kernels have no deterministic variant. They warn
+            # instead of raising, so a GPU run is reproducible only up to those kernels
+            # (the manifests record the device); CPU runs are deterministic.
             torch.use_deterministic_algorithms(True, warn_only=True)
         except AttributeError:
             pass  # older PyTorch version

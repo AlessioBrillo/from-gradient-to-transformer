@@ -99,6 +99,19 @@ def _git_tracked(path: Path) -> bool:
     return result.returncode == 0
 
 
+def same_commit(left: str, right: str) -> bool:
+    """True when two git SHAs name the same commit, allowing abbreviations.
+
+    Manifests record ``git rev-parse --short HEAD``; a user may pass the full
+    SHA from ``git rev-parse HEAD``. A prefix of an unambiguous abbreviation
+    still names the same commit, so compare both directions.
+    """
+    left, right = left.strip(), right.strip()
+    return bool(left and right) and (
+        left == right or left.startswith(right) or right.startswith(left)
+    )
+
+
 def count_parameters(model: torch.nn.Module) -> int:
     """Total trainable parameter count — one of the still-unchecked lines
     in checklists/reproducibility-checklist.md ("Number of parameters

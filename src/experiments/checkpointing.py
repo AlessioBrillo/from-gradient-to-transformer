@@ -24,7 +24,7 @@ from typing import Any, Optional
 
 import torch
 
-from src.results import git_provenance
+from src.results import git_provenance, same_commit
 
 logger = logging.getLogger(__name__)
 
@@ -32,19 +32,6 @@ logger = logging.getLogger(__name__)
 def checkpoint_path_for_seed(checkpoint_dir: str, prefix: str, seed: int) -> Path:
     """Rolling resume checkpoint path for one seed."""
     return Path(checkpoint_dir) / f"{prefix}_checkpoint_seed{seed}.pt"
-
-
-def _same_commit(left: str, right: str) -> bool:
-    """True when two git SHAs name the same commit, allowing abbreviations.
-
-    Manifests record ``git rev-parse --short HEAD``; a user may pass the full
-    SHA from ``git rev-parse HEAD``. A prefix of an unambiguous abbreviation
-    still names the same commit, so compare both directions.
-    """
-    left, right = left.strip(), right.strip()
-    return bool(left and right) and (
-        left == right or left.startswith(right) or right.startswith(left)
-    )
 
 
 def validate_checkpoint_provenance(
@@ -119,7 +106,7 @@ def validate_checkpoint_provenance(
                 "that wrote it; provenance cannot be verified. Re-run the "
                 "source experiment with the current checkpoint code."
             )
-        if not _same_commit(state_sha, expected_git_sha):
+        if not same_commit(state_sha, expected_git_sha):
             raise SystemExit(
                 f"{source_label} {checkpoint_path} was written at {state_sha}, "
                 f"but expected {expected_git_sha}. Would measure a model "
