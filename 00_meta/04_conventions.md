@@ -67,7 +67,7 @@ For MI experiments: `feat(grokking): reproduce modular addition with Fourier ana
   call a library that already did it. `transformer-lens`, `sae-lens`, and
   `circuitsvis` were removed from `pyproject.toml` on 2026-08-01 after an
   audit found none of them were ever imported.
-- Two-tier figure contract (Micro-Phase 12, 2026-08-07 — replaces the earlier "saved to
+- Two-tier figure contract (2026-08-07, archived process — replaces the earlier "saved to
   `figures/` AND committed" line, which `.gitignore` silently contradicted): `figures/` is
   regenerable scratch, gitignored, rebuilt by `make reproduce`. `portfolio/figures/` is the
   small, committed, curated set — a figure backing a claim in `portfolio/RESULTS.md` lives

@@ -13,7 +13,8 @@ rung: 7
 - Run the shared induction detector on repeated random tokens and compare to the heads Wang et al. (2022) report (stage 2).
 - Zero-ablate those heads and measure the in-context gain (stage 3).
 - Score indirect-object prompts (stage 4) and ablate the name movers against 20 random triples of heads (stage 5).
-- The five stages and every threshold were frozen in [ADR-0034](../../../docs/adr/0034-gpt2-small-real-model-test.md) before any code touched the weights.
+- Stages 6 to 8 (ADR-0035): mean ablation of the induction heads (6) and the name movers (7), and one-hop direct path patching of the name movers (8).
+- Stages 1 to 5 and every threshold were frozen in [ADR-0034](../../../docs/adr/0034-gpt2-small-real-model-test.md), stages 6 to 8 in [ADR-0035](../../../docs/adr/0035-gpt2-mean-ablation-and-direct-path-patching.md), before any code touched the weights.
 
 **Key Result**:
 <!-- manifest: results/gpt2_small_stage1.json -->
@@ -27,7 +28,7 @@ Four stages pass and four fail (stages 1 to 5 are ADR-0034, stages 6 to 8 ADR-00
 
 **Limitations**:
 - Zero ablation is off-distribution and the paper used mean ablation; backup name movers can also compensate. A stage 5 failure is weaker evidence than a stage 1 failure, as the ADR said in advance.
-- The repository does not claim the indirect-object circuit. Path patching and mean ablation on GPT-2 would be a new pre-registered ADR and have not been run.
+- The repository does not claim the indirect-object circuit: stage 8 is one-hop direct path patching, not the multi-hop path patching of the full circuit, and stages 6 and 7 fail.
 - Only the single model GPT-2 small; no other checkpoint was tried.
 
-**Links**: [[portfolio/RESULTS]], [[07_capstone/_MOC]].
+**Links**: [RESULTS](../../RESULTS.md), [Honesty Ledger](../../LEDGER.md), [capstone MOC](../../../07_capstone/_MOC.md).

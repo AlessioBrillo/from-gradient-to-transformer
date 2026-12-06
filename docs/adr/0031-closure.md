@@ -17,7 +17,7 @@ more than they return:
 - the work left is finishing, not choosing, so a new ledger per step adds no decision;
 - ADR-0028 to ADR-0030 are all marked OPEN although every row is stamped or closed;
 - ADR-0030 promised a phase diagram. Its sweep produced no valid data, and the paper section
-  built on it was removed on 2026-10-08 (Honesty Ledger, `portfolio/RESULTS.md`).
+  built on it was removed on 2026-10-08 (Honesty Ledger, `portfolio/LEDGER.md`).
 
 ## Decision
 

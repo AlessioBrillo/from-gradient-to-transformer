@@ -60,12 +60,13 @@ blockquote {{ margin:0; padding:0 16px; color:var(--muted); border-left:4px soli
 <nav><a href="{root}index.html">Home</a><a href="{root}portfolio/RESULTS.html">Results</a>
 <a href="{root}portfolio/LEDGER.html">Ledger</a>
 <a href="{root}explorer/index.html">Head explorer</a>
+<a href="{root}paper.pdf">Paper (PDF)</a>
 <a href="{root}docs/for-hiring.html">For hiring</a>
 <a href="{root}docs/for-researchers.html">For researchers</a>
 <a href="{root}docs/for-learners.html">For learners</a>
 <a href="{root}portfolio/essay/index.html">Essays</a>
 <a href="{root}portfolio/model-card.html">Model card</a><a href="{repo}">GitHub</a>
-<a href="{root}portfolio/projects/rung-1-induction-heads/index.html">Rung 1 induction</a>
+<a href="{root}portfolio/projects/rung-1-induction-heads/index.html">Rung 1 prefix copying</a>
 <a href="{root}portfolio/projects/rung-2-grokking/index.html">Rung 2 grokking</a>
 <a href="{root}portfolio/projects/rung-3-superposition/index.html">Rung 3 superposition</a>
 <a href="{root}portfolio/projects/rung-4-circuit-patching/index.html">Rung 4 circuits</a>

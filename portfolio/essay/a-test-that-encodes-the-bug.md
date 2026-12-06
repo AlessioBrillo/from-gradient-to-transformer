@@ -35,4 +35,4 @@ A dissociation probe can: feed a batch whose second half is a *permuted* copy of
 - **A stable negative result deserves the same suspicion as a surprising positive one.** "0 of 8" was reproducible every time. That is what a detector with a fixed blind spot looks like.
 - **Name what you measured.** "Mass on offset `q - L + 1`" is a fact; "induction head" is a claim about a mechanism, and it needed a second measurement before it was earned.
 
-The full account, with what changed and what did not, is the 2026-10-19 entry of the [Honesty Ledger](../RESULTS.md).
+The full account, with what changed and what did not, is the 2026-10-19 entry of the [Honesty Ledger](../LEDGER.md).

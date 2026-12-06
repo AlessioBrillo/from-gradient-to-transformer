@@ -74,7 +74,7 @@ the positive control; `notebooks/kaggle_phase_sweep.ipynb` is the phase-sweep no
 
 ## Links
 
-- [RESULTS](../../RESULTS.md) — my honesty ledger and per-rung numbers
+- [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
 - [research-plan](../../../07_capstone/research-plan.md) — where this flagship sits in the experiment ladder
 - [grokking-verdict-p113](../../../07_capstone/notes/grokking-verdict-p113.md) — full verdict analysis
 - [grokking essay](../essay/grokking-dense-attractor.html) — the reversal narrative
@@ -82,4 +82,4 @@ the positive control; `notebooks/kaggle_phase_sweep.ipynb` is the phase-sweep no
 ## Next Steps
 
 - Extend energy-metric coverage to the capstone joint-training run (49 of 56 frequencies: dense under the energy metric)
-- The protocol-ablation phase diagram (issue #168), which is not scheduled and carries no claim
+- The protocol-ablation phase diagram (issue #168), descoped on 2026-11-20; it carries no claim

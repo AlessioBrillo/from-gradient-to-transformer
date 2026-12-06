@@ -57,7 +57,7 @@ embedding as dense — demonstrated by
 re-reading the same embeddings both ways (L1 reads 109–110/113 dense; energy
 reads 5.7–8.7/56 sparse). The training, the split fix, the checkpoint
 machinery and the multi-seed manifests were all correct throughout; only the
-reading was wrong. See the Honesty Ledger in [[portfolio/RESULTS]].
+reading was wrong. See the Honesty Ledger in [[portfolio/LEDGER]].
 
 **Causal confirmation.** Frequency ablation confirms the mechanism: keeping
 the top 111 of 113 frequencies preserves accuracy 1.0; keeping only the top 20
@@ -325,5 +325,5 @@ See [[archive/process/capstone-notes/mp-89-retune-verdict]].
 
 - [[07_capstone/research-plan]] — the original ladder, timeline and distinctiveness gate
 - [[07_capstone/execution-log]] — what was actually run, with dates
-- [[portfolio/RESULTS]] — the Honesty Ledger, the authority on what is true
+- [[portfolio/LEDGER]] — the Honesty Ledger, the authority on what is true
 - [[07_capstone/_MOC]] — Phase 7 index and per-rung status

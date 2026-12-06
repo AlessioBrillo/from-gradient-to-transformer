@@ -70,7 +70,7 @@ checklist is lying — which is the specific failure `check_vault.py` and
 - [[06_production_ai/_MOC]] — Phase 6 index
 - [[07_capstone/_MOC]] — Phase 7 index and the ladder this register refers to
 - [[06_production_ai/notes/figure-provenance-and-evidence-gates]] — the discipline that motivates the descopes
-- [[portfolio/RESULTS]] — the Honesty Ledger, where the ACDC descope is recorded
+- [[portfolio/LEDGER]] — the Honesty Ledger, where the ACDC descope is recorded
 - [[04_nlp_and_transformers/notes/encoder-only-bert]] — one descope expanded into a note
 
 ## Open questions

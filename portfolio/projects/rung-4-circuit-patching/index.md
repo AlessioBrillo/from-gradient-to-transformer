@@ -17,25 +17,24 @@ rung: 4
 
 **Key Result**:
 <!-- manifest: results/exp4_circuit_patching.json -->
-**The cascade on Rung 1's own standard-scale checkpoint** (`results/exp4_standard.json`, 3 seeds, re-measured 2026-11-17): head ablation costs 0.5895 ± 0.1405 of the logit difference and path patching attributes 0.7052 ± 0.0411 of it to the head directly; the head is a prefix-copying one, so this validates the *method*, not an induction circuit. Quick-mode 3-seed manifest: mean activation-patching recovery ~0.20 across 10 layer/position combos — a real, small, consistent circuit sensitivity. The "0/4 heads" figure this rung carried is **retracted** (2026-10-19): the detector measured the strict upper triangle of a causal softmax, which is identically zero, so it could never fire on any model. Head ablation and path patching were therefore never given a target: path patching remains validated by unit tests only. Since 2026-10-19 the rung analyses Rung 1's own checkpoint (`--from-checkpoint`) instead of training a second model under the same claim.
+**The cascade on Rung 1's own standard-scale checkpoint** (`results/exp4_standard.json`, 3 seeds, re-measured 2026-11-17): head ablation costs 0.5895 ± 0.1405 of the logit difference and path patching attributes 0.7052 ± 0.0411 of it to the head directly; the head is a prefix-copying one, so this validates the *method*, not an induction circuit. Quick-mode 3-seed manifest: mean activation-patching recovery ~0.20 across 10 layer/position combos — a real, small, consistent circuit sensitivity. The "0/4 heads" figure this rung carried is **retracted** (2026-10-19): the detector measured the strict upper triangle of a causal softmax, which is identically zero, so it could never fire on any model. Head ablation and path patching had no target until Rung 1's detector was fixed; they now run on its confirmed head (above). Since 2026-10-19 the rung analyses Rung 1's own checkpoint (`--from-checkpoint`) instead of training a second model under the same claim.
 
 **Figures**:
 ![Attention Patterns](../../figures/exp4_attention_patterns.png) <!-- manifest: results/exp4_circuit_patching.json -->
 ![Patching Results](../../figures/exp4_patching_results.png) <!-- manifest: results/exp4_circuit_patching.json -->
-Head-ablation figure struck: ablation is skipped whenever 0 heads are detected, so there is no result to plot — struck rather than left dangling.
 
 **Reproduce**: `uv run python -m src.experiments.exp4_circuit_patching --quick` (smoke test) or `--quick --seeds 0,1,2` for the manifest config. For the cascade: `--from-checkpoint checkpoints/induction_standard --source-* ...`.
 
 **Limitations**:
-- Gated on Rung 1 producing a confirmed head (the standard-scale run, issue #169) — the quick config is far below any threshold
-- No real circuit discovery yet — infrastructure ready, awaiting a real head
+- The confirmed head is a prefix-copying head, not a content-based induction head, so the cascade validates the method, not an induction circuit
+- The quick config is far below any threshold; cite only the standard-scale numbers above
+- ACDC-style automated circuit discovery (Rung 6) is descoped
 
 **Links**:
-- [RESULTS](../../RESULTS.md) — my honesty ledger and per-rung numbers
+- [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
 - [research-plan](../../../07_capstone/research-plan.md) — where this rung sits in the experiment ladder
 - [intervention-validity](../../../05_llm_engineering/proofs/intervention-validity.md) — my patch-site and metric fix reconstruction
 
 **Next Steps**:
-- Run on first confirmed head checkpoint from Rung 1
-- Run on capstone model checkpoints
+- Run on capstone model checkpoints (dense, so expect a negative)
 - Extend to modular addition circuits (Fourier frequencies as circuits)

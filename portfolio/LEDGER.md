@@ -17,7 +17,7 @@ Every audit that caught a real problem in this repository, newest first. The res
 Thirteen audits have now caught real problems in this repository's causal claims and
 evidence base. They include claims that were wrong or unbacked, a claim that was
 **right and had been called wrong by its own metric** (2026-10-14), four
-content-task audits (2026-10-22, 2026-10-25, 2026-11-01 and 2026-11-11) that found the
+content-task audits (2026-10-22, 2026-10-25, 2026-11-04 and 2026-11-11) that found the
 experiment supposed to close the last open question **could not have produced a
 verdict at all** — first because its verdict code would crash, then because its
 instrument measured the wrong position, then because the verdict read the wrong
@@ -27,7 +27,7 @@ that found the run seed does not pin the model's initial weights, so two
 commands of one configuration disagreed — and a thirteenth (2026-11-17) that found
 the repository's own documentation of itself (a model card, a skill tree) stating
 things its evidence did not. All
-entries stay here — the point of this section is to make it easy to
+entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 

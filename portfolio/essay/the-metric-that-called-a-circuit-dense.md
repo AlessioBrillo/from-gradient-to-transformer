@@ -33,4 +33,4 @@ A control run on a smaller modulus had carried the same defect and was re-measur
 - **Separate the instrument from the experiment in the record.** The ledger says what was wrong (the reading), what was right (the training), and what was retracted (the verdict), and keeps all three visible.
 - **Publish the retraction where the claim was.** The README, the paper and the skill tree each carried the old sentence; a ratchet of retracted sentences, checked in CI, now stops any of them returning.
 
-The full account is the 2026-10-14 entry of the [Honesty Ledger](../RESULTS.md).
+The full account is the 2026-10-14 entry of the [Honesty Ledger](../LEDGER.md).

@@ -10,6 +10,14 @@ Rule: **do not move to the next phase until the gate is green.** The proof is pa
 
 The spine: from foundational math, through classical ML and deep learning, to transformer architecture, model instrumentation, reproducible research infra, and finally a capstone that trains a decoder-only transformer and reverse-engineers its internals. Every phase builds toward **mechanistic interpretability (MI)** — the ability to read a neural network's learned algorithms like source code.
 
+> **Status banner (2026-12-06).** This file is the *original plan*, kept as the syllabus. The
+> record of what was actually done is [[portfolio/RESULTS]] (per-rung status) and
+> [[portfolio/LEDGER|the Honesty Ledger]]. Differences from the plan:
+> a **Rung 7** (GPT-2 small, pre-registered) was added; **Rung 6** (ACDC) and the tools below were
+> descoped, namely Weights & Biases, Hugging Face Spaces, TransformerLens, SAELens and `sae-vis`
+> (the repository uses its own hooks and SAE; reasons in [[06_production_ai/notes/descope-register]]);
+> and CI is the Woodpecker pipeline, not GitHub Actions.
+
 ---
 
 ## Phase 1 — Foundations (Math + Python + Tooling + Data Basics)

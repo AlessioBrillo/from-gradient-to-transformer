@@ -69,10 +69,12 @@ make reproduce-quick                        # every experiment, small, on CPU
 
 - **Notes are dated.** Some record a result that was later retracted. Where that
   happened the note says so at the top. The authority on what is currently true
-  is the [Honesty Ledger](../portfolio/RESULTS.md).
-- **The curriculum is uneven.** Phase 1 is the densest; Phase 3 is thin, and a
-  2026-11-16 review found skills checked on a note alone, against the vault's
-  own rule. Closing those gaps is open work.
+  is the [Honesty Ledger](../portfolio/LEDGER.md).
+- **The curriculum is uneven.** Phase 1 is the densest; Phase 3 is thin. Some
+  exercises and proofs were written by an AI assistant (`authorship: claude`); the
+  skills they cover stay `[~]` in the [skill tree](../00_meta/02_skill-tree.md) until the
+  repository owner has solved them (see [your turn](../00_meta/07_your-turn.md)). If you
+  use the vault as a course, solve those nine yourself: they are the exercises.
 - **These are a learner's notes**, not a textbook. If you find an error, an
   issue or a pull request is welcome: see
   [CONTRIBUTING](../.github/CONTRIBUTING.md).

@@ -11,12 +11,12 @@ number.
 | 3 Superposition | Phase transition and pentagon geometry reproduced; three-seed sparsity sweep | [Rung 3](../portfolio/projects/rung-3-superposition/index.md) |
 | 4 Circuit patching | The ablation and path-patching cascade runs end to end on a real head. That head copies by position, so this validates the method, not an induction circuit | [Rung 4](../portfolio/projects/rung-4-circuit-patching/index.md) |
 | 1 Prefix copying | Heads form, but the dissociation probe shows a fixed-offset copy: the periodic task admits a positional shortcut | [Rung 1](../portfolio/projects/rung-1-induction-heads/index.md), [ADR-0032](adr/0032-induction-detector-and-the-positional-shortcut.md) |
-| 1b Content-based copying | Behaviour is content-based on three seeds of three, but the pre-registered per-head rule confirms no head on any seed and the circuit differs between seeds. Both verdicts are NEGATIVE (the first run said PARTIAL) | [ADR-0033](adr/0033-content-based-induction-task.md), [Honesty Ledger](../portfolio/RESULTS.md) |
+| 1b Content-based copying | Behaviour is content-based on three seeds of three, but the pre-registered per-head rule confirms no head on any seed and the circuit differs between seeds. Both verdicts are NEGATIVE (the first run said PARTIAL) | [ADR-0033](adr/0033-content-based-induction-task.md), [Honesty Ledger](../portfolio/LEDGER.md) |
 | 5 Sparse autoencoder | Reproduces on synthetic activations. On real activations the dictionary is sparse but most features are dead | [Rung 5](../portfolio/projects/rung-5-sae/index.md) |
 | 7 GPT-2 small | The hand-written instruments match the Hugging Face reference and rank the two induction heads of the literature first and second of 144. The ablation stages (zero or mean ablation of those heads and of the name movers) did not reproduce; one-hop path patching ranks the three name movers first to third by direct effect. Pre-registered in ADR-0034 and ADR-0035 | [Rung 7](../portfolio/projects/rung-7-gpt2-small/index.md), [ADR-0034](adr/0034-gpt2-small-real-model-test.md), [ADR-0035](adr/0035-gpt2-mean-ablation-and-direct-path-patching.md) |
 
 Not attempted: automated circuit discovery (descoped), a sparse autoencoder on
-GPT-2, and the indirect-object circuit itself (path patching).
+GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patching only).
 
 ## Known defects that are still open
 
@@ -29,12 +29,12 @@ GPT-2, and the indirect-object circuit itself (path patching).
   reproduce them. The re-measurement changed one verdict (the content task,
   PARTIAL to NEGATIVE) and moved two Rung 4 numbers by more than their error
   bar; see the 2026-11-12 entry of the
-  [Honesty Ledger](../portfolio/RESULTS.md) and its 2026-11-17 addendum.
+  [Honesty Ledger](../portfolio/LEDGER.md) and its 2026-11-17 addendum.
 - **Open question on Rung 1b.** The copy is content-based on every seed, but the circuit is one head on
   one seed and a distributed group on the other two, and no head passes the frozen per-head rule. What
   the distributed groups compute is not known.
-- **Phase diagram.** The protocol-ablation sweep (issue #168) has not produced a
-  tracked manifest. No claim about it appears in the record.
+- **Phase diagram.** The protocol-ablation sweep (issue #168) was descoped on 2026-11-20
+  and never produced a tracked manifest. No claim about it appears in the record.
 
 ## How a claim is backed
 

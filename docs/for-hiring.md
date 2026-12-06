@@ -17,7 +17,7 @@ GPUs.
 | Designing an experiment that can fail | A pre-registered task, thresholds and decision rule, frozen before the GPU run: [pre-registration](../07_capstone/notes/variable-distance-induction-preregistration.md), [ADR-0033](adr/0033-content-based-induction-task.md) |
 | Catching a wrong instrument | The detector measured the wrong attention offset, and the "0 of 8 heads" it produced was retracted: [ADR-0032](adr/0032-induction-detector-and-the-positional-shortcut.md) |
 | Reporting negative and partial results | A verdict that changed from PARTIAL to NEGATIVE when the experiment was re-run after a bug fix, published with the numbers that explain it and the first run kept: [`content_verdict.py`](../src/experiments/content_verdict.py), [Honesty Ledger](../portfolio/LEDGER.md) |
-| Retracting my own conclusions | Thirteen dated audits, each with what was wrong and what changed, including a "no grokking" verdict my own metric had manufactured: [Honesty Ledger](../portfolio/RESULTS.md) |
+| Retracting my own conclusions | Thirteen dated audits, each with what was wrong and what changed, including a "no grokking" verdict my own metric had manufactured: [Honesty Ledger](../portfolio/LEDGER.md) |
 | Writing it up | A LaTeX mini-paper compiled in CI: [`main.tex`](../portfolio/paper/main.tex) |
 
 ## Software engineering
@@ -50,12 +50,13 @@ can check it. I directed the work and approved each plan; most of the code, the 
 wiring was written by the agent and checked against the gate. The commit history cannot
 tell the two apart (every commit is under my account), which is why the `authorship` field exists.
 
-Each learning note carries an `authorship` field: `user` (written by me), `co` (written
-together) or `claude` (written by the agent). Nine exercises and proofs are marked `claude`
-and the skill tree says so; they are reference solutions, and
-[the your-turn page](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/00_meta/07_your-turn.md)
-lists the ones I have not yet solved myself. A skill is only counted as verified when a
-solution I wrote exists next to the reference.
+Exercises and proofs carry an `authorship` field: `user` (written by me), `co` (written
+together) or `claude` (written by the agent). Today nine are marked `claude`; the rest are
+unlabelled until I confirm each one by hand, and the vault check will make the field mandatory
+once I have. The nine `claude` files are reference solutions, and
+[the your-turn page](../00_meta/07_your-turn.md) lists them. The rule, in one place
+([skill tree](../00_meta/02_skill-tree.md)): a skill is counted as verified only when a solution I
+wrote or co-wrote exists next to the reference, so skills covered only by `claude` files stay `[~]`.
 
 ## What it does not demonstrate
 
@@ -69,10 +70,10 @@ Stated plainly, because the rest of the repository is:
   a gate, written audits), but the reviewer was me.
 - **Open results.** Two rungs are not clean wins: the content-based copying
   verdict is NEGATIVE, and the sparse autoencoder's dictionary is mostly dead
-  features. Both are in the [Honesty Ledger](../portfolio/RESULTS.md).
+  features. Both are in the [Honesty Ledger](../portfolio/LEDGER.md).
 
 ## Where to look next
 
 - The results at a glance: [README](../README.md#results)
-- The full record: [Honesty Ledger](../portfolio/RESULTS.md)
+- The full record: [Honesty Ledger](../portfolio/LEDGER.md)
 - How to verify a number yourself: [for researchers](for-researchers.md)

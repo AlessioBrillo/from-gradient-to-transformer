@@ -67,7 +67,7 @@ extension is recorded as descoped in the Phase 5 checklist and in
 - [[04_nlp_and_transformers/notes/decoder-only-architecture]] — the architecture this note contrasts with
 - [[04_nlp_and_transformers/notes/self-and-multi-head-attention]] — where the causal mask acts
 - [[04_nlp_and_transformers/notes/bpe-tokenizer]] — the input side BERT shares with this repo
-- [[portfolio/RESULTS]] — the Honesty Ledger, where descopes are recorded rather than hidden
+- [[portfolio/LEDGER]] — the Honesty Ledger, where descopes are recorded rather than hidden
 
 ## Open questions
 

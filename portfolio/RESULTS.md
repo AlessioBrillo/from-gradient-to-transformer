@@ -57,7 +57,7 @@ large. (5) Rung 1's
 fixed-vs-fresh comparison — a real, large, matched effect, though at a scale still
 well below standard. (6) Rung 4's quick multi-seed re-run — activation patching
 runs cleanly; the standard-scale cascade above is the current number. The
-protocol-ablation phase diagram (issue #168) has not run and is not scheduled.
+protocol-ablation phase diagram (issue #168) never ran and was descoped on 2026-11-20.
 
 ---
 
@@ -409,10 +409,9 @@ selection, not measurement. The probe's role (a cheap positive control for the
 recipe) is served by P=113, which is 3/3 on both protocols; P=59 is kept here
 as a footnote with its per-seed numbers.
 
-**Still open, now smaller**: the protocol-ablation phase diagram (issue #168)
-unblocks on this result and starts from the Nanda-faithful setup as designed —
-still open and not scheduled, with its taxonomy clarified before the first cell runs
-(see the Open Question below).
+**Descoped**: the protocol-ablation phase diagram (issue #168) was designed to start from
+the Nanda-faithful setup, with its taxonomy clarified before the first cell; it was
+descoped on 2026-11-20 (see the Descoped section below).
 
 **Reference**: Nanda et al., "Progress Measures for Grokking via Mechanistic Interpretability," ICLR 2023 (oral).
 
@@ -577,7 +576,7 @@ single-head circuit on a periodic task, not the two-step induction circuit.
 | Induction heads detected | **RETRACTED — uninterpretable** (this rung's detector measured `attn_probs.diagonal(offset=1)`, the strict upper triangle of a causal softmax: identically zero. See the Honesty Ledger's 2026-10-19 entry) |
 | Head ablation / path patching | not run (no head to target) |
 
-Dated correction 2026-09-06 (MP-85 Session 0): this row previously read `0 / 8`.
+Dated correction 2026-09-06 (a later audit pass): this row previously read `0 / 8`.
 The manifest ran `n_layers=2, n_heads=2` (4 heads total). Superseded on
 2026-10-19: the count itself was never a measurement — this rung's detector
 could not fire on any model, so "0 / 4" and Rung 1's "0 / 8" were both
@@ -796,9 +795,9 @@ minutes on CPU after a one-time weight download) for stages 1 to 5, and the same
 `--adr0035` for stages 6 to 8 (about 55 minutes on CPU, resumable seed by seed). Stages 6 to 8 were
 recorded from a clean clone of commit 568747b.
 
-## Open Question — Solution-Regime Phase Diagram (protocol ablation, unblocked 2026-10-14; not scheduled)
+## Descoped — Solution-Regime Phase Diagram (protocol ablation, descoped 2026-11-20)
 
-**Status**: [ ] No claim yet — but no longer *blocked*. The 2026-10-08 audit removed
+**Status**: [-] Descoped; no claim. It was no longer *blocked* after 2026-10-14. The 2026-10-08 audit removed
 the earlier draft (a 100-epoch test manifest, empty aggregate, models that had not
 generalized) and asked for the audit to run first. It has: the Nanda-faithful
 positive control grokked with a sparse Fourier circuit (Rung 2 above), so the
@@ -809,7 +808,7 @@ budgets in optimizer steps, records the energy metric); the run itself
 (issue #168) is one command on the free GPU tier. No numbers are cited here
 until that sweep's manifests land.
 
-**Moved to v1.1 on 2026-10-19.** The sweep is ten cells × three seeds × 20k
+**Moved to v1.1 on 2026-10-19, descoped on 2026-11-20.** The sweep is ten cells × three seeds × 20k
 full-batch steps at P=113 — one to two weeks of the free GPU quota — while the
 v1.0 milestone's one open issue (#169, the standard-scale induction run and the
 head validation it unlocks) is still open. The run is therefore scheduled
@@ -818,8 +817,8 @@ its own, and spending the quota on it first would have delayed the rung that
 the milestone is about. Issue #168 was reopened and moved to the v1.1
 milestone for that reason.
 
-**Update 2026-11-19.** #169 is closed and v1.0, v1.1 and v2.0.0 have shipped, but the
-sweep has not run and is **not scheduled**: it still costs one to two weeks of the
+**Update 2026-11-20.** #169 is closed and v1.0, v1.1 and v2.0.0 have shipped, but the
+sweep never ran and was **descoped** (issue #168 closed as not planned): it still costs one to two weeks of the
 free GPU quota, and no claim in this repository depends on it. Until its manifests
 land, no phase-diagram number appears anywhere in the record.
 

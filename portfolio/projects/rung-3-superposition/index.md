@@ -32,7 +32,7 @@ Phase transition reproduced: 10.00 ± 0.00 of 20 features represented at sparsit
 - Pentagon geometry is a property of the *sparse phase*, not universal
 
 **Links**:
-- [RESULTS](../../RESULTS.md) — my honesty ledger and per-rung numbers
+- [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
 - [research-plan](../../../07_capstone/research-plan.md) — where this rung sits in the experiment ladder
 - [superposition-setup-validity](../../../05_llm_engineering/proofs/superposition-setup-validity.md) — my root-cause reconstruction (the missing bottleneck)
 

@@ -95,6 +95,37 @@ REQUIRED_MANIFESTS: dict[str, list[str]] = {
 # (file, the sentence, what replaced it, the date of the measurement)
 STALE_CLAIMS: list[tuple[str, str, str, str]] = [
     (
+        "portfolio/projects/rung-5-sae/index.md",
+        "L0=136, not sparse",
+        "the real-activation SAE is sparse (3.7% of 512 features active, "
+        "results/exp5_real_activations.json); the dictionary is too wide, not too small",
+        "2026-12-06",
+    ),
+    (
+        "portfolio/projects/rung-4-circuit-patching/index.md",
+        "path patching remains validated by unit tests only",
+        "path patching runs end to end on Rung 1's own checkpoint (results/exp4_standard.json)",
+        "2026-12-06",
+    ),
+    (
+        "portfolio/projects/rung-7-gpt2-small/index.md",
+        "have not been run",
+        "ADR-0035 ran mean ablation and one-hop path patching on 2026-11-21",
+        "2026-12-06",
+    ),
+    (
+        "docs/for-researchers.md",
+        "(issue #168) has not produced a",
+        "issue #168 was descoped on 2026-11-20",
+        "2026-12-06",
+    ),
+    (
+        "docs/for-hiring.md",
+        "Each learning note carries an `authorship` field",
+        "only exercises and proofs carry it, and only nine are labelled so far",
+        "2026-12-06",
+    ),
+    (
         "docs/for-researchers.md",
         "the mean-ablation and path-patching follow-up has not been run",
         "ADR-0035 ran on 2026-11-21 (results/gpt2_small_stage6.json to stage8.json)",

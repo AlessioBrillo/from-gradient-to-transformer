@@ -116,7 +116,7 @@ that epoch/scale budget) still stands. See
 > induction signature; the copy offset on this task is `q-(L-1)`. The numbers above
 > are kept (with the old metric relabelled) because the accuracy comparison they
 > support is unaffected; the head-count rows are not measurements. See
-> `portfolio/RESULTS.md`'s Honesty Ledger, 2026-10-19.
+> `portfolio/LEDGER.md`'s Honesty Ledger, 2026-10-19.
 >
 > **2026-10-20 — and what the corrected detector found.** Standard scale on a GPU,
 > three seeds, 3000 epochs: **2–3 heads per seed**, copy-offset mass **0.945**,
