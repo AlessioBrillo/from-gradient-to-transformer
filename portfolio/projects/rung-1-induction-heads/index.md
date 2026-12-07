@@ -42,10 +42,10 @@ Before the fix the pre-registered run verdict was PARTIAL (seed 0 PARTIAL) and t
 - On the content-based task the per-head confirmation fires on 0/3 seeds (it fired on 1/3 before the seeding fix), so this rung does **not** claim a content-based induction head; it claims a content-based *copy* whose circuit is not stable across seeds
 
 **Links**:
-- [RESULTS](../../RESULTS.md) — my honesty ledger and per-rung numbers
+- [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
 - [research-plan](../../../07_capstone/research-plan.md) — where this rung sits in the experiment ladder
 - [induction-heads](../../../04_nlp_and_transformers/notes/induction-heads.md) — my full fixed-vs-fresh writeup
 
 **Next Steps**:
-- Explain the carrier: test the two-stage hypothesis (layer 0 writes *where*, layer 1 reads *what*) against the measured K-composition score of 0.058 / 0.071
+- Explain the carrier: test the two-stage hypothesis (layer 0 writes *where*, layer 1 reads *what*) against the measured per-seed K-composition scores of 0.041, 0.035 and 0.131 <!-- manifest: results/induction_content.json -->
 - Run the SAE on the content-task checkpoint (a circuit that copies by content is a real target for dictionary learning)

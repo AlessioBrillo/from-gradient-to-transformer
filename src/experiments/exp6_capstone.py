@@ -301,7 +301,7 @@ def fourier_decomposition(
     }
 
 
-def analyze_fourier_sparsity(
+def analyze_neuron_fourier_energy(
     fourier_magnitudes: np.ndarray,  # [P, d_model]
     modulus: int,
 ) -> dict:
@@ -673,7 +673,7 @@ def train_single_seed(
                 fourier_result = fourier_decomposition(
                     mod_embeddings, cfg["task"]["modular"]["modulus"]
                 )
-                sparsity = analyze_fourier_sparsity(
+                sparsity = analyze_neuron_fourier_energy(
                     fourier_result["fourier_magnitudes"],
                     cfg["task"]["modular"]["modulus"],
                 )
@@ -861,7 +861,7 @@ def train_single_seed(
         fourier_result = fourier_decomposition(
             mod_embeddings, cfg["task"]["modular"]["modulus"]
         )
-        sparsity = analyze_fourier_sparsity(
+        sparsity = analyze_neuron_fourier_energy(
             fourier_result["fourier_magnitudes"], cfg["task"]["modular"]["modulus"]
         )
         # The post-audit energy metric, alongside the historical L1 reading.

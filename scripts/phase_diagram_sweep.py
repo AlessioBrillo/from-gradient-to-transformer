@@ -302,8 +302,12 @@ def load_existing_manifest(manifest_path: Path) -> dict[str, CellResult] | None:
             return {k: CellResult.from_dict(v) for k, v in data["cells"].items()}
         return None
     except Exception as e:
-        logger.warning(f"Failed to load existing manifest: {e}")
-        return None
+        # A corrupt resume file must stop the run: returning None would silently
+        # restart every cell and overwrite the cells that had finished.
+        raise RuntimeError(
+            f"Cannot resume: {manifest_path} exists but cannot be read ({e}). "
+            "Fix or delete it, or rerun without --resume."
+        ) from e
 
 
 def save_manifest(

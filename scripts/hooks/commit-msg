@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# commit-msg hook: lint the message being written with the same commitlint@19 and config
+# the pipeline uses. Install with `make hooks`. Skip with `git commit --no-verify` only when
+# the task is to change this rule; CI lints the pushed HEAD anyway.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+T="$(mktemp -d)"
+trap 'rm -rf "$T"' EXIT
+npm install --no-save --silent --prefix "$T" @commitlint/cli@19 @commitlint/config-conventional@19
+cp "$ROOT/commitlint.config.mjs" "$T/"
+"$T/node_modules/.bin/commitlint" --edit "$1" --config "$T/commitlint.config.mjs"

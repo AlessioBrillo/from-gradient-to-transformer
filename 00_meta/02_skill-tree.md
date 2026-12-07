@@ -4,11 +4,17 @@ tags: [moc, skills, checklist]
 
 # Skill Tree — Competence Tree
 
-Rule: check a skill **only** when an exercise (in `exercises/`) **and** a proof (in `proofs/`) demonstrate it. A checked box without proof is a lie you tell yourself.
+## The rule (single source; every other page links here)
 
-Legend: `[ ]` todo · `[~]` studied or implemented, not yet verified by an exercise **and** a proof · `[x]` verified (linked exercise and proof, or a manifest or deliverable for research items; enforced by `make vault-check`) · `[-]` descoped with a dated reason.
+A skill is checked `[x]` **only when a linked exercise or proof carries `authorship: user` or `co`**:
+the repository owner wrote it, or rewrote real parts of it. A skill whose linked exercises and
+proofs are all `authorship: claude` stays `[~]`, however good they are. Research items (Rungs 1 to 7)
+are `[x]` on a manifest or deliverable instead, as before. A checked box without a proof is a lie you
+tell yourself, and a proof you did not write is a proof of the assistant's skill, not yours.
 
-Some exercises and proofs were written by an AI assistant to close gaps this rule exposed on 2026-11-17. Those files carry `authorship: claude` in their front matter and say so at the top: they show that the skill is demonstrated and checkable, not that the repository owner reconstructed it from memory.
+Legend: `[ ]` todo · `[~]` studied or implemented, or covered only by assistant-written material, not yet verified by something I wrote · `[x]` verified (see the rule; enforced by `make vault-check`) · `[-]` descoped with a dated reason.
+
+Nine exercises and proofs were written by an AI assistant on 2026-11-17 to close gaps this rule exposed. They carry `authorship: claude` and say so at the top. They stay as reference; [[00_meta/07_your-turn]] is the way to turn their skills back to `[x]`. Skills linking exercises with no `authorship` field yet wait for the owner's labelling pass.
 
 ## Phase 1 — Foundations
 - [x] Applied linear algebra (NumPy) — proof: [[01_foundations/proofs/linear-algebra-foundations]] (exercises: [[01_foundations/exercises/2d-transformation-analysis]], [[01_foundations/exercises/dot-products-norms-and-basis-change]])
@@ -32,20 +38,20 @@ Some exercises and proofs were written by an AI assistant to close gaps this rul
 - [x] Trees / ensembles / boosting — proof: [[02_classical_ml/proofs/trees-ensembles-pca]] (exercise: [[02_classical_ml/exercises/ex-02-decision-trees-and-ensembles]], code: `src/models/tree_model.py`)
 - [~] Support Vector Machines (margin, kernel trick — circuit intuition) — note: [[02_classical_ml/notes/svm-and-margin]]
 - [~] Naive Bayes — exercise: [[02_classical_ml/exercises/ex-04-gradient-boosting-and-naive-bayes]]
-- [x] Cross-validation + correct metrics — code: `src/evaluation/metrics.py` — exercise: [[02_classical_ml/exercises/ex-05-metrics-cross-validation-and-leakage]]; proof: [[02_classical_ml/proofs/cross-validation-estimates-and-leakage]]
+- [~] Cross-validation + correct metrics — code: `src/evaluation/metrics.py` — exercise: [[02_classical_ml/exercises/ex-05-metrics-cross-validation-and-leakage]]; proof: [[02_classical_ml/proofs/cross-validation-estimates-and-leakage]]
 - [x] Bias/variance diagnosis — note: [[02_classical_ml/notes/bias-variance-and-evaluation]] — exercise: [[02_classical_ml/exercises/ex-04-gradient-boosting-and-naive-bayes]]; proof: [[01_foundations/proofs/bias-variance-decomposition]]
 - [x] PCA / dictionary learning — **conceptual ancestor of sparse autoencoders** — proof: [[02_classical_ml/proofs/trees-ensembles-pca]] (exercise: [[02_classical_ml/exercises/ex-03-pca-and-feature-geometry]], code: `src/models/pca.py`)
 
 ## Phase 3 — Deep Learning
 - [x] Backprop from scratch (micrograd) — code: `src/training/micrograd.py` (exercise: [[03_deep_learning/exercises/ex-01-micrograd]]) — proof: [[01_foundations/proofs/chain-rule-and-gradient-check]]
-- [x] PyTorch training loop from memory — note: [[03_deep_learning/notes/backpropagation-from-scratch]] — exercise: [[03_deep_learning/exercises/ex-04-training-loop-and-accumulation]]; proof: [[03_deep_learning/proofs/gradient-accumulation-is-the-large-batch]]
-- [x] Optimization (Adam/AdamW, LR schedulers) — note: [[03_deep_learning/notes/training-dynamics-and-grokking]] — exercise: [[03_deep_learning/exercises/ex-03-adamw-and-schedules]]; proof: [[03_deep_learning/proofs/weight-decay-and-the-cleanup-phase]]
-- [x] Regularization (dropout, norm, **weight decay — critical for grokking**) — same note — exercise: [[03_deep_learning/exercises/ex-03-adamw-and-schedules]]; proof: [[03_deep_learning/proofs/weight-decay-and-the-cleanup-phase]]
-- [x] **Grokking dynamics: delayed generalization, phase transitions, progress measures** — same note — exercise: [[03_deep_learning/exercises/ex-03-adamw-and-schedules]]; proof: [[03_deep_learning/proofs/weight-decay-and-the-cleanup-phase]]
+- [~] PyTorch training loop from memory — note: [[03_deep_learning/notes/backpropagation-from-scratch]] — exercise: [[03_deep_learning/exercises/ex-04-training-loop-and-accumulation]]; proof: [[03_deep_learning/proofs/gradient-accumulation-is-the-large-batch]]
+- [~] Optimization (Adam/AdamW, LR schedulers) — note: [[03_deep_learning/notes/training-dynamics-and-grokking]] — exercise: [[03_deep_learning/exercises/ex-03-adamw-and-schedules]]; proof: [[03_deep_learning/proofs/weight-decay-and-the-cleanup-phase]]
+- [~] Regularization (dropout, norm, **weight decay — critical for grokking**) — same note — exercise: [[03_deep_learning/exercises/ex-03-adamw-and-schedules]]; proof: [[03_deep_learning/proofs/weight-decay-and-the-cleanup-phase]]
+- [~] **Grokking dynamics: delayed generalization, phase transitions, progress measures** — same note — exercise: [[03_deep_learning/exercises/ex-03-adamw-and-schedules]]; proof: [[03_deep_learning/proofs/weight-decay-and-the-cleanup-phase]]
 - [x] RNN/LSTM (vanishing gradient context for why attention matters) — note: [[03_deep_learning/notes/rnn-from-scratch]], exercise: [[03_deep_learning/exercises/ex-02-rnn-and-cnn]] — proof: [[03_deep_learning/proofs/gradient-flow-and-architectures]]
 
 ## Phase 4 — NLP & Transformers (LOAD-BEARING for MI)
-- [x] BPE tokenizer from scratch — code: `src/models/bpe_tokenizer.py` — exercise: [[04_nlp_and_transformers/exercises/ex-04-bpe-from-scratch]]; proof: [[04_nlp_and_transformers/proofs/bpe-is-lossless-and-ordered]]
+- [~] BPE tokenizer from scratch — code: `src/models/bpe_tokenizer.py` — exercise: [[04_nlp_and_transformers/exercises/ex-04-bpe-from-scratch]]; proof: [[04_nlp_and_transformers/proofs/bpe-is-lossless-and-ordered]]
 - [x] Self-attention implemented (scaled dot-product) — code: `src/models/decoder_only_transformer.py` — exercise: [[04_nlp_and_transformers/exercises/ex-01-transformer-from-scratch]]; proof: [[04_nlp_and_transformers/proofs/attention-rope-and-the-cache]]
 - [x] Multi-head + positional encoding (RoPE) — code: `src/models/decoder_only_transformer.py` — exercise: [[04_nlp_and_transformers/exercises/ex-01-transformer-from-scratch]]; proof: [[04_nlp_and_transformers/proofs/attention-rope-and-the-cache]]
 - [x] Decoder-only transformer from scratch (causal masking) — code: `src/models/decoder_only_transformer.py` — exercise: [[04_nlp_and_transformers/exercises/ex-01-transformer-from-scratch]]; proof: [[04_nlp_and_transformers/proofs/attention-rope-and-the-cache]]
@@ -124,13 +130,15 @@ Some exercises and proofs were written by an AI assistant to close gaps this rul
   (GPU, 3 seeds). The head is a prefix-copying one, so this validates the
   *method* on a real head; an induction circuit needs the content-based run.
   <!-- manifest: results/exp4_standard.json -->
-- [~] **Sparse autoencoder training** — feature dashboard; real-activation harvesting
+- [x] **Sparse autoencoder training** — feature dashboard; real-activation harvesting
   shipped 2026-08-02 (`--activations-from`, pre-encoder bias added). On Rung 1's
   checkpoint the real-activation dictionary is sparse (L0 3.7% of 512, FVE
   0.99998) but ~8× wider than the 64-dimensional residual stream, with 66% of
-  its features never firing: the over-completeness, not the sparsity, is the
-  open question — see [[portfolio/RESULTS]] Rung 5.
+  its features never firing. The pre-registered sweep of ADR-0036 (one seed) finds a
+  64-feature dictionary with 19% dead features, so the over-completeness was the cause —
+  see [[portfolio/RESULTS]] Rung 5.
   <!-- manifest: results/exp5_real_activations.json -->
+  <!-- manifest: results/exp5_sae_n64.json -->
 - [-] **Automated circuit discovery** — ACDC, AtP, attribution patching. Descoped 2026-08-01: the placeholder implementation simulated results with random draws instead of running ACDC; deleted.
 - [x] **Instrumentation validated on a pretrained model (GPT-2 small)** — pure-PyTorch GPT-2 with parity to the reference, the shared detector ranks the two induction heads of the literature first and second of 144; the ablation stages failed (zero and mean ablation) and are reported as such, while one-hop path patching ranks the name movers first to third: `results/gpt2_small_stage2.json`
 - [x] Mini-paper writing (LaTeX, citations, ablations, limitations) — `portfolio/paper/`

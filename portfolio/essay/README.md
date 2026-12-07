@@ -10,4 +10,4 @@ Five short pieces on how results in this repository went wrong, and how each was
 | [Zero ablation, mean ablation, and the stage that passed anyway](zero-ablation-vs-mean-ablation.md) | Pre-register the follow-up, report the fix that did not help, and never repair provenance by hand |
 | [The sparse circuit was there all along](grokking-dense-attractor.md) | The original account of the grokking reversal, kept with its corrections |
 
-Each links to the dated entry of the [Honesty Ledger](../RESULTS.md) that records the full account, including what the problem did *not* change.
+Each links to the dated entry of the [Honesty Ledger](../LEDGER.md) that records the full account, including what the problem did *not* change.

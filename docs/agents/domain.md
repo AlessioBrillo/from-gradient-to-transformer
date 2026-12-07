@@ -23,4 +23,4 @@ If your output contradicts an existing ADR, surface it explicitly rather than si
 
 ## Where status lives
 
-Current status lives in `portfolio/RESULTS.md` (the Honesty Ledger) and the `v1.0` GitHub milestone. The ADRs numbered 0001–0030 are historical ledgers and are **closed** — read them as a dated record of what was planned, not as current status. See `docs/adr/0031-closure.md`.
+Current status lives in `portfolio/RESULTS.md` (per-rung status) and `portfolio/LEDGER.md` (the Honesty Ledger). The ADRs numbered 0001–0030 are historical ledgers and are **closed** — read them as a dated record of what was planned, not as current status. See `docs/adr/0031-closure.md`.

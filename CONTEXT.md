@@ -17,7 +17,7 @@ number traced to a committed run manifest**.
 |---|---|
 | **Rung** | One experiment on the capstone ladder (1–5 and 7; Rung 6 descoped 2026-08-01). Lives in `src/experiments/expN_*.py`. |
 | **Manifest** | `results/<experiment>.json` written by `src/results.py::ResultsManifest`. Carries seeds, args, per-seed metrics, aggregate (mean/std/min/max/n), wall clock, git SHA + dirty flag, device, param count. |
-| **Ledger** | `portfolio/RESULTS.md` — the Honesty Ledger. Audit findings, retractions, and pending items. The authority on what is true. |
+| **Ledger** | `portfolio/LEDGER.md` — the Honesty Ledger. Audit findings, retractions, and pending items. The authority on what is true. |
 | **Claim** | Any public number. A claim is *backed* only if a `<!-- manifest: ... -->` tag in a tracked document resolves to a tracked, non-empty manifest. `make verify-claims` enforces this. |
 | **verify-claims** | `python -m src.results verify`. Enforces: tag resolves, manifest seeded, aggregate non-empty, figures exist and are tracked, every manifest is cited. It does **not** parse prose numbers; `scripts/docs_audit.py` checks the sentences around the tags against a pinned list of retracted claims. |
 | **Quick / Standard scale** | `--quick` is a smoke config (minutes, CPU). `--standard` is the canonical config recorded in the Makefile — the single source of truth for "standard scale". |
@@ -39,9 +39,11 @@ task** <!-- manifest: results/induction_content.json -->, **Grokking**
 
 ## Rung → module map
 
+This table is a summary. `portfolio/RESULTS.md` is the single source of rung status; when the two differ, RESULTS wins and this table is the bug.
+
 | Rung | Module | Status |
 |---|---|---|
-| 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` | **A head forms at standard scale (GPU, 3 seeds, 2026-10-20)** and the causal interventions land (ablation 0.59, path patching 0.71) — but the copy is *positional*, not content-based: the periodic task admits the shortcut. On the **content-based** task (ADR-0033, GPU run 2026-11-09, repeated 2026-11-17 after the seeding fix) the copy is content-based on 3/3 seeds, but the pre-registered per-head rule confirms **no** head on any seed (it confirmed one on 1/3 before the fix): both verdicts, the pre-registered one and the causal addendum, are **NEGATIVE**, and the circuit is not stable across seeds. Two verdicts, kept apart |
+| 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` | **A head forms at standard scale (GPU, 3 seeds, 2026-10-20)**, causal interventions land (ablation 0.59, path patching 0.71), but the copy is *positional*. On the content-based task (ADR-0033) both verdicts are **NEGATIVE** on 3/3 seeds. Details: `portfolio/RESULTS.md` |
 | 2 Grokking (flagship) | `src/experiments/exp2_grokking.py` | **REPRODUCED 2026-10-14**: sparse circuit on the Nanda protocol and the repo protocol, GPU, 3 seeds each |
 | 3 Superposition | `src/experiments/exp3_superposition.py` | **Fully reproduced** (the first rung to be; Rung 2 followed on 2026-10-14) |
 | 4 Circuit patching | `src/experiments/exp4_circuit_patching.py` | **The cascade ran end to end on Rung 1's own checkpoint**: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 — on a prefix-copying head, so it validates the method, not yet an induction circuit |
@@ -71,7 +73,8 @@ multi-head attention + KV cache), used by `exp6` (capstone). Rung 1 uses
 CONTEXT.md            ← this file
 docs/adr/             ← dated architecture/research decisions (0031 onward)
 archive/process/      ← frozen process history: micro-phase roadmaps, ledger ADRs 0001–0030
-portfolio/RESULTS.md  ← Honesty Ledger: the authority on what is true
+portfolio/LEDGER.md   ← Honesty Ledger: the authority on what is true
+portfolio/RESULTS.md  ← per-rung status and numbers
 src/results.py        ← manifests + verify-claims
 src/experiments/      ← one module per rung
 scripts/              ← plotting, site build, external-run pinning, vault checks
@@ -89,6 +92,6 @@ checklists/           ← reproducibility checklist
 
 ## Open decisions
 
-Current status lives in `portfolio/RESULTS.md` and the open GitHub issues.
+Current status lives in `portfolio/RESULTS.md` (per-rung table) and `portfolio/LEDGER.md` (audits and retractions).
 Do not re-derive status from the ADR ledgers (0001–0030 are historical and closed,
 see `docs/adr/0031-closure.md`; they live in `archive/process/adr/`).

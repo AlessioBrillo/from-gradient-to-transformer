@@ -130,12 +130,12 @@ Verification: `uv run python -m src.results verify` → all claims check out.
 - A content-based induction task (repeats at *varying* distances): the periodic task
   admits a positional shortcut, and the dissociation probe — not a bigger model — is what
   shows it
-- The protocol-ablation phase diagram (issue #168, v1.1)
+- The protocol-ablation phase diagram (issue #168), descoped on 2026-11-20; no claim rests on it
 
 ## Links
 
 - Results ledger: [RESULTS](../RESULTS.md)
-- Honesty Ledger: [RESULTS](../LEDGER.md)
+- Honesty Ledger: [LEDGER](../LEDGER.md)
 - Rung 2 project page: [Rung 2: Grokking Modular Addition](../projects/rung-2-grokking/index.md)
 - Code: [src/experiments/exp2_grokking.py](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/src/experiments/exp2_grokking.py)
 - Repository: [github.com/AlessioBrillo/from-gradient-to-transformer](https://github.com/AlessioBrillo/from-gradient-to-transformer)

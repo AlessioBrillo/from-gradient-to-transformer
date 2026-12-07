@@ -9,17 +9,17 @@ Central map of the vault. Everything starts here.
 
 ## Headline Result
 
-The target research contribution: **mechanistic reverse-engineering of a transformer's learned algorithms at micro scale**. The primary flagship, grokking modular addition (Rung 2), is **REPRODUCED 2026-10-14**: val accuracy 0.9999 ± 0.0002 on the Nanda protocol (GPU, 3 seeds) with k_energy_90 = 5.7 ± 1.2 of 56 — the sparse Fourier circuit Nanda et al. describe. The 2026-08-11 NO-GROK verdict was an L1-mass metric artifact, retracted after the 2026-10-08 audit (see [[portfolio/RESULTS|Honesty Ledger]]). Rung 3's superposition phase transition remains root-caused and reproduced (2026-08-02).
+The target research contribution: **mechanistic reverse-engineering of a transformer's learned algorithms at micro scale**. The primary flagship, grokking modular addition (Rung 2), is **REPRODUCED 2026-10-14**: val accuracy 0.9999 ± 0.0002 on the Nanda protocol (GPU, 3 seeds) with k_energy_90 = 5.7 ± 1.2 of 56 — the sparse Fourier circuit Nanda et al. describe. The 2026-08-11 NO-GROK verdict was an L1-mass metric artifact, retracted after the 2026-10-08 audit (see [[portfolio/LEDGER|Honesty Ledger]]). Rung 3's superposition phase transition remains root-caused and reproduced (2026-08-02).
 
-See [[portfolio/RESULTS]] for the exact per-rung status and the Honesty Ledger, and [[portfolio/README]] for all showcase artifacts. The mini-paper compiles from `portfolio/paper/main.tex` (`make paper`) and ships as a PDF with the live site.
+See [[portfolio/RESULTS]] for the exact per-rung status and [[portfolio/LEDGER|the Honesty Ledger]], and [[portfolio/README]] for all showcase artifacts. The mini-paper compiles from `portfolio/paper/main.tex` (`make paper`) and ships as a PDF with the live site.
 
-> If you have 30 seconds, read the thesis and the Honesty Ledger in [[portfolio/RESULTS]].
+> If you have 30 seconds, read the thesis in [[portfolio/RESULTS]] and the [[portfolio/LEDGER|Honesty Ledger]].
 
 ## Meta
 - [[01_roadmap]] — the complete path, phase by phase
 - [[02_skill-tree]] — competence tree (master checklist)
 - [[07_your-turn]] — nine exercises and proofs to solve yourself, so the skills they cover can turn `[x]`
-- [[03_progress-log]] — dated learning journal
+- [[03_journal]] — one line per milestone
 - [[04_conventions]] — naming rules, tags, links
 - [[05_glossary]] — term glossary (all linked)
 - [[06_obsidian-setup]] — vault configuration and workflow

@@ -14,10 +14,10 @@ Every audit that caught a real problem in this repository, newest first. The res
 <!-- manifest: results/exp1_induction_fixed_batches.json -->
 <!-- manifest: results/exp1_induction_fresh_batches.json -->
 
-Thirteen audits have now caught real problems in this repository's causal claims and
+Fourteen audits have now caught real problems in this repository's causal claims and
 evidence base. They include claims that were wrong or unbacked, a claim that was
 **right and had been called wrong by its own metric** (2026-10-14), four
-content-task audits (2026-10-22, 2026-10-25, 2026-11-01 and 2026-11-11) that found the
+content-task audits (2026-10-22, 2026-10-25, 2026-11-04 and 2026-11-11) that found the
 experiment supposed to close the last open question **could not have produced a
 verdict at all** — first because its verdict code would crash, then because its
 instrument measured the wrong position, then because the verdict read the wrong
@@ -26,10 +26,81 @@ the published verdict was not the one the code computes — a twelfth (2026-11-1
 that found the run seed does not pin the model's initial weights, so two
 commands of one configuration disagreed — and a thirteenth (2026-11-17) that found
 the repository's own documentation of itself (a model card, a skill tree) stating
-things its evidence did not. All
-entries stay here — the point of this section is to make it easy to
+things its evidence did not — and a fourteenth (2026-12-06) that found the
+tagged release contradicting itself in links, status and rules. All
+entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-07 — ADR-0036 run record: a 64-feature dictionary passes, 128 and 256 fail
+
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n128.json -->
+<!-- manifest: results/exp5_sae_n256.json -->
+
+This is the run record [ADR-0036](../docs/adr/0036-sae-dictionary-size-sweep.md) promised, not a new
+audit, so the count of audits above does not change. Thresholds were frozen on 2026-12-06 and
+not touched after: dead-feature rate at most 25%, FVE at least 0.99, L0 at most 32.
+
+- **64 features: PASS.** 18.8% of the features never fire, FVE 0.99998, L0 13.37.
+- **128 features: FAIL on the dead rate** (30.5%; FVE 0.99998, L0 15.85).
+- **256 features: FAIL on the dead rate** (53.9%; FVE 0.99998, L0 18.84).
+
+The sweep verdict is PASS because one size passes. The dead rate rises at every step from 64 to
+the 512 reference (65.6%), and L0 moves only from 13 to 19. The Rung 5 explanation, that the 512
+dictionary was too wide, survived a test that could have refuted it.
+
+**What it does not show.** It is one SAE seed on one checkpoint. The 64-feature dictionary is as
+wide as the 64-dimensional stream, so passing says that few directions describe the stream, not
+that it is in superposition. Nothing here says the features mean anything. The runs were made in a
+container on a loaded host, with the thread count lowered after the first size had run (6 instead of the
+default), so the numbers are not claimed bit-identical across sizes; the manifests record the device
+and the commit (b9d6af3, clean tree).
+
+## 2026-12-06 — The record contradicted itself after v3.0.0: moved links, a rule stated three ways, and checks that were not what the documents said
+
+The fourteenth audit, and the second to audit the repository's own documentation. Two
+read-only passes (documents, then code and CI) were run on the tagged `v3.0.0` tree. Nothing
+was wrong with a measurement; the record disagreed with itself.
+
+- **Links that outlived a move.** The Ledger was split from `RESULTS.md` on 2026-11-21, and
+  about fifteen documents still sent the reader of "Honesty Ledger" to `RESULTS.md`, where
+  there is now only a pointer. The paper abstract did the same.
+- **A closed issue described as open.** Issue #168 was descoped on 2026-11-20, and six
+  documents (the researcher page, RESULTS, the paper, the capstone checklist, an essay and the
+  Rung 2 page) still called it open or scheduled.
+- **Rung pages that predated their own results.** Rung 5 said the dictionary was too small and
+  the activations not sparse (L0 = 136); the measurement says the opposite (3.7% active,
+  66% of features dead, dictionary too wide). Rung 4 said path patching was "validated by unit
+  tests only" in the paragraph that reports it running end to end. Rung 7 said mean ablation
+  and path patching "have not been run" a day after ADR-0035 ran them. Rung 1 quoted
+  K-composition scores that exist only in the pre-seed-fix manifest.
+- **One rule, three statements.** The skill tree let an assistant-written exercise and proof
+  turn a skill `[x]`; the hiring page and the your-turn page said a skill counts only with the
+  owner's own solution; and the hiring page said every note carries an `authorship` field when
+  nine of 61 exercises and proofs did. No file carried `user` or `co`. Six skills and nine
+  checklist lines rested only on `claude` files.
+- **Checks that were not what the text said.** `.woodpecker/ci.yml` and `CLAUDE.md` said a
+  commit-msg hook enforces messages; none existed in the checkout. `make ci-check` skipped
+  `src.results verify`, the paper build and markdown lint, and ran an unpinned commitlint that
+  could not load its own config. The paper said the build fails on any untagged number; neither
+  check parses free prose. `set_seed` set `PYTHONHASHSEED` as if it fixed the running
+  process's hash order.
+- **Dead and duplicated code.** `_same_commit` existed three times (one unused), a device
+  helper twice, two W&B helpers and a standardisation function were never called, and two
+  functions both named `analyze_fourier_sparsity` measured different things.
+
+**What changed.** The links, the #168 wording and the rung pages were corrected, and the
+retracted sentences were added to the `docs_audit` ratchet. One authorship rule now lives in
+the skill tree, the six skills went back to `[~]`, and `check_vault.py` validates the label
+and, with `--require-authorship`, demands it. The hook exists (`make hooks`), `make ci-check`
+runs the pipeline's steps, the duplicates were merged, and the progress log was archived and
+replaced by a one-table journal. The `PYTHONHASHSEED` line stays, with a comment that says what
+it does (child processes only).
+
+**What this does not fix.** The labels on the 52 unlabelled exercises and proofs are the
+repository owner's to give, one by one, and are not guessed; until then the check only counts
+them. The package version still reads 2.0.0 until the next release.
 
 ## 2026-11-21 — ADR-0035 run record: two stages FAIL, one PASSES, and two runs were thrown away
 

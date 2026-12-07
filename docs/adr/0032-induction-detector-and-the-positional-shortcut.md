@@ -98,6 +98,6 @@ on a periodic task is the same position). Only the off-distribution probe can.
 
 The GPU run that established these facts is recorded in
 `portfolio/RESULTS.md` (Honesty Ledger, 2026-10-19 and 2026-10-20) and in
-`00_meta/03_progress-log.md`. The detector lives in
+`archive/process/03_progress-log.md`. The detector lives in
 `src/experiments/induction_detection.py`; the probe is
 `run_dissociation_probe`.

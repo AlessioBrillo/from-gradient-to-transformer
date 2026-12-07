@@ -20,11 +20,7 @@ set -euo pipefail
 
 # --- Configuration ---
 TEMPLATES_DIR="$(cd "$(dirname "$0")/../templates" && pwd)"
-PHASE="$1"
-KIND="$2"
-TITLE="$3"
-
-# --- Validation ---
+# --- Validation (before reading $1..$3: `set -u` would abort with "unbound variable") ---
 if [ $# -lt 3 ]; then
     echo "Usage: $0 <phase> <kind> \"<Title>\""
     echo "  phase: 01_foundations | 02_classical_ml | 03_deep_learning |"
@@ -32,6 +28,10 @@ if [ $# -lt 3 ]; then
     echo "  kind:  notes | exercises | proofs | projects"
     exit 1
 fi
+
+PHASE="$1"
+KIND="$2"
+TITLE="$3"
 
 # Map kind to template file
 case "$KIND" in
@@ -86,3 +86,9 @@ echo "Created: $DEST"
 echo ""
 echo "Add this link where needed:"
 echo "  [[${PHASE}/${KIND}/${FILENAME}|${TITLE}]]"
+
+if [ "$KIND" = "exercises" ] || [ "$KIND" = "proofs" ]; then
+    echo ""
+    echo "Set 'authorship:' in the front matter: user (you wrote it), co (you wrote or rewrote real"
+    echo "parts) or claude (an assistant wrote it). make vault-check rejects an empty value."
+fi

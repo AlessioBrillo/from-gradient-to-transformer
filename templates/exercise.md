@@ -2,6 +2,7 @@
 tags: [type/exercise, phase/]
 skill:
 created: {{date}}
+authorship:
 ---
 
 # Exercise: {{title}}

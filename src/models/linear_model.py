@@ -12,17 +12,6 @@ def _add_bias(X: np.ndarray) -> np.ndarray:
     return np.c_[np.ones(X.shape[0]), X]
 
 
-def _standardize(
-    X: np.ndarray, mean: np.ndarray | None = None, std: np.ndarray | None = None
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    if mean is None:
-        mean = X.mean(axis=0)
-    if std is None:
-        std = X.std(axis=0)
-        std[std == 0] = 1.0
-    return (X - mean) / std, mean, std
-
-
 def _sigmoid(z: np.ndarray) -> np.ndarray:
     # Clip to avoid overflow in np.exp
     z = np.clip(z, -500, 500)

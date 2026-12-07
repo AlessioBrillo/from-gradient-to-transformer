@@ -42,7 +42,7 @@ Two extensions were designed and not run. They are listed so that nobody reads t
 
 | Item | What it would add | Why not now |
 |---|---|---|
-| SAE dictionary-size sweep (next ADR) | How the dead-feature rate moves with dictionary width at the Rung 5 setting | Needs a frozen dead-feature metric and a pre-registration before any run |
+| SAE dictionary-size sweep | How the dead-feature rate moves with dictionary width at the Rung 5 setting | **Done 2026-12-07** (ADR-0036, one seed): see the Ledger and RESULTS Rung 5 |
 | Induction-head formation across Pythia-70m checkpoints (next ADR) | Whether the Rung 1 question (positional shortcut or content) shows up in a model trained on text | Needs about twenty checkpoint downloads and a pre-registration |
 
 ## What stays open
@@ -70,7 +70,7 @@ checklist is lying — which is the specific failure `check_vault.py` and
 - [[06_production_ai/_MOC]] — Phase 6 index
 - [[07_capstone/_MOC]] — Phase 7 index and the ladder this register refers to
 - [[06_production_ai/notes/figure-provenance-and-evidence-gates]] — the discipline that motivates the descopes
-- [[portfolio/RESULTS]] — the Honesty Ledger, where the ACDC descope is recorded
+- [[portfolio/LEDGER]] — the Honesty Ledger, where the ACDC descope is recorded
 - [[04_nlp_and_transformers/notes/encoder-only-bert]] — one descope expanded into a note
 
 ## Open questions

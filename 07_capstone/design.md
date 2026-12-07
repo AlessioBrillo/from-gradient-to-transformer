@@ -29,9 +29,9 @@ measures wrong.
 | Modular addition (P=113) | `(a+b) mod 113` at position 1 of a padded sequence | The grokking question: does the model build the sparse Fourier circuit? (See [[07_capstone/notes/grokking-verdict-p113\|the P=113 verdict]] — at solo scale, it does not: val 1.0 with a dense embedding.) |
 | Repeated-token induction | prefix-matching-and-copying over a 2048-token vocab | The circuit question: do induction heads form, and can they be verified causally? |
 
-**Why joint matters**: the MP-88 shakedown (2k steps) showed the two tasks
+**Why joint matters**: the 2026-09-07 shakedown (2k steps) showed the two tasks
 compete — induction took off (0.5041) while modular sat at chance (0.0047),
-and the MP-89 A/B (vocab offset, curriculum reweight) could not move modular
+and the 2026-09 retune A/B (vocab offset, curriculum reweight) could not move modular
 off chance. The 20k run is the first budget where both tasks have room to
 develop; whether the **dissociation** persists at scale is the question the
 run exists to answer, not an afterthought.
@@ -105,5 +105,5 @@ that a longer budget would let both tasks develop — is falsified.
 
 ## Links
 - [[07_capstone/research-plan|Capstone research plan]] — the ladder and the rung map
-- [[portfolio/RESULTS|Honesty Ledger]] — the audit trail every number here answers to
+- [[portfolio/LEDGER|Honesty Ledger]] — the audit trail every number here answers to
 - [[06_production_ai/notes/results-manifests-and-provenance|Results manifests and provenance]] — the manifest system this pipeline writes into

@@ -14,7 +14,7 @@ smoke tests (`make reproduce-quick`) and a full-scale mode (`make reproduce`).
 ## Summary
 
 The current status of every rung, and what to trust in what order. The audit trail
-that explains how each number came to be this one (thirteen audits, each with what
+that explains how each number came to be this one (fourteen audits, each with what
 was wrong and what changed) is the [Honesty Ledger](#honesty-ledger) below; the
 per-rung detail follows the ledger.
 
@@ -57,13 +57,13 @@ large. (5) Rung 1's
 fixed-vs-fresh comparison — a real, large, matched effect, though at a scale still
 well below standard. (6) Rung 4's quick multi-seed re-run — activation patching
 runs cleanly; the standard-scale cascade above is the current number. The
-protocol-ablation phase diagram (issue #168) has not run and is not scheduled.
+protocol-ablation phase diagram (issue #168) never ran and was descoped on 2026-11-20.
 
 ---
 
 ## Honesty Ledger
 
-The audit trail (thirteen audits, newest first) is in [LEDGER](LEDGER.md). It stays a separate file so this page starts with results, not with corrections. Every retraction that changes a number quoted here is applied here too.
+The audit trail (fourteen audits, newest first) is in [LEDGER](LEDGER.md). It stays a separate file so this page starts with results, not with corrections. Every retraction that changes a number quoted here is applied here too.
 
 ---
 
@@ -409,10 +409,9 @@ selection, not measurement. The probe's role (a cheap positive control for the
 recipe) is served by P=113, which is 3/3 on both protocols; P=59 is kept here
 as a footnote with its per-seed numbers.
 
-**Still open, now smaller**: the protocol-ablation phase diagram (issue #168)
-unblocks on this result and starts from the Nanda-faithful setup as designed —
-still open and not scheduled, with its taxonomy clarified before the first cell runs
-(see the Open Question below).
+**Descoped**: the protocol-ablation phase diagram (issue #168) was designed to start from
+the Nanda-faithful setup, with its taxonomy clarified before the first cell; it was
+descoped on 2026-11-20 (see the Descoped section below).
 
 **Reference**: Nanda et al., "Progress Measures for Grokking via Mechanistic Interpretability," ICLR 2023 (oral).
 
@@ -577,7 +576,7 @@ single-head circuit on a periodic task, not the two-step induction circuit.
 | Induction heads detected | **RETRACTED — uninterpretable** (this rung's detector measured `attn_probs.diagonal(offset=1)`, the strict upper triangle of a causal softmax: identically zero. See the Honesty Ledger's 2026-10-19 entry) |
 | Head ablation / path patching | not run (no head to target) |
 
-Dated correction 2026-09-06 (MP-85 Session 0): this row previously read `0 / 8`.
+Dated correction 2026-09-06 (a later audit pass): this row previously read `0 / 8`.
 The manifest ran `n_layers=2, n_heads=2` (4 heads total). Superseded on
 2026-10-19: the count itself was never a measurement — this rung's detector
 could not fire on any model, so "0 / 4" and Rung 1's "0 / 8" were both
@@ -679,6 +678,32 @@ informative result than a second clean synthetic number would have been. The
 2026-10-20 run answers that gate with the model the rung was waiting for: the sparsity
 problem is **gone** (53% → 3.7% L0) and what remains is a dictionary 8× too large, not a
 missing mechanism.
+
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n128.json -->
+<!-- manifest: results/exp5_sae_n256.json -->
+
+**Dictionary-size sweep (ADR-0036, run 2026-12-07): PASS at 64 features, FAIL at 128 and 256.**
+The thresholds were frozen in [ADR-0036](../docs/adr/0036-sae-dictionary-size-sweep.md) before any
+run: dead-feature rate at most 25%, FVE at least 0.99, L0 at most 32. Same checkpoint, activations,
+loss, learning rate, epochs and SAE seed 42 as the 512 reference; only the dictionary size changes.
+Each manifest was written from a clean clone (`git_dirty: false`).
+
+| Dictionary | Features that never fire | Active per input (L0) | FVE | ADR-0036 |
+|---|---|---|---|---|
+| 64 | 12 / 64 (18.8%) | 13.37 | 0.99998 | **PASS** |
+| 128 | 39 / 128 (30.5%) | 15.85 | 0.99998 | FAIL (dead rate) |
+| 256 | 138 / 256 (53.9%) | 18.84 | 0.99998 | FAIL (dead rate) |
+| 512 (reference) | 336 / 512 (65.6%) | 19.01 | 0.99998 | not re-run |
+
+The dead-feature rate rises with the dictionary size at every step, while L0 barely moves (13 to
+19), so the extra features of a wider dictionary are unused, not split. That supports the reading
+that the 512 dictionary was too wide. Limits: **one SAE seed on one checkpoint**, so no claim about
+robustness; the 64-feature dictionary is as wide as the 64-dimensional stream, so a pass says the
+stream is described by few directions, not that it is in superposition; and nothing here says
+the features are interpretable. Figure: `portfolio/figures/exp5_sae_sweep.png`.
+
+![SAE dictionary-size sweep](figures/exp5_sae_sweep.png)
 
 **Reference**: Bricken et al., "Towards Monosemanticity" (2023); Cunningham et al., "Sparse Autoencoders Find Highly Interpretable Features in Language Models," ICLR 2024.
 
@@ -796,9 +821,9 @@ minutes on CPU after a one-time weight download) for stages 1 to 5, and the same
 `--adr0035` for stages 6 to 8 (about 55 minutes on CPU, resumable seed by seed). Stages 6 to 8 were
 recorded from a clean clone of commit 568747b.
 
-## Open Question — Solution-Regime Phase Diagram (protocol ablation, unblocked 2026-10-14; not scheduled)
+## Descoped — Solution-Regime Phase Diagram (protocol ablation, descoped 2026-11-20)
 
-**Status**: [ ] No claim yet — but no longer *blocked*. The 2026-10-08 audit removed
+**Status**: [-] Descoped; no claim. It was no longer *blocked* after 2026-10-14. The 2026-10-08 audit removed
 the earlier draft (a 100-epoch test manifest, empty aggregate, models that had not
 generalized) and asked for the audit to run first. It has: the Nanda-faithful
 positive control grokked with a sparse Fourier circuit (Rung 2 above), so the
@@ -809,7 +834,7 @@ budgets in optimizer steps, records the energy metric); the run itself
 (issue #168) is one command on the free GPU tier. No numbers are cited here
 until that sweep's manifests land.
 
-**Moved to v1.1 on 2026-10-19.** The sweep is ten cells × three seeds × 20k
+**Moved to v1.1 on 2026-10-19, descoped on 2026-11-20.** The sweep is ten cells × three seeds × 20k
 full-batch steps at P=113 — one to two weeks of the free GPU quota — while the
 v1.0 milestone's one open issue (#169, the standard-scale induction run and the
 head validation it unlocks) is still open. The run is therefore scheduled
@@ -818,8 +843,8 @@ its own, and spending the quota on it first would have delayed the rung that
 the milestone is about. Issue #168 was reopened and moved to the v1.1
 milestone for that reason.
 
-**Update 2026-11-19.** #169 is closed and v1.0, v1.1 and v2.0.0 have shipped, but the
-sweep has not run and is **not scheduled**: it still costs one to two weeks of the
+**Update 2026-11-20.** #169 is closed and v1.0, v1.1 and v2.0.0 have shipped, but the
+sweep never ran and was **descoped** (issue #168 closed as not planned): it still costs one to two weeks of the
 free GPU quota, and no claim in this repository depends on it. Until its manifests
 land, no phase-diagram number appears anywhere in the record.
 

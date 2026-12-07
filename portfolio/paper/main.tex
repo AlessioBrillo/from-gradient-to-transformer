@@ -17,10 +17,13 @@
 \begin{abstract}
 I build a decoder-only transformer from scratch, then reverse-engineer the
 algorithms it learns: grokking modular addition with Fourier decomposition,
-induction heads, causal circuit verification via activation and path
-patching, and sparse dictionary learning of residual-stream features. This
+prefix-copying heads (the induction-head candidates), causal circuit verification via activation and path
+patching, and sparse dictionary learning of residual-stream features. The same
+instruments are then run on pretrained GPT-2 small under pre-registered criteria:
+they match the reference implementation, the ablation stages do not reproduce, and
+one-hop path patching does. This
 document reports what reproduced, what did not, and why -- see the Honesty
-Ledger in \texttt{portfolio/RESULTS.md} for the canonical, continuously
+Ledger in \texttt{portfolio/LEDGER.md} for the canonical, continuously
 updated version of this record.
 \end{abstract}
 
@@ -39,33 +42,36 @@ instrumented transformers from scratch on algorithmic tasks where the
 ground-truth algorithm is known, then trace the learning dynamics and
 final circuits with full causal access.
 
-The experimental arc spans seven rungs:
+The experimental arc spans six rungs and a capstone (Rung~6, automated circuit discovery, was descoped):
 \begin{enumerate}
-  \item \textbf{Induction heads} -- the canonical in-context learning
-    circuit (\citep{olsson2022induction}), trained on repeated-token sequences.
-  \item \textbf{Grokking modular addition} -- delayed generalization on
+  \item[Rung~1.] \textbf{Prefix-copying heads} -- the first stage of the canonical in-context learning
+    circuit (\citep{olsson2022induction}), trained on repeated-token sequences. The
+    detector fixed in 2026-10 shows the trained heads copy at a fixed offset, so they are
+    not induction heads; a content-based task tests the stronger claim.
+  \item[Rung~2.] \textbf{Grokking modular addition} -- delayed generalization on
     $a+b \bmod P$ with Fourier reverse-engineering (\citep{nanda2023progress}).
-  \item \textbf{Toy models of superposition} -- geometric phase transition
+  \item[Rung~3.] \textbf{Toy models of superposition} -- geometric phase transition
     in a ReLU autoencoder (\citep{elhage2022superposition}).
-  \item \textbf{Circuit verification} -- activation patching and path
+  \item[Rung~4.] \textbf{Circuit verification} -- activation patching and path
     patching for causal circuit discovery (\citep{wang2023interpretability};
     \citep{zhang2024best}).
-  \item \textbf{Sparse autoencoders} -- feature extraction on synthetic and
+  \item[Rung~5.] \textbf{Sparse autoencoders} -- feature extraction on synthetic and
     real residual-stream activations (\citep{bricken2023monosemanticity};
     \citep{cunningham2024sparse}).
-  \item \textbf{Capstone} -- a joint modular-addition + induction
+  \item[Capstone.] \textbf{Capstone} -- a joint modular-addition + induction
     transformer with full instrumentation (Fourier, K-composition,
     patching, SAE).
-  \item \textbf{GPT-2 small} -- the same instruments on a pretrained
+  \item[Rung~7.] \textbf{GPT-2 small} -- the same instruments on a pretrained
     124M-parameter model, pre-registered (Section~\ref{sec:gpt2}).
 \end{enumerate}
 
 Every quantitative claim in this paper is backed by a manifest file in
 \texttt{results/} containing per-seed metrics, aggregate statistics, git
-SHA, environment, and wall-clock time. The \texttt{verify-claims} tool
-enforces this: every number in the text must carry a manifest tag
-(\texttt{\textless{}-- manifest: results/... .json\textgreater{}}), and the
-build fails if any tag points to a missing or mismatched value.
+SHA, environment, and wall-clock time. Two checks enforce this in CI.
+\texttt{verify-claims} fails if a manifest tag points to a missing or untracked file.
+\texttt{docs-audit} fails if a table or sentence beside a tag contradicts the
+manifest, or if a retracted sentence returns. Neither parses free prose, so a number
+written without a tag is caught by review, not by the build.
 
 \section{Related Work}
 \label{sec:related}
@@ -566,7 +572,14 @@ SAE: once the model has a circuit to write into its residual stream, the
 activations are sparse. What the new run leaves unresolved is the other
 half: with an 8$\times$ dictionary, two features in three never fire, i.e.
 the dictionary is far larger than this residual stream needs. The sparsity
-gap is closed; the dictionary-size choice is the remaining question.
+gap is closed. A pre-registered size sweep (ADR-0036; one seed, one checkpoint)
+then trained 64, 128 and 256 features on the same activations: the share of
+features that never fire is 18.8\%, 30.5\% and 53.9\% against 65.6\% at 512,
+so the 64-feature dictionary meets the frozen criteria and the other two do
+not. This says nothing about interpretability.
+% manifest: results/exp5_sae_n64.json
+% manifest: results/exp5_sae_n128.json
+% manifest: results/exp5_sae_n256.json
 
 \section{Capstone: Joint Training and Reverse-Engineering}
 \label{sec:capstone}
@@ -623,9 +636,9 @@ metric: both the Nanda-faithful protocol (40{,}000 steps) and the historical
 repo protocol (5{,}000 epochs) produced the sparse Fourier circuit
 ($k_{\mathrm{energy},90}$ = 5.7 $\pm$ 1.2 and 8.7 $\pm$ 1.2 of 56, sparse on
 3/3 seeds each) on all three seeds. No phase-diagram boundary claim is made
-in this version; the systematic sweep remains open (issue \#168), and was
-moved to the next milestone on 2026-10-19 so that the GPU quota it needs
-(one to two weeks) does not delay the standard-scale induction run. Its
+in this version; the systematic sweep (issue \#168) was descoped on 2026-11-20
+because the GPU quota it needs (one to two weeks) buys one open question
+and no closed rung depends on it. Its
 interpretation was clarified before the first cell runs: a cell is
 \emph{sparse} only when every seed is sparse (3/3, the bar the $P=113$
 positive control clears), \emph{mixed} when 1 or 2 of 3 are (a boundary
@@ -792,7 +805,8 @@ mean ablation, and the repository does not claim that circuit.
     Rung 1 checkpoint the real-activation dictionary reaches L0 = 19.0/512
     (3.7\% active) with FVE 99.998\%, but it is ~8$\times$ wider than the
     64-dimensional residual stream it has to cover and 66\% of its features
-    are dead. The dictionary size, not the sparsity, is the open question.
+    are dead. A pre-registered sweep (one seed) shows the dead share falling with
+    the dictionary: 18.8\% at 64 features, 30.5\% at 128, 53.9\% at 256.
     % manifest: results/exp5_real_activations.json
   \item \textbf{Path patching is validated end to end:} on Rung 1's own
     checkpoint the head-ablation effect is 0.5895 $\pm$ 0.1405 and the

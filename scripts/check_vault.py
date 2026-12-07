@@ -318,6 +318,80 @@ def check_skill_evidence(root: Path, problems: list[str]) -> None:
             )
 
 
+AUTHORSHIP_VALUES = {"user", "co", "claude"}
+HUMAN_AUTHORS = {"user", "co"}
+
+
+def _authorship_of(path: Path) -> str | None:
+    fm, _ = _frontmatter(path.read_text(encoding="utf-8"))
+    value = fm.get("authorship")
+    return str(value).strip() if value is not None else None
+
+
+def _linked_file(target: str, root: Path) -> Path | None:
+    """The exercise or proof a wikilink names, or None."""
+    for kind in ("exercises", "proofs"):
+        if "/" in target:
+            f = root / f"{target}.md"
+            if f.is_file() and f"/{kind}/" in f"/{target}":
+                return f
+        else:
+            hit = next(iter(root.glob(f"0[1-7]_*/{kind}/{target}.md")), None)
+            if hit:
+                return hit
+    return None
+
+
+def check_authorship(files: list[Path], problems: list[str], root: Path, strict: bool) -> int:
+    """Exercises and proofs say who wrote them. Returns how many have no label yet.
+
+    A wrong value is always an error. A missing label is an error only with
+    `--require-authorship`: the labels are the repository owner's to confirm
+    one by one, and the check must not be satisfied by guessing them.
+    """
+    unlabeled = 0
+    for f in files:
+        if f.parent.name not in {"exercises", "proofs"}:
+            continue
+        value = _authorship_of(f)
+        rel = f.relative_to(root).as_posix()
+        if value is None:
+            unlabeled += 1
+            if strict:
+                problems.append(f"{rel}: no `authorship` (user | co | claude) in front matter.")
+        elif value not in AUTHORSHIP_VALUES:
+            problems.append(f"{rel}: authorship '{value}' is not one of user, co, claude.")
+    return unlabeled
+
+
+def check_checked_skills_are_human(root: Path, problems: list[str]) -> None:
+    """With --require-authorship: a `[x]` on exercises and proofs needs one by user or co.
+
+    Items backed by a manifest or a deliverable (the research rungs) are exempt: their evidence is a
+    measurement, not an exercise.
+    """
+    paths = [root / f for f in SKILL_FILES] + [root / ph / "checklist.md" for ph in PHASES]
+    for path in paths:
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        for lineno, text in _items(path.read_text(encoding="utf-8")):
+            if any((root / "results" / m).is_file() for m in MANIFEST_REF.findall(text)):
+                continue
+            if any((root / d).is_file() for d in DELIVERABLE_REF.findall(text)):
+                continue
+            targets = [m.group(1).strip() for m in WIKILINK.finditer(text)]
+            if any(x.startswith("portfolio/") and (root / f"{x}.md").is_file() for x in targets):
+                continue
+            linked = [f for f in (_linked_file(t, root) for t in targets) if f]
+            if linked and not any(_authorship_of(f) in HUMAN_AUTHORS for f in linked):
+                problems.append(
+                    f"{rel}:{lineno}: checked `[x]` but no linked exercise or proof is "
+                    f"authorship user or co ({text[:60].strip()}...). "
+                    "Solve one yourself, or mark `[~]`."
+                )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -325,6 +399,11 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=REPO_ROOT,
         help="Repository root (default: this file's parent).",
+    )
+    parser.add_argument(
+        "--require-authorship",
+        action="store_true",
+        help="Fail on a missing `authorship` label and on a [x] skill with no user/co evidence.",
     )
     args = parser.parse_args(argv)
 
@@ -357,6 +436,9 @@ def main(argv: list[str] | None = None) -> int:
     check_schema(files, problems)
     check_moc_coverage(files, problems)
     check_skill_evidence(root, problems)
+    unlabeled = check_authorship(files, problems, root, args.require_authorship)
+    if args.require_authorship:
+        check_checked_skills_are_human(root, problems)
 
     if problems:
         print(f"check-vault: {len(problems)} problem(s) found\n")
@@ -369,6 +451,12 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(f"check-vault: {len(files)} files checked — links, tags and MOC coverage OK.")
+    if unlabeled:
+        print(
+            f"check-vault: {unlabeled} exercises/proofs have no `authorship` label yet "
+            "(run scripts/authorship_table.py, then label them; "
+            "--require-authorship makes it an error)."
+        )
     return 0
 
 

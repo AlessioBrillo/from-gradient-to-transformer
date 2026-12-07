@@ -1,12 +1,12 @@
 ---
 title: "Rung 5: SAE Feature Dashboard"
-description: "Sparse Autoencoder feature extraction and interactive browser for real model activations"
+description: "Sparse Autoencoder feature extraction on synthetic and real model activations"
 tags: [sae, sparse-autoencoder, feature-extraction, mechanistic-interpretability]
 phase: 1
 rung: 5
 ---
 
-**Problem**: Extract interpretable features from trained transformer activations using Sparse Autoencoders (SAEs). Build an interactive dashboard for feature exploration.
+**Problem**: Extract interpretable features from trained transformer activations using Sparse Autoencoders (SAEs). The interactive dashboard was descoped (see the descope register); the static figures below are what ships.
 
 **Methodology**:
 - Train SAE on activations from trained models (synthetic + real)
@@ -22,22 +22,20 @@ Synthetic baseline (manifest-backed): FVE 0.9749, L0 96.6/512, 39/512 dead. On t
 **Figures**:
 ![Sparsity Tradeoff](../../figures/exp5_sparsity_tradeoff.png) <!-- manifest: results/exp5_sae_dashboard.json -->
 ![Feature Histogram](../../figures/exp5_feature_histogram.png) <!-- manifest: results/exp5_sae_dashboard.json -->
-Real-activation figures struck: the numbers came from a run whose plots were never saved — struck rather than left dangling.
+Real-activation figures: `portfolio/figures/exp5_*_real.png`, regenerated from the 2026-11-17 manifest.
 
 **Reproduce**: `uv run python -m src.experiments.exp5_sae_dashboard --quick` (smoke test, synthetic).
 
 **Limitations**:
-- Sparsity gap: real model activations not sparse (L0=136 vs expected 20–30)
-- Gated on Rung 1 producing confirmed induction heads for a meaningful real checkpoint
-- Dictionary size (256) may be too small for real model capacity
+- Real activations are sparse (L0 3.7% of 512) but 66% of the dictionary never fires. The ADR-0036 sweep (one seed) shows the dead rate falling with the dictionary: 18.8% at 64 features (pass), 30.5% at 128 and 53.9% at 256 (fail)
+- The source checkpoint's head is a prefix-copying head, so the features are not evidence of an induction circuit
+- No browsable dashboard (descoped)
 
 **Links**:
-- [RESULTS](../../RESULTS.md) — my honesty ledger and per-rung numbers
+- [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
 - [research-plan](../../../07_capstone/research-plan.md) — where this rung sits in the experiment ladder
 - [trees-ensembles-pca](../../../02_classical_ml/proofs/trees-ensembles-pca.md) — PCA as the conceptual ancestor of SAEs
 
 **Next Steps**:
-- SAE on first confirmed head checkpoint (gated on Rung 1)
-- SAE on capstone model at multiple checkpoints
-- Deploy interactive browser to HF Spaces (gated on a real head)
-- Scaling: larger dictionary (1024+), more training steps
+- More SAE seeds and checkpoints for the ADR-0036 sweep (it is one seed on one checkpoint)
+- SAE on the capstone model at multiple checkpoints

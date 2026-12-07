@@ -279,3 +279,48 @@ def test_an_existing_deliverable_file_is_evidence(vault: Path) -> None:
     (vault / "portfolio").mkdir()
     (vault / "portfolio" / "paper.tex").write_text("x", encoding="utf-8")
     assert _evidence_vault(vault, "- [x] Wrote it - `portfolio/paper.tex`\n") == []
+
+
+# ---------------------------------------------------------------------------
+# Authorship: who wrote the exercise or proof behind a checked skill
+# ---------------------------------------------------------------------------
+_ITEM = (
+    "- [x] Skill — exercise: [[01_foundations/exercises/ex-01]]; "
+    "proof: [[01_foundations/proofs/pf-01]]\n"
+)
+
+
+def _authorship_vault(root: Path, ex: str | None, pf: str | None, strict: bool) -> list[str]:
+    for sub, name, who in (("exercises", "ex-01", ex), ("proofs", "pf-01", pf)):
+        fm = "tags: [phase/1]" + (f"\nauthorship: {who}" if who else "")
+        _note(root / "01_foundations" / sub / f"{name}.md", "x", fm=fm)
+    (root / "01_foundations" / "checklist.md").write_text(_ITEM, encoding="utf-8")
+    files = sorted(root.glob("01_foundations/*/*.md"))
+    problems: list[str] = []
+    check_vault.check_authorship(files, problems, root, strict)
+    if strict:
+        check_vault.check_checked_skills_are_human(root, problems)
+    return problems
+
+
+def test_a_missing_authorship_label_is_only_counted_by_default(vault: Path) -> None:
+    assert _authorship_vault(vault, None, None, strict=False) == []
+
+
+def test_a_missing_authorship_label_is_an_error_when_required(vault: Path) -> None:
+    problems = _authorship_vault(vault, None, None, strict=True)
+    assert any("no `authorship`" in p for p in problems)
+
+
+def test_an_invalid_authorship_value_is_always_an_error(vault: Path) -> None:
+    problems = _authorship_vault(vault, "me", "user", strict=False)
+    assert len(problems) == 1 and "not one of" in problems[0]
+
+
+def test_a_checked_skill_covered_only_by_claude_files_is_flagged(vault: Path) -> None:
+    problems = _authorship_vault(vault, "claude", "claude", strict=True)
+    assert len(problems) == 1 and "user or co" in problems[0]
+
+
+def test_one_human_file_is_enough_for_a_checked_skill(vault: Path) -> None:
+    assert _authorship_vault(vault, "claude", "co", strict=True) == []

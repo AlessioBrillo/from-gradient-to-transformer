@@ -17,7 +17,7 @@ NumPy arrays with the same values as detached input.
 import numpy as np
 import torch
 
-from src.experiments.exp6_capstone import analyze_fourier_sparsity, fourier_decomposition
+from src.experiments.exp6_capstone import analyze_neuron_fourier_energy, fourier_decomposition
 
 
 def _grad_embeddings(modulus: int = 17, d_model: int = 8) -> torch.Tensor:
@@ -56,7 +56,7 @@ def test_fourier_output_feeds_sparsity_analysis():
     """End of the crashed chain: magnitudes must flow into k_90/k_99."""
     embeddings = _grad_embeddings()
     result = fourier_decomposition(embeddings, embeddings.shape[0])
-    sparsity = analyze_fourier_sparsity(result["fourier_magnitudes"], 17)
+    sparsity = analyze_neuron_fourier_energy(result["fourier_magnitudes"], 17)
 
     assert 1 <= sparsity["k_99_mean"] <= 17
     assert 1 <= sparsity["k_90_mean"] <= 17

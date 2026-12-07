@@ -44,35 +44,6 @@ def _get_wandb() -> Any:
     return _wandb
 
 
-def init_wandb(
-    project: str,
-    entity: str | None = None,
-    config: dict[str, Any] | None = None,
-    tags: list[str] | None = None,
-    group: str | None = None,
-    name: str | None = None,
-) -> Any | None:
-    """Initialize W&B run if available. Returns run object or None."""
-    wandb = _get_wandb()
-    if not wandb:
-        logger.debug("wandb not available, skipping initialization")
-        return None
-    try:
-        run = wandb.init(
-            project=project,
-            entity=entity,
-            config=config,
-            tags=tags,
-            group=group,
-            name=name,
-        )
-        logger.info(f"W&B run initialized: {run.url}")
-        return run
-    except Exception as e:
-        logger.warning(f"Failed to initialize W&B: {e}")
-        return None
-
-
 def log_wandb_metrics(run: Any, metrics: dict[str, float], step: int | None = None) -> None:
     """Log metrics to W&B run if available."""
     wandb = _get_wandb()
@@ -97,18 +68,6 @@ def log_wandb_artifact(run: Any, filepath: str, name: str, type_: str = "model")
             run.log_artifact(artifact)
     except Exception as e:
         logger.warning(f"Failed to log artifact to W&B: {e}")
-
-
-def finish_wandb(run: Any) -> None:
-    """Finish W&B run if available."""
-    wandb = _get_wandb()
-    if not wandb or run is None:
-        return
-    try:
-        if hasattr(run, "finish"):
-            run.finish()
-    except Exception as e:
-        logger.warning(f"Failed to finish W&B run: {e}")
 
 
 @dataclass

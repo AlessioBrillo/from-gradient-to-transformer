@@ -186,4 +186,4 @@ If you cannot, add a small ablation/extension (different modulus, different seed
 | 2026-06-22 | Primary flagship: grokking | Unmatched ratio of scientific completeness + visual drama to compute; anchored to ICLR 2023 oral |
 | 2026-06-22 | Fallback flagship: induction heads | Known TransformerLens replication to validate against; reliable if grokking is seed-sensitive |
 
-*See [[00_meta/03_progress-log]] for the full research journal and experiment-by-experiment decisions.*
+*See [[00_meta/03_journal]] for the milestone list and [[portfolio/LEDGER|the Honesty Ledger]] for experiment-by-experiment decisions.*

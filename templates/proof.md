@@ -1,6 +1,7 @@
 ---
 tags: [type/proof, phase/]
 created: {{date}}
+authorship:
 ---
 
 # Proof to myself: {{title}}

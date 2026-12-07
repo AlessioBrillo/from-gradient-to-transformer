@@ -20,20 +20,19 @@ Missing proofs are gaps — flag them to the user.
 
 ### Step 3 — Update Progress Log
 
-Append to `00_meta/03_progress-log.md`:
+Append to `00_meta/03_journal.md`:
+
+One table row at the bottom (date, then what a reader would want to find):
 
 ```markdown
-## YYYY-MM-DD
-- Completed Phase N: <phase name>
-- Proofs verified: <count>/<total> skills have linked proofs
-- Tag: v0.N.0
+| YYYY-MM-DD | Phase N (<phase name>) complete, tag v0.N.0 |
 ```
 
 ### Step 4 — Commit Changes on Dev
 
 ```bash
-git add 00_meta/03_progress-log.md
-git commit -m "docs(meta): mark Phase N as complete in progress log"
+git add 00_meta/03_journal.md
+git commit -m "docs(meta): mark Phase N as complete in the journal"
 git push
 ```
 
@@ -44,7 +43,7 @@ gh pr create \
   --base main \
   --head dev \
   --title "chore(release): Phase N complete" \
-  --body "Phase N: <phase name>\n- All checklist items verified\n- Skill tree proofs linked\n\nSee [[00_meta/03_progress-log]] for details."
+  --body "Phase N: <phase name>\n- All checklist items verified\n- Skill tree proofs linked\n\nSee [[00_meta/03_journal]] for details."
 ```
 
 ### Step 6 — Wait for CI (CRITICAL)

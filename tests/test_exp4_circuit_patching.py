@@ -365,7 +365,7 @@ class TestInterventionsAcceptRawDatasetTensors:
     """
 
     def test_model_device_follows_the_model_not_a_global(self) -> None:
-        from src.experiments.exp4_circuit_patching import _model_device
+        from src.experiments.induction_detection import model_device as _model_device
 
         model = DecoderOnlyTransformer(
             vocab_size=16, d_model=16, n_layers=1, n_heads=2, max_seq_len=12

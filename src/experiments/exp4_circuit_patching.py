@@ -53,6 +53,7 @@ from src.experiments.induction_detection import (
     COMPOSITION_THRESHOLD,
     INDUCTION_MASS_THRESHOLD,
     detect_from_inputs,
+    model_device,
     prefix_length_for,
     run_content_vs_offset_probe,
     run_dissociation_probe,
@@ -194,22 +195,6 @@ def _attn_module(model: nn.Module, layer: int) -> nn.Module:
 def _is_attention_only(model: nn.Module) -> bool:
     """True for the attention-only family (no MLP branch to keep clean)."""
     return not hasattr(getattr(model, "blocks", [])[0], "attn")
-
-
-def _model_device(model: nn.Module) -> torch.device:
-    """The device the model lives on.
-
-    The interventions used to assume the caller had already moved every
-    tensor to `DEVICE`. The cascade does not: it hands the interventions the
-    validation tensors as the dataset produced them (CPU), while the model
-    lives on the GPU. That mismatch is a hard error on CUDA ("Expected all
-    tensors to be on the same device") and it is why the first GPU cascade
-    run died in the patching step.
-    """
-    try:
-        return next(model.parameters()).device
-    except StopIteration:  # pragma: no cover - parameterless models
-        return torch.device("cpu")
 
 
 def _install_resid_mid_patch(
@@ -480,7 +465,7 @@ def run_activation_patching(
     """
     model.eval()
     results: dict = {}
-    device = _model_device(model)
+    device = model_device(model)
     clean_inputs = clean_inputs.to(device)
     corrupted_inputs = corrupted_inputs.to(device)
     batch_size = min(batch_size, clean_inputs.size(0), corrupted_inputs.size(0))
@@ -574,7 +559,7 @@ def run_path_patching_to_logits(
     """
     model.eval()
     results: dict = {}
-    device = _model_device(model)
+    device = model_device(model)
     clean_inputs = clean_inputs.to(device)
     corrupted_inputs = corrupted_inputs.to(device)
     batch_size = min(batch_size, clean_inputs.size(0), corrupted_inputs.size(0))
@@ -656,7 +641,7 @@ def run_group_path_patching_to_logits(
     effect (1 = the group's direct term carries the whole answer).
     """
     model.eval()
-    device = _model_device(model)
+    device = model_device(model)
     clean_inputs = clean_inputs.to(device)
     corrupted_inputs = corrupted_inputs.to(device)
     batch_size = min(batch_size, clean_inputs.size(0), corrupted_inputs.size(0))
@@ -730,7 +715,7 @@ def run_head_ablation(
     """
     model.eval()
     results: dict = {}
-    device = _model_device(model)
+    device = model_device(model)
     inputs = inputs.to(device)
     batch_size = min(batch_size, inputs.size(0))
 
@@ -876,19 +861,6 @@ def _checkpoint_for_seed(args: argparse.Namespace, seed: int) -> Optional[Path]:
     if path.is_dir():
         return path / f"exp1_checkpoint_seed{seed}.pt"
     return path
-
-
-def _same_commit(left: str, right: str) -> bool:
-    """True when two git SHAs name the same commit, allowing abbreviations.
-
-    Manifests record ``git rev-parse --short HEAD``; a user may pass the full
-    SHA from ``git rev-parse HEAD``. A prefix of an unambiguous abbreviation
-    still names the same commit, so compare both directions.
-    """
-    left, right = left.strip(), right.strip()
-    return bool(left and right) and (
-        left == right or left.startswith(right) or right.startswith(left)
-    )
 
 
 def _build_model(

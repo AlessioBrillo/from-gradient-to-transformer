@@ -21,10 +21,10 @@ Operational subset of the [[00_meta/02_skill-tree|skill tree]]. Check an item on
 - [-] **Experiment tracking:** (descoped 2026-10-11: no credentials; manifests on disk) W&B for loss curves, progress measures, hyperparameter sweeps
 - [~] **`make reproduce` for every experiment** — pre-existing target regenerates all
   figures; `make reproduce-multiseed` (exp1/exp3/exp4) added 2026-08-02, not yet exp2/exp5.
-- [~] **CI for research:** GitHub Actions running fast smoke tests on every push —
-  pre-existing; 2026-08-02 fixed a `python-version` mismatch (3.11 pinned vs. 3.12
-  resolved) and split the mypy step so a genuine crash (exit 2) fails the build instead of
-  being swallowed by `|| true` alongside ordinary reported errors (exit 1).
+- [x] **CI for research:** the Woodpecker pipeline (`.woodpecker/ci.yml`) is the only gate:
+  lint, vault check, mypy, tests with a coverage floor, reference and claim audits, paper build,
+  markdown lint and commit-message lint. GitHub Actions only deploys the site (`pages.yml`).
+  Exercise: [[06_production_ai/exercises/ex-05-falsify-the-figure-gate]]; proof: [[06_production_ai/proofs/reproducible-from-clean-clone]].
 - [x] **Figure generation scripts:** every figure has a deterministic generating script;
   `portfolio/figures/` established as the committed curated set (12 figures tracked since
   Micro-Phase 13, PR #38), enforced mechanically by `make verify-claims` (existence +
@@ -36,7 +36,7 @@ Operational subset of the [[00_meta/02_skill-tree|skill tree]]. Check an item on
 - [x] **Mini-paper workflow:** LaTeX template, `make paper` (added 2026-08-08), citation
   management — `portfolio/paper/main.tex` + `references.bib` scaffold added 2026-08-02;
   prose written from manifests (first full draft 2026-09-17), bibliography wired and guarded
-  in CI (`paper.yml` fails on an unreferenced `references.bib`), and the PDF is compiled
+  in CI (the `paper-check` step fails on an unreferenced `references.bib`), and the PDF is compiled
   into the site deploy (`pages.yml`, 2026-10-12) so the paper actually ships.
 
 ## Light Touch (context)

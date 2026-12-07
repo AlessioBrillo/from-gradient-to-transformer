@@ -1,0 +1,36 @@
+---
+tags: [log]
+---
+
+# Journal
+
+One line per milestone, in order. The record of *what is true* is [[portfolio/RESULTS]] (per-rung
+status) and [[portfolio/LEDGER|the Honesty Ledger]] (audits and retractions). The day-by-day log of the
+first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md`; it is history, not status.
+
+| Date | Milestone |
+|---|---|
+| 2026-06-04 | Vault scaffolded: seven learning phases, templates, CI skeleton |
+| 2026-06 to 08 | Phases 1 to 6 written: notes, exercises and proofs; the first experiments (induction heads, grokking, superposition) |
+| 2026-08-02 | Intervention-validity audit: patch site and metric fixed, first multi-seed manifests |
+| 2026-08-11 | Rung 2 first reads NO-GROK (later shown to be a metric artifact) |
+| 2026-10-08 | Integrity pass: a paper section written ahead of its data is removed; micro-phase process closed (ADR-0031) |
+| 2026-10-10 | `v1.0.0` |
+| 2026-10-14 | Rung 2 reversed: the sparse Fourier circuit **was** there, the L1-mass metric called it dense |
+| 2026-10-15 | Capstone 3 seeds x 20k steps recorded: joint model stays dense |
+| 2026-10-19 | Induction detector found to measure the previous-token offset; every "0 / N heads" retracted |
+| 2026-10-20 | Rung 1 standard-scale run: a head forms, and it is a prefix-copying head; cascade runs on its checkpoint |
+| 2026-11-04 | Content-task instrumentation finalized and pre-registered (ADR-0033) |
+| 2026-11-10 | `v1.1.0` |
+| 2026-11-12 | Audit: the run seed did not pin the initial weights |
+| 2026-11-17 | Re-runs after the seeding fix; both content-task verdicts NEGATIVE on 3/3 seeds |
+| 2026-11-19 | `v2.0.0`: Rung 7 (GPT-2 small, ADR-0034) added, four of five stages pass |
+| 2026-11-20 | Issue #168 (phase-diagram sweep) descoped; Woodpecker made the only CI gate |
+| 2026-11-21 | ADR-0035 run recorded on GPT-2 small: stages 6 and 7 fail, stage 8 passes |
+| 2026-12-06 | `v3.0.0` tagged; `claimcheck` archived and folded back into this repository |
+| 2026-12-06 | Fourteenth audit: the record contradicted itself; one authorship rule, one source for rung status; ADR-0036 pre-registered |
+| 2026-12-07 | ADR-0036 run: a 64-feature SAE dictionary passes, 128 and 256 fail (one seed) |
+| 2026-12-07 | `v3.1.0` |
+
+New entries go at the bottom of the table, one line each, only for something a reader of the
+repository would want to find.

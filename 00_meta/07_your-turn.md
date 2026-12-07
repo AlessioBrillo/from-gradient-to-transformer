@@ -28,3 +28,13 @@ name. The reference stays untouched, so the comparison is honest.
 Rows 1, 3, 4 and 7 are code, so they can start today. Rows 2, 5, 6, 8 and 9 are proofs; write
 them on paper first. When a row is done, link your note from the skill in
 [[00_meta/02_skill-tree]] and let `make vault-check` decide whether it can turn `[x]`.
+
+## Label the rest
+
+Fifty-two other exercises and proofs have no `authorship` label. Git cannot say who wrote them,
+so the labels are yours to give. Run `python scripts/authorship_table.py`: it lists each file with
+its first commit and whether any commit that touched it carries a `Co-Authored-By` trailer. For each
+one write `user`, `co` or `claude` in its front matter. When every file has a label, switch
+`make vault-check` to `--require-authorship` (the `vault-check` target in the `Makefile`): from then on a
+`[x]` skill needs one exercise or proof by `user` or `co`, and the skills that fail the rule go back
+to `[~]` until you solve them. The check never assigns a label for you; see [[00_meta/02_skill-tree]].
