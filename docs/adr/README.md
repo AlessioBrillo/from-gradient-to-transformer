@@ -9,6 +9,8 @@
 | [0034](0034-gpt2-small-real-model-test.md) | Test the hand-written instrumentation on GPT-2 small, with the criteria frozen first |
 | [0035](0035-gpt2-mean-ablation-and-direct-path-patching.md) | Re-ask the two failed GPT-2 stages with mean ablation, and measure the direct path of the name movers |
 | [0036](0036-sae-dictionary-size-sweep.md) | Ask whether a smaller dictionary removes the dead features of the Rung 5 sparse autoencoder |
+| [0037](0037-pythia-induction-formation.md) | Ask when induction heads form in Pythia-70m and whether they match by content |
+| [0038](0038-sae-sweep-seeds.md) | Repeat the ADR-0036 sweep with two more SAE seeds |
 
 Numbers 0011-0022 and 0026 were never written (see ADR-0031). All ledgers up to 0030 are
 historical and closed, and were moved to the process archive on 2026-11-16; read them as a
