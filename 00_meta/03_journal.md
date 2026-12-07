@@ -28,7 +28,8 @@ first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md
 | 2026-11-20 | Issue #168 (phase-diagram sweep) descoped; Woodpecker made the only CI gate |
 | 2026-11-21 | ADR-0035 run recorded on GPT-2 small: stages 6 and 7 fail, stage 8 passes |
 | 2026-12-06 | `v3.0.0` tagged; `claimcheck` archived and folded back into this repository |
-| 2026-12-06 | Consistency pass begins: one rule for authorship, one source of truth for rung status |
+| 2026-12-06 | Fourteenth audit: the record contradicted itself; one authorship rule, one source for rung status; ADR-0036 pre-registered |
+| 2026-12-07 | ADR-0036 run: a 64-feature SAE dictionary passes, 128 and 256 fail (one seed) |
 
 New entries go at the bottom of the table, one line each, only for something a reader of the
 repository would want to find.

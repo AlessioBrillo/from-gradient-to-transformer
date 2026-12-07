@@ -32,6 +32,31 @@ entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 
+## 2026-12-07 — ADR-0036 run record: a 64-feature dictionary passes, 128 and 256 fail
+
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n128.json -->
+<!-- manifest: results/exp5_sae_n256.json -->
+
+This is the run record [ADR-0036](../docs/adr/0036-sae-dictionary-size-sweep.md) promised, not a new
+audit, so the count of audits above does not change. Thresholds were frozen on 2026-12-06 and
+not touched after: dead-feature rate at most 25%, FVE at least 0.99, L0 at most 32.
+
+- **64 features: PASS.** 18.8% of the features never fire, FVE 0.99998, L0 13.37.
+- **128 features: FAIL on the dead rate** (30.5%; FVE 0.99998, L0 15.85).
+- **256 features: FAIL on the dead rate** (53.9%; FVE 0.99998, L0 18.84).
+
+The sweep verdict is PASS because one size passes. The dead rate rises at every step from 64 to
+the 512 reference (65.6%), and L0 moves only from 13 to 19. The Rung 5 explanation, that the 512
+dictionary was too wide, survived a test that could have refuted it.
+
+**What it does not show.** It is one SAE seed on one checkpoint. The 64-feature dictionary is as
+wide as the 64-dimensional stream, so passing says that few directions describe the stream, not
+that it is in superposition. Nothing here says the features mean anything. The runs were made in a
+container on a loaded host, with the thread count lowered after the first size had run (6 instead of the
+default), so the numbers are not claimed bit-identical across sizes; the manifests record the device
+and the commit (b9d6af3, clean tree).
+
 ## 2026-12-06 — The record contradicted itself after v3.0.0: moved links, a rule stated three ways, and checks that were not what the documents said
 
 The fourteenth audit, and the second to audit the repository's own documentation. Two

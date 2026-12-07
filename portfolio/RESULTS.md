@@ -679,6 +679,32 @@ informative result than a second clean synthetic number would have been. The
 problem is **gone** (53% → 3.7% L0) and what remains is a dictionary 8× too large, not a
 missing mechanism.
 
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n128.json -->
+<!-- manifest: results/exp5_sae_n256.json -->
+
+**Dictionary-size sweep (ADR-0036, run 2026-12-07): PASS at 64 features, FAIL at 128 and 256.**
+The thresholds were frozen in [ADR-0036](../docs/adr/0036-sae-dictionary-size-sweep.md) before any
+run: dead-feature rate at most 25%, FVE at least 0.99, L0 at most 32. Same checkpoint, activations,
+loss, learning rate, epochs and SAE seed 42 as the 512 reference; only the dictionary size changes.
+Each manifest was written from a clean clone (`git_dirty: false`).
+
+| Dictionary | Features that never fire | Active per input (L0) | FVE | ADR-0036 |
+|---|---|---|---|---|
+| 64 | 12 / 64 (18.8%) | 13.37 | 0.99998 | **PASS** |
+| 128 | 39 / 128 (30.5%) | 15.85 | 0.99998 | FAIL (dead rate) |
+| 256 | 138 / 256 (53.9%) | 18.84 | 0.99998 | FAIL (dead rate) |
+| 512 (reference) | 336 / 512 (65.6%) | 19.01 | 0.99998 | not re-run |
+
+The dead-feature rate rises with the dictionary size at every step, while L0 barely moves (13 to
+19), so the extra features of a wider dictionary are unused, not split. That supports the reading
+that the 512 dictionary was too wide. Limits: **one SAE seed on one checkpoint**, so no claim about
+robustness; the 64-feature dictionary is as wide as the 64-dimensional stream, so a pass says the
+stream is described by few directions, not that it is in superposition; and nothing here says
+the features are interpretable. Figure: `portfolio/figures/exp5_sae_sweep.png`.
+
+![SAE dictionary-size sweep](figures/exp5_sae_sweep.png)
+
 **Reference**: Bricken et al., "Towards Monosemanticity" (2023); Cunningham et al., "Sparse Autoencoders Find Highly Interpretable Features in Language Models," ICLR 2024.
 
 **Figures**: `portfolio/figures/exp5_sparsity_tradeoff.png`,

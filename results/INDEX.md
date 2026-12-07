@@ -29,6 +29,9 @@ document that cites it.
 | `results/exp4_content.json` | RESULTS.md, writeup.md, checklist.md, paper | active | Causal addendum of the content task (criterion 7), executed after the run (`88147ee`), at commit `891ef46`; the two verdicts are published separately |
 | `results/exp4_standard.json` | paper, RESULTS.md | active | Rung 4 standard |
 | `results/exp5_real_activations.json` | paper, RESULTS.md | active | Rung 5 |
+| `results/exp5_sae_n64.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0036 sweep: 64-feature dictionary |
+| `results/exp5_sae_n128.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0036 sweep: 128-feature dictionary |
+| `results/exp5_sae_n256.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0036 sweep: 256-feature dictionary |
 | `results/exp5_sae_dashboard.json` | RESULTS.md | active | Rung 5 SAE |
 | `results/exp6_capstone.json` | — | **ORPHAN** | Old run of 2026-09-04, git_sha=c9f9df1, P=17, 100 steps; probably superseded by capstone_20k. Do not delete: it is historical evidence. |
 | `results/gpt2_small_stage1.json` | RESULTS.md | active | Rung 7 stage 1: parity with the Hugging Face GPT-2 (gate). ADR-0034 |

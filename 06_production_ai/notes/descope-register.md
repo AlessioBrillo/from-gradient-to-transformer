@@ -42,7 +42,7 @@ Two extensions were designed and not run. They are listed so that nobody reads t
 
 | Item | What it would add | Why not now |
 |---|---|---|
-| SAE dictionary-size sweep | How the dead-feature rate moves with dictionary width at the Rung 5 setting | **Pre-registered 2026-12-06 as ADR-0036** (moved out of this table when its run is recorded in the Ledger) |
+| SAE dictionary-size sweep | How the dead-feature rate moves with dictionary width at the Rung 5 setting | **Done 2026-12-07** (ADR-0036, one seed): see the Ledger and RESULTS Rung 5 |
 | Induction-head formation across Pythia-70m checkpoints (next ADR) | Whether the Rung 1 question (positional shortcut or content) shows up in a model trained on text | Needs about twenty checkpoint downloads and a pre-registration |
 
 ## What stays open
