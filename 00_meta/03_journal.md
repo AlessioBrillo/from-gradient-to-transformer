@@ -30,6 +30,7 @@ first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md
 | 2026-12-06 | `v3.0.0` tagged; `claimcheck` archived and folded back into this repository |
 | 2026-12-06 | Fourteenth audit: the record contradicted itself; one authorship rule, one source for rung status; ADR-0036 pre-registered |
 | 2026-12-07 | ADR-0036 run: a 64-feature SAE dictionary passes, 128 and 256 fail (one seed) |
+| 2026-12-07 | `v3.1.0` |
 
 New entries go at the bottom of the table, one line each, only for something a reader of the
 repository would want to find.

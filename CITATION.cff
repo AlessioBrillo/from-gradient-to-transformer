@@ -8,8 +8,8 @@ abstract: >-
   pre-registered test of the same instruments on GPT-2 small, with every public
   number traced to a committed run manifest.
 type: software
-version: 2.0.0
-date-released: 2026-11-18
+version: 3.1.0
+date-released: 2026-12-07
 authors:
   - family-names: Brillo
     given-names: Alessio
@@ -19,8 +19,8 @@ license: MIT
 preferred-citation:
   type: software
   title: "From Gradient to Transformer to Circuit"
-  version: 2.0.0
-  date-released: 2026-11-18
+  version: 3.1.0
+  date-released: 2026-12-07
   authors:
     - family-names: Brillo
       given-names: Alessio
