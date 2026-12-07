@@ -362,7 +362,7 @@ changes is that the record now also carries the measurements that explain
 what the verdict is about.
 
 ## 2026-11-04 — Finalization of Content Task Instrumentation
-The standard-geometry CPU de-risk (`results/induction_content_derisk_standard.json`) was successfully run, and the verdict module (`src/experiments/content_verdict.py`) computed the verdict. The run is `INCOMPLETE` (due to being a de-risk pilot with seed 0 only), but the instrumentation and verdict criteria are verified. The full GPU run is queued and pending.
+The standard-geometry CPU de-risk (`results/induction_content_derisk_standard.json`) was successfully run, and the verdict module (`src/experiments/content_verdict.py`) computed the verdict. The run is `INCOMPLETE` (due to being a de-risk pilot with seed 0 only), but the instrumentation and verdict criteria are verified. The full GPU run is queued and pending. *(Later: it ran on 2026-11-09 and again on 2026-11-17; see Rung 1b in [RESULTS](RESULTS.md).)*
 
 The tenth audit, again before the GPU run. The 2026-10-25 de-risk made the
 central shape visible: the model copies by **content** (0.9993 overall,

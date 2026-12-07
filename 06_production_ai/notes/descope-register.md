@@ -49,7 +49,7 @@ Two extensions were designed and not run. They are listed so that nobody reads t
 
 Deliberately **not** descoped, because they are the actual research:
 
-| Item | Issue | State on 2026-11-16 |
+| Item | Issue | State on 2026-11-20 |
 |---|---|---|
 | Rung 2 P=113 positive control and NO-GROK recheck (GPU) | #167 | closed 2026-10-14 |
 | Phase diagram rebuilt as a protocol ablation | #168 | **descoped 2026-11-20**: weeks of GPU quota for one open question; the closed rungs do not depend on it |
