@@ -4,7 +4,7 @@
 	reproduce-multiseed verify-claims clean paper paper-check figures \
 	reproduce-grokking-probe reproduce-induction-standard reproduce-induction-1layer \
 	reproduce-exp3-geometry commitlint-head neuron-ablation \
-	reproduce-gpt2 reproduce-gpt2-adr0035 explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
+	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
 	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
 	remote-dry-grokking remote-run-grokking remote-run-induction remote-run-capstone remote-run-sweep remote-pin \
@@ -193,6 +193,11 @@ reproduce-gpt2-adr0035:
 	@echo "=== Rung 7: ADR-0035 stages 6 to 8 on GPT-2 small ==="
 	uv run --extra real python -m src.experiments.exp7_gpt2_small --adr0035
 
+# Rung 1c (ADR-0037): induction-head formation across 20 Pythia-70m checkpoints (about 6 GB
+# of downloads on the first run, resumable from checkpoints/pythia_formation.json).
+reproduce-pythia:
+	uv run --extra real python -m src.experiments.exp8_pythia_formation
+
 # The attention patterns behind the site's head explorer (portfolio/explorer/gpt2_heads.json).
 explorer:
 	uv run --extra real python -m src.experiments.exp7_gpt2_small --export-explorer
@@ -353,8 +358,11 @@ reproduce-patching:
 # from a clean clone, so the manifests record git_dirty: false.
 SAE_CKPT ?= results/remote/induction-standard-v2/output/repo/checkpoints/induction_standard/exp1_checkpoint_seed0.pt
 SAE_N ?= 64 128 256
+# ADR-0038 repeats the sweep with SAE seeds 43 and 44 (`SAE_SEEDS="43 44"`); seed 42 keeps
+# the ADR-0036 file names.
+SAE_SEEDS ?= 42
 reproduce-sae-sweep:
-	@for n in $(SAE_N); do 		echo "=== Rung 5 sweep: dictionary of $$n features ==="; 		uv run python -m src.experiments.exp5_sae_dashboard --n-features $$n --seeds 42 			--activations-from "$(SAE_CKPT)" --source-vocab-size 2048 --source-seq-len 64 			--source-d-model 64 --source-n-layers 2 --source-n-heads 4 --source-task periodic 			--source-model-seed 0 --source-git-sha 191cde3 --source-epochs 3000 			--manifest-path results/exp5_sae_n$$n.json || exit 1; 	done
+	@for n in $(SAE_N); do for seed in $(SAE_SEEDS); do suffix=; [ $$seed = 42 ] || suffix=_s$$seed; 		echo "=== Rung 5 sweep: dictionary of $$n features ==="; 		uv run python -m src.experiments.exp5_sae_dashboard --n-features $$n --seeds $$seed 			--activations-from "$(SAE_CKPT)" --source-vocab-size 2048 --source-seq-len 64 			--source-d-model 64 --source-n-layers 2 --source-n-heads 4 --source-task periodic 			--source-model-seed 0 --source-git-sha 191cde3 --source-epochs 3000 			--manifest-path results/exp5_sae_n$$n$$suffix.json || exit 1; 	done; done
 
 reproduce-sae:
 	@echo "=== Rung 5: SAE feature dashboard ==="
