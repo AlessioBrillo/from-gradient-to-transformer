@@ -56,7 +56,8 @@ def main() -> None:
     b.set_xlabel("dictionary size (features)")
     b.set_ylabel("active features per input (L0)")
     b.legend(frameon=False)
-    fig.suptitle("Rung 5 SAE: one checkpoint, three seeds below 512 (512 is the reference run)", fontsize=9)
+    title = "Rung 5 SAE: one checkpoint, three seeds below 512 (512 is the reference run)"
+    fig.suptitle(title, fontsize=9)
     out = ROOT / "portfolio" / "figures" / "exp5_sae_sweep.png"
     fig.savefig(out, dpi=150)
     print(f"wrote {out}")
