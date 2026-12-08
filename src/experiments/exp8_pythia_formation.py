@@ -74,15 +74,17 @@ def measure(model: Any, seed: int, n: int = N_SEQUENCES) -> dict[str, float]:
 
     spec = TaskSpec.variable(vocab_size=TOKEN_SPAN)
     variable = torch.from_numpy(make_variable_tokens(spec, n, seed)) + TOKEN_LOW
-    chunks = [attention_patterns_for_inputs(model, c) for c in variable.split(CHUNK)]
+    chunks = [attention_patterns_for_inputs(model, c) for c in torch.split(variable, CHUNK)]
     patterns = [torch.cat(layers) for layers in zip(*chunks)]
     content = head_masses(patterns, variable, spec.prefix_len, task=TASK_VARIABLE)["content"]
 
+    chunked = torch.split(periodic, CHUNK)
+    gains = [icl_gain(model, c) for c in chunked]
     return {
         "periodic_mass": float(matrix[layer, head]),
         "content_mass": float(content[layer][head]),
         # size-weighted mean over chunks, equal to one pass over all sequences
-        "icl_gain": sum(icl_gain(model, c) * len(c) for c in periodic.split(CHUNK)) / n,
+        "icl_gain": float(np.average(gains, weights=[len(c) for c in chunked])),
         "best_layer": float(layer),
         "best_head": float(head),
     }
