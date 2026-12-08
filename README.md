@@ -40,7 +40,8 @@ included. The full record, with every retraction, is the
 ★ Flagship. A sixth rung (automated circuit discovery) was descoped on
 2026-08-01: its placeholder simulated the comparison with random draws.
 
-The manifests behind that table: Rung 1
+The manifests behind that table: Rung 1c
+<!-- manifest: results/pythia_formation.json -->, Rung 1
 <!-- manifest: results/induction_standard.json -->, Rung 2
 <!-- manifest: results/grokking_nanda_p113.json -->, Rung 3
 <!-- manifest: results/exp3_superposition.json -->, Rung 4
