@@ -4,14 +4,14 @@
 	reproduce-multiseed verify-claims clean paper paper-check figures \
 	reproduce-grokking-probe reproduce-induction-standard reproduce-induction-1layer \
 	reproduce-exp3-geometry commitlint-head neuron-ablation \
-	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
+	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
 	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
 	remote-dry-grokking remote-run-grokking remote-run-induction remote-run-capstone remote-run-sweep remote-pin \
 	docs-audit reproduce-induction-content reproduce-induction-content-quick \
 	reproduce-induction-content-derisk reproduce-induction-content-derisk-fixed \
 	reproduce-induction-content-derisk-standard content-verdict \
-	remote-dry-induction-content remote-run-induction-content \
+	remote-dry-induction-content remote-run-induction-content remote-dry-pythia-ablation remote-run-pythia-ablation \
 	reproduce-sae-sweep markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs
 
 # --- Shell ---
@@ -197,6 +197,9 @@ reproduce-gpt2-adr0035:
 # of downloads on the first run, resumable from checkpoints/pythia_formation.json).
 reproduce-pythia:
 	uv run --extra real python -m src.experiments.exp8_pythia_formation
+
+reproduce-pythia-ablation:
+	uv run --extra real python -m src.experiments.exp9_pythia_ablation
 
 # The attention patterns behind the site's head explorer (portfolio/explorer/gpt2_heads.json).
 explorer:
@@ -514,6 +517,14 @@ remote-dry-induction-content:
 remote-run-induction-content:
 	@echo "=== Rung 1: content-based induction task, 3 seeds x 3000 epochs (GPU, issue #200) ==="
 	uv run --extra remote python scripts/kaggle_run.py --notebook notebooks/kaggle_induction_content.ipynb --branch $(GPU_BRANCH) --user $(GPU_USER) --poll --download
+
+remote-dry-pythia-ablation:
+	@echo "=== Validate the Pythia ablation GPU notebook without pushing ==="
+	uv run python scripts/kaggle_run.py --notebook notebooks/kaggle_pythia_ablation.ipynb --branch $(GPU_BRANCH) --dry-run
+
+remote-run-pythia-ablation:
+	@echo "=== Rung 1c: ablate the Pythia-70m induction head, ADR-0039 (GPU) ==="
+	uv run --extra remote python scripts/kaggle_run.py --notebook notebooks/kaggle_pythia_ablation.ipynb --branch $(GPU_BRANCH) --user $(GPU_USER) --poll --download
 
 remote-run-capstone:
 	@echo "=== Capstone: 3 seeds x 20k steps (GPU) ==="
