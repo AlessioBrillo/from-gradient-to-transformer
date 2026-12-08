@@ -27,7 +27,7 @@ Real-activation figures: `portfolio/figures/exp5_*_real.png`, regenerated from t
 **Reproduce**: `uv run python -m src.experiments.exp5_sae_dashboard --quick` (smoke test, synthetic).
 
 **Limitations**:
-- Real activations are sparse (L0 3.7% of 512) but 66% of the dictionary never fires. The ADR-0036 sweep (one seed) shows the dead rate falling with the dictionary: 18.8% at 64 features (pass), 30.5% at 128 and 53.9% at 256 (fail)
+- Real activations are sparse (L0 3.7% of 512) but 66% of the dictionary never fires. The ADR-0036 sweep shows the dead rate falling with the dictionary: 18.8% at 64 features (pass), 30.5% at 128 and 53.9% at 256 (fail) on seed 42, with the same verdicts on seeds 43 and 44 (ADR-0038)
 - The source checkpoint's head is a prefix-copying head, so the features are not evidence of an induction circuit
 - No browsable dashboard (descoped)
 
@@ -37,5 +37,5 @@ Real-activation figures: `portfolio/figures/exp5_*_real.png`, regenerated from t
 - [trees-ensembles-pca](../../../02_classical_ml/proofs/trees-ensembles-pca.md) — PCA as the conceptual ancestor of SAEs
 
 **Next Steps**:
-- More SAE seeds and checkpoints for the ADR-0036 sweep (it is one seed on one checkpoint)
+- More source checkpoints for the ADR-0036 sweep (three SAE seeds, but one checkpoint)
 - SAE on the capstone model at multiple checkpoints

@@ -32,6 +32,25 @@ entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 
+## 2026-12-08 — ADR-0038 run record: the sweep verdicts hold on three SAE seeds
+
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n128.json -->
+<!-- manifest: results/exp5_sae_n256.json -->
+<!-- manifest: results/exp5_sae_n64_s43.json -->
+<!-- manifest: results/exp5_sae_n64_s44.json -->
+<!-- manifest: results/exp5_sae_n128_s43.json -->
+<!-- manifest: results/exp5_sae_n128_s44.json -->
+<!-- manifest: results/exp5_sae_n256_s43.json -->
+<!-- manifest: results/exp5_sae_n256_s44.json -->
+
+A run record, not a new audit. [ADR-0038](../docs/adr/0038-sae-sweep-seeds.md) added SAE seeds 43
+and 44 to the ADR-0036 sweep and was committed before them. **64 features: robust PASS** (dead
+rate 18.8%, 17.2%, 14.1% on seeds 42, 43, 44). **128 and 256 features: FAIL on all three seeds**
+(30.5%, 32.0%, 34.4% and 53.9%, 52.0%, 52.3%). The "one seed" caveat of the 2026-12-07 entry below
+no longer applies; the single source checkpoint still does. The new seeds ran on a CPU-only PyTorch
+build in a fresh container (commit 106ce63, clean tree).
+
 ## 2026-12-08 — ADR-0037 run record: the induction head of Pythia-70m appears between steps 512 and 1000
 
 <!-- manifest: results/pythia_formation.json -->
