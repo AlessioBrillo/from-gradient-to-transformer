@@ -38,12 +38,12 @@ descoped item with a dated reason is information.
 
 ## Next, not promised (2026-11-20)
 
-Two extensions were designed and not run. They are listed so that nobody reads their absence as an oversight.
+Two extensions were listed here as designed and not run; both have since run.
 
 | Item | What it would add | Why not now |
 |---|---|---|
 | SAE dictionary-size sweep | How the dead-feature rate moves with dictionary width at the Rung 5 setting | **Done 2026-12-07** (ADR-0036, one seed): see the Ledger and RESULTS Rung 5 |
-| Induction-head formation across Pythia-70m checkpoints (next ADR) | Whether the Rung 1 question (positional shortcut or content) shows up in a model trained on text | Needs about twenty checkpoint downloads and a pre-registration |
+| Induction-head formation across Pythia-70m checkpoints | Whether the Rung 1 question (positional shortcut or content) shows up in a model trained on text | **Done 2026-12-08** (ADR-0037, one training run): see the Ledger and RESULTS Rung 1c |
 
 ## What stays open
 

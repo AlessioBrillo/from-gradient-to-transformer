@@ -32,6 +32,32 @@ entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 
+## 2026-12-08 — ADR-0037 run record: the induction head of Pythia-70m appears between steps 512 and 1000
+
+<!-- manifest: results/pythia_formation.json -->
+
+A run record, not a new audit. [ADR-0037](../docs/adr/0037-pythia-induction-formation.md) was
+committed before the experiment module existed. **Formation: PASS** and **content-based: PASS**, on
+all three sequence seeds. Means over the three seeds:
+
+| Training step | Mass, fixed distance | Mass, variable distance (same head) | In-context gain (nats) |
+|---|---|---|---|
+| 512 | 0.020 | 0.032 | 0.03 |
+| 1000 | 0.951 | 0.924 | 9.55 |
+| 16000 | 0.906 | 0.676 | 11.38 |
+| 143000 | 0.843 | 0.827 | 9.60 |
+
+At step 512 no head of the 48 holds more than 0.020 of its attention on the induction key; at step
+1000 one head (L3H6) holds 0.951, and the same head holds 0.924 on repeats at varying distances.
+This is the opposite of Rung 1, whose small model copied by a fixed offset.
+
+**What it does not show.** One model and one training run: the seeds vary the sequences, not the
+training. Attention patterns and a loss, no ablation, so nothing causal. The listed checkpoints
+leave the interval from 512 to 1000 unresolved. The variable-distance mass is not monotone (0.676
+at step 16000) and the highest-scoring head changes from L3H6 to L3H1 by step 33000; neither was
+part of a verdict and neither is explained here. The forward passes run in chunks of ten sequences
+(memory), which leaves the measures' definitions unchanged.
+
 ## 2026-12-07 — ADR-0036 run record: a 64-feature dictionary passes, 128 and 256 fail
 
 <!-- manifest: results/exp5_sae_n64.json -->

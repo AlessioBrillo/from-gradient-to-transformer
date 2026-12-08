@@ -27,6 +27,7 @@ per-rung detail follows the ledger.
 | 5 — SAE Dashboard | ✅ Synthetic reproduced; ✅ **the real-activation gap closed** (2026-10-20, re-measured 2026-11-17) | On the confirmed-head checkpoint the SAE is now *sparse*: L0 19.0/512 (3.7%), FVE 99.998%, MSE 0.0005 — against 53% L0 for the old undertrained model. The 512-feature dictionary is 8× the stream width and 66% of it never fires; in the pre-registered sweep (ADR-0036, one seed) 64 features pass and 128 and 256 fail |
 | 6 — ACDC | ❌ Deleted | Was fabricated data; removed 2026-08-01 rather than fixed |
 | 1b — Content-based induction (issue #200) | [x] **Complete, verdict NEGATIVE (run 2026-11-09, re-run 2026-11-17)** | The task that removes the positional shortcut (repeats at varying distances; the best fixed offset explains 15.5–16.5% of the copy queries) is frozen in [ADR-0033](../docs/adr/0033-content-based-induction-task.md) and the [pre-registration](../07_capstone/notes/variable-distance-induction-preregistration.md). The 2026-11-09 run (PARTIAL, kept as `results/induction_content_pre_seedfix.json`) was repeated on GPU after the seeding fix (tag `v2.0.0-rc1`, `results/induction_content.json`; cascade on CPU, `results/exp4_content.json`). Both verdicts are now **NEGATIVE on all three seeds**: no head passes the frozen per-head rule. The behaviour is content-based on 3/3 seeds; the circuit is one head on one seed and a distributed group on two. Verdict artifact: `results/content_verdict.json` (derived, `make content-verdict`). |
+| 1c — Induction formation in Pythia-70m (pre-registered, ADR-0037) | [x] **Both verdicts PASS** (2026-12-08) | A head above the 0.3 threshold first appears at step 1000, with the jump in in-context gain, and it also matches at varying distances; one training run, no causal test |
 | 7 — GPT-2 small (pre-registered, ADR-0034) | ⚠️ **Instruments validated; ablation stages not reproduced, path patching is** (2026-11-21) | The hand-written implementation equals the Hugging Face reference; the shared detector ranks the two induction heads of the literature first and second of 144 heads; the model solves the indirect-object task. Ablating those two heads, or the three name movers, changed the behaviour no more than random heads do (zero and mean ablation); one-hop path patching ranks the three name movers first to third by direct effect (ADR-0035) |
 
 The manifests behind that table: Rung 1
@@ -330,6 +331,35 @@ dissociation probe added 2026-10-19.
 **Reference**: Olsson et al., "In-context Learning and Induction Heads," Transformer Circuits Thread (Anthropic), 2022.
 
 **Figures**: `portfolio/figures/exp1_training_bump.png` — regenerated 2026-10-20 with the corrected detector: the fourth panel is now the **copy-offset** induction mass with the previous-token mass as a control (the old figure plotted the previous-token mass under the label "diag+1"). Quick scale (2L/4H, d_model 24, 150 epochs, fresh batches, seed 0), the configuration the `figures` target pins.
+
+---
+
+## Rung 1c — Induction-head formation in Pythia-70m (pre-registered, ADR-0037; both verdicts PASS)
+
+<!-- manifest: results/pythia_formation.json -->
+
+**Question**: during the training of a model on text, when does an induction head appear, and does
+it match by content from the start? Twenty checkpoints of `pythia-70m-deduped`, three sequence
+seeds, criteria frozen in [ADR-0037](../docs/adr/0037-pythia-induction-formation.md).
+
+| Training step | Mass, fixed distance | Mass, variable distance (same head) | In-context gain (nats) |
+|---|---|---|---|
+| 512 | 0.020 | 0.032 | 0.03 |
+| 1000 | 0.951 | 0.924 | 9.55 |
+| 16000 | 0.906 | 0.676 | 11.38 |
+| 143000 | 0.843 | 0.827 | 9.60 |
+
+**Formation PASS**: the first checkpoint with a head above 0.3 is step 1000, where the in-context
+gain also makes its largest jump. **Content-based PASS**: at that checkpoint the same head keeps
+more than half of its mass when the repeat distance varies.
+
+**Limits**: one training run, observational measures only (no ablation or patching), and no
+hand-written port of the architecture (Hugging Face reference). See the
+[Ledger](LEDGER.md) entry of 2026-12-08.
+
+![Pythia-70m formation](figures/exp8_pythia_formation.png) <!-- manifest: results/pythia_formation.json -->
+
+**Reproduce**: `make reproduce-pythia`
 
 ---
 

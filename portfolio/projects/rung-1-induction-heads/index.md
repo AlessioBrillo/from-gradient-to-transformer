@@ -29,6 +29,9 @@ Before the fix the pre-registered run verdict was PARTIAL (seed 0 PARTIAL) and t
 <!-- manifest: results/induction_content.json -->
 <!-- manifest: results/exp4_content.json -->
 
+**The same question on a model trained on text** (Rung 1c, [ADR-0037](../../../docs/adr/0037-pythia-induction-formation.md)): in Pythia-70m a head (L3H6) goes from no induction attention at step 512 to a mass of 0.951 at step 1000, and keeps 0.924 when the repeat distance varies. Both pre-registered verdicts pass on three sequence seeds; it is one training run and nothing causal was tested. Reproduce with `make reproduce-pythia`.
+<!-- manifest: results/pythia_formation.json -->
+
 **Figure**:
 ![Training curves with loss bump](../../figures/exp1_training_bump.png) <!-- manifest: results/exp1_induction_heads.json -->
 

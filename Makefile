@@ -437,7 +437,10 @@ figures:
 	uv run python -m src.experiments.exp3_superposition --epochs 600 --num-samples 8000 --batch-size 512 --single-sparsity 0.01 --seeds 0,1,2
 	uv run python -m src.experiments.exp4_circuit_patching --quick --seeds 0,1,2
 	uv run python -m src.experiments.exp5_sae_dashboard --quick
-	@echo "Figures regenerated in figures/; curated set in portfolio/figures/ is unchanged by design."
+	# The two figures drawn only from tracked manifests are written straight into the curated set.
+	uv run python scripts/plot_sae_sweep.py
+	uv run python scripts/plot_pythia_formation.py
+	@echo "Experiment figures regenerated in figures/; the two manifest plots in portfolio/figures/."
 
 # --- Paper (Micro-Phase 16: the drift fix) ---
 # Compiles portfolio/paper/main.tex. Graceful when no LaTeX toolchain is
