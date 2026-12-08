@@ -50,6 +50,7 @@ TOKEN_LOW, TOKEN_SPAN = 100, 50000
 CONTENT_RATIO = 0.5
 MEASURES = ("periodic_mass", "content_mass", "icl_gain", "best_layer", "best_head")
 CACHE_PATH = Path("checkpoints") / "pythia_formation.json"
+CHUNK = 10  # sequences per forward pass: logits of 100 at once need about 2 GB
 
 
 class NeoXAdapter(nn.Module):
@@ -73,13 +74,15 @@ def measure(model: Any, seed: int, n: int = N_SEQUENCES) -> dict[str, float]:
 
     spec = TaskSpec.variable(vocab_size=TOKEN_SPAN)
     variable = torch.from_numpy(make_variable_tokens(spec, n, seed)) + TOKEN_LOW
-    patterns = attention_patterns_for_inputs(model, variable)
+    chunks = [attention_patterns_for_inputs(model, c) for c in variable.split(CHUNK)]
+    patterns = [torch.cat(layers) for layers in zip(*chunks)]
     content = head_masses(patterns, variable, spec.prefix_len, task=TASK_VARIABLE)["content"]
 
     return {
         "periodic_mass": float(matrix[layer, head]),
         "content_mass": float(content[layer][head]),
-        "icl_gain": icl_gain(model, periodic),
+        # size-weighted mean over chunks, equal to one pass over all sequences
+        "icl_gain": sum(icl_gain(model, c) * len(c) for c in periodic.split(CHUNK)) / n,
         "best_layer": float(layer),
         "best_head": float(head),
     }
