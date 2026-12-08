@@ -1,0 +1,124 @@
+{
+  "experiment": "exp5_sae_dashboard",
+  "seeds": [
+    43
+  ],
+  "args": {
+    "seed": 42,
+    "d_model": 64,
+    "n_features": 64,
+    "n_true_features": 20,
+    "feature_sparsity": 0.05,
+    "epochs": 1000,
+    "lr": 0.001,
+    "l1_coeff": 0.001,
+    "num_samples": 50000,
+    "batch_size": 256,
+    "quick": false,
+    "manifest_path": "results/exp5_sae_n64_s43.json",
+    "activations_from": "results/remote/induction-standard-v2/output/repo/checkpoints/induction_standard/exp1_checkpoint_seed0.pt",
+    "source_vocab_size": 2048,
+    "source_seq_len": 64,
+    "source_d_model": 64,
+    "source_n_layers": 2,
+    "source_n_heads": 4,
+    "source_task": "periodic",
+    "source_model_seed": 0,
+    "source_git_sha": "191cde3",
+    "source_epochs": 3000
+  },
+  "per_seed_metrics": [
+    {
+      "reconstruction_mse": 0.0005520361537486314,
+      "fve": 0.9999824605564388,
+      "l0_sparsity": 13.5685396194458,
+      "dead_rate": 0.171875,
+      "never_fires_rate": 0.171875,
+      "n_parameters": 8320,
+      "d_model": 64.0
+    }
+  ],
+  "aggregate": {
+    "l0_sparsity": {
+      "mean": 13.5685396194458,
+      "std": 0.0,
+      "min": 13.5685396194458,
+      "max": 13.5685396194458,
+      "n": 1.0
+    },
+    "dead_rate": {
+      "mean": 0.171875,
+      "std": 0.0,
+      "min": 0.171875,
+      "max": 0.171875,
+      "n": 1.0
+    },
+    "never_fires_rate": {
+      "mean": 0.171875,
+      "std": 0.0,
+      "min": 0.171875,
+      "max": 0.171875,
+      "n": 1.0
+    },
+    "n_parameters": {
+      "mean": 8320.0,
+      "std": 0.0,
+      "min": 8320.0,
+      "max": 8320.0,
+      "n": 1.0
+    },
+    "fve": {
+      "mean": 0.9999824605564388,
+      "std": 0.0,
+      "min": 0.9999824605564388,
+      "max": 0.9999824605564388,
+      "n": 1.0
+    },
+    "d_model": {
+      "mean": 64.0,
+      "std": 0.0,
+      "min": 64.0,
+      "max": 64.0,
+      "n": 1.0
+    },
+    "reconstruction_mse": {
+      "mean": 0.0005520361537486314,
+      "std": 0.0,
+      "min": 0.0005520361537486314,
+      "max": 0.0005520361537486314,
+      "n": 1.0
+    }
+  },
+  "wall_clock_seconds": 983.4957683909961,
+  "git_sha": "106ce63",
+  "git_dirty": false,
+  "device": "cpu",
+  "torch_version": "2.12.1+cpu",
+  "numpy_version": "2.5.0",
+  "python_version": "3.12.16",
+  "n_parameters": 8320,
+  "created_at": "2026-12-08T09:42:21+00:00",
+  "notes": null,
+  "neuron_ablation": null,
+  "source_provenance": {
+    "checkpoints": [
+      {
+        "path": "results/remote/induction-standard-v2/output/repo/checkpoints/induction_standard/exp1_checkpoint_seed0.pt",
+        "format": "rolling",
+        "seed": 0,
+        "epoch": 3000,
+        "task": "periodic",
+        "git_sha": "191cde3",
+        "git_dirty": false,
+        "arch": {
+          "class": "AttentionOnlyTransformer",
+          "n_layers": 2,
+          "vocab_size": 2048,
+          "d_model": 64,
+          "n_heads": 4,
+          "max_seq_len": 64
+        }
+      }
+    ]
+  }
+}

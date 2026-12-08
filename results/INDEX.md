@@ -32,6 +32,12 @@ document that cites it.
 | `results/exp5_sae_n64.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0036 sweep: 64-feature dictionary |
 | `results/exp5_sae_n128.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0036 sweep: 128-feature dictionary |
 | `results/exp5_sae_n256.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0036 sweep: 256-feature dictionary |
+| `results/exp5_sae_n64_s43.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0038: 64-feature dictionary, SAE seed 43 |
+| `results/exp5_sae_n64_s44.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0038: 64-feature dictionary, SAE seed 44 |
+| `results/exp5_sae_n128_s43.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0038: 128-feature dictionary, SAE seed 43 |
+| `results/exp5_sae_n128_s44.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0038: 128-feature dictionary, SAE seed 44 |
+| `results/exp5_sae_n256_s43.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0038: 256-feature dictionary, SAE seed 43 |
+| `results/exp5_sae_n256_s44.json` | paper, RESULTS.md, LEDGER.md | active | Rung 5, ADR-0038: 256-feature dictionary, SAE seed 44 |
 | `results/exp5_sae_dashboard.json` | RESULTS.md | active | Rung 5 SAE |
 | `results/exp6_capstone.json` | — | **ORPHAN** | Old run of 2026-09-04, git_sha=c9f9df1, P=17, 100 steps; probably superseded by capstone_20k. Do not delete: it is historical evidence. |
 | `results/gpt2_small_stage1.json` | RESULTS.md | active | Rung 7 stage 1: parity with the Hugging Face GPT-2 (gate). ADR-0034 |
@@ -42,6 +48,7 @@ document that cites it.
 | `results/gpt2_small_stage6.json` | RESULTS.md | active | Rung 7 stage 6: induction heads, mean ablation (FAIL, reported). ADR-0035 |
 | `results/gpt2_small_stage7.json` | RESULTS.md | active | Rung 7 stage 7: name movers, mean ablation (FAIL, reported). ADR-0035 |
 | `results/gpt2_small_stage8.json` | RESULTS.md | active | Rung 7 stage 8: direct effect of each head by one-hop path patching (PASS). ADR-0035 |
+| `results/pythia_formation.json` | RESULTS.md, LEDGER.md | active | Rung 1c: induction-head formation across Pythia-70m checkpoints. ADR-0037 |
 | `results/grokking_nanda_p113.json` | paper, RESULTS.md | active | Rung 2 flagship |
 | `results/grokking_p113_gpu_reanalysis.json` | RESULTS.md | active | GPU re-analysis |
 | `results/grokking_p59_repo_energy.json` | paper | active | Positive control P=59, 2/3 seeds sparse (MIXED) |

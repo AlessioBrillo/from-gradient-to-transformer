@@ -14,6 +14,7 @@ number.
 | 1b Content-based copying | Behaviour is content-based on three seeds of three, but the pre-registered per-head rule confirms no head on any seed and the circuit differs between seeds. Both verdicts are NEGATIVE (the first run said PARTIAL) | [ADR-0033](adr/0033-content-based-induction-task.md), [Honesty Ledger](../portfolio/LEDGER.md) |
 | 5 Sparse autoencoder | Reproduces on synthetic activations. On real activations the dictionary is sparse but most features are dead | [Rung 5](../portfolio/projects/rung-5-sae/index.md) |
 | 7 GPT-2 small | The hand-written instruments match the Hugging Face reference and rank the two induction heads of the literature first and second of 144. The ablation stages (zero or mean ablation of those heads and of the name movers) did not reproduce; one-hop path patching ranks the three name movers first to third by direct effect. Pre-registered in ADR-0034 and ADR-0035 | [Rung 7](../portfolio/projects/rung-7-gpt2-small/index.md), [ADR-0034](adr/0034-gpt2-small-real-model-test.md), [ADR-0035](adr/0035-gpt2-mean-ablation-and-direct-path-patching.md) |
+| 1c Pythia-70m formation | A head above the induction threshold first appears at step 1000, with the jump in in-context gain, and it matches at varying distances (pre-registered, ADR-0037; one training run, no ablation) | [Rung 1](../portfolio/projects/rung-1-induction-heads/index.md) |
 
 Not attempted: automated circuit discovery (descoped), a sparse autoencoder on
 GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patching only).
@@ -61,6 +62,7 @@ make reproduce-quick            # every rung, reduced configuration, CPU, minute
 make reproduce-superposition    # Rung 3, full scale, CPU
 make reproduce-grokking         # Rung 2, full scale; hours on CPU, use a GPU
 make reproduce-gpt2             # Rung 7, GPT-2 small; ~15 minutes on CPU, needs the `real` extra
+make reproduce-pythia           # Rung 1c, 20 Pythia-70m checkpoints; ~1 hour, mostly a 6 GB download
 ```
 
 The GPU rungs run on free Kaggle or Colab through one driver: see

@@ -572,14 +572,21 @@ SAE: once the model has a circuit to write into its residual stream, the
 activations are sparse. What the new run leaves unresolved is the other
 half: with an 8$\times$ dictionary, two features in three never fire, i.e.
 the dictionary is far larger than this residual stream needs. The sparsity
-gap is closed. A pre-registered size sweep (ADR-0036; one seed, one checkpoint)
+gap is closed. A pre-registered size sweep (ADR-0036; one checkpoint)
 then trained 64, 128 and 256 features on the same activations: the share of
 features that never fire is 18.8\%, 30.5\% and 53.9\% against 65.6\% at 512,
 so the 64-feature dictionary meets the frozen criteria and the other two do
-not. This says nothing about interpretability.
+not. Those figures are SAE seed 42; seeds 43 and 44 (ADR-0038) give the same
+verdicts. This says nothing about interpretability.
 % manifest: results/exp5_sae_n64.json
 % manifest: results/exp5_sae_n128.json
 % manifest: results/exp5_sae_n256.json
+% manifest: results/exp5_sae_n64_s43.json
+% manifest: results/exp5_sae_n64_s44.json
+% manifest: results/exp5_sae_n128_s43.json
+% manifest: results/exp5_sae_n128_s44.json
+% manifest: results/exp5_sae_n256_s43.json
+% manifest: results/exp5_sae_n256_s44.json
 
 \section{Capstone: Joint Training and Reverse-Engineering}
 \label{sec:capstone}

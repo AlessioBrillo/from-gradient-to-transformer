@@ -30,16 +30,18 @@ included. The full record, with every retraction, is the
 |------|----------|-----------------|
 | [1 Prefix copying](portfolio/projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | Yes: 3 heads per seed, copy-offset mass 0.81, ablation effect 0.59, path-patch effect 0.71. The copy follows a **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
 | 1b Content-based copying | Does the copy become content-based when the positional shortcut is removed? | Behaviour: yes on 3/3 seeds (copy accuracy 0.9968–0.9997 against a 15.5–16.5% fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head, so both verdicts are **NEGATIVE** |
+| 1c Formation in Pythia-70m | When does an induction head appear in training, and does it match by content? | Between steps 512 and 1000, and by content from the start: both pre-registered verdicts **pass** (ADR-0037); one training run, no causal test |
 | [2 Grokking ★](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced**: validation accuracy 0.9999 ± 0.0002, embedding energy in 5.7 ± 1.2 of 56 frequencies, 3/3 seeds |
 | [3 Superposition](portfolio/projects/rung-3-superposition/index.md) | How do features pack into fewer dimensions as sparsity changes? | Phase transition reproduced: 10/20 features represented when features are dense, 20/20 when they are sparse |
 | [4 Circuit patching](portfolio/projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | Yes, on Rung 1's own checkpoint: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 |
-| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | Partly: sparse (3.7% of 512 features active) but 66% of the features never fire. A pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%); one seed |
+| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | Partly: sparse (3.7% of 512 features active) but 66% of the features never fire. A pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%); same verdicts on three seeds, one checkpoint |
 | [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **The instruments work** (match the Hugging Face reference; the two literature induction heads rank first and second of 144). **Ablation did not reproduce** under zero or mean ablation. **One-hop path patching did**: the three name movers rank first to third. Pre-registered (ADR-0034, ADR-0035); four of eight stages failed and are reported |
 
 ★ Flagship. A sixth rung (automated circuit discovery) was descoped on
 2026-08-01: its placeholder simulated the comparison with random draws.
 
-The manifests behind that table: Rung 1
+The manifests behind that table: Rung 1c
+<!-- manifest: results/pythia_formation.json -->, Rung 1
 <!-- manifest: results/induction_standard.json -->, Rung 2
 <!-- manifest: results/grokking_nanda_p113.json -->, Rung 3
 <!-- manifest: results/exp3_superposition.json -->, Rung 4

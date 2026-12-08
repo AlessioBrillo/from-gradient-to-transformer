@@ -134,7 +134,7 @@ Nine exercises and proofs were written by an AI assistant on 2026-11-17 to close
   shipped 2026-08-02 (`--activations-from`, pre-encoder bias added). On Rung 1's
   checkpoint the real-activation dictionary is sparse (L0 3.7% of 512, FVE
   0.99998) but ~8× wider than the 64-dimensional residual stream, with 66% of
-  its features never firing. The pre-registered sweep of ADR-0036 (one seed) finds a
+  its features never firing. The pre-registered sweep of ADR-0036 (three seeds, ADR-0038) finds a
   64-feature dictionary with 19% dead features, so the over-completeness was the cause —
   see [[portfolio/RESULTS]] Rung 5.
   <!-- manifest: results/exp5_real_activations.json -->

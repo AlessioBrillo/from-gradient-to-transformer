@@ -24,9 +24,10 @@ per-rung detail follows the ledger.
 | 2 — Grokking (primary flagship) | ✅ **REPRODUCED 2026-10-14** (the 2026-08-11 NO-GROK was a metric artifact) | Nanda protocol, P=113, GPU, 3 seeds: val accuracy 0.9999 ± 0.0002, **k_energy_90 = 5.7 ± 1.2 of 56 — sparse on 3/3 seeds**; the historical repo protocol re-reads the same way |
 | 3 — Superposition | ✅ Phase transition confirmed | Root cause found (no real bottleneck); rewritten, reproduces cleanly: 10/20 → 20/20 features represented |
 | 4 — Circuit Patching | ✅ **Cascade ran end to end on Rung 1's checkpoint** (2026-10-20, re-measured 2026-11-17) | Head ablation **0.5895 ± 0.1405**, path patching **0.7052 ± 0.0411** — the first end-to-end path-patching result against a real head; activation recovery 0.0834 |
-| 5 — SAE Dashboard | ✅ Synthetic reproduced; ✅ **the real-activation gap closed** (2026-10-20, re-measured 2026-11-17) | On the confirmed-head checkpoint the SAE is now *sparse*: L0 19.0/512 (3.7%), FVE 99.998%, MSE 0.0005 — against 53% L0 for the old undertrained model. What remains is a dictionary 8× too large (66% dead features) |
+| 5 — SAE Dashboard | ✅ Synthetic reproduced; ✅ **the real-activation gap closed** (2026-10-20, re-measured 2026-11-17) | On the confirmed-head checkpoint the SAE is now *sparse*: L0 19.0/512 (3.7%), FVE 99.998%, MSE 0.0005 — against 53% L0 for the old undertrained model. The 512-feature dictionary is 8× the stream width and 66% of it never fires; in the pre-registered sweep (ADR-0036, three seeds with ADR-0038) 64 features pass and 128 and 256 fail on every seed |
 | 6 — ACDC | ❌ Deleted | Was fabricated data; removed 2026-08-01 rather than fixed |
 | 1b — Content-based induction (issue #200) | [x] **Complete, verdict NEGATIVE (run 2026-11-09, re-run 2026-11-17)** | The task that removes the positional shortcut (repeats at varying distances; the best fixed offset explains 15.5–16.5% of the copy queries) is frozen in [ADR-0033](../docs/adr/0033-content-based-induction-task.md) and the [pre-registration](../07_capstone/notes/variable-distance-induction-preregistration.md). The 2026-11-09 run (PARTIAL, kept as `results/induction_content_pre_seedfix.json`) was repeated on GPU after the seeding fix (tag `v2.0.0-rc1`, `results/induction_content.json`; cascade on CPU, `results/exp4_content.json`). Both verdicts are now **NEGATIVE on all three seeds**: no head passes the frozen per-head rule. The behaviour is content-based on 3/3 seeds; the circuit is one head on one seed and a distributed group on two. Verdict artifact: `results/content_verdict.json` (derived, `make content-verdict`). |
+| 1c — Induction formation in Pythia-70m (pre-registered, ADR-0037) | [x] **Both verdicts PASS** (2026-12-08) | A head above the 0.3 threshold first appears at step 1000, with the jump in in-context gain, and it also matches at varying distances; one training run, no causal test |
 | 7 — GPT-2 small (pre-registered, ADR-0034) | ⚠️ **Instruments validated; ablation stages not reproduced, path patching is** (2026-11-21) | The hand-written implementation equals the Hugging Face reference; the shared detector ranks the two induction heads of the literature first and second of 144 heads; the model solves the indirect-object task. Ablating those two heads, or the three name movers, changed the behaviour no more than random heads do (zero and mean ablation); one-hop path patching ranks the three name movers first to third by direct effect (ADR-0035) |
 
 The manifests behind that table: Rung 1
@@ -330,6 +331,35 @@ dissociation probe added 2026-10-19.
 **Reference**: Olsson et al., "In-context Learning and Induction Heads," Transformer Circuits Thread (Anthropic), 2022.
 
 **Figures**: `portfolio/figures/exp1_training_bump.png` — regenerated 2026-10-20 with the corrected detector: the fourth panel is now the **copy-offset** induction mass with the previous-token mass as a control (the old figure plotted the previous-token mass under the label "diag+1"). Quick scale (2L/4H, d_model 24, 150 epochs, fresh batches, seed 0), the configuration the `figures` target pins.
+
+---
+
+## Rung 1c — Induction-head formation in Pythia-70m (pre-registered, ADR-0037; both verdicts PASS)
+
+<!-- manifest: results/pythia_formation.json -->
+
+**Question**: during the training of a model on text, when does an induction head appear, and does
+it match by content from the start? Twenty checkpoints of `pythia-70m-deduped`, three sequence
+seeds, criteria frozen in [ADR-0037](../docs/adr/0037-pythia-induction-formation.md).
+
+| Training step | Mass, fixed distance | Mass, variable distance (same head) | In-context gain (nats) |
+|---|---|---|---|
+| 512 | 0.020 | 0.032 | 0.03 |
+| 1000 | 0.951 | 0.924 | 9.55 |
+| 16000 | 0.906 | 0.676 | 11.38 |
+| 143000 | 0.843 | 0.827 | 9.60 |
+
+**Formation PASS**: the first checkpoint with a head above 0.3 is step 1000, where the in-context
+gain also makes its largest jump. **Content-based PASS**: at that checkpoint the same head keeps
+more than half of its mass when the repeat distance varies.
+
+**Limits**: one training run, observational measures only (no ablation or patching), and no
+hand-written port of the architecture (Hugging Face reference). See the
+[Ledger](LEDGER.md) entry of 2026-12-08.
+
+![Pythia-70m formation](figures/exp8_pythia_formation.png) <!-- manifest: results/pythia_formation.json -->
+
+**Reproduce**: `make reproduce-pythia`
 
 ---
 
@@ -698,12 +728,28 @@ Each manifest was written from a clean clone (`git_dirty: false`).
 
 The dead-feature rate rises with the dictionary size at every step, while L0 barely moves (13 to
 19), so the extra features of a wider dictionary are unused, not split. That supports the reading
-that the 512 dictionary was too wide. Limits: **one SAE seed on one checkpoint**, so no claim about
-robustness; the 64-feature dictionary is as wide as the 64-dimensional stream, so a pass says the
+that the 512 dictionary was too wide. Limits: **one source checkpoint**, and the 512 reference is a
+single seed; the 64-feature dictionary is as wide as the 64-dimensional stream, so a pass says the
 stream is described by few directions, not that it is in superposition; and nothing here says
 the features are interpretable. Figure: `portfolio/figures/exp5_sae_sweep.png`.
 
 ![SAE dictionary-size sweep](figures/exp5_sae_sweep.png)
+
+<!-- manifest: results/exp5_sae_n64_s43.json -->
+<!-- manifest: results/exp5_sae_n64_s44.json -->
+<!-- manifest: results/exp5_sae_n128_s43.json -->
+<!-- manifest: results/exp5_sae_n128_s44.json -->
+<!-- manifest: results/exp5_sae_n256_s43.json -->
+<!-- manifest: results/exp5_sae_n256_s44.json -->
+
+**Two more SAE seeds (ADR-0038, run 2026-12-08).** The table above is seed 42. Share of features
+that never fire, per seed; the ADR-0036 criteria are applied to each seed on its own.
+
+| Dictionary | Seed 42 | Seed 43 | Seed 44 | ADR-0038 |
+|---|---|---|---|---|
+| 64 | 18.8% | 17.2% | 14.1% | **robust PASS** (3/3) |
+| 128 | 30.5% | 32.0% | 34.4% | FAIL (0/3) |
+| 256 | 53.9% | 52.0% | 52.3% | FAIL (0/3) |
 
 **Reference**: Bricken et al., "Towards Monosemanticity" (2023); Cunningham et al., "Sparse Autoencoders Find Highly Interpretable Features in Language Models," ICLR 2024.
 

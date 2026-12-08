@@ -31,6 +31,9 @@ first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md
 | 2026-12-06 | Fourteenth audit: the record contradicted itself; one authorship rule, one source for rung status; ADR-0036 pre-registered |
 | 2026-12-07 | ADR-0036 run: a 64-feature SAE dictionary passes, 128 and 256 fail (one seed) |
 | 2026-12-07 | `v3.1.0` |
+| 2026-12-08 | ADR-0037 run: an induction head forms in Pythia-70m between steps 512 and 1000 |
+| 2026-12-08 | ADR-0038 run: the SAE sweep verdicts hold on three seeds |
+| 2026-12-08 | `v3.2.0` |
 
 New entries go at the bottom of the table, one line each, only for something a reader of the
 repository would want to find.

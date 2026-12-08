@@ -32,6 +32,51 @@ entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 
+## 2026-12-08 — ADR-0038 run record: the sweep verdicts hold on three SAE seeds
+
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n128.json -->
+<!-- manifest: results/exp5_sae_n256.json -->
+<!-- manifest: results/exp5_sae_n64_s43.json -->
+<!-- manifest: results/exp5_sae_n64_s44.json -->
+<!-- manifest: results/exp5_sae_n128_s43.json -->
+<!-- manifest: results/exp5_sae_n128_s44.json -->
+<!-- manifest: results/exp5_sae_n256_s43.json -->
+<!-- manifest: results/exp5_sae_n256_s44.json -->
+
+A run record, not a new audit. [ADR-0038](../docs/adr/0038-sae-sweep-seeds.md) added SAE seeds 43
+and 44 to the ADR-0036 sweep and was committed before them. **64 features: robust PASS** (dead
+rate 18.8%, 17.2%, 14.1% on seeds 42, 43, 44). **128 and 256 features: FAIL on all three seeds**
+(30.5%, 32.0%, 34.4% and 53.9%, 52.0%, 52.3%). The "one seed" caveat of the 2026-12-07 entry below
+no longer applies; the single source checkpoint still does. The new seeds ran on a CPU-only PyTorch
+build in a fresh container (commit 106ce63, clean tree).
+
+## 2026-12-08 — ADR-0037 run record: the induction head of Pythia-70m appears between steps 512 and 1000
+
+<!-- manifest: results/pythia_formation.json -->
+
+A run record, not a new audit. [ADR-0037](../docs/adr/0037-pythia-induction-formation.md) was
+committed before the experiment module existed. **Formation: PASS** and **content-based: PASS**, on
+all three sequence seeds. Means over the three seeds:
+
+| Training step | Mass, fixed distance | Mass, variable distance (same head) | In-context gain (nats) |
+|---|---|---|---|
+| 512 | 0.020 | 0.032 | 0.03 |
+| 1000 | 0.951 | 0.924 | 9.55 |
+| 16000 | 0.906 | 0.676 | 11.38 |
+| 143000 | 0.843 | 0.827 | 9.60 |
+
+At step 512 no head of the 48 holds more than 0.020 of its attention on the induction key; at step
+1000 one head (L3H6) holds 0.951, and the same head holds 0.924 on repeats at varying distances.
+This is the opposite of Rung 1, whose small model copied by a fixed offset.
+
+**What it does not show.** One model and one training run: the seeds vary the sequences, not the
+training. Attention patterns and a loss, no ablation, so nothing causal. The listed checkpoints
+leave the interval from 512 to 1000 unresolved. The variable-distance mass is not monotone (0.676
+at step 16000) and the highest-scoring head changes from L3H6 to L3H1 by step 33000; neither was
+part of a verdict and neither is explained here. The forward passes run in chunks of ten sequences
+(memory), which leaves the measures' definitions unchanged.
+
 ## 2026-12-07 — ADR-0036 run record: a 64-feature dictionary passes, 128 and 256 fail
 
 <!-- manifest: results/exp5_sae_n64.json -->
@@ -362,7 +407,7 @@ changes is that the record now also carries the measurements that explain
 what the verdict is about.
 
 ## 2026-11-04 — Finalization of Content Task Instrumentation
-The standard-geometry CPU de-risk (`results/induction_content_derisk_standard.json`) was successfully run, and the verdict module (`src/experiments/content_verdict.py`) computed the verdict. The run is `INCOMPLETE` (due to being a de-risk pilot with seed 0 only), but the instrumentation and verdict criteria are verified. The full GPU run is queued and pending.
+The standard-geometry CPU de-risk (`results/induction_content_derisk_standard.json`) was successfully run, and the verdict module (`src/experiments/content_verdict.py`) computed the verdict. The run is `INCOMPLETE` (due to being a de-risk pilot with seed 0 only), but the instrumentation and verdict criteria are verified. The full GPU run is queued and pending. *(Later: it ran on 2026-11-09 and again on 2026-11-17; see Rung 1b in [RESULTS](RESULTS.md).)*
 
 The tenth audit, again before the GPU run. The 2026-10-25 de-risk made the
 central shape visible: the model copies by **content** (0.9993 overall,

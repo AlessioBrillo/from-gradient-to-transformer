@@ -47,11 +47,13 @@ This table is a summary. `portfolio/RESULTS.md` is the single source of rung sta
 | 2 Grokking (flagship) | `src/experiments/exp2_grokking.py` | **REPRODUCED 2026-10-14**: sparse circuit on the Nanda protocol and the repo protocol, GPU, 3 seeds each |
 | 3 Superposition | `src/experiments/exp3_superposition.py` | **Fully reproduced** (the first rung to be; Rung 2 followed on 2026-10-14) |
 | 4 Circuit patching | `src/experiments/exp4_circuit_patching.py` | **The cascade ran end to end on Rung 1's own checkpoint**: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 — on a prefix-copying head, so it validates the method, not yet an induction circuit |
-| 5 SAE dashboard | `src/experiments/exp5_sae_dashboard.py` | Synthetic reproduces; on real activations the dictionary is sparse (L0 3.7%) but ~8× too wide, with 66% of its features dead |
+| 5 SAE dashboard | `src/experiments/exp5_sae_dashboard.py` | Synthetic reproduces; on real activations the dictionary is sparse (L0 3.7%) but with 66% of 512 features dead; in the ADR-0036 sweep (three seeds) a 64-feature dictionary passes, 128 and 256 fail |
 | 6 Automated circuits | — | **Descoped 2026-08-01** |
 | 7 GPT-2 small | `src/experiments/exp7_gpt2_small.py`, model in `src/models/gpt2.py` | Pre-registered (ADR-0034), run 2026-11-17: parity, induction-head ranking and the indirect-object task pass; the ablation stages (the two induction heads, the three name movers) do **not** reproduce under zero or mean ablation (ADR-0035, run 2026-11-21), while one-hop path patching ranks the three name movers first to third |
+| 1c Formation in Pythia-70m | `src/experiments/exp8_pythia_formation.py` | Pre-registered (ADR-0037), run 2026-12-08: both verdicts pass; one training run, observational |
 
-The manifests behind that table, one per rung: Rung 1
+The manifests behind that table, one per rung: Rung 1c
+<!-- manifest: results/pythia_formation.json -->, Rung 1
 <!-- manifest: results/induction_standard.json -->, Rung 2
 <!-- manifest: results/grokking_nanda_p113.json -->, Rung 3
 <!-- manifest: results/exp3_superposition.json -->, Rung 4
