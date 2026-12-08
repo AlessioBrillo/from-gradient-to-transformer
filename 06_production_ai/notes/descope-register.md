@@ -45,11 +45,19 @@ Two extensions were listed here as designed and not run; both have since run.
 | SAE dictionary-size sweep | How the dead-feature rate moves with dictionary width at the Rung 5 setting | **Done 2026-12-07** (ADR-0036; two more seeds on 2026-12-08, ADR-0038): see the Ledger and RESULTS Rung 5 |
 | Induction-head formation across Pythia-70m checkpoints | Whether the Rung 1 question (positional shortcut or content) shows up in a model trained on text | **Done 2026-12-08** (ADR-0037, one training run): see the Ledger and RESULTS Rung 1c |
 
+## Open, not promised (2026-12-08)
+
+| Item | State |
+|---|---|
+| Causal test of the Pythia-70m induction head | Pre-registered (ADR-0039); instrument committed, recorded run pending |
+| SAE on a second source checkpoint | Not started: the ADR-0036 verdicts rest on one checkpoint |
+| Rung 6 with a real implementation (attribution patching) | Not started; the 2026-08-01 descope above stands |
+
 ## What stays open
 
 Deliberately **not** descoped, because they are the actual research:
 
-| Item | Issue | State on 2026-11-20 |
+| Item | Issue | Final state (issue history) |
 |---|---|---|
 | Rung 2 P=113 positive control and NO-GROK recheck (GPU) | #167 | closed 2026-10-14 |
 | Phase diagram rebuilt as a protocol ablation | #168 | **descoped 2026-11-20**: weeks of GPU quota for one open question; the closed rungs do not depend on it |

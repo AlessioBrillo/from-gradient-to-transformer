@@ -8,6 +8,19 @@ learned, and keep a public record in which every number is backed by a committed
 run manifest. It was built by one person, on a local CPU and free Kaggle/Colab
 GPUs.
 
+## In 60 seconds
+
+Three things to open first:
+
+1. **A published result, reproduced.** Grokking on modular addition with its sparse Fourier
+   circuit, on three seeds of three: [Rung 2](../portfolio/projects/rung-2-grokking/index.md).
+2. **A real model, tested against rules fixed in advance.** GPT-2 small: four of eight
+   pre-registered stages failed, and all four are published next to the ones that passed:
+   [Rung 7](../portfolio/projects/rung-7-gpt2-small/index.md).
+3. **A record that checks itself.** CI fails when a public number has no committed run behind it,
+   or when a retracted sentence comes back: [`results.py`](../src/results.py),
+   [`docs_audit.py`](../scripts/docs_audit.py), [Honesty Ledger](../portfolio/LEDGER.md).
+
 ## Research engineering
 
 | Skill | Evidence |
@@ -27,7 +40,7 @@ GPUs.
 |---|---|
 | A transformer from scratch | Decoder-only model with RMSNorm, rotary embeddings and a KV cache: [`decoder_only_transformer.py`](../src/models/decoder_only_transformer.py) |
 | Fundamentals without a framework | Reverse-mode autodiff, PCA, decision trees and a BPE tokenizer, each with tests: [`micrograd.py`](../src/training/micrograd.py), [`src/models/`](../src/models/) |
-| Testing | More than 700 test functions, including tests that plant a known mechanism and require the detector to find it: [`tests/`](../tests/), [`test_planted_induction_detector.py`](../tests/test_planted_induction_detector.py) |
+| Testing | More than 800 test functions, including tests that plant a known mechanism and require the detector to find it: [`tests/`](../tests/), [`test_planted_induction_detector.py`](../tests/test_planted_induction_detector.py) |
 | A CI gate that means something | One pipeline, runnable locally, covering lint, strict typing on new code, tests with a coverage floor, and the two record checks: [`.woodpecker/ci.yml`](../.woodpecker/ci.yml) |
 | Long runs that survive interruption | Checkpoint, resume and per-seed recovery manifests: [`checkpointing.py`](../src/experiments/checkpointing.py), [`merge_manifests.py`](../src/experiments/merge_manifests.py) |
 | Remote compute on a zero budget | A driver that renders a notebook, runs it on Kaggle, downloads the manifests and validates them before they enter the record: [`kaggle_run.py`](../scripts/kaggle_run.py), [`pin_remote_run.py`](../scripts/pin_remote_run.py), [GPU runs](agents/gpu-runs.md) |
@@ -72,7 +85,8 @@ Stated plainly, because the rest of the repository is:
   a gate, written audits), but the reviewer was me.
 - **Open results.** Two rungs are not clean wins: the content-based copying
   verdict is NEGATIVE, and the sparse autoencoder's dictionary is mostly dead
-  features. Both are in the [Honesty Ledger](../portfolio/LEDGER.md).
+  features at its original width of 512 (a 64-feature one passes the pre-registered rule on three
+  seeds, on one checkpoint). Both are in the [Honesty Ledger](../portfolio/LEDGER.md).
 
 ## Where to look next
 
