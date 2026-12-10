@@ -39,6 +39,7 @@ from src.experiments.exp8_pythia_formation import (
     TOKEN_LOW,
     TOKEN_SPAN,
     NeoXAdapter,
+    load_checkpoint,
 )
 from src.experiments.runner import aggregate_metrics
 from src.results import ResultsManifest, count_parameters
@@ -113,7 +114,12 @@ def control_heads(tested: tuple[int, int], n_layers: int, n_heads: int) -> list[
 
 
 def verdict(falls: list[float], control_p95s: list[float]) -> bool:
-    """PASS iff the seed-averaged fall reaches the threshold and exceeds the controls."""
+    """PASS iff the seed-averaged fall reaches the threshold and exceeds the controls.
+
+    A non-finite input is a broken measurement, not a FAIL: it raises.
+    """
+    if not np.all(np.isfinite([*falls, *control_p95s])):
+        raise ValueError(f"non-finite measurement: falls={falls}, controls={control_p95s}")
     fall = float(np.mean(falls))
     return fall >= FALL_THRESHOLD and fall > float(np.mean(control_p95s))
 
@@ -154,8 +160,6 @@ def main() -> int:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-    from transformers import GPTNeoXForCausalLM  # optional `real` extra
-
     torch.set_grad_enabled(False)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     n = 10 if args.dry_run else N_SEQUENCES
@@ -164,11 +168,9 @@ def main() -> int:
     n_parameters = 0
     t0 = time.monotonic()
     for step, tested in HEADS.items():
-        hf: Any = GPTNeoXForCausalLM.from_pretrained(
-            MODEL_NAME, revision=f"step{step}", attn_implementation="eager"
-        )
-        model = NeoXAdapter(hf.eval().to(device))
-        commits.append(f"step{step}={str(getattr(hf.config, '_commit_hash', None))[:7]}")
+        hf, commit = load_checkpoint(step)
+        model = NeoXAdapter(hf.to(device))
+        commits.append(f"step{step}={commit[:7]}")
         n_parameters = count_parameters(model)
         controls = control_heads(tested, hf.config.num_hidden_layers, hf.config.num_attention_heads)
         rows = measure(model, tested, controls, n)

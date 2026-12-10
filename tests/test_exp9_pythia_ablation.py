@@ -65,3 +65,5 @@ def test_controls_and_verdict() -> None:
     assert verdict([0.2, 0.2], [0.05, 0.05])
     assert not verdict([0.05, 0.05], [0.01, 0.01])  # below the threshold
     assert not verdict([0.2, 0.2], [0.3, 0.3])  # no better than random heads
+    with pytest.raises(ValueError):
+        verdict([float("nan")], [0.01])  # a broken measurement is not a FAIL

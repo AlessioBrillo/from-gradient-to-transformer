@@ -66,6 +66,23 @@ class NeoXAdapter(nn.Module):
         return out.logits, list(out.attentions) if record_attn else None
 
 
+def load_checkpoint(step: int) -> tuple[Any, str]:
+    """(model in float32 eval mode, commit of the weights) for one training step.
+
+    float32 is explicit: transformers 5 loads the stored dtype (float16 for Pythia), and the
+    final checkpoint overflows to NaN in float16 (Kaggle run of 2026-12-10). The commit comes
+    from the Hub, because `config._commit_hash` is not set by every transformers version.
+    """
+    from huggingface_hub import model_info
+    from transformers import GPTNeoXForCausalLM  # optional `real` extra
+
+    revision = f"step{step}"
+    hf = GPTNeoXForCausalLM.from_pretrained(
+        MODEL_NAME, revision=revision, attn_implementation="eager", dtype=torch.float32
+    )
+    return hf.eval(), str(model_info(MODEL_NAME, revision=revision).sha)
+
+
 def measure(model: Any, seed: int, n: int = N_SEQUENCES) -> dict[str, float]:
     """The three ADR-0037 measures for one checkpoint and one sequence seed."""
     periodic = induction_sequences(seed, n=n, max_id=TOKEN_SPAN) + TOKEN_LOW
@@ -112,8 +129,6 @@ def main() -> int:
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
-    from transformers import GPTNeoXForCausalLM  # optional `real` extra
-
     torch.set_grad_enabled(False)
     steps = CHECKPOINTS[:2] if args.dry_run else CHECKPOINTS
     cache: dict[str, Any] = (
@@ -124,12 +139,10 @@ def main() -> int:
     for step in steps:
         if str(step) in cache:
             continue
-        hf = GPTNeoXForCausalLM.from_pretrained(
-            MODEL_NAME, revision=f"step{step}", attn_implementation="eager"
-        ).eval()
+        hf, commit = load_checkpoint(step)
         model = NeoXAdapter(hf)
         cache[str(step)] = {
-            "commit": str(getattr(hf.config, "_commit_hash", None)),
+            "commit": commit,
             "n_parameters": count_parameters(model),
             "seeds": [measure(model, seed) for seed in SEEDS],
         }
