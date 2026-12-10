@@ -27,7 +27,7 @@ per-rung detail follows the ledger.
 | 5 — SAE Dashboard | ✅ Synthetic reproduced; ✅ **the real-activation gap closed** (2026-10-20, re-measured 2026-11-17) | On the confirmed-head checkpoint the SAE is now *sparse*: L0 19.0/512 (3.7%), FVE 99.998%, MSE 0.0005 — against 53% L0 for the old undertrained model. The 512-feature dictionary is 8× the stream width and 66% of it never fires; in the pre-registered sweep (ADR-0036, three seeds with ADR-0038) 64 features pass and 128 and 256 fail on every seed |
 | 6 — ACDC | ❌ Deleted | Was fabricated data; removed 2026-08-01 rather than fixed |
 | 1b — Content-based induction (issue #200) | [x] **Complete, verdict NEGATIVE (run 2026-11-09, re-run 2026-11-17)** | The task that removes the positional shortcut (repeats at varying distances; the best fixed offset explains 15.5–16.5% of the copy queries) is frozen in [ADR-0033](../docs/adr/0033-content-based-induction-task.md) and the [pre-registration](../07_capstone/notes/variable-distance-induction-preregistration.md). The 2026-11-09 run (PARTIAL, kept as `results/induction_content_pre_seedfix.json`) was repeated on GPU after the seeding fix (tag `v2.0.0-rc1`, `results/induction_content.json`; cascade on CPU, `results/exp4_content.json`). Both verdicts are now **NEGATIVE on all three seeds**: no head passes the frozen per-head rule. The behaviour is content-based on 3/3 seeds; the circuit is one head on one seed and a distributed group on two. Verdict artifact: `results/content_verdict.json` (derived, `make content-verdict`). |
-| 1c — Induction formation in Pythia-70m (pre-registered, ADR-0037) | [x] **Both verdicts PASS** (2026-12-08) | A head above the 0.3 threshold first appears at step 1000, with the jump in in-context gain, and it also matches at varying distances; one training run, no causal test |
+| 1c — Induction formation in Pythia-70m (pre-registered, ADR-0037) | [x] **Both verdicts PASS** (2026-12-08) | A head above the 0.3 threshold first appears at step 1000, with the jump in in-context gain, and it also matches at varying distances. Mean-ablating that head removes 61% of the gain at step 1000 and 13% at step 143000, both above random heads (ADR-0039, PASS); one training run |
 | 7 — GPT-2 small (pre-registered, ADR-0034) | ⚠️ **Instruments validated; ablation stages not reproduced, path patching is** (2026-11-21) | The hand-written implementation equals the Hugging Face reference; the shared detector ranks the two induction heads of the literature first and second of 144 heads; the model solves the indirect-object task. Ablating those two heads, or the three name movers, changed the behaviour no more than random heads do (zero and mean ablation); one-hop path patching ranks the three name movers first to third by direct effect (ADR-0035) |
 
 The manifests behind that table: Rung 1
@@ -353,13 +353,28 @@ seeds, criteria frozen in [ADR-0037](../docs/adr/0037-pythia-induction-formation
 gain also makes its largest jump. **Content-based PASS**: at that checkpoint the same head keeps
 more than half of its mass when the repeat distance varies.
 
-**Limits**: one training run, observational measures only (no ablation or patching), and no
-hand-written port of the architecture (Hugging Face reference). See the
-[Ledger](LEDGER.md) entry of 2026-12-08.
+**The head is causally used** (ADR-0039, run 2026-12-10, both verdicts **PASS**)
+<!-- manifest: results/pythia_ablation.json -->
+
+Mean-ablating the one head, three sequence seeds, against 20 random single heads:
+
+| Training step | Head | In-context gain (nats) | Gain, head mean-ablated | Fall, mean ablation | Fall, zero ablation | Random heads, 95th percentile | ADR-0039 |
+|---|---|---|---|---|---|---|---|
+| 1000 | L3H6 | 9.552 | 3.682 | 0.6145 | 0.6276 | 0.0114 | **PASS** |
+| 143000 | L3H1 | 9.595 | 8.383 | 0.1262 | 0.1959 | 0.0806 | **PASS** |
+
+At step 1000 one head carries most of the in-context gain: removing it takes away 61%. At the end
+of training the same removal takes away 13%, above the 10% threshold and above the random heads,
+but by a narrower margin: the job is shared by more heads. One training run; a pass says this head
+is used, not that it is the only one.
+
+**Limits**: one training run, and no hand-written port of the architecture (Hugging Face
+reference). See the [Ledger](LEDGER.md) entries of 2026-12-08 and 2026-12-10.
 
 ![Pythia-70m formation](figures/exp8_pythia_formation.png) <!-- manifest: results/pythia_formation.json -->
 
-**Reproduce**: `make reproduce-pythia`
+**Reproduce**: `make reproduce-pythia`, then `make reproduce-pythia-ablation` (or the Kaggle notebook,
+`make remote-run-pythia-ablation`)
 
 ---
 

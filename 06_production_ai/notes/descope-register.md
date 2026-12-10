@@ -49,7 +49,7 @@ Two extensions were listed here as designed and not run; both have since run.
 
 | Item | State |
 |---|---|
-| Causal test of the Pythia-70m induction head | Pre-registered (ADR-0039); instrument committed, recorded run pending |
+| Causal test of the Pythia-70m induction head | **Done 2026-12-10** (ADR-0039): PASS at both checkpoints, see the Ledger |
 | SAE on a second source checkpoint | Not started: the ADR-0036 verdicts rest on one checkpoint |
 | Rung 6 with a real implementation (attribution patching) | Not started; the 2026-08-01 descope above stands |
 

@@ -32,6 +32,36 @@ entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 
+## 2026-12-10 — ADR-0039 run record: the Pythia-70m induction head is causally used; the first two remote runs were thrown away
+
+<!-- manifest: results/pythia_ablation.json -->
+
+A run record, with two failures of the instrument on the way. [ADR-0039](../docs/adr/0039-pythia-induction-head-ablation.md)
+was committed before the module. **Both checkpoints PASS**: mean-ablating L3H6 at step 1000 lowers
+the in-context gain by 0.6145 (random heads: 95th percentile 0.0114); mean-ablating L3H1 at step
+143000 lowers it by 0.1262 (random heads: 0.0806). The run was on a Kaggle T4 from tag
+`v3.3.0-rc3` (commit 353e27a, clean tree); its unablated gains match the CPU run of ADR-0037 to
+three decimals, and so do the weight commits.
+
+**What went wrong first.**
+
+1. The first Kaggle kernel (tag `v3.3.0-rc1`) stopped in its first cell: an f-string split over
+   two lines by the script that wrote the notebook. The notebook check validated branches, flags
+   and paths, but never parsed the cells. It now compiles every code cell (`kaggle_run.py`, with a
+   test), and the old notebook fails it.
+2. The second (tag `v3.3.0-rc2`) completed, and its manifest said **FAIL** at step 143000. Every
+   number of that checkpoint was NaN. Kaggle's transformers loads Pythia in its stored dtype,
+   float16, where the final checkpoint overflows; the local version loads float32. A NaN compared
+   with a threshold is false, so a broken measurement looked like a negative result. That manifest
+   was not committed. The loader now asks for float32 explicitly and takes the weight commit from
+   the Hub (that version also left `_commit_hash` unset), and the verdict raises on a non-finite
+   input instead of returning FAIL. The step 1000 numbers of that run agreed with the recorded
+   ones to three decimals.
+
+**What it does not show.** One training run. A pass says the head is used, not that it is the
+only head that is: at step 143000 the zero-ablation fall (0.1959) is larger than the mean-ablation
+one, and random heads reach 0.08, so the gain is spread over more heads by then.
+
 ## 2026-12-08 — ADR-0038 run record: the sweep verdicts hold on three SAE seeds
 
 <!-- manifest: results/exp5_sae_n64.json -->

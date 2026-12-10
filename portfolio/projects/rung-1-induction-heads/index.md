@@ -29,8 +29,9 @@ Before the fix the pre-registered run verdict was PARTIAL (seed 0 PARTIAL) and t
 <!-- manifest: results/induction_content.json -->
 <!-- manifest: results/exp4_content.json -->
 
-**The same question on a model trained on text** (Rung 1c, [ADR-0037](../../../docs/adr/0037-pythia-induction-formation.md)): in Pythia-70m a head (L3H6) goes from no induction attention at step 512 to a mass of 0.951 at step 1000, and keeps 0.924 when the repeat distance varies. Both pre-registered verdicts pass on three sequence seeds; it is one training run and nothing causal was tested. Reproduce with `make reproduce-pythia`.
+**The same question on a model trained on text** (Rung 1c, [ADR-0037](../../../docs/adr/0037-pythia-induction-formation.md)): in Pythia-70m a head (L3H6) goes from no induction attention at step 512 to a mass of 0.951 at step 1000, and keeps 0.924 when the repeat distance varies. Both pre-registered verdicts pass on three sequence seeds; it is one training run. The head is also **causally used** ([ADR-0039](../../../docs/adr/0039-pythia-induction-head-ablation.md)): mean-ablating it removes 61% of the in-context gain at step 1000 and 13% at the end of training (head L3H1), both above 20 random heads. Reproduce with `make reproduce-pythia` and `make reproduce-pythia-ablation`.
 <!-- manifest: results/pythia_formation.json -->
+<!-- manifest: results/pythia_ablation.json -->
 
 **Figure**:
 ![Training curves with loss bump](../../figures/exp1_training_bump.png) <!-- manifest: results/exp1_induction_heads.json -->
