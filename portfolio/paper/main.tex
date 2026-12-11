@@ -93,7 +93,8 @@ discrete Fourier transform algorithm. \citet{varma2023dense} and
 \textbf{Circuit discovery methods.} Activation patching (\citep{wang2023interpretability})
 and path patching (\citep{zhang2024best}) provide causal
 interventions. ACDC (\citep{conmy2023acdc}) automates circuit discovery; not
-reproduced here.
+reproduced here. Attribution patching \citep{kramar2024atp} approximates activation
+patching with one backward pass; Section~\ref{sec:atp} checks it against the exact measure.
 
 \textbf{Superposition and sparse autoencoders.} \citet{elhage2022superposition}
 showed features can be superposed in a bottleneck. \citet{bricken2023monosemanticity}
@@ -782,7 +783,7 @@ Finding the heads that matter for a behaviour by patching them one at a time cos
 forward pass per head. Attribution patching estimates all of them from one backward pass,
 as the first-order change $(z_\text{corrupt}-z_\text{clean})\cdot\partial\mathrm{LD}/\partial z$
 of the logit difference when a head's output $z$ is patched from a corrupted run
-\citep{makelov2023subspace}. The question, frozen in ADR-0040 before the code existed, is
+\citep{kramar2024atp}. The question, frozen in ADR-0040 before the code existed, is
 whether this estimate ranks the 144 heads of GPT-2 small as exact patching does, on the
 indirect-object task with the ABC corruption (three seeds of 100 prompts). The pass rule was a
 mean Spearman correlation of at least $0.6$ and at least two of the three name movers in the
@@ -893,8 +894,7 @@ loss for formation, and one ablation for use; no path was patched.
   \item \textbf{Attribution patching is validated on one task only:} on GPT-2
     small and the indirect-object task it agrees with exact patching
     (Spearman $0.964$), but it is a linear approximation with known failure
-    modes on large activations (\citep{makelov2023subspace}), and it is not
-    ACDC.
+    modes (\citep{kramar2024atp}), and it is not ACDC.
     % manifest: results/gpt2_atp.json
   \item \textbf{Activation patching caveats:} layernorm denominator
     effects and subspace-projection illusions can mislead
