@@ -32,6 +32,31 @@ entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 
+## 2026-12-11 — ADR-0040 run record: attribution patching ranks GPT-2's heads like exact patching; the first manifest was dirty and was thrown away
+
+<!-- manifest: results/gpt2_atp.json -->
+
+A run record. [ADR-0040](../docs/adr/0040-gpt2-attribution-patching.md) was committed before the
+module. **PASS**: over 144 heads the rank correlation between the first-order estimate and exact
+activation patching is 0.964 ± 0.009 (three seeds), nine to ten of the ten heads with the largest
+fall are shared, and two of the three name movers are in the estimate's top 10 (L9H9 at rank 4,
+L10H0 at 6 or 7). L9H6 is at rank 142 of 144 under both measures, although stage 8 of ADR-0035
+ranks it second by one-hop direct effect; the run does not explain that gap and says so. The
+estimate costs 2.3% of the exact measurement. CPU, clean clone of commit 82f97ad, `git_dirty:
+false`.
+
+**What went wrong first.** The first complete run wrote its manifest with `git_dirty: true`: I had
+told the run to log into the clone (`tee /work/atp.log`), and that untracked file counted as drift.
+The numbers were identical, the manifest was unusable as evidence by this repository's own rule, and
+it was deleted and the run repeated with the log outside the clone. The same review found that a
+NaN would have been reported as a FAIL (the lesson of ADR-0039 two days earlier); `verdict` now
+raises on a non-finite measurement, with a test.
+
+**What it does not show.** One model, one task, one corruption; a linear estimate that agrees here
+is not shown to agree where attention saturates. Not ACDC: no edges, no pruning. The pass rule's
+second criterion (name movers in the top 10) is the weaker of the two: the estimate misses L9H6,
+and so does the exact measurement.
+
 ## 2026-12-10 — ADR-0039 run record: the Pythia-70m induction head is causally used; the first two remote runs were thrown away
 
 <!-- manifest: results/pythia_ablation.json -->

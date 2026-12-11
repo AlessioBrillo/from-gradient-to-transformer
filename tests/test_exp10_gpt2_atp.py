@@ -1,6 +1,7 @@
 """ADR-0040 attribution patching, on a tiny random GPT-2 (no download)."""
 
 import numpy as np
+import pytest
 import torch
 
 from src.experiments.exp10_gpt2_atp import (
@@ -9,6 +10,7 @@ from src.experiments.exp10_gpt2_atp import (
     compare,
     patching_effects,
     spearman,
+    verdict,
 )
 from src.models.gpt2 import GPT2, GPT2Config
 
@@ -49,3 +51,10 @@ def test_compare_on_identical_rankings() -> None:
     assert m["spearman"] == 1.0 and m["top10_overlap"] == 10 and m["sign_flips_top20"] == 0
     assert m["atp_rank_9_6"] == m["patch_rank_9_6"]
     assert spearman(x.ravel(), -x.ravel()) == -1.0
+
+
+def test_a_nan_is_not_a_fail() -> None:
+    row = {"spearman": float("nan"), "name_movers_in_atp_top10": 3.0}
+    with pytest.raises(ValueError):
+        verdict([row])
+    assert verdict([{"spearman": 0.9, "name_movers_in_atp_top10": 2.0}])

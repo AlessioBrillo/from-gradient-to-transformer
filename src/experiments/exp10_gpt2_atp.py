@@ -191,6 +191,8 @@ def compare(atp: np.ndarray, patch: np.ndarray) -> dict[str, float]:
 
 
 def verdict(rows: list[dict[str, float]]) -> bool:
+    if not all(np.isfinite(v) for r in rows for v in r.values()):
+        raise ValueError("a non-finite measurement is not a FAIL: the run is invalid")
     return bool(
         np.mean([r["spearman"] for r in rows]) >= MIN_SPEARMAN
         and np.mean([r["name_movers_in_atp_top10"] for r in rows]) >= MIN_NAME_MOVERS_IN_TOP
