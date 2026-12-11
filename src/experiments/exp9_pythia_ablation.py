@@ -56,8 +56,11 @@ def sequences(seed: int, n: int, device: str) -> torch.Tensor:
     return (induction_sequences(seed, n=n, max_id=TOKEN_SPAN) + TOKEN_LOW).to(device)
 
 
-def gain(model: NeoXAdapter, tokens: torch.Tensor) -> float:
-    """`icl_gain` in chunks (size-weighted, equal to one pass over all sequences)."""
+def gain(model: Any, tokens: torch.Tensor) -> float:
+    """`icl_gain` in chunks (size-weighted, equal to one pass over all sequences).
+
+    `model` is a `NeoXAdapter`; `icl_gain` is typed for `GPT2` and only calls `model(x)`.
+    """
     chunks = torch.split(tokens, CHUNK)
     return float(np.average([icl_gain(model, c) for c in chunks], weights=[len(c) for c in chunks]))
 
