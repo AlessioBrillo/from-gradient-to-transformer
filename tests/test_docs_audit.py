@@ -16,8 +16,8 @@ green throughout, because the stale sentences carried no manifest tag.
 
 from __future__ import annotations
 
-import re
 import json
+import re
 from pathlib import Path
 
 from scripts.docs_audit import (
