@@ -32,7 +32,7 @@ Three things to open first:
 | Validating a cheap method against the expensive one | Attribution patching scores all 144 heads of GPT-2 small from one backward pass and agrees with exact patching at Spearman 0.964, at 2.3% of the cost; the pass rule was frozen first: [ADR-0040](adr/0040-gpt2-attribution-patching.md), [`exp10_gpt2_atp.py`](../src/experiments/exp10_gpt2_atp.py) |
 | Catching a wrong instrument | The detector measured the wrong attention offset, and the "0 of 8 heads" it produced was retracted: [ADR-0032](adr/0032-induction-detector-and-the-positional-shortcut.md) |
 | Reporting negative and partial results | A verdict that changed from PARTIAL to NEGATIVE when the experiment was re-run after a bug fix, published with the numbers that explain it and the first run kept: [`content_verdict.py`](../src/experiments/content_verdict.py), [Honesty Ledger](../portfolio/LEDGER.md) |
-| Retracting my own conclusions | Fourteen dated audits, each with what was wrong and what changed, including a "no grokking" verdict my own metric had manufactured: [Honesty Ledger](../portfolio/LEDGER.md) |
+| Retracting my own conclusions | Fifteen dated audits, each with what was wrong and what changed, including a "no grokking" verdict my own metric had manufactured: [Honesty Ledger](../portfolio/LEDGER.md) |
 | Writing it up | A LaTeX mini-paper compiled in CI: [`main.tex`](../portfolio/paper/main.tex) |
 
 ## Software engineering

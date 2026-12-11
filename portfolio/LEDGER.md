@@ -14,7 +14,7 @@ Every audit that caught a real problem in this repository, newest first. The res
 <!-- manifest: results/exp1_induction_fixed_batches.json -->
 <!-- manifest: results/exp1_induction_fresh_batches.json -->
 
-Fourteen audits have now caught real problems in this repository's causal claims and
+Fifteen audits have now caught real problems in this repository's causal claims and
 evidence base. They include claims that were wrong or unbacked, a claim that was
 **right and had been called wrong by its own metric** (2026-10-14), four
 content-task audits (2026-10-22, 2026-10-25, 2026-11-04 and 2026-11-11) that found the
@@ -27,10 +27,37 @@ that found the run seed does not pin the model's initial weights, so two
 commands of one configuration disagreed — and a thirteenth (2026-11-17) that found
 the repository's own documentation of itself (a model card, a skill tree) stating
 things its evidence did not — and a fourteenth (2026-12-06) that found the
-tagged release contradicting itself in links, status and rules. All
+tagged release contradicting itself in links, status and rules, and a fifteenth (2026-12-11) that found the paper, the writeup and the model card behind the experiments. All
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-11 — The record had not followed the experiments: a contradiction, a paper without Pythia, and a ratchet that missed it
+
+<!-- manifest: results/pythia_ablation.json -->
+
+The fifteenth audit, run on the `v3.3.0` tree by reading the record against the manifests and the
+open items of the previous plan. Nothing was wrong with a measurement; the documents lagged.
+
+- **A sentence that contradicted its own row.** `docs/for-researchers.md` said of the Pythia-70m
+  head "one training run, no ablation" in the row that reports the ablation (ADR-0039), inside an
+  unbalanced bracket. The ratchet of 2026-12-10 listed "no causal test", not "no ablation", so it
+  passed. The sentence is gone and `docs_audit.py` now lists it.
+- **A paper that stopped at GPT-2.** `main.tex` never mentioned Pythia-70m (ADR-0037, ADR-0039),
+  and its limitations said attribution patching was "not implemented". The writeup of the
+  capstone mentioned neither GPT-2 nor Pythia, and the model card neither Pythia nor any Rung 6.
+  Each now has its section, every number tagged with a manifest.
+- **A reference that did not support its sentence.** The paper cited Makelov et al. (2023), a
+  paper about subspace-projection illusions, for the failure modes of attribution patching. The
+  method and its failure modes are now cited to Kramár et al. (2024, AtP*).
+- **A promised entry that was never written.** The plan of v3.3 said it would add an audit entry
+  for its record sweep; this is it.
+
+What changed: the sentences and sections above, the ratchet entry, and Rung 6 itself
+(ADR-0040, see the run record of the same day). The trend: the audits no longer find wrong
+numbers (the manifests and `docs-audit` catch those); they find documents that stopped being
+updated when a new rung landed. The cheapest fix is to treat "which documents mention this rung"
+as part of the definition of done, and `docs-audit` does not yet check it.
 
 ## 2026-12-11 — ADR-0040 run record: attribution patching ranks GPT-2's heads like exact patching; the first manifest was dirty and was thrown away
 

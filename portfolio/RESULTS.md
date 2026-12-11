@@ -14,7 +14,7 @@ smoke tests (`make reproduce-quick`) and a full-scale mode (`make reproduce`).
 ## Summary
 
 The current status of every rung, and what to trust in what order. The audit trail
-that explains how each number came to be this one (fourteen audits, each with what
+that explains how each number came to be this one (fifteen audits, each with what
 was wrong and what changed) is the [Honesty Ledger](#honesty-ledger) below; the
 per-rung detail follows the ledger.
 
@@ -66,7 +66,7 @@ protocol-ablation phase diagram (issue #168) never ran and was descoped on 2026-
 
 ## Honesty Ledger
 
-The audit trail (fourteen audits, newest first) is in [LEDGER](LEDGER.md). It stays a separate file so this page starts with results, not with corrections. Every retraction that changes a number quoted here is applied here too.
+The audit trail (fifteen audits, newest first) is in [LEDGER](LEDGER.md). It stays a separate file so this page starts with results, not with corrections. Every retraction that changes a number quoted here is applied here too.
 
 ---
 
