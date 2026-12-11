@@ -94,6 +94,16 @@ REQUIRED_MANIFESTS: dict[str, list[str]] = {
 # ---------------------------------------------------------------------------
 # (file, the sentence, what replaced it, the date of the measurement)
 STALE_CLAIMS: list[tuple[str, str, str, str]] = [
+    *(
+        (
+            rel,
+            "no causal test",
+            "ADR-0039 ablated the Pythia-70m head: PASS at both checkpoints "
+            "(results/pythia_ablation.json)",
+            "2026-12-10",
+        )
+        for rel in ("README.md", "docs/for-hiring.md", "portfolio/RESULTS.md")
+    ),
     (
         "portfolio/projects/rung-5-sae/index.md",
         "L0=136, not sparse",

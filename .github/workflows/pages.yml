@@ -51,7 +51,7 @@ jobs:
         # the GH cache service was down, failing an otherwise-green run.
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
 
@@ -91,7 +91,7 @@ jobs:
           echo "paper.pdf shipped to the site ($(du -h _site/paper.pdf | cut -f1))."
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 

@@ -11,6 +11,7 @@
 | [0036](0036-sae-dictionary-size-sweep.md) | Ask whether a smaller dictionary removes the dead features of the Rung 5 sparse autoencoder |
 | [0037](0037-pythia-induction-formation.md) | Ask when induction heads form in Pythia-70m and whether they match by content |
 | [0038](0038-sae-sweep-seeds.md) | Repeat the ADR-0036 sweep with two more SAE seeds |
+| [0039](0039-pythia-induction-head-ablation.md) | Ask whether the Pythia-70m induction head is causally used |
 
 Numbers 0011-0022 and 0026 were never written (see ADR-0031). All ledgers up to 0030 are
 historical and closed, and were moved to the process archive on 2026-11-16; read them as a

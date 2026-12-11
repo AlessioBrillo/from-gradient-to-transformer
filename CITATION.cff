@@ -5,11 +5,12 @@ abstract: >-
   Training small decoder-only transformers and reverse-engineering what they
   learn: superposition geometry, prefix-copying heads, grokking on modular
   addition, activation/path patching and sparse autoencoders, plus a
-  pre-registered test of the same instruments on GPT-2 small, with every public
-  number traced to a committed run manifest.
+  pre-registered test of the same instruments on GPT-2 small, a pre-registered
+  study of when an induction head forms in Pythia-70m and whether it is
+  causally used, with every public number traced to a committed run manifest.
 type: software
-version: 3.2.0
-date-released: 2026-12-08
+version: 3.3.0
+date-released: 2026-12-11
 authors:
   - family-names: Brillo
     given-names: Alessio
@@ -19,8 +20,8 @@ license: MIT
 preferred-citation:
   type: software
   title: "From Gradient to Transformer to Circuit"
-  version: 3.2.0
-  date-released: 2026-12-08
+  version: 3.3.0
+  date-released: 2026-12-11
   authors:
     - family-names: Brillo
       given-names: Alessio

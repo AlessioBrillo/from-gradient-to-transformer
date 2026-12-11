@@ -34,6 +34,8 @@ first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md
 | 2026-12-08 | ADR-0037 run: an induction head forms in Pythia-70m between steps 512 and 1000 |
 | 2026-12-08 | ADR-0038 run: the SAE sweep verdicts hold on three seeds |
 | 2026-12-08 | `v3.2.0` |
+| 2026-12-10 | ADR-0039 run on Kaggle: the Pythia-70m induction head is causally used at both checkpoints |
+| 2026-12-11 | `v3.3.0` |
 
 New entries go at the bottom of the table, one line each, only for something a reader of the
 repository would want to find.

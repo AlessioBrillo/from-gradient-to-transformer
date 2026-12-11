@@ -117,6 +117,7 @@ manifest and skips completed cells.
 | Capstone | `kaggle_capstone_20k.ipynb` | The planned 3×20k-step joint run with full instrumentation (issue #170) | ~30–40 min + resume |
 | Phase sweep | `kaggle_phase_sweep.ipynb` | The protocol ablation from the Nanda-faithful baseline (issue #168) | ~1.5–2h |
 | Content induction | `kaggle_induction_content.ipynb` | Does a **content-based** induction head form when the fixed-offset shortcut is removed (issue #200)? Full-budget run (it records `confirmed_epoch`), then the exp4/exp5 cascade on the same checkpoint, with the checkpoint's epoch/commit/seed checked. Writes per-seed recovery manifests and the verdict artifact. The 2026-10-25 addendum removed the separate emergence run; the 2026-11-01 addendum made the distributed circuit a secondary finding | ~3-4h |
+| Pythia ablation | `kaggle_pythia_ablation.ipynb` | Is the induction head found in Pythia-70m causally used (ADR-0039)? Two checkpoints, mean and zero ablation, 20 random-head controls | a few minutes |
 
 Kaggle free: ~30 GPU-hours/week, ~9h sessions. Colab free: T4, variable
 sessions. Every long step is resumable — re-run its cell after a

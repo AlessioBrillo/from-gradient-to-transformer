@@ -147,6 +147,16 @@ def validate_notebook(nb: dict[str, Any], check_flags: bool = True) -> list[str]
     cells = code_cells(nb)
     text = "\n".join(cells)
 
+    # A cell that does not parse fails on the remote runtime after the session
+    # started (2026-12-10: an f-string split over two lines). IPython `!`/`%`
+    # lines are not Python, so they become `pass` before compiling.
+    for n, cell in enumerate(cells):
+        python = re.sub(r"(?m)^(\s*)[!%].*$", r"\1pass", cell)
+        try:
+            compile(python, f"<cell {n}>", "exec")
+        except SyntaxError as e:
+            problems.append(f"code cell {n} does not parse: {e.msg} (line {e.lineno})")
+
     if not any(BRANCH_LINE_RE.search(c) for c in cells):
         problems.append("no `BRANCH = ...` assignment")
 

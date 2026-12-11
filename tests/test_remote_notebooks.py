@@ -122,6 +122,12 @@ class TestValidateNotebook:
         problems = validate_notebook(nb, check_flags=False)
         assert any("write_manifest_zip" in p for p in problems), problems
 
+    def test_a_cell_that_does_not_parse_is_caught(self) -> None:
+        """The 2026-12-10 Kaggle failure: an f-string split over two lines."""
+        nb = self._nb('BRANCH = "main"\n%cd repo\nx = f"dirty:\n{x}"')
+        problems = validate_notebook(nb, check_flags=False)
+        assert any("does not parse" in p for p in problems), problems
+
     def test_shell_zip_with_literal_files_is_allowed(self) -> None:
         nb = self._nb(
             'BRANCH = "main"',
