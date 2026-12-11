@@ -105,6 +105,13 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         for rel in ("README.md", "docs/for-hiring.md", "portfolio/RESULTS.md")
     ),
     (
+        "docs/for-researchers.md",
+        "one training run, no ablation",
+        "ADR-0039 ablated the Pythia-70m head: PASS at both checkpoints "
+        "(results/pythia_ablation.json)",
+        "2026-12-11",
+    ),
+    (
         "portfolio/projects/rung-5-sae/index.md",
         "L0=136, not sparse",
         "the real-activation SAE is sparse (3.7% of 512 features active, "
