@@ -15,7 +15,7 @@ number traced to a committed run manifest**.
 
 | Term | Meaning here |
 |---|---|
-| **Rung** | One experiment on the capstone ladder (1–5 and 7; Rung 6 descoped 2026-08-01). Lives in `src/experiments/expN_*.py`. |
+| **Rung** | One experiment on the capstone ladder (1–7; ACDC, the original Rung 6, descoped 2026-08-01; Rung 6 is now attribution patching). Lives in `src/experiments/expN_*.py`. |
 | **Manifest** | `results/<experiment>.json` written by `src/results.py::ResultsManifest`. Carries seeds, args, per-seed metrics, aggregate (mean/std/min/max/n), wall clock, git SHA + dirty flag, device, param count. |
 | **Ledger** | `portfolio/LEDGER.md` — the Honesty Ledger. Audit findings, retractions, and pending items. The authority on what is true. |
 | **Claim** | Any public number. A claim is *backed* only if a `<!-- manifest: ... -->` tag in a tracked document resolves to a tracked, non-empty manifest. `make verify-claims` enforces this. |
@@ -47,8 +47,8 @@ This table is a summary. `portfolio/RESULTS.md` is the single source of rung sta
 | 2 Grokking (flagship) | `src/experiments/exp2_grokking.py` | **REPRODUCED 2026-10-14**: sparse circuit on the Nanda protocol and the repo protocol, GPU, 3 seeds each |
 | 3 Superposition | `src/experiments/exp3_superposition.py` | **Fully reproduced** (the first rung to be; Rung 2 followed on 2026-10-14) |
 | 4 Circuit patching | `src/experiments/exp4_circuit_patching.py` | **The cascade ran end to end on Rung 1's own checkpoint**: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 — on a prefix-copying head, so it validates the method, not yet an induction circuit |
-| 5 SAE dashboard | `src/experiments/exp5_sae_dashboard.py` | Synthetic reproduces; on real activations the dictionary is sparse (L0 3.7%) but with 66% of 512 features dead; in the ADR-0036 sweep (three seeds) a 64-feature dictionary passes, 128 and 256 fail |
-| 6 Automated circuits | — | **Descoped 2026-08-01** |
+| 5 SAE dashboard | `src/experiments/exp5_sae_dashboard.py` | Synthetic reproduces; on real activations the dictionary is sparse (L0 3.7%) but with 66% of 512 features dead; in the ADR-0036 sweep (three seeds) a 64-feature dictionary passes, 128 and 256 fail; on two other source models (ADR-0041) 64 features pass on one and fail on the other |
+| 6 Attribution patching | `src/experiments/exp10_gpt2_atp.py` | Pre-registered (ADR-0040), run 2026-12-11: **PASS**, the estimate ranks GPT-2's heads like exact patching (Spearman 0.964). ACDC itself stays descoped (2026-08-01) |
 | 7 GPT-2 small | `src/experiments/exp7_gpt2_small.py`, model in `src/models/gpt2.py` | Pre-registered (ADR-0034), run 2026-11-17: parity, induction-head ranking and the indirect-object task pass; the ablation stages (the two induction heads, the three name movers) do **not** reproduce under zero or mean ablation (ADR-0035, run 2026-11-21), while one-hop path patching ranks the three name movers first to third |
 | 1c Formation in Pythia-70m | `src/experiments/exp8_pythia_formation.py` | Pre-registered (ADR-0037), run 2026-12-08: both verdicts pass; the head is causally used (ADR-0039, run 2026-12-10, PASS at both checkpoints); one training run |
 
@@ -62,7 +62,8 @@ The manifests behind that table, one per rung: Rung 1c
 <!-- manifest: results/exp5_real_activations.json -->, Rung 1b content task
 <!-- manifest: results/induction_content.json -->, Rung 1b causal addendum
 <!-- manifest: results/exp4_content.json -->, Rung 7
-<!-- manifest: results/gpt2_small_stage2.json -->.
+<!-- manifest: results/gpt2_small_stage2.json -->, Rung 6
+<!-- manifest: results/gpt2_atp.json -->.
 
 Shared model: `src/models/decoder_only_transformer.py` (RMSNorm + RoPE + causal
 multi-head attention + KV cache), used by `exp6` (capstone). Rung 1 uses

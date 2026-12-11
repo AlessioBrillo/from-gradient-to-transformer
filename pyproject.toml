@@ -1,6 +1,6 @@
 [project]
 name = "from-gradient-to-transformer"
-version = "3.3.0"
+version = "3.4.0"
 description = "From gradient descent to mechanistic interpretability: train small transformers and reverse-engineer their internals."
 authors = [{ name = "Alessio Brillo" }]
 license = { text = "MIT" }

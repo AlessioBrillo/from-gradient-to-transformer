@@ -4,7 +4,7 @@
 	reproduce-multiseed verify-claims clean paper paper-check figures \
 	reproduce-grokking-probe reproduce-induction-standard reproduce-induction-1layer \
 	reproduce-exp3-geometry commitlint-head neuron-ablation \
-	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
+	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
 	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
 	remote-dry-grokking remote-run-grokking remote-run-induction remote-run-capstone remote-run-sweep remote-pin \
@@ -201,6 +201,10 @@ reproduce-pythia:
 reproduce-pythia-ablation:
 	uv run --extra real python -m src.experiments.exp9_pythia_ablation
 
+# Rung 6: attribution patching against activation patching on GPT-2 small (ADR-0040).
+reproduce-gpt2-atp:
+	uv run --extra real python -m src.experiments.exp10_gpt2_atp
+
 # The attention patterns behind the site's head explorer (portfolio/explorer/gpt2_heads.json).
 explorer:
 	uv run --extra real python -m src.experiments.exp7_gpt2_small --export-explorer
@@ -359,13 +363,16 @@ reproduce-patching:
 # arguments and seed as the 512 reference (results/exp5_real_activations.json); only
 # --n-features changes. Hours on CPU: run it one size at a time (`make reproduce-sae-sweep SAE_N=64`)
 # from a clean clone, so the manifests record git_dirty: false.
-SAE_CKPT ?= results/remote/induction-standard-v2/output/repo/checkpoints/induction_standard/exp1_checkpoint_seed0.pt
+# ADR-0041 repeats it on the checkpoints of model seeds 1 and 2 (`SAE_MODEL_SEED=1`); model seed 0
+# keeps the ADR-0036 file names, the others get an `_m<seed>` suffix.
+SAE_MODEL_SEED ?= 0
+SAE_CKPT ?= results/remote/induction-standard-v2/output/repo/checkpoints/induction_standard/exp1_checkpoint_seed$(SAE_MODEL_SEED).pt
 SAE_N ?= 64 128 256
 # ADR-0038 repeats the sweep with SAE seeds 43 and 44 (`SAE_SEEDS="43 44"`); seed 42 keeps
 # the ADR-0036 file names.
 SAE_SEEDS ?= 42
 reproduce-sae-sweep:
-	@for n in $(SAE_N); do for seed in $(SAE_SEEDS); do suffix=; [ $$seed = 42 ] || suffix=_s$$seed; 		echo "=== Rung 5 sweep: dictionary of $$n features ==="; 		uv run python -m src.experiments.exp5_sae_dashboard --n-features $$n --seeds $$seed 			--activations-from "$(SAE_CKPT)" --source-vocab-size 2048 --source-seq-len 64 			--source-d-model 64 --source-n-layers 2 --source-n-heads 4 --source-task periodic 			--source-model-seed 0 --source-git-sha 191cde3 --source-epochs 3000 			--manifest-path results/exp5_sae_n$$n$$suffix.json || exit 1; 	done; done
+	@for n in $(SAE_N); do for seed in $(SAE_SEEDS); do suffix=; [ $$seed = 42 ] || suffix=_s$$seed; [ $(SAE_MODEL_SEED) = 0 ] || suffix=$$suffix"_m$(SAE_MODEL_SEED)"; 		echo "=== Rung 5 sweep: dictionary of $$n features ==="; 		uv run python -m src.experiments.exp5_sae_dashboard --n-features $$n --seeds $$seed 			--activations-from "$(SAE_CKPT)" --source-vocab-size 2048 --source-seq-len 64 			--source-d-model 64 --source-n-layers 2 --source-n-heads 4 --source-task periodic 			--source-model-seed $(SAE_MODEL_SEED) --source-git-sha 191cde3 --source-epochs 3000 			--manifest-path results/exp5_sae_n$$n$$suffix.json || exit 1; 	done; done
 
 reproduce-sae:
 	@echo "=== Rung 5: SAE feature dashboard ==="

@@ -17,6 +17,7 @@ green throughout, because the stale sentences carried no manifest tag.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from scripts.docs_audit import (
@@ -89,10 +90,11 @@ class TestTheAuditFires:
         target = REPO_ROOT / "README.md"
         original = target.read_bytes()
         text = original.decode("utf-8")
-        assert "fourteen audits" in text
+        count = re.search(r"\b(\w+) audits\b", text)
+        assert count is not None
         try:
             target.write_bytes(
-                text.replace("fourteen audits", "nine audits", 1).encode("utf-8")
+                text.replace(count.group(0), "nine audits", 1).encode("utf-8")
             )
             problems = check_audit_count()
             assert any("README.md" in p and "nine" in p for p in problems), problems

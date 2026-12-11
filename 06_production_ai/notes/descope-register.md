@@ -50,8 +50,9 @@ Two extensions were listed here as designed and not run; both have since run.
 | Item | State |
 |---|---|
 | Causal test of the Pythia-70m induction head | **Done 2026-12-10** (ADR-0039): PASS at both checkpoints, see the Ledger |
-| SAE on a second source checkpoint | Not started: the ADR-0036 verdicts rest on one checkpoint |
-| Rung 6 with a real implementation (attribution patching) | Not started; the 2026-08-01 descope above stands |
+| SAE on more source checkpoints | **Done 2026-12-11** (ADR-0041): the 64-feature pass does not hold on every model, see the Ledger and RESULTS Rung 5 |
+| Rung 6 with a real implementation (attribution patching) | **Done 2026-12-11** (ADR-0040): PASS, see the Ledger and RESULTS Rung 6. ACDC itself (edges, pruning) stays descoped |
+| Move to `transformers` 5 | Not done (2026-12-11): it would change the pin behind every GPT-2 and Pythia manifest and needs those runs re-verified, for no new result |
 
 ## What stays open
 

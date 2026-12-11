@@ -258,6 +258,30 @@ Control: 0.0062. All three *below* chance. **NO-MOVE.**
 
 See [[archive/process/capstone-notes/mp-89-retune-verdict]].
 
+## 7b. Beyond the toy models: real language models
+
+Every model above is at most 4.3 million parameters and trained here on a synthetic task. Three
+pre-registered follow-ups run the same instruments on models trained on text (all criteria
+committed as ADRs before the code):
+
+- **GPT-2 small** (ADR-0034, ADR-0035): the hand-written implementation equals the Hugging Face
+  reference, the shared detector ranks the two literature induction heads first and second of 144,
+  and one-hop path patching ranks the three name movers first to third. Four of the eight stages
+  failed (zero and mean ablation of the induction heads and of the name movers) and are reported
+  as failures. See [[portfolio/RESULTS]] Rung 7.
+- **Pythia-70m across twenty checkpoints** (ADR-0037, ADR-0039): an induction head first appears
+  at step 1000 and matches by content; mean-ablating it removes 61% of the in-context gain at step
+  1000 and 13% at step 143000, above random heads. One training run.
+  <!-- manifest: results/pythia_formation.json -->
+  <!-- manifest: results/pythia_ablation.json -->
+- **Attribution patching on GPT-2 small** (ADR-0040): the one-pass first-order estimate of every
+  head's effect agrees with exact activation patching (Spearman 0.964 over 144 heads) at 2.3% of
+  the cost. Not ACDC. <!-- manifest: results/gpt2_atp.json -->
+
+What this adds to the thesis: the instruments are not specific to the toy models, and the one place
+where they disagree with the literature (zero and mean ablation of the name movers) is reported, not
+tuned away.
+
 ## 8. Limitations
 
 - Micro-scale models: findings may not transfer to 7B+ models.
@@ -318,7 +342,7 @@ See [[archive/process/capstone-notes/mp-89-retune-verdict]].
 - The hardest part of MI is not running experiments — it is forming precise,
   falsifiable hypotheses. The tools are easier than the thinking.
 - **A negative result honestly reported is more valuable than a positive result
-  overclaimed.** Fourteen audits have caught real bugs in this repo's own claims, and
+  overclaimed.** Fifteen audits have caught real bugs in this repo's own claims, and
   they are all still visible in [[portfolio/RESULTS]].
 
 ## Links

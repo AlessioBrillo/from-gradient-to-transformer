@@ -39,6 +39,8 @@ manifests, not the plan).
 | Rung 4 — Circuit patching | No model of its own: it analyses Rung 1's trained checkpoint | 299392 | The Rung 1 task, with clean and counterfactual batches |
 | Rung 5 — Sparse autoencoder | Dictionary of 512 features on a 64-dimensional residual stream | 66112 | Activations harvested from Rung 1's checkpoint on its own task |
 | Rung 7 — Instrumentation on a real model | GPT-2 small, pretrained (Radford et al. 2019), loaded into `src/models/gpt2.py`: 12 layers, 12 heads, d_model 768 | 124,439,808 | Repeated random tokens (induction) and indirect-object prompts; nothing is trained |
+| Rung 1c — Training history of a real model | Pythia-70m (deduped), pretrained by EleutherAI, twenty public checkpoints, Hugging Face implementation (no hand-written port) | about 70 million | Repeated random-token sequences (periodic and variable-distance); nothing is trained |
+| Rung 6 — Attribution patching | No model of its own: it re-uses GPT-2 small from Rung 7 | 124,439,808 | Indirect-object prompts with the ABC corruption |
 | Capstone | 4 layers, 8 heads, d_model 256, d_mlp 1024, RMSNorm + RoPE (`src/models/decoder_only_transformer.py`) | 4259584 | Modular addition and prefix copying, trained jointly |
 
 The manifests behind this card: Rung 1
@@ -49,7 +51,10 @@ The manifests behind this card: Rung 1
 <!-- manifest: results/exp4_standard.json -->, Rung 5
 <!-- manifest: results/exp5_real_activations.json -->, capstone
 <!-- manifest: results/capstone_20k.json -->, Rung 7
-<!-- manifest: results/gpt2_small_stage2.json -->.
+<!-- manifest: results/gpt2_small_stage2.json -->, Rung 1c
+<!-- manifest: results/pythia_formation.json -->
+<!-- manifest: results/pythia_ablation.json -->, Rung 6
+<!-- manifest: results/gpt2_atp.json -->.
 
 ## Intended Use
 
@@ -70,10 +75,13 @@ the metrics the experiments actually report; the values are in
 | Rung 3 | Number of features represented | Feature geometry |
 | Rung 4 | Head-ablation effect | Path-patching effect |
 | Rung 7 | Attention mass on the induction key; logit difference between the indirect object and the subject | Head ablation against a random-triple control; parity with a reference implementation |
+| Rung 1c | Attention mass on the induction key across checkpoints; relative fall of the in-context gain when the head is mean-ablated | Random-head control (95th percentile of 20 single heads) |
+| Rung 6 | Spearman correlation between the attribution estimate and exact activation patching | Name movers in the estimate's top 10, cost ratio |
 | Rung 5 | Fraction of variance explained | L0 (active features), dead-feature fraction |
 
-Rungs 1 to 4 and the capstone report mean ± std over three seeds. Rung 5 is a
-single-seed run.
+Rungs 1 to 4 and the capstone report mean ± std over three seeds. Rung 5's dictionary-size
+sweep has three SAE seeds on one source model and one SAE seed on each of two others (ADR-0041),
+and its verdict depends on the source model.
 
 ## Limitations
 

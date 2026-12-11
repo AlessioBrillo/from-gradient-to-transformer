@@ -18,6 +18,7 @@ manifest, and a CI gate fails when one does not.
 |---|---|---|
 | Evaluating me for a role | [What this repository demonstrates](docs/for-hiring.md): each skill mapped to the file, test or audit that proves it | 2 minutes |
 | A researcher | [What is reproduced, what is not, and how to check a number](docs/for-researchers.md) | 5 minutes |
+| Applying the method to your own repository | [Audit kit](docs/audit-kit.md): manifests, tags, ratchets and a ledger | 10 minutes |
 | Learning the subject | [The study path, phase by phase](docs/for-learners.md) | as long as you like |
 
 ## Results
@@ -34,11 +35,13 @@ included. The full record, with every retraction, is the
 | [2 Grokking ★](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced**: validation accuracy 0.9999 ± 0.0002, embedding energy in 5.7 ± 1.2 of 56 frequencies, 3/3 seeds |
 | [3 Superposition](portfolio/projects/rung-3-superposition/index.md) | How do features pack into fewer dimensions as sparsity changes? | Phase transition reproduced: 10/20 features represented when features are dense, 20/20 when they are sparse |
 | [4 Circuit patching](portfolio/projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | Yes, on Rung 1's own checkpoint: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 |
-| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | Partly: sparse (3.7% of 512 features active) but 66% of the features never fire. A pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%); same verdicts on three seeds, one checkpoint |
+| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | Partly: sparse (3.7% of 512 features active) but 66% of the features never fire. A pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%); same verdicts on three SAE seeds; on two other source models (ADR-0041) the 64-feature one passes on one and fails on the other, so the size that works depends on the model |
+| [6 Attribution patching](portfolio/projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040): Spearman 0.964 ± 0.009 over 144 heads, two of three name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
 | [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **The instruments work** (match the Hugging Face reference; the two literature induction heads rank first and second of 144). **Ablation did not reproduce** under zero or mean ablation. **One-hop path patching did**: the three name movers rank first to third. Pre-registered (ADR-0034, ADR-0035); four of eight stages failed and are reported |
 
-★ Flagship. A sixth rung (automated circuit discovery) was descoped on
-2026-08-01: its placeholder simulated the comparison with random draws.
+★ Flagship. Rung 6 as first planned (automated circuit discovery) was descoped on
+2026-08-01: its placeholder simulated the comparison with random draws. What exists is
+attribution patching, with a real run behind it; ACDC itself stays descoped.
 
 The manifests behind that table: Rung 1c
 <!-- manifest: results/pythia_formation.json -->,
@@ -52,11 +55,12 @@ The manifests behind that table: Rung 1c
 <!-- manifest: results/exp1_induction_fresh_batches.json -->, Rung 1b content task
 <!-- manifest: results/induction_content.json -->, Rung 1b causal addendum
 <!-- manifest: results/exp4_content.json -->, Rung 7
-<!-- manifest: results/gpt2_small_stage2.json -->.
+<!-- manifest: results/gpt2_small_stage2.json -->, Rung 6
+<!-- manifest: results/gpt2_atp.json -->.
 
 ## Why the record can be trusted
 
-These claims have been through fourteen audits, and each one is written up in the
+These claims have been through fifteen audits, and each one is written up in the
 [Honesty Ledger](portfolio/LEDGER.md) with what was wrong and what changed.
 They found numbers that were wrong or unbacked, a negative verdict that its own
 metric had manufactured (the 2026-08-11 "no grokking" result, retracted on
