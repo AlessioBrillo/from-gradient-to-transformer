@@ -1,0 +1,176 @@
+{
+  "experiment": "gpt2_atp",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "args": {
+    "model": "openai-community/gpt2",
+    "adr": "0040",
+    "top_k": 10,
+    "min_spearman": 0.6
+  },
+  "per_seed_metrics": [
+    {
+      "spearman": 0.9701390563459529,
+      "top10_overlap": 9.0,
+      "sign_flips_top20": 0.0,
+      "atp_rank_9_6": 142.0,
+      "patch_rank_9_6": 142.0,
+      "atp_rank_9_9": 4.0,
+      "patch_rank_9_9": 6.0,
+      "atp_rank_10_0": 7.0,
+      "patch_rank_10_0": 8.0,
+      "name_movers_in_atp_top10": 2.0,
+      "seconds_atp": 10.1793411380022,
+      "seconds_patching": 565.6059798280003,
+      "cost_ratio": 0.017997230406046484,
+      "adr0040_pass": 1.0
+    },
+    {
+      "spearman": 0.9708423760147898,
+      "top10_overlap": 9.0,
+      "sign_flips_top20": 1.0,
+      "atp_rank_9_6": 142.0,
+      "patch_rank_9_6": 142.0,
+      "atp_rank_9_9": 4.0,
+      "patch_rank_9_9": 6.0,
+      "atp_rank_10_0": 7.0,
+      "patch_rank_10_0": 8.0,
+      "name_movers_in_atp_top10": 2.0,
+      "seconds_atp": 10.389540699998179,
+      "seconds_patching": 646.9409771809987,
+      "cost_ratio": 0.016059487753071224,
+      "adr0040_pass": 1.0
+    },
+    {
+      "spearman": 0.9517763845350051,
+      "top10_overlap": 10.0,
+      "sign_flips_top20": 1.0,
+      "atp_rank_9_6": 142.0,
+      "patch_rank_9_6": 142.0,
+      "atp_rank_9_9": 4.0,
+      "patch_rank_9_9": 6.0,
+      "atp_rank_10_0": 6.0,
+      "patch_rank_10_0": 9.0,
+      "name_movers_in_atp_top10": 2.0,
+      "seconds_atp": 14.049104011999589,
+      "seconds_patching": 417.2936652890021,
+      "cost_ratio": 0.03366718735658185,
+      "adr0040_pass": 1.0
+    }
+  ],
+  "aggregate": {
+    "seconds_atp": {
+      "mean": 11.539328616666657,
+      "std": 1.7767527243503825,
+      "min": 10.1793411380022,
+      "max": 14.049104011999589,
+      "n": 3.0
+    },
+    "sign_flips_top20": {
+      "mean": 0.6666666666666666,
+      "std": 0.4714045207910317,
+      "min": 0.0,
+      "max": 1.0,
+      "n": 3.0
+    },
+    "spearman": {
+      "mean": 0.964252605631916,
+      "std": 0.008826691878742765,
+      "min": 0.9517763845350051,
+      "max": 0.9708423760147898,
+      "n": 3.0
+    },
+    "top10_overlap": {
+      "mean": 9.333333333333334,
+      "std": 0.4714045207910317,
+      "min": 9.0,
+      "max": 10.0,
+      "n": 3.0
+    },
+    "atp_rank_9_6": {
+      "mean": 142.0,
+      "std": 0.0,
+      "min": 142.0,
+      "max": 142.0,
+      "n": 3.0
+    },
+    "patch_rank_9_6": {
+      "mean": 142.0,
+      "std": 0.0,
+      "min": 142.0,
+      "max": 142.0,
+      "n": 3.0
+    },
+    "atp_rank_9_9": {
+      "mean": 4.0,
+      "std": 0.0,
+      "min": 4.0,
+      "max": 4.0,
+      "n": 3.0
+    },
+    "atp_rank_10_0": {
+      "mean": 6.666666666666667,
+      "std": 0.4714045207910317,
+      "min": 6.0,
+      "max": 7.0,
+      "n": 3.0
+    },
+    "cost_ratio": {
+      "mean": 0.02257463517189985,
+      "std": 0.007883410730756492,
+      "min": 0.016059487753071224,
+      "max": 0.03366718735658185,
+      "n": 3.0
+    },
+    "patch_rank_9_9": {
+      "mean": 6.0,
+      "std": 0.0,
+      "min": 6.0,
+      "max": 6.0,
+      "n": 3.0
+    },
+    "seconds_patching": {
+      "mean": 543.280207432667,
+      "std": 95.0729616297966,
+      "min": 417.2936652890021,
+      "max": 646.9409771809987,
+      "n": 3.0
+    },
+    "name_movers_in_atp_top10": {
+      "mean": 2.0,
+      "std": 0.0,
+      "min": 2.0,
+      "max": 2.0,
+      "n": 3.0
+    },
+    "adr0040_pass": {
+      "mean": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "max": 1.0,
+      "n": 3.0
+    },
+    "patch_rank_10_0": {
+      "mean": 8.333333333333334,
+      "std": 0.4714045207910317,
+      "min": 8.0,
+      "max": 9.0,
+      "n": 3.0
+    }
+  },
+  "wall_clock_seconds": 1665.2912857979973,
+  "git_sha": "82f97ad",
+  "git_dirty": false,
+  "device": "cpu",
+  "torch_version": "2.12.1+cu130",
+  "numpy_version": "2.5.0",
+  "python_version": "3.12.16",
+  "n_parameters": 124439808,
+  "created_at": "2026-12-11T20:09:11+00:00",
+  "notes": "weights revision 607a30d783dfa663caf39e06633721c8d4cfcd7e. Parity gate: 8 fixed prompts; tolerance 1e-05 (scale-normalised)",
+  "neuron_ablation": null,
+  "source_provenance": null
+}

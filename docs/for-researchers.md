@@ -14,10 +14,11 @@ number.
 | 1b Content-based copying | Behaviour is content-based on three seeds of three, but the pre-registered per-head rule confirms no head on any seed and the circuit differs between seeds. Both verdicts are NEGATIVE (the first run said PARTIAL) | [ADR-0033](adr/0033-content-based-induction-task.md), [Honesty Ledger](../portfolio/LEDGER.md) |
 | 5 Sparse autoencoder | Reproduces on synthetic activations. On real activations the 512-feature dictionary is sparse but most features are dead; a 64-feature one passes the pre-registered rule on three seeds, one checkpoint (ADR-0036, ADR-0038) | [Rung 5](../portfolio/projects/rung-5-sae/index.md) |
 | 7 GPT-2 small | The hand-written instruments match the Hugging Face reference and rank the two induction heads of the literature first and second of 144. The ablation stages (zero or mean ablation of those heads and of the name movers) did not reproduce; one-hop path patching ranks the three name movers first to third by direct effect. Pre-registered in ADR-0034 and ADR-0035 | [Rung 7](../portfolio/projects/rung-7-gpt2-small/index.md), [ADR-0034](adr/0034-gpt2-small-real-model-test.md), [ADR-0035](adr/0035-gpt2-mean-ablation-and-direct-path-patching.md) |
+| 6 Attribution patching | On GPT-2 small and the indirect-object task, the first-order estimate of every head's effect has a rank correlation of 0.964 with exact activation patching over 144 heads and puts two of three name movers in its top 10 (pre-registered, ADR-0040). Not ACDC; one model and one task | [Rung 6](../portfolio/projects/rung-6-atp/index.md), [ADR-0040](adr/0040-gpt2-attribution-patching.md) |
 | 1c Pythia-70m formation | A head above the induction threshold first appears at step 1000, with the jump in in-context gain, and it matches at varying distances (pre-registered, ADR-0037). Mean-ablating the head removes 61% of the in-context gain at step 1000 and 13% at step 143000, both above random heads (ADR-0039); one training run | [Rung 1](../portfolio/projects/rung-1-induction-heads/index.md) |
 
-Not attempted: automated circuit discovery (descoped), a sparse autoencoder on
-GPT-2 or on a second source checkpoint, and the full indirect-object circuit (stage 8 is one-hop direct path patching only).
+Not attempted: automated circuit discovery with edges and pruning (ACDC, descoped), a sparse autoencoder on
+GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patching only).
 
 ## Known defects that are still open
 
@@ -90,7 +91,7 @@ different hardware are especially welcome; see
 
 The manifest and the two checks do not depend on this project's experiments. To reuse them,
 copy `src/results.py` and `scripts/docs_audit.py` (standard library plus the manifest class),
-then:
+then (the [audit kit](audit-kit.md) walks through it):
 
 - save each run as a `ResultsManifest` JSON under `results/`;
 - put `<!-- manifest: results/<name>.json -->` next to every number a document quotes;

@@ -21,8 +21,10 @@ prefix-copying heads (the induction-head candidates), causal circuit verificatio
 patching, and sparse dictionary learning of residual-stream features. The same
 instruments are then run on pretrained GPT-2 small under pre-registered criteria:
 they match the reference implementation, the ablation stages do not reproduce, and
-one-hop path patching does. This
-document reports what reproduced, what did not, and why -- see the Honesty
+one-hop path patching does. Attribution patching
+agrees with exact patching on its heads (rank correlation $0.96$), and a
+head found in Pythia-70m at step~1000 is causally used by the in-context gain.
+This document reports what reproduced, what did not, and why -- see the Honesty
 Ledger in \texttt{portfolio/LEDGER.md} for the canonical, continuously
 updated version of this record.
 \end{abstract}
@@ -771,6 +773,69 @@ induction heads} and, by direct effect, on \emph{which heads write the name}. Th
 ablation claims about the indirect-object circuit did not reproduce under zero or
 mean ablation, and the repository does not claim that circuit.
 
+\section{Attribution Patching on GPT-2 Small}
+\label{sec:atp}
+
+% manifest: results/gpt2_atp.json
+
+Finding the heads that matter for a behaviour by patching them one at a time costs one
+forward pass per head. Attribution patching estimates all of them from one backward pass,
+as the first-order change $(z_\text{corrupt}-z_\text{clean})\cdot\partial\mathrm{LD}/\partial z$
+of the logit difference when a head's output $z$ is patched from a corrupted run
+\citep{makelov2023subspace}. The question, frozen in ADR-0040 before the code existed, is
+whether this estimate ranks the 144 heads of GPT-2 small as exact patching does, on the
+indirect-object task with the ABC corruption (three seeds of 100 prompts). The pass rule was a
+mean Spearman correlation of at least $0.6$ and at least two of the three name movers in the
+estimate's top ten.
+
+\paragraph{Result.} The rule passes. The rank correlation between the estimate and exact
+patching is $0.964 \pm 0.009$ over the 144 heads, and $9.3$ of the ten heads with the largest
+fall are shared by the two lists. Layer~9 head~9 is at rank $4$ under the estimate and $6$
+under exact patching, and layer~10 head~0 at $6.7$ and $8.3$. Layer~9 head~6, the third name
+mover, is at rank $142$ of $144$ under both, so the one name mover the estimate misses is one
+that exact patching also puts last. The estimate took $11.5$ seconds per seed against $543$
+seconds for exact patching, $2.3\%$ of the cost, on CPU.
+
+\paragraph{What it does not say.} This is not ACDC: there are no edges, no iterative pruning
+and no threshold sweep, so no circuit is recovered. One model, one task and one corruption; a
+linear estimate that agrees here has not been shown to agree where attention saturates. Layer~9
+head~6 is second by one-hop direct effect in the previous section and last here; the direct path
+and the full path are different quantities, and this run does not explain the gap.
+
+\section{Induction in a Trained Language Model: Pythia-70m}
+\label{sec:pythia}
+
+% manifest: results/pythia_formation.json
+% manifest: results/pythia_ablation.json
+
+The toy models of the earlier sections leave one question that a pretrained
+model can answer: when, during training, does a head that continues repeated
+sequences appear, and is it used? Two pre-registrations (ADR-0037, ADR-0039)
+fixed the criteria before the code existed. The model is Pythia-70m (deduped),
+twenty of its public checkpoints from step~0 to step~143000, one training run;
+the seeds vary the evaluation sequences, not the training. Weight commits are
+recorded in the manifests.
+
+\paragraph{Formation.} A head above the induction threshold first appears at
+step~1000 (layer~3 head~6), together with the jump in in-context gain, and the
+same layer holds the best head at the last checkpoint (layer~3 head~1). Its
+attention mass on the periodic key is $0.9509 \pm 0.0004$ at step~1000 and
+$0.8433 \pm 0.0085$ at step~143000; its mass on the content-matched key is
+$0.9240 \pm 0.0001$ and $0.8271 \pm 0.0098$. Both pre-registered verdicts
+(formation, and a content match at varying distances) pass.
+
+\paragraph{Causal test.} Mean-ablating the detected head lowers the in-context
+gain from $9.5522 \pm 0.0235$ to $3.6819 \pm 0.0080$ at step~1000, a fall of
+$0.6145 \pm 0.0002$, against a $95$th percentile of $0.0114$ for twenty random
+single heads. At step~143000 the fall is $0.1262 \pm 0.0036$ against $0.0806$.
+Both checkpoints pass the frozen rule (a fall of at least $10\%$ that exceeds the
+control). The much smaller fall at the end of training is consistent with other
+heads taking over the job, which this run did not test.
+
+\paragraph{What it does not say.} One training run: another run could form its
+head elsewhere or later. The measures are attention patterns and a behavioural
+loss for formation, and one ablation for use; no path was patched.
+
 \section{Limitations}
 \label{sec:limitations}
 
@@ -825,9 +890,12 @@ mean ablation, and the repository does not claim that circuit.
     harness covers Rungs 1--4; Rung 5 synthetic is single-seed; the
     capstone ran 3 seeds $\times$ 20k steps.
     % manifest: results/capstone_20k.json
-  \item \textbf{Attribution patching not implemented:} linear
-    approximation with known failure modes on large activations
-    (\citep{makelov2023subspace}).
+  \item \textbf{Attribution patching is validated on one task only:} on GPT-2
+    small and the indirect-object task it agrees with exact patching
+    (Spearman $0.964$), but it is a linear approximation with known failure
+    modes on large activations (\citep{makelov2023subspace}), and it is not
+    ACDC.
+    % manifest: results/gpt2_atp.json
   \item \textbf{Activation patching caveats:} layernorm denominator
     effects and subspace-projection illusions can mislead
     (\citep{makelov2023subspace}).

@@ -48,6 +48,7 @@ document that cites it.
 | `results/gpt2_small_stage6.json` | RESULTS.md | active | Rung 7 stage 6: induction heads, mean ablation (FAIL, reported). ADR-0035 |
 | `results/gpt2_small_stage7.json` | RESULTS.md | active | Rung 7 stage 7: name movers, mean ablation (FAIL, reported). ADR-0035 |
 | `results/gpt2_small_stage8.json` | RESULTS.md | active | Rung 7 stage 8: direct effect of each head by one-hop path patching (PASS). ADR-0035 |
+| `results/gpt2_atp.json` | RESULTS.md, LEDGER.md | active | Rung 6: attribution patching against exact activation patching on GPT-2 small, indirect-object task. ADR-0040 |
 | `results/pythia_ablation.json` | RESULTS.md, LEDGER.md | active | Rung 1c causal test: mean ablation of the Pythia-70m induction head at steps 1000 and 143000. ADR-0039 |
 | `results/pythia_formation.json` | RESULTS.md, LEDGER.md | active | Rung 1c: induction-head formation across Pythia-70m checkpoints. ADR-0037 |
 | `results/grokking_nanda_p113.json` | paper, RESULTS.md | active | Rung 2 flagship |
