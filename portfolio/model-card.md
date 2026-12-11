@@ -79,8 +79,9 @@ the metrics the experiments actually report; the values are in
 | Rung 6 | Spearman correlation between the attribution estimate and exact activation patching | Name movers in the estimate's top 10, cost ratio |
 | Rung 5 | Fraction of variance explained | L0 (active features), dead-feature fraction |
 
-Rungs 1 to 4 and the capstone report mean ± std over three seeds. Rung 5 is a
-single-seed run.
+Rungs 1 to 4 and the capstone report mean ± std over three seeds. Rung 5's dictionary-size
+sweep has three SAE seeds on one source model and one SAE seed on each of two others (ADR-0041),
+and its verdict depends on the source model.
 
 ## Limitations
 

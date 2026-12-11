@@ -86,8 +86,8 @@ Stated plainly, because the rest of the repository is:
   a gate, written audits), but the reviewer was me.
 - **Open results.** Two rungs are not clean wins: the content-based copying
   verdict is NEGATIVE, and the sparse autoencoder's dictionary is mostly dead
-  features at its original width of 512 (a 64-feature one passes the pre-registered rule on three
-  seeds, on one checkpoint). Both are in the [Honesty Ledger](../portfolio/LEDGER.md).
+  features at its original width of 512 (a 64-feature one passes the pre-registered rule on two of three
+  source models and fails on the third). Both are in the [Honesty Ledger](../portfolio/LEDGER.md).
 
 ## Where to look next
 

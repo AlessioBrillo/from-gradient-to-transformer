@@ -575,12 +575,16 @@ SAE: once the model has a circuit to write into its residual stream, the
 activations are sparse. What the new run leaves unresolved is the other
 half: with an 8$\times$ dictionary, two features in three never fire, i.e.
 the dictionary is far larger than this residual stream needs. The sparsity
-gap is closed. A pre-registered size sweep (ADR-0036; one checkpoint)
+gap is closed. A pre-registered size sweep (ADR-0036)
 then trained 64, 128 and 256 features on the same activations: the share of
 features that never fire is 18.8\%, 30.5\% and 53.9\% against 65.6\% at 512,
 so the 64-feature dictionary meets the frozen criteria and the other two do
 not. Those figures are SAE seed 42; seeds 43 and 44 (ADR-0038) give the same
-verdicts. This says nothing about interpretability.
+verdicts. On the checkpoints of two other models of the same training run
+(ADR-0041) the 64-feature dictionary has $1.6\%$ dead features on one and $32.8\%$ on the other, so
+the size that works depends on the model. This says nothing about interpretability.
+% manifest: results/exp5_sae_n64_m1.json
+% manifest: results/exp5_sae_n64_m2.json
 % manifest: results/exp5_sae_n64.json
 % manifest: results/exp5_sae_n128.json
 % manifest: results/exp5_sae_n256.json
@@ -878,8 +882,10 @@ loss for formation, and one ablation for use; no path was patched.
     Rung 1 checkpoint the real-activation dictionary reaches L0 = 19.0/512
     (3.7\% active) with FVE 99.998\%, but it is ~8$\times$ wider than the
     64-dimensional residual stream it has to cover and 66\% of its features
-    are dead. A pre-registered sweep (one seed) shows the dead share falling with
-    the dictionary: 18.8\% at 64 features, 30.5\% at 128, 53.9\% at 256.
+    are dead. A pre-registered sweep shows the dead share falling with
+    the dictionary: 18.8\% at 64 features, 30.5\% at 128, 53.9\% at 256, but only
+    on one source model: on two others the 64-feature dictionary has 32.8\% and
+    1.6\% dead (ADR-0041).
     % manifest: results/exp5_real_activations.json
   \item \textbf{Path patching is validated end to end:} on Rung 1's own
     checkpoint the head-ablation effect is 0.5895 $\pm$ 0.1405 and the
@@ -888,7 +894,7 @@ loss for formation, and one ablation for use; no path was patched.
     so it is not yet an induction circuit.
     % manifest: results/exp4_standard.json
   \item \textbf{Single architecture family, limited seeds:} multi-seed
-    harness covers Rungs 1--4; Rung 5 synthetic is single-seed; the
+    harness covers Rungs 1--4; Rung 5 synthetic is single-seed and the real-activation sweep has one SAE seed on two of its three source models; the
     capstone ran 3 seeds $\times$ 20k steps.
     % manifest: results/capstone_20k.json
   \item \textbf{Attribution patching is validated on one task only:} on GPT-2

@@ -24,7 +24,7 @@ per-rung detail follows the ledger.
 | 2 — Grokking (primary flagship) | ✅ **REPRODUCED 2026-10-14** (the 2026-08-11 NO-GROK was a metric artifact) | Nanda protocol, P=113, GPU, 3 seeds: val accuracy 0.9999 ± 0.0002, **k_energy_90 = 5.7 ± 1.2 of 56 — sparse on 3/3 seeds**; the historical repo protocol re-reads the same way |
 | 3 — Superposition | ✅ Phase transition confirmed | Root cause found (no real bottleneck); rewritten, reproduces cleanly: 10/20 → 20/20 features represented |
 | 4 — Circuit Patching | ✅ **Cascade ran end to end on Rung 1's checkpoint** (2026-10-20, re-measured 2026-11-17) | Head ablation **0.5895 ± 0.1405**, path patching **0.7052 ± 0.0411** — the first end-to-end path-patching result against a real head; activation recovery 0.0834 |
-| 5 — SAE Dashboard | ✅ Synthetic reproduced; ✅ **the real-activation gap closed** (2026-10-20, re-measured 2026-11-17) | On the confirmed-head checkpoint the SAE is now *sparse*: L0 19.0/512 (3.7%), FVE 99.998%, MSE 0.0005 — against 53% L0 for the old undertrained model. The 512-feature dictionary is 8× the stream width and 66% of it never fires; in the pre-registered sweep (ADR-0036, three seeds with ADR-0038) 64 features pass and 128 and 256 fail on every seed |
+| 5 — SAE Dashboard | ✅ Synthetic reproduced; ✅ **the real-activation gap closed** (2026-10-20, re-measured 2026-11-17) | On the confirmed-head checkpoint the SAE is now *sparse*: L0 19.0/512 (3.7%), FVE 99.998%, MSE 0.0005 — against 53% L0 for the old undertrained model. The 512-feature dictionary is 8× the stream width and 66% of it never fires; in the pre-registered sweep (ADR-0036, three seeds with ADR-0038) 64 features pass and 128 and 256 fail on every seed of that checkpoint; on two other source models (ADR-0041) 64 features pass on one and fail on the other, so the size that works depends on the model |
 | 6 — Attribution patching (ADR-0040) | [x] **PASS** (2026-12-11) | On GPT-2 small and the indirect-object task, the first-order estimate of every head's effect correlates with exact activation patching at Spearman 0.964 ± 0.009 over 144 heads, and nine to ten of the ten heads with the largest fall are shared; two of the three name movers are in its top 10. It costs 2.3% of the exact measurement. Not ACDC: no edges, no pruning; one model and one task |
 | 6 — ACDC | ❌ Deleted | Was fabricated data; removed 2026-08-01 rather than fixed; attribution patching above is the only part of Rung 6 that exists |
 | 1b — Content-based induction (issue #200) | [x] **Complete, verdict NEGATIVE (run 2026-11-09, re-run 2026-11-17)** | The task that removes the positional shortcut (repeats at varying distances; the best fixed offset explains 15.5–16.5% of the copy queries) is frozen in [ADR-0033](../docs/adr/0033-content-based-induction-task.md) and the [pre-registration](../07_capstone/notes/variable-distance-induction-preregistration.md). The 2026-11-09 run (PARTIAL, kept as `results/induction_content_pre_seedfix.json`) was repeated on GPU after the seeding fix (tag `v2.0.0-rc1`, `results/induction_content.json`; cascade on CPU, `results/exp4_content.json`). Both verdicts are now **NEGATIVE on all three seeds**: no head passes the frozen per-head rule. The behaviour is content-based on 3/3 seeds; the circuit is one head on one seed and a distributed group on two. Verdict artifact: `results/content_verdict.json` (derived, `make content-verdict`). |
@@ -767,6 +767,31 @@ that never fire, per seed; the ADR-0036 criteria are applied to each seed on its
 | 64 | 18.8% | 17.2% | 14.1% | **robust PASS** (3/3) |
 | 128 | 30.5% | 32.0% | 34.4% | FAIL (0/3) |
 | 256 | 53.9% | 52.0% | 52.3% | FAIL (0/3) |
+
+<!-- manifest: results/exp5_sae_n64_m1.json -->
+<!-- manifest: results/exp5_sae_n128_m1.json -->
+<!-- manifest: results/exp5_sae_n256_m1.json -->
+<!-- manifest: results/exp5_sae_n64_m2.json -->
+<!-- manifest: results/exp5_sae_n128_m2.json -->
+<!-- manifest: results/exp5_sae_n256_m2.json -->
+
+**Two more source models (ADR-0041, run 2026-12-11).** The same sweep on the checkpoints of model
+seeds 1 and 2 of the same training run (SAE seed 42, one manifest per size and model, each from a
+clean clone). Share of features that never fire; the ADR-0036 criteria are applied to each model
+on its own.
+
+| Dictionary | Model 0 (ADR-0036) | Model 1 | Model 2 | ADR-0041 |
+|---|---|---|---|---|
+| 64 | 18.8% | 32.8% | 1.6% | **checkpoint-dependent**: passes on 2 of 3 |
+| 128 | 30.5% | 43.8% | 7.8% | **checkpoint-dependent**: passes on 1 of 3 |
+| 256 | 53.9% | 56.6% | 32.8% | FAIL on 3 of 3 |
+
+The dead-feature rate rises with the dictionary on every model, and L0 stays between 12 and 19, so
+"the extra features go unused" holds each time. The size at which the dead share falls under a
+quarter does not: on model 1 not even 64 features pass, so the sweep as a whole FAILs there, and on
+model 2 128 features pass. The ADR-0038 reading "a 64-feature dictionary is robust" holds across SAE
+seeds, not across source models, and is withdrawn. Limits: three models of one training run, one
+task, one SAE seed for each new model; the 512 reference was not re-run on them.
 
 **Reference**: Bricken et al., "Towards Monosemanticity" (2023); Cunningham et al., "Sparse Autoencoders Find Highly Interpretable Features in Language Models," ICLR 2024.
 

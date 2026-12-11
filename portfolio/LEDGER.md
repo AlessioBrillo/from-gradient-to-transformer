@@ -32,6 +32,31 @@ entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 
+## 2026-12-11 — ADR-0041 run record: the 64-feature dictionary passes on two source models of three, so "robust" is withdrawn
+
+<!-- manifest: results/exp5_sae_n64_m1.json -->
+<!-- manifest: results/exp5_sae_n128_m1.json -->
+<!-- manifest: results/exp5_sae_n256_m1.json -->
+<!-- manifest: results/exp5_sae_n64_m2.json -->
+<!-- manifest: results/exp5_sae_n128_m2.json -->
+<!-- manifest: results/exp5_sae_n256_m2.json -->
+
+A run record, and a narrowing. [ADR-0041](../docs/adr/0041-sae-sweep-checkpoints.md) was committed
+before any SAE was trained on the checkpoints of model seeds 1 and 2. The 64-feature dictionary
+**passes on model 2 (1.6% dead) and fails on model 1 (32.8% dead)**, against 18.8% and a pass on
+model 0; 128 features pass only on model 2 (7.8% dead) and 256 fail on all three. On model 1 no size
+passes, so the sweep as a whole fails there. The dead-feature rate still rises with the size on every
+model; the level does not transfer. All six manifests are from a clean clone (commit ab0a719,
+`git_dirty: false`), CPU, one SAE seed each.
+
+**What it changes.** ADR-0038 called the 64-feature result robust across SAE seeds, and several
+documents repeated "one checkpoint" as the only limit. The seeds were the wrong axis: they vary the
+dictionary, not the model it reads. The README, RESULTS, the researcher and hiring pages, the Rung 5
+page, the paper and the model card now say that the size that works depends on the source model.
+
+**What it does not show.** Three models of one training run, one task, one SAE seed on each new
+model, and no 512 reference on them. Why model 1 has more dead features is not tested.
+
 ## 2026-12-11 — The record had not followed the experiments: a contradiction, a paper without Pythia, and a ratchet that missed it
 
 <!-- manifest: results/pythia_ablation.json -->
