@@ -4,7 +4,7 @@
 	reproduce-multiseed verify-claims clean paper paper-check figures \
 	reproduce-grokking-probe reproduce-induction-standard reproduce-induction-1layer \
 	reproduce-exp3-geometry commitlint-head neuron-ablation \
-	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
+	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
 	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
 	remote-dry-grokking remote-run-grokking remote-run-induction remote-run-capstone remote-run-sweep remote-pin \
@@ -200,6 +200,10 @@ reproduce-pythia:
 
 reproduce-pythia-ablation:
 	uv run --extra real python -m src.experiments.exp9_pythia_ablation
+
+# Rung 6: attribution patching against activation patching on GPT-2 small (ADR-0040).
+reproduce-gpt2-atp:
+	uv run --extra real python -m src.experiments.exp10_gpt2_atp
 
 # The attention patterns behind the site's head explorer (portfolio/explorer/gpt2_heads.json).
 explorer:
