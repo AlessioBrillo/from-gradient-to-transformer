@@ -28,6 +28,7 @@ PUBLISHED_GLOBS = [
     "portfolio/projects/*/index.md",
     "portfolio/essay/*.md",
     "docs/for-*.md",
+    "docs/audit-kit.md",
 ]
 FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 ATTR_RE = re.compile(r'(href|src)="([^"]+)"')
@@ -64,6 +65,7 @@ blockquote {{ margin:0; padding:0 16px; color:var(--muted); border-left:4px soli
 <a href="{root}docs/for-hiring.html">For hiring</a>
 <a href="{root}docs/for-researchers.html">For researchers</a>
 <a href="{root}docs/for-learners.html">For learners</a>
+<a href="{root}docs/audit-kit.html">Audit kit</a>
 <a href="{root}portfolio/essay/index.html">Essays</a>
 <a href="{root}portfolio/model-card.html">Model card</a><a href="{repo}">GitHub</a>
 <a href="{root}portfolio/projects/rung-1-induction-heads/index.html">Rung 1 prefix copying</a>
