@@ -19,7 +19,7 @@ import argparse
 import logging
 import time
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Any, Callable, Optional
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -239,7 +239,7 @@ def make_task_data(
 # Training
 # ---------------------------------------------------------------------------
 @torch.no_grad()
-def evaluate(model: nn.Module, loader: DataLoader) -> tuple[float, float]:
+def evaluate(model: nn.Module, loader: DataLoader[Any]) -> tuple[float, float]:
     """Compute validation loss and accuracy."""
     model.eval()
     total_loss = 0.0
@@ -265,7 +265,7 @@ def evaluate(model: nn.Module, loader: DataLoader) -> tuple[float, float]:
 # ---------------------------------------------------------------------------
 def analyze_copy_metrics(
     model: nn.Module,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     max_batches: Optional[int] = None,
 ) -> dict[str, float]:
     """How well the model copies, and whether it copies by content.
@@ -368,11 +368,11 @@ def _attention_patterns(model: nn.Module, x: torch.Tensor) -> Optional[list[torc
 
 def compute_attention_entropy(
     model: nn.Module,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     prefix_len: Optional[int] = None,
     max_batches: int = 4,
     task: str = TASK_PERIODIC,
-) -> dict:
+) -> dict[str, Any]:
     """Per-layer attention entropy and the four offset masses.
 
     The masses are the *head-level* signals this repository measures, one
@@ -423,14 +423,14 @@ def compute_attention_entropy(
 
 def train_model(
     model: nn.Module,
-    train_loader: DataLoader,
-    val_loader: DataLoader,
+    train_loader: DataLoader[Any],
+    val_loader: DataLoader[Any],
     epochs: int,
     lr: float,
     weight_decay: float,
     seed: int,
     use_wandb: bool = False,
-    fresh_batches_fn: Optional[Callable[[int], DataLoader]] = None,
+    fresh_batches_fn: Optional[Callable[[int], DataLoader[Any]]] = None,
     checkpoint_dir: Optional[str] = None,
     checkpoint_every: int = 0,
     resume_from: Optional[str] = None,
@@ -443,7 +443,7 @@ def train_model(
     composition_threshold: float = COMPOSITION_THRESHOLD,
     task: str = TASK_PERIODIC,
     expected_git_sha: Optional[str] = None,
-) -> dict:
+) -> dict[str, Any]:
     """Train the model and return training curves.
 
     `fresh_batches_fn`, if given, is called once per epoch with the epoch
@@ -735,12 +735,12 @@ def train_model(
 # ---------------------------------------------------------------------------
 def analyze_induction_heads(
     model: nn.Module,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     prefix_len: Optional[int] = None,
     threshold: float = INDUCTION_MASS_THRESHOLD,
     composition_threshold: float = COMPOSITION_THRESHOLD,
     task: str = TASK_PERIODIC,
-) -> tuple[list, list]:
+) -> tuple[list[Any], list]:
     """Identify induction heads by their attention patterns.
 
     An induction head attends from the current query position `q` to the
@@ -776,7 +776,7 @@ def analyze_induction_heads(
 
 def analyze_induction_heads_full(
     model: nn.Module,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     prefix_len: Optional[int] = None,
     threshold: float = INDUCTION_MASS_THRESHOLD,
     composition_threshold: float = COMPOSITION_THRESHOLD,
@@ -804,11 +804,11 @@ def analyze_induction_heads_full(
 # `from src.experiments.exp1_induction_heads import k_composition_scores`
 # — the import exp6 and the tests use — keeps working.
 def diagnose_induction_formation(
-    all_patterns: list,
+    all_patterns: list[Any],
     tokens: Optional[torch.Tensor] = None,
     prefix_len: Optional[int] = None,
     task: str = TASK_PERIODIC,
-) -> dict:
+) -> dict[str, Any]:
     """The "how far did the model get" instrument for the two-step path
     (Nanda & Jacobsen 2023). Given collected per-layer attention patterns
     (list of (B, n_heads, S, S) tensors, one per layer), reports:
@@ -918,7 +918,9 @@ def diagnose_induction_formation(
     }
 
 
-def plot_composition_diagnostic(all_patterns: list, diagnosis: dict, save_path: Path) -> None:
+def plot_composition_diagnostic(
+    all_patterns: list[Any], diagnosis: dict[str, Any], save_path: Path
+) -> None:
     """Two-panel figure: the best duplicate head's attention (Step 1, from best_l_src)
     and the best induction head's attention (Step 2, from best_l_dest) with the
     K-composition `prev(q)+1` curve overlaid."""
@@ -971,12 +973,12 @@ def plot_composition_diagnostic(all_patterns: list, diagnosis: dict, save_path: 
     logger.info(f"Saved composition diagnostic to {save_path}")
 
 
-def _make_fresh_batches_fn(args: argparse.Namespace, seed: int) -> Callable[[int], DataLoader]:
+def _make_fresh_batches_fn(args: argparse.Namespace, seed: int) -> Callable[[int], DataLoader[Any]]:
     """Build a per-epoch DataLoader factory: a fresh set of sequences every
     epoch instead of one fixed set reshuffled — see train_model()'s
     fresh_batches_fn docstring."""
 
-    def fn(epoch: int) -> DataLoader:
+    def fn(epoch: int) -> DataLoader[Any]:
         dataset, _ = make_task_data(
             args,
             num_train=args.num_train,
@@ -990,7 +992,7 @@ def _make_fresh_batches_fn(args: argparse.Namespace, seed: int) -> Callable[[int
 
 def causal_ablation(
     model: nn.Module,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     layer: int,
     head: int,
     restrict_to_copy: bool = False,
@@ -1030,7 +1032,7 @@ def causal_ablation(
 
 def _accuracy_under_mask(
     model: nn.Module,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     restrict_to_copy: bool,
 ) -> float:
     """The accuracy the model gets with the heads that are currently masked.
@@ -1063,7 +1065,7 @@ def _accuracy_under_mask(
 
 def causal_ablation_group(
     model: nn.Module,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     heads: list[tuple[int, int]],
     restrict_to_copy: bool = False,
 ) -> float:
@@ -1103,7 +1105,7 @@ def causal_ablation_group(
 
 
 def plot_induction_pattern(
-    patterns: list,
+    patterns: list[Any],
     layer: int,
     head: int,
     save_path: Path,
@@ -1125,7 +1127,7 @@ def plot_induction_pattern(
     logger.info(f"Saved induction pattern to {save_path}")
 
 
-def plot_training_curves(history: dict, save_path: Path) -> None:
+def plot_training_curves(history: dict[str, Any], save_path: Path) -> None:
     """Plot training + attention metrics."""
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
@@ -1181,9 +1183,9 @@ def plot_training_curves(history: dict, save_path: Path) -> None:
 def _run_task_probe(
     model: nn.Module,
     args: argparse.Namespace,
-    val_loader: DataLoader,
+    val_loader: DataLoader[Any],
     seed: int,
-) -> dict:
+) -> dict[str, Any]:
     """The naming test of the run's task.
 
     On the **periodic** task the content target and the fixed offset are
@@ -1205,7 +1207,7 @@ def _run_task_probe(
     )
 
 
-def _confirmed_content_mass(report, induction_heads: list) -> Optional[float]:
+def _confirmed_content_mass(report, induction_heads: list[Any]) -> Optional[float]:
     """The strongest **confirmed** head's mass on the content key.
 
     Criterion 1 is existential — "some head puts a third of its attention
@@ -1231,12 +1233,12 @@ def _confirmed_content_mass(report, induction_heads: list) -> Optional[float]:
 
 
 def _headline_metrics(
-    history: dict,
-    induction_heads: list,
-    diagnosis: dict,
+    history: dict[str, Any],
+    induction_heads: list[Any],
+    diagnosis: dict[str, Any],
     report=None,
-    probe: Optional[dict] = None,
-    copy_stats: Optional[dict] = None,
+    probe: Optional[dict[str, Any]] = None,
+    copy_stats: Optional[dict[str, Any]] = None,
 ) -> dict[str, float]:
     """The headline numbers both the multi-seed manifest and the single-seed
     `--standard` manifest report, derived from one analysis pass — shared so
@@ -1324,11 +1326,11 @@ ATTRIBUTION_SEQUENCES = 256
 
 def _circuit_report(
     model: nn.Module,
-    val_loader: DataLoader,
+    val_loader: DataLoader[Any],
     report,
     tokens: torch.Tensor,
     task: str,
-    copy_stats: dict,
+    copy_stats: dict[str, Any],
 ) -> dict[str, float]:
     """The secondary, circuit-level measurement of the copy mechanism.
 
@@ -1427,13 +1429,13 @@ def _circuit_report(
 
 def _seed_metrics(
     model: nn.Module,
-    val_loader: DataLoader,
-    history: dict,
-    induction_heads: list,
-    diagnosis: dict,
+    val_loader: DataLoader[Any],
+    history: dict[str, Any],
+    induction_heads: list[Any],
+    diagnosis: dict[str, Any],
     report,
-    probe: Optional[dict],
-    copy_stats: dict,
+    probe: Optional[dict[str, Any]],
+    copy_stats: dict[str, Any],
     tokens: torch.Tensor,
     task: str,
 ) -> dict[str, float]:
@@ -1475,7 +1477,7 @@ def _seed_metrics(
     return metrics
 
 
-def _manifest_args(args: argparse.Namespace) -> dict:
+def _manifest_args(args: argparse.Namespace) -> dict[str, Any]:
     """The recorded config: every flag except the seed controls.
 
     ``--seeds`` is the loop control and ``--seed`` is the single-seed fallback;

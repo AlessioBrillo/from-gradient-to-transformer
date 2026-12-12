@@ -226,13 +226,13 @@ def resample_dead_features(
 
 def train_sae(
     model: SparseAutoencoder,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     epochs: int,
     lr: float,
     l1_coeff: float,
     seed: int,
     resample_dead_every: int = 0,
-) -> dict:
+) -> dict[str, Any]:
     """Train the SAE with reconstruction + L1 sparsity loss.
 
     Loss = MSE(reconstruction, input) + l1_coeff * L1(latent)
@@ -304,7 +304,7 @@ def analyze_features(
     model: SparseAutoencoder,
     dataset: TensorDataset,
     feature_activations: torch.Tensor | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """Analyze SAE feature quality.
 
     Metrics:
@@ -374,8 +374,8 @@ def analyze_features(
 
 def evaluate_reconstruction(
     model: SparseAutoencoder,
-    loader: DataLoader,
-) -> dict:
+    loader: DataLoader[Any],
+) -> dict[str, Any]:
     """Evaluate reconstruction quality.
 
     Metrics:
@@ -441,7 +441,7 @@ def plot_sparsity_tradeoff(
 
 
 def plot_feature_histogram(
-    feature_analysis: dict,
+    feature_analysis: dict[str, Any],
     save_path: Path,
 ) -> None:
     """Plot mean and max activation per feature."""
@@ -578,7 +578,7 @@ def harvest_activations_from_checkpoint(
 
     captured: list[torch.Tensor] = []
 
-    def _hook(module: nn.Module, inp: tuple, out: torch.Tensor) -> None:
+    def _hook(module: nn.Module, inp: tuple[Any, ...], out: torch.Tensor) -> None:
         captured.append(inp[0].detach().cpu())
 
     handle = model.ln_final.register_forward_hook(_hook)
@@ -726,7 +726,7 @@ def run_single_seed(seed: int, args: argparse.Namespace) -> dict[str, float]:
     }
 
 
-def _manifest_args(args: argparse.Namespace) -> dict:
+def _manifest_args(args: argparse.Namespace) -> dict[str, Any]:
     """The recorded config: every flag except the seed *list*."""
     return {k: v for k, v in vars(args).items() if k != "seeds"}
 
@@ -741,7 +741,7 @@ def _resolved_manifest_path(args: argparse.Namespace) -> Path:
     )
 
 
-def _source_provenance(args: argparse.Namespace) -> dict | None:
+def _source_provenance(args: argparse.Namespace) -> dict[str, Any] | None:
     """The activation checkpoint this run read, when it read one."""
     if args.activations_from is None:
         return None

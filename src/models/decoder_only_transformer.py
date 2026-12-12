@@ -18,7 +18,7 @@ Usage:
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Any, Optional
 
 import torch
 from torch import nn
@@ -118,7 +118,7 @@ class Attention(nn.Module):
         x: torch.Tensor,
         position_ids: torch.Tensor,
         past_kv: Optional[tuple[torch.Tensor, torch.Tensor]] = None,
-        cache: Optional[dict] = None,
+        cache: Optional[dict[str, Any]] = None,
         cache_prefix: str = "",
     ) -> torch.Tensor:
         B, S, D = x.shape
@@ -187,7 +187,7 @@ class MLP(nn.Module):
         self.dropout = nn.Dropout(dropout)
 
     def forward(
-        self, x: torch.Tensor, cache: Optional[dict] = None, cache_prefix: str = ""
+        self, x: torch.Tensor, cache: Optional[dict[str, Any]] = None, cache_prefix: str = ""
     ) -> torch.Tensor:
         hidden = torch.relu(self.W_in(x))
         hidden = self.dropout(hidden)
@@ -218,7 +218,7 @@ class TransformerBlock(nn.Module):
         x: torch.Tensor,
         position_ids: torch.Tensor,
         past_kv: Optional[tuple[torch.Tensor, torch.Tensor]] = None,
-        cache: Optional[dict] = None,
+        cache: Optional[dict[str, Any]] = None,
         layer_idx: int = 0,
     ) -> tuple[torch.Tensor, Optional[tuple[torch.Tensor, torch.Tensor]]]:
         prefix = f"blocks.{layer_idx}"
@@ -316,7 +316,7 @@ class DecoderOnlyTransformer(nn.Module):
         x: torch.Tensor,
         return_cache: bool = False,
         past_kv: Optional[list[Optional[tuple[torch.Tensor, torch.Tensor]]]] = None,
-    ) -> tuple[torch.Tensor, Optional[dict]]:
+    ) -> tuple[torch.Tensor, Optional[dict[str, Any]]]:
         B, S = x.shape
         device = x.device
 
@@ -339,7 +339,7 @@ class DecoderOnlyTransformer(nn.Module):
 
         h = self.embed(x)
 
-        cache: Optional[dict] = {} if return_cache else None
+        cache: Optional[dict[str, Any]] = {} if return_cache else None
 
         if cache is not None:
             cache["hook_embed"] = h.detach().cpu()
@@ -366,7 +366,7 @@ class DecoderOnlyTransformer(nn.Module):
     @staticmethod
     def _extend_past_kv(
         past_kv: list[Optional[tuple[torch.Tensor, torch.Tensor]]],
-        cache: Optional[dict],
+        cache: Optional[dict[str, Any]],
         device: torch.device,
     ) -> list[Optional[tuple[torch.Tensor, torch.Tensor]]]:
         """Merge the newest token's K/V out of the hook cache into `past_kv`.

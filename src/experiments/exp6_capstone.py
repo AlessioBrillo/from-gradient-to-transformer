@@ -85,7 +85,7 @@ def make_modular_addition_data(
     train_pairs = all_pairs[:split_idx]
     val_pairs = all_pairs[split_idx:]
 
-    def _to_tensor(pairs: list) -> torch.Tensor:
+    def _to_tensor(pairs: list[Any]) -> torch.Tensor:
         a = torch.tensor([p[0] for p in pairs], dtype=torch.long) + vocab_offset
         b = torch.tensor([p[1] for p in pairs], dtype=torch.long) + vocab_offset
         target = (a - vocab_offset + b - vocab_offset) % modulus
@@ -158,7 +158,7 @@ def make_repeated_token_data(
 class RoundRobinDataLoader:
     """Iterates over multiple dataloaders in round-robin fashion."""
 
-    def __init__(self, dataloaders: list[DataLoader]):
+    def __init__(self, dataloaders: list[DataLoader[Any]]):
         self.dataloaders = dataloaders
         self.iterators = [iter(dl) for dl in dataloaders]
         self.lengths = [len(dl) for dl in dataloaders]
@@ -198,7 +198,7 @@ class RoundRobinDataLoader:
 
 
 def make_mixed_dataloaders(
-    cfg: dict,
+    cfg: dict[str, Any],
     seed: int,
 ) -> tuple[RoundRobinDataLoader, RoundRobinDataLoader]:
     """Create round-robin dataloaders for both tasks."""
@@ -261,7 +261,7 @@ def make_mixed_dataloaders(
 def fourier_decomposition(
     embeddings: torch.Tensor,  # [P, d_model]
     modulus: int,
-) -> dict:
+) -> dict[str, Any]:
     """Decompose embeddings into Fourier basis.
 
     Returns dict with:
@@ -304,7 +304,7 @@ def fourier_decomposition(
 def analyze_neuron_fourier_energy(
     fourier_magnitudes: np.ndarray,  # [P, d_model]
     modulus: int,
-) -> dict:
+) -> dict[str, Any]:
     """Compute sparsity metrics: k_90, k_99 per neuron."""
     k_90_list = []
     k_99_list = []
@@ -352,9 +352,9 @@ except ImportError:  # pragma: no cover - exp1 is always present in-repo
 
 def compute_k_composition_scores(
     model: DecoderOnlyTransformer,
-    dataloader: DataLoader,
+    dataloader: DataLoader[Any],
     num_batches: int = 10,
-) -> dict:
+) -> dict[str, Any]:
     """Compute K-composition scores for induction head detection.
 
     Real port of the exp1 detector (Nanda & Jacobsen 2023, Step 2):
@@ -436,7 +436,7 @@ def compute_k_composition_scores(
 # ---------------------------------------------------------------------------
 def harvest_activations(
     model: DecoderOnlyTransformer,
-    dataloader: DataLoader,
+    dataloader: DataLoader[Any],
     hooks: list[str],
     max_tokens: int = 10000,
 ) -> dict[str, torch.Tensor]:
@@ -502,7 +502,7 @@ def harvest_activations(
 # Training Loop
 # ---------------------------------------------------------------------------
 def train_single_seed(
-    cfg: dict,
+    cfg: dict[str, Any],
     seed: int,
     resume_step: int = 0,
     checkpoint_dir: Optional[Path] = None,
@@ -988,7 +988,9 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def resolve_manifest_path(manifest_override: str | None, cfg: dict, quick: bool = False) -> Path:
+def resolve_manifest_path(
+    manifest_override: str | None, cfg: dict[str, Any], quick: bool = False
+) -> Path:
     """Resolve the manifest path without touching the flagship by accident.
 
     Shakedowns and probes MUST pass --manifest-path; the flagship path is

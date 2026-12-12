@@ -30,7 +30,7 @@ import argparse
 import logging
 from collections.abc import Callable
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -120,7 +120,7 @@ def _run_task_probe(
     seq_len: int,
     seed: int,
     tokens: Optional[torch.Tensor] = None,
-) -> dict:
+) -> dict[str, Any]:
     """The naming test of the task, in the task's own terms.
 
     The periodic task needs an off-distribution batch (its content target
@@ -146,7 +146,7 @@ def _run_task_probe(
 # written against the *cache* protocol both models implement, so the same
 # code validates either family — and `--from-checkpoint` can therefore point
 # at the very model Rung 1 trained.
-def _forward_varnames(model: nn.Module) -> tuple:
+def _forward_varnames(model: nn.Module) -> tuple[Any, ...]:
     """The *parameters* of `model.forward`.
 
     `__code__.co_varnames` would also list local variables — and
@@ -165,7 +165,7 @@ def _forward_varnames(model: nn.Module) -> tuple:
         return ()
 
 
-def _forward_with_cache(model: nn.Module, inputs: torch.Tensor) -> tuple:
+def _forward_with_cache(model: nn.Module, inputs: torch.Tensor) -> tuple[Any, ...]:
     """`(logits, cache)` for either model family.
 
     `AttentionOnlyTransformer` fills the `cache` dict it is handed;
@@ -174,7 +174,7 @@ def _forward_with_cache(model: nn.Module, inputs: torch.Tensor) -> tuple:
     `blocks.{i}.attn.V`, `blocks.{i}.resid_mid`, `blocks.{i}.resid_post`).
     """
     if "cache" in _forward_varnames(model):
-        cache: dict = {}
+        cache: dict[str, Any] = {}
         out = model(inputs, cache=cache)
         logits = out[0] if isinstance(out, tuple) else out
         return logits, cache
@@ -238,7 +238,9 @@ def _install_resid_mid_patch(
 
 
 @torch.no_grad()
-def compute_attention_patterns(model: nn.Module, inputs: torch.Tensor) -> tuple[dict, dict]:
+def compute_attention_patterns(
+    model: nn.Module, inputs: torch.Tensor
+) -> tuple[dict[str, Any], dict[str, Any]]:
     """Per-layer attention probabilities averaged over heads, plus the raw cache.
 
     Returns a tuple `(probs, cache)`, not a bare dict — the annotation used to
@@ -311,7 +313,7 @@ def detect_copy_circuit(
     composition_threshold: float = COMPOSITION_THRESHOLD,
     prefix_len: Optional[int] = None,
     task: str = TASK_PERIODIC,
-) -> dict:
+) -> dict[str, Any]:
     """The confirmed heads **and** the candidate group of one model.
 
     The confirmed heads are the per-head screen's answer (a head whose mass
@@ -343,15 +345,15 @@ def detect_copy_circuit(
 
 def train_model(
     model: nn.Module,
-    train_loader: DataLoader,
-    val_loader: DataLoader,
+    train_loader: DataLoader[Any],
+    val_loader: DataLoader[Any],
     epochs: int = 2000,
     lr: float = 1e-3,
     weight_decay: float = 0.1,
     seed: int = 42,
     gradient_clip: float = 1.0,
-    fresh_batches_fn: Optional[Callable[[int], DataLoader]] = None,
-) -> dict:
+    fresh_batches_fn: Optional[Callable[[int], DataLoader[Any]]] = None,
+) -> dict[str, Any]:
     """Train the model and return history.
 
     `fresh_batches_fn`, if given, is called once per epoch with the epoch
@@ -434,7 +436,7 @@ def run_activation_patching(
     positions_to_patch: list[int],
     batch_size: int = 32,
     pos: int = -1,
-) -> dict:
+) -> dict[str, Any]:
     """Run residual stream activation patching.
 
     For each (layer, position), overrides resid_mid at that position with its
@@ -464,7 +466,7 @@ def run_activation_patching(
         dict mapping (layer, position) -> (clean_diff, patched_diff, recovery)
     """
     model.eval()
-    results: dict = {}
+    results: dict[str, Any] = {}
     device = model_device(model)
     clean_inputs = clean_inputs.to(device)
     corrupted_inputs = corrupted_inputs.to(device)
@@ -534,7 +536,7 @@ def run_path_patching_to_logits(
     heads: list[tuple[int, int]],
     pos: int = -1,
     batch_size: int = 32,
-) -> dict:
+) -> dict[str, Any]:
     """Path-patch a single head's *direct* contribution to the logits.
 
     Unlike activation patching (which corrupts resid_mid and lets the
@@ -558,7 +560,7 @@ def run_path_patching_to_logits(
         dict mapping (layer, head) -> (clean_diff, patched_diff, effect)
     """
     model.eval()
-    results: dict = {}
+    results: dict[str, Any] = {}
     device = model_device(model)
     clean_inputs = clean_inputs.to(device)
     corrupted_inputs = corrupted_inputs.to(device)
@@ -626,7 +628,7 @@ def run_group_path_patching_to_logits(
     heads: list[tuple[int, int]],
     pos: int = -1,
     batch_size: int = 32,
-) -> dict:
+) -> dict[str, Any]:
     """Path-patch a *group* of heads' direct contributions to the logits.
 
     `run_path_patching_to_logits` swaps one head's direct term; this one
@@ -703,7 +705,7 @@ def run_head_ablation(
     induction_heads: list[tuple[int, int]],
     batch_size: int = 32,
     pos: int = -1,
-) -> dict:
+) -> dict[str, Any]:
     """Zero-ablate individual induction heads and measure effect.
 
     Uses head_mask on the Attention module to zero a specific head's
@@ -714,7 +716,7 @@ def run_head_ablation(
     confidence margin).
     """
     model.eval()
-    results: dict = {}
+    results: dict[str, Any] = {}
     device = model_device(model)
     inputs = inputs.to(device)
     batch_size = min(batch_size, inputs.size(0))
@@ -756,7 +758,7 @@ def run_head_ablation(
 
 
 def plot_attention_patterns(
-    attention_probs: dict,
+    attention_probs: dict[str, Any],
     save_path: Path,
     max_layers: int = 2,
 ) -> None:
@@ -785,7 +787,7 @@ def plot_attention_patterns(
 
 
 def plot_patching_results(
-    results: dict,
+    results: dict[str, Any],
     n_layers: int,
     n_positions: int,
     save_path: Path,
@@ -819,7 +821,7 @@ def plot_patching_results(
 
 
 def plot_head_ablation(
-    results: dict,
+    results: dict[str, Any],
     save_path: Path,
 ) -> None:
     """Plot head ablation effects."""
@@ -865,7 +867,7 @@ def _checkpoint_for_seed(args: argparse.Namespace, seed: int) -> Optional[Path]:
 
 def _build_model(
     args: argparse.Namespace, seed: int, load_weights: bool = True
-) -> tuple[nn.Module, Optional[dict]]:
+) -> tuple[nn.Module, Optional[dict[str, Any]]]:
     """The model this rung analyses.
 
     With `--from-checkpoint` it is **the model Rung 1 trained** (an
@@ -1138,7 +1140,7 @@ def run_single_seed(seed: int, args: argparse.Namespace) -> dict[str, float]:
     return result
 
 
-def _manifest_args(args: argparse.Namespace) -> dict:
+def _manifest_args(args: argparse.Namespace) -> dict[str, Any]:
     """The recorded config: every flag except the seed *list*."""
     return {k: v for k, v in vars(args).items() if k != "seeds"}
 
@@ -1153,7 +1155,7 @@ def _resolved_manifest_path(args: argparse.Namespace) -> Path:
     )
 
 
-def _checkpoint_provenance(args: argparse.Namespace, seed: int) -> dict:
+def _checkpoint_provenance(args: argparse.Namespace, seed: int) -> dict[str, Any]:
     """What model seed ``seed`` actually analysed, read back from disk.
 
     The manifest's own ``git_sha`` says which commit *ran the analysis*; this

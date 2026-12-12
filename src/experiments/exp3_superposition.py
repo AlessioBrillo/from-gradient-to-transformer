@@ -40,6 +40,7 @@ import argparse
 import logging
 import time
 from pathlib import Path
+from typing import Any
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -163,12 +164,12 @@ def build_autoencoder(n_features: int, n_dimensions: int, seed: int) -> "ToyAuto
 
 def train_autoencoder(
     model: nn.Module,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     importance: torch.Tensor,
     epochs: int,
     lr: float,
     seed: int,
-) -> dict:
+) -> dict[str, Any]:
     """Train the autoencoder with importance-weighted reconstruction loss."""
     set_seed(seed)
     model = model.to(DEVICE)
@@ -196,7 +197,7 @@ def train_autoencoder(
 # ---------------------------------------------------------------------------
 # Analysis
 # ---------------------------------------------------------------------------
-def compute_feature_geometry(model: nn.Module, threshold: float = 0.5) -> dict:
+def compute_feature_geometry(model: nn.Module, threshold: float = 0.5) -> dict[str, Any]:
     """Analyze how the model's encoder represents each ground-truth feature.
 
     There is no external ground truth to compare against here — features are
@@ -255,7 +256,7 @@ def compute_feature_angles(weight: np.ndarray) -> list[float]:
     return sorted(angles.tolist())
 
 
-def angular_gap_metrics(angles: list[float]) -> dict:
+def angular_gap_metrics(angles: list[float]) -> dict[str, Any]:
     """Gaps between consecutive angles (circularly), the pentagon check.
 
     For n features evenly spaced on a circle the consecutive gaps are all
@@ -278,7 +279,7 @@ def angular_gap_metrics(angles: list[float]) -> dict:
     }
 
 
-def is_pentagon_like(gap_metrics: dict, min_gap: float = 45.0) -> bool:
+def is_pentagon_like(gap_metrics: dict[str, Any], min_gap: float = 45.0) -> bool:
     """True if the direction spacing is roughly equiangular (the pentagon
     arrangement). Heuristic: every consecutive gap exceeds `min_gap` and the
     spread (std) is small relative to the expected gap."""
@@ -399,13 +400,13 @@ def plot_phase_change(
 SWEEP_SPARSITIES = (0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001)
 
 
-def run_sweep_seed(seed: int, args: argparse.Namespace) -> list[dict]:
+def run_sweep_seed(seed: int, args: argparse.Namespace) -> list[dict[str, Any]]:
     """Train one autoencoder per sparsity of the sweep and return the rows.
 
     One seed, the whole sweep: the figures and the phase-transition table
     come from here.
     """
-    rows: list[dict] = []
+    rows: list[dict[str, Any]] = []
     for sparsity in SWEEP_SPARSITIES:
         logger.info("=" * 60)
         logger.info(f"Sparsity: {sparsity:.4f} (seed {seed})")
@@ -444,7 +445,7 @@ def run_sweep_seed(seed: int, args: argparse.Namespace) -> list[dict]:
     return rows
 
 
-def sweep_row(results: list[dict]) -> dict[str, float]:
+def sweep_row(results: list[dict[str, Any]]) -> dict[str, float]:
     """One seed's sweep as a flat row of manifest metrics.
 
     The keys carry the sparsity, so the aggregate over seeds is a
@@ -726,7 +727,7 @@ def main() -> None:
     # all (the sweep path wrote figures and stdout, never a record).
     sweep_seeds = parse_seeds(args.sweep_seeds) if args.sweep_seeds else [args.seed]
     per_seed_rows: list[dict[str, float]] = []
-    results: list[dict] = []
+    results: list[dict[str, Any]] = []
     for seed in sweep_seeds:
         results = run_sweep_seed(seed, args)
         per_seed_rows.append(sweep_row(results))
