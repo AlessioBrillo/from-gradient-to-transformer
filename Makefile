@@ -4,7 +4,7 @@
 	reproduce-multiseed verify-claims clean paper paper-check figures \
 	reproduce-grokking-probe reproduce-induction-standard reproduce-induction-1layer \
 	reproduce-exp3-geometry commitlint-head neuron-ablation \
-	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
+	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp reproduce-gpt2-l9h6 explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
 	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
 	remote-dry-grokking remote-run-grokking remote-run-induction remote-run-capstone remote-run-sweep remote-pin \
@@ -168,6 +168,10 @@ reproduce-pythia-ablation:
 reproduce-gpt2-atp:
 	uv run --extra real python -m src.experiments.exp10_gpt2_atp
 	uv run --extra real python -m src.experiments.exp10_gpt2_atp --heads
+
+# Rung 6: why L9H6 is a name mover by direct path only (ADR-0042).
+reproduce-gpt2-l9h6:
+	uv run --extra real python -m src.experiments.exp11_gpt2_l9h6
 
 # The attention patterns behind the site's head explorer (portfolio/explorer/gpt2_heads.json).
 explorer:

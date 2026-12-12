@@ -1,7 +1,7 @@
-"""Plot the ADR-0040 run: the attribution estimate against exact patching, one point per head.
+"""Plot the Rung 6 runs: the ADR-0040 scatter and the ADR-0042 path effects.
 
-Reads only the tracked manifest `results/gpt2_atp_heads.json`, so every plotted value traces
-to it.
+Reads only the tracked manifests `results/gpt2_atp_heads.json` and
+`results/gpt2_l9h6_paths.json`, so every plotted value traces to them.
 
     python scripts/plot_gpt2_atp.py
 """
@@ -69,5 +69,39 @@ def main() -> None:
     print(f"wrote {out}")
 
 
+def plot_paths() -> None:
+    """ADR-0042: each sender's effect by its direct path, through the named receivers, in total."""
+    manifest = json.loads((ROOT / "results/gpt2_l9h6_paths.json").read_text(encoding="utf-8"))
+    agg = manifest["aggregate"]
+    senders = ("L9H6", "L9H9", "L10H0")
+    series = (
+        ("direct", "direct path", "#2a78d6"),
+        ("indirect_named", "through negative and backup name movers", "#eb6834"),
+        ("total", "whole network", "#1baf7a"),
+    )
+    fig, ax = plt.subplots(figsize=(6.4, 4.2), constrained_layout=True)
+    width = 0.26
+    for i, (key, label, color) in enumerate(series):
+        bars = ax.bar(
+            [x + (i - 1) * (width + 0.02) for x in range(len(senders))],
+            [agg[f"{s}_{key}"]["mean"] for s in senders],
+            width,
+            color=color,
+            label=label,
+        )
+        ax.bar_label(bars, fmt="%+.2f", fontsize=8, padding=2, color="#0b0b0b")
+    ax.axhline(0, color="#c3c2b7", lw=1)
+    ax.margins(y=0.12)
+    ax.set_xticks(range(len(senders)), senders)
+    ax.set_ylabel("change of the logit difference")
+    ax.spines[["top", "right", "bottom"]].set_visible(False)
+    ax.legend(frameon=False, fontsize=8)
+    ax.set_title("GPT-2 small, patching one head from the corrupted run (3 seeds)", fontsize=9)
+    out = ROOT / "portfolio" / "figures" / "exp11_gpt2_l9h6.png"
+    fig.savefig(out, dpi=150)
+    print(f"wrote {out}")
+
+
 if __name__ == "__main__":
     main()
+    plot_paths()
