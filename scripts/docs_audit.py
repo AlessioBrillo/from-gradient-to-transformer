@@ -142,6 +142,18 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-12-12",
     ),
     (
+        "00_meta/02_skill-tree.md",
+        "is genuinely not implemented",
+        "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
+        "2026-12-12",
+    ),
+    (
+        "07_capstone/writeup.md",
+        "approximation and is **not implemented**",
+        "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
+        "2026-12-12",
+    ),
+    (
         "portfolio/projects/rung-5-sae/index.md",
         "L0=136, not sparse",
         "the real-activation SAE is sparse (3.7% of 512 features active, "
