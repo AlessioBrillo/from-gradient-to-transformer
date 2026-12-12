@@ -92,7 +92,8 @@ Ordered cheapest/highest-signal → more ambitious. Each is a defensible standal
 - **Reference:** Conmy et al., *Towards Automated Circuit Discovery for Mechanistic Interpretability*, NeurIPS 2023.
 - **Status:** the placeholder implementation simulated results with random draws instead of
   running ACDC. Deleted rather than kept as scaffolding — a validity pass should not leave
-  fabricated numbers next to real ones. Revisit only with a genuine implementation.
+  fabricated numbers next to real ones.
+- **Outcome:** Since 2026-12-11 Rung 6 is attribution patching, run for real and checked against exact activation patching on GPT-2 small (ADR-0040, `src/experiments/exp10_gpt2_atp.py`). ACDC itself stays descoped.
 
 ---
 

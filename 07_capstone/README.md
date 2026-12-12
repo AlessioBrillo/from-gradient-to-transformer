@@ -54,7 +54,9 @@ Was meant to run ACDC (automated circuit discovery) on the Rung 4 task and compa
 recovered subgraph to the manual circuit. The placeholder implementation
 (`exp6_automated_circuit.py`) simulated the comparison with `rng.poisson`/`rng.beta`/
 `rng.exponential` draws plotted as if they were results, and was deleted rather than kept
-as scaffolding. Revisit only with a real ACDC or attribution-patching implementation.
+as scaffolding.
+
+Since 2026-12-11 Rung 6 is attribution patching, run for real and checked against exact activation patching on GPT-2 small (ADR-0040, `src/experiments/exp10_gpt2_atp.py`). ACDC itself stays descoped.
 
 - *Reference:* Conmy et al., *ACDC*, NeurIPS 2023 (spotlight).
 

@@ -139,7 +139,8 @@ Nine exercises and proofs were written by an AI assistant on 2026-11-17 to close
   see [[portfolio/RESULTS]] Rung 5.
   <!-- manifest: results/exp5_real_activations.json -->
   <!-- manifest: results/exp5_sae_n64.json -->
-- [-] **Automated circuit discovery** — ACDC, AtP, attribution patching. Descoped 2026-08-01: the placeholder implementation simulated results with random draws instead of running ACDC; deleted.
+- [x] **Attribution patching** — the one-pass estimate checked against exact activation patching on GPT-2 small, pre-registered (ADR-0040): `results/gpt2_atp.json`
+- [-] **Automated circuit discovery (ACDC)** — Descoped 2026-08-01: the placeholder implementation simulated results with random draws instead of running ACDC; deleted.
 - [x] **Instrumentation validated on a pretrained model (GPT-2 small)** — pure-PyTorch GPT-2 with parity to the reference, the shared detector ranks the two induction heads of the literature first and second of 144; the ablation stages failed (zero and mean ablation) and are reported as such, while one-hop path patching ranks the name movers first to third: `results/gpt2_small_stage2.json`
 - [x] Mini-paper writing (LaTeX, citations, ablations, limitations) — `portfolio/paper/`
   is written from the manifests, with the retracted claims retracted in place.

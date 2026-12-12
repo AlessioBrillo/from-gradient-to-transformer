@@ -10,7 +10,8 @@ Usage (needs the optional `real` extra and a network on the first run):
 
     uv run --extra real python -m src.experiments.exp10_gpt2_atp
 
-Writes `results/gpt2_atp.json`.
+Writes `results/gpt2_atp.json`. With `--heads` it writes `results/gpt2_atp_heads.json` instead:
+the same measures plus both values of every head, which `scripts/plot_gpt2_atp.py` draws.
 """
 
 from __future__ import annotations
@@ -199,7 +200,13 @@ def verdict(rows: list[dict[str, float]]) -> bool:
     )
 
 
-def run_seed(model: GPT2, tokenizer: Any, names: list[str], seed: int) -> dict[str, float]:
+def per_head(prefix: str, values: np.ndarray) -> dict[str, float]:
+    return {f"{prefix}_{lay}_{head}": float(v) for (lay, head), v in np.ndenumerate(values)}
+
+
+def run_seed(
+    model: GPT2, tokenizer: Any, names: list[str], seed: int, heads: bool = False
+) -> dict[str, float]:
     batches = ioi_corrupted_batches(tokenizer, names, seed)
     t0 = time.monotonic()
     atp = weighted([atp_scores(model, b) for b in batches], batches)
@@ -212,6 +219,7 @@ def run_seed(model: GPT2, tokenizer: Any, names: list[str], seed: int) -> dict[s
         "seconds_atp": t_atp,
         "seconds_patching": t_patch,
         "cost_ratio": t_atp / t_patch,
+        **({**per_head("atp", atp), **per_head("patch", patch)} if heads else {}),
     }
 
 
@@ -219,6 +227,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=MODEL_NAME)
     parser.add_argument("--dry-run", action="store_true", help="run, but write no manifest")
+    parser.add_argument("--heads", action="store_true", help="also record every head's two values")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -243,8 +252,8 @@ def main() -> int:
     t0 = time.monotonic()
     rows = []
     for seed in SEEDS:
-        rows.append(run_seed(model, tokenizer, names, seed))
-        logger.info(f"seed {seed}: {rows[-1]}")
+        rows.append(run_seed(model, tokenizer, names, seed, args.heads))
+        logger.info(f"seed {seed}: spearman {rows[-1]['spearman']:.4f}")
     ok = verdict(rows)
     for row in rows:
         row["adr0040_pass"] = float(ok)  # one run-level verdict, repeated per seed
@@ -253,7 +262,7 @@ def main() -> int:
         return 0
     aggregate = aggregate_metrics(rows)
     manifest = ResultsManifest.from_run(
-        experiment="gpt2_atp",
+        experiment="gpt2_atp_heads" if args.heads else "gpt2_atp",
         seeds=list(SEEDS),
         args={"model": args.model, "adr": "0040", "top_k": TOP_K, "min_spearman": MIN_SPEARMAN},
         per_seed_metrics=rows,
@@ -263,7 +272,7 @@ def main() -> int:
         n_parameters=count_parameters(model),
         notes=f"weights revision {revision}. Parity gate: {note1}",
     )
-    path = Path("results") / "gpt2_atp.json"
+    path = Path("results") / f"{manifest.experiment}.json"
     manifest.save(path)
     logger.info(f"wrote {path}")
     return 0

@@ -9,6 +9,7 @@ from src.experiments.exp10_gpt2_atp import (
     atp_scores,
     compare,
     patching_effects,
+    per_head,
     spearman,
     verdict,
 )
@@ -58,3 +59,12 @@ def test_a_nan_is_not_a_fail() -> None:
     with pytest.raises(ValueError):
         verdict([row])
     assert verdict([{"spearman": 0.9, "name_movers_in_atp_top10": 2.0}])
+
+
+def test_per_head_keys_follow_layer_then_head() -> None:
+    assert per_head("atp", np.array([[1.0, 2.0], [3.0, 4.0]])) == {
+        "atp_0_0": 1.0,
+        "atp_0_1": 2.0,
+        "atp_1_0": 3.0,
+        "atp_1_1": 4.0,
+    }

@@ -33,8 +33,9 @@ Rung 6 was removed on 2026-08-01: `exp6_automated_circuit.py` never implemented 
 it drew numbers from `rng.poisson`/`rng.beta`/`rng.exponential` and plotted them as
 "Faithfulness" and "Time to Discovery." It was labeled a placeholder in logs, but shipping
 fabricated numbers next to real results in a portfolio repo is a liability even when
-labeled. Deleted rather than fixed; revisit only with a real ACDC/attribution-patching
-implementation, not before.
+labeled. Deleted rather than fixed.
+
+Since 2026-12-11 Rung 6 is attribution patching, run for real and checked against exact activation patching on GPT-2 small (ADR-0040, `src/experiments/exp10_gpt2_atp.py`). ACDC itself stays descoped.
 
 ## Capstone research notes
 - [[07_capstone/notes/positive-control-protocol|Positive-Control Protocol]] — reproduce the published setup before deviating from it; the Nanda-faithful P=59 run.

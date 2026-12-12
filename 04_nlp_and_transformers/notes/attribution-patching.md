@@ -30,71 +30,36 @@ Three interventions, increasing in cost and decreasing in approximation:
 |---|---|---|---|
 | Activation patching | residual-stream at a `(layer, position)` | `O(sites)` forwards | `src/experiments/exp4_circuit_patching.py::run_activation_patching` |
 | Path patching | a head→head edge through `W_O` | `O(edges)` forwards | `run_path_patching_to_logits` |
-| **Attribution patching** | the gradient *at* the site | 1 backward | **not implemented** |
+| **Attribution patching** | the gradient *at* the site | 1 backward | `src/experiments/exp10_gpt2_atp.py::atp_scores` (GPT-2 small) |
 
 Attribution patching's approximation is additive: it assumes the logit changes
 linearly in the activation delta. That assumption is defensible for small
 interventions and breaks when the patched quantity is far from its clean value —
 which is precisely the case when a circuit has not stabilised.
 
-## Honest status in this repo
+## Status in this repo
 
-**Not implemented, and the checklist item is aspirational.**
-`04_nlp_and_transformers/checklist.md` lists attribution patching under Phase 4;
-the roadmap (`00_meta/01_roadmap.md`) marks the phase complete on the strength of
-activat**ion** patching. The gap is recorded rather than papered over:
+**Implemented for GPT-2 small and checked against the exact measure** (2026-12-11,
+[[docs/adr/0040-gpt2-attribution-patching]]). Until then this section said the method was not
+implemented: the toy circuits here were single-head positional copies, with nothing to rank, so it
+was run on the indirect-object task of a pretrained model instead.
 
-1. **There is no confirmed circuit to attribute to.** The heads this repository
-   measured before 2026-10-19 were counted by a detector that measured the
-   previous-token offset, so "0/8 heads" was a statement about the detector;
-   the corrected detector does find heads at standard scale (2–3 per seed),
-   but they are **prefix-copying** heads (a fixed offset, not the previous
-   occurrence of the same token) and the K-composition between layers is 0.05
-   — there is no two-step circuit to attribute to yet. See
-   [[04_nlp_and_transformers/notes/induction-heads]] and
-   [[docs/adr/0032-induction-detector-and-the-positional-shortcut]]. The
-   parallel admission on Rung 2 is in
-   [[06_production_ai/notes/grokking-verdict-p113]]. Attribution patching ranks
-   edges *within* a working circuit; with a single-head positional copy there
-   is nothing to rank.
-2. **A ranking without a working circuit is exactly the failure mode this repo
-   exists to avoid.** `exp6_automated_circuit.py` was deleted on 2026-08-01 for
-   reporting drawn-from-a-distribution numbers as "faithfulness"; a plausible
-   ranking computed on a degenerated model is the same error in a subtler form.
+<!-- manifest: results/gpt2_atp.json -->
 
-## What implementing it would take
+Over the 144 heads the estimate's rank correlation with activation patching is 0.964 ± 0.009, two of
+the three name movers are in its top 10, and it costs 2.3% of the exact measurement. L9H6 is near the
+bottom under both measures, although its one-hop direct effect ranks second
+([[portfolio/RESULTS]]). One model, one task: nothing here shows where the linear approximation
+breaks.
 
-In `src/experiments/exp4_circuit_patching.py`, alongside the existing patchers:
+## How it is computed here
 
-```python
-def run_attribution_patching(
-    model,
-    clean_inputs, clean_answers,
-    corrupted_inputs, corrupted_answers,
-    layers_to_patch, positions_to_patch,
-):
-    """d(logit_diff) / d(resid_mid) at each (layer, position), no second forward.
-
-    Requires the corrupted activations to be *close* to the clean ones for the
-    first-order approximation to hold — assert that, do not assume it.
-    """
-```
-
-Concretely:
-
-1. Run the corrupted forward once, keeping `resid_pre` at each block (the
-   existing hook cache already stores it).
-2. `logit_diff = logit[clean_answer] - logit[counterfactual_answer]`, then
-   `logit_diff.backward()` with the corrupted activations requiring grad.
-3. The gradient at each site is the attribution score.
-4. **Validate against `run_activation_patching` on the same sites.** Attribution
-   patching is only meaningful if it ranks the sites that exact patching moves.
-   Without that cross-check the scores are unverified numbers — and this repo has
-   already shipped unverified numbers four times (see the Honesty Ledger in
-   [[portfolio/RESULTS]]).
-
-Steps 1–3 are a day's work; step 4 is the part that makes it science rather
-than a plausible-looking heatmap.
+1. Run the corrupted prompts once and keep every head's output (the input of `c_proj`).
+2. Run the clean prompts, compute `logit[IO] - logit[S]`, and call `backward()` once. The weights
+   are frozen, so the embedding output is made the root of the graph.
+3. A head's score is `(z_corrupt - z_clean) . gradient`, summed over positions and head dimensions.
+4. Check it against activation patching on the same heads, one forward pass each. Without that
+   check the scores are unverified numbers.
 
 ## Links
 
@@ -102,7 +67,7 @@ than a plausible-looking heatmap.
 - [[04_nlp_and_transformers/notes/path-patching]] — the head-level edge version
 - [[04_nlp_and_transformers/proofs/intervention-validity]] — what makes any of these interventions mean anything
 - [[05_llm_engineering/proofs/intervention-validity]] — the Phase 5 companion proof
-- [[portfolio/RESULTS]] — the ledger of audited claims, including the ACDC descope
+- [[portfolio/RESULTS]] — Rung 6, and the ACDC descope
 
 ## Open questions
 

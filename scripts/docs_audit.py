@@ -112,6 +112,36 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-12-11",
     ),
     (
+        "07_capstone/README.md",
+        "Revisit only with a real ACDC or attribution-patching",
+        "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
+        "2026-12-12",
+    ),
+    (
+        "07_capstone/_MOC.md",
+        "revisit only with a real ACDC/attribution-patching",
+        "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
+        "2026-12-12",
+    ),
+    (
+        "07_capstone/research-plan.md",
+        "Revisit only with a genuine implementation",
+        "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
+        "2026-12-12",
+    ),
+    (
+        "04_nlp_and_transformers/notes/attribution-patching.md",
+        "Not implemented, and the checklist item is aspirational",
+        "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
+        "2026-12-12",
+    ),
+    (
+        "00_meta/02_skill-tree.md",
+        "ACDC, AtP, attribution patching. Descoped",
+        "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
+        "2026-12-12",
+    ),
+    (
         "portfolio/projects/rung-5-sae/index.md",
         "L0=136, not sparse",
         "the real-activation SAE is sparse (3.7% of 512 features active, "
