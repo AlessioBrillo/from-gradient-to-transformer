@@ -251,7 +251,7 @@ reproduce-induction-fresh:
 
 reproduce-exp3-geometry:
 	@echo "=== Rung 3: pentagon geometry check (5 features -> 2 dims) ==="
-	uv run python -m src.experiments.exp3_superposition --geometry-check
+	uv run python -m src.experiments.exp3_superposition --geometry-check --sweep-seeds 0,1,2
 
 # --- Rung 1 on the content-based task (issue #200, ADR-0033) ---
 # The periodic task cannot separate copying by content from copying by a
