@@ -510,11 +510,13 @@ CURRENT_FACING = (
     "portfolio/projects/rung-3-superposition/index.md",
     "portfolio/projects/rung-4-circuit-patching/index.md",
     "portfolio/projects/rung-5-sae/index.md",
+    "portfolio/projects/rung-6-atp/index.md",
     "portfolio/projects/rung-7-gpt2-small/index.md",
     "00_meta/00_home.md",
     "docs/for-hiring.md",
     "docs/for-researchers.md",
     "docs/for-learners.md",
+    "docs/journey.md",
 )
 
 #: Numbers that are structural, not measurements: dates, seed counts, and

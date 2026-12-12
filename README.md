@@ -17,6 +17,7 @@ manifest, and a CI gate fails when one does not.
 | If you are | Read | Time |
 |---|---|---|
 | Evaluating me for a role | [What this repository demonstrates](docs/for-hiring.md): each skill mapped to the file, test or audit that proves it | 2 minutes |
+| Curious how it went | [The journey in one page](docs/journey.md): ten turns that changed what the repository claims | 5 minutes |
 | A researcher | [What is reproduced, what is not, and how to check a number](docs/for-researchers.md) | 5 minutes |
 | Applying the method to your own repository | [Audit kit](docs/audit-kit.md): manifests, tags, ratchets and a ledger | 10 minutes |
 | Learning the subject | [The study path, phase by phase](docs/for-learners.md) | as long as you like |

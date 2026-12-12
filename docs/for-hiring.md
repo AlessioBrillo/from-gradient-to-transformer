@@ -96,5 +96,6 @@ Stated plainly, because the rest of the repository is:
 ## Where to look next
 
 - The results at a glance: [README](../README.md#results)
+- How it went, turn by turn: [the journey in one page](journey.md)
 - The full record: [Honesty Ledger](../portfolio/LEDGER.md)
 - How to verify a number yourself: [for researchers](for-researchers.md)
