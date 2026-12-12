@@ -33,6 +33,18 @@ PUBLISHED_GLOBS = [
 FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 ATTR_RE = re.compile(r'(href|src)="([^"]+)"')
 TITLE_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
+RESULTS_TABLE_RE = re.compile(r"(<h2>Results</h2>.*?)<table>(.*?)</table>", re.DOTALL)
+ROW_RE = re.compile(r"<tr>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*</tr>", re.DOTALL)
+# Figure of each card on the home page, keyed by the rung label that opens the table row.
+CARD_FIGURES = {
+    "1 ": "exp4_attention_patterns.png",
+    "1c": "exp8_pythia_formation.png",
+    "2 ": "exp2_grokking_curve.png",
+    "3 ": "exp3_phase_change.png",
+    "4 ": "exp4_patching_results.png",
+    "5 ": "exp5_sae_sweep.png",
+    "6 ": "exp10_gpt2_atp.png",
+}
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -56,6 +68,12 @@ th, td {{ border:1px solid var(--line); padding:6px 12px; }}
 code, pre {{ background:var(--code); border-radius:6px; }}
 code {{ padding:2px 5px; font-size:90%; }}
 pre {{ padding:12px; overflow-x:auto; }} pre code {{ padding:0; }}
+ul.cards {{ list-style:none; padding:0; display:grid; gap:16px;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }}
+ul.cards li {{ border:1px solid var(--line); border-radius:8px; padding:12px; }}
+ul.cards h3 {{ margin:8px 0; font-size:16px; }}
+ul.cards img {{ width:100%; height:150px; object-fit:contain; background:#fff; border-radius:4px; }}
+ul.cards p {{ margin:8px 0; font-size:14px; }}
 blockquote {{ margin:0; padding:0 16px; color:var(--muted); border-left:4px solid var(--line); }}
 </style></head><body>
 <nav><a href="{root}index.html">Home</a><a href="{root}portfolio/RESULTS.html">Results</a>
@@ -73,6 +91,7 @@ blockquote {{ margin:0; padding:0 16px; color:var(--muted); border-left:4px soli
 <a href="{root}portfolio/projects/rung-3-superposition/index.html">Rung 3 superposition</a>
 <a href="{root}portfolio/projects/rung-4-circuit-patching/index.html">Rung 4 circuits</a>
 <a href="{root}portfolio/projects/rung-5-sae/index.html">Rung 5 SAE</a>
+<a href="{root}portfolio/projects/rung-6-atp/index.html">Rung 6 attribution</a>
 <a href="{root}portfolio/projects/rung-7-gpt2-small/index.html">Rung 7 GPT-2</a></nav>
 <main>
 {body}
@@ -104,6 +123,28 @@ def rewrite_href(href: str, src: Path, published: set[Path], root: Path) -> str:
     return href
 
 
+def results_cards(body: str) -> str:
+    """Turn the home page's results table into cards. The text is the README's, so the
+    record has one source and `docs-audit` keeps checking it."""
+
+    def cards(table: re.Match[str]) -> str:
+        items = []
+        for name, question, status in ROW_RE.findall(table.group(2)):
+            label = re.sub(r"<[^>]+>", "", name)
+            figure = CARD_FIGURES.get(label[:2])
+            image = (
+                f'<img src="portfolio/figures/{figure}" alt="{html.escape(label)}" loading="lazy">'
+                if figure
+                else ""
+            )
+            items.append(
+                f"<li>{image}<h3>{name}</h3><p><strong>{question}</strong></p><p>{status}</p></li>"
+            )
+        return f'{table.group(1)}<ul class="cards">{"".join(items)}</ul>'
+
+    return RESULTS_TABLE_RE.sub(cards, body, count=1)
+
+
 def _render(src: Path, published: set[Path], root: Path) -> str:
     text = FRONT_MATTER_RE.sub("", (root / src).read_text(encoding="utf-8"))
     body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
@@ -111,6 +152,8 @@ def _render(src: Path, published: set[Path], root: Path) -> str:
         lambda m: f'{m.group(1)}="{html.escape(rewrite_href(m.group(2), src, published, root))}"',
         body,
     )
+    if src == Path("README.md"):
+        body = results_cards(body)
     title_match = TITLE_RE.search(text)
     title = title_match.group(1).strip() if title_match else src.stem
     depth = len(out_path(src).parent.parts)

@@ -28,7 +28,7 @@ rung: 4
 **Limitations**:
 - The confirmed head is a prefix-copying head, not a content-based induction head, so the cascade validates the method, not an induction circuit
 - The quick config is far below any threshold; cite only the standard-scale numbers above
-- ACDC-style automated circuit discovery (Rung 6) is descoped
+- ACDC-style automated circuit discovery is descoped; attribution patching is [Rung 6](../rung-6-atp/index.md), on GPT-2 small rather than on this checkpoint
 
 **Links**:
 - [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits

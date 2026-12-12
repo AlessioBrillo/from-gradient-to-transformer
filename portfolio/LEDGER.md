@@ -104,6 +104,15 @@ it was deleted and the run repeated with the log outside the clone. The same rev
 NaN would have been reported as a FAIL (the lesson of ADR-0039 two days earlier); `verdict` now
 raises on a non-finite measurement, with a test.
 
+**Addendum (2026-12-12).** The run was repeated from a clean clone with `--heads` to draw the
+estimate against the exact values: same verdict and metrics. It shows what the ranks hid: patching
+L9H6 raises the logit difference (0.27 exactly, 0.23 estimated), the opposite sign to the other two
+name movers. The record also still called attribution patching "not implemented" or "removed" in the
+skill tree, the capstone plan pages, the writeup and the Phase 4 note after v3.4.0; the fifteenth
+audit missed them. They are corrected and ratcheted.
+
+<!-- manifest: results/gpt2_atp_heads.json -->
+
 **What it does not show.** One model, one task, one corruption; a linear estimate that agrees here
 is not shown to agree where attention saturates. Not ACDC: no edges, no pruning. The pass rule's
 second criterion (name movers in the top 10) is the weaker of the two: the estimate misses L9H6,

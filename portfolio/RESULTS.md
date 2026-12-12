@@ -826,6 +826,15 @@ seeds of 100 prompts.
 | Sign disagreements among the 20 largest effects | 0.7 of 20 | reported only |
 | Time, estimate against exact patching | 11.5 s against 543 s (ratio 0.023) | reported only |
 
+**The third name mover pushes the other way here** (second run with `--heads`, same verdict and
+metrics, both values of all 144 heads): patching L9H6 *raises* the logit difference, by 0.27 exactly
+and 0.23 estimated, while patching L9H9 and L10H0 lowers it by 0.41 and 0.31. That is why L9H6 ranks
+142nd by fall.
+
+<!-- manifest: results/gpt2_atp_heads.json -->
+
+![Attribution estimate against exact patching, one point per head](figures/exp10_gpt2_atp.png)
+
 **Verdict PASS** (ADR-0040): both criteria hold. L9H9 is at rank 4 under the estimate and 6 under
 exact patching, L10H0 at about 6.7 and 8.3; L9H6 is at rank 142 of 144 under both, so the one name
 mover the estimate misses is one exact patching also puts last.

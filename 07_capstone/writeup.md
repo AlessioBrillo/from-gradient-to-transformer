@@ -319,9 +319,9 @@ tuned away.
 - The real-activation SAE is sparse (L0 3.7%) but its dictionary is ~8× wider
   than the residual stream and 66% of its features never fire: the sparsity is
   evidence about the over-completeness, not yet about disentanglement.
-- Attribution patching is a first-order approximation and is **not implemented**
-  in this repo — see [[04_nlp_and_transformers/notes/attribution-patching]] for
-  what it would take and why it has not been done.
+- Attribution patching is a first-order approximation: it agrees with exact patching on
+  GPT-2 small and the indirect-object task (ADR-0040), and nothing here shows where it
+  breaks — see [[04_nlp_and_transformers/notes/attribution-patching]].
 - Activation patching can mislead via layernorm denominator effects and subspace
   projection illusions (Makelov, Lange & Nanda, 2023).
 - SAE interpretability is human-judged, and features can be illusory.

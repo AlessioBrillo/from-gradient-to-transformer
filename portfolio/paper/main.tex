@@ -801,6 +801,18 @@ mover, is at rank $142$ of $144$ under both, so the one name mover the estimate 
 that exact patching also puts last. The estimate took $11.5$ seconds per seed against $543$
 seconds for exact patching, $2.3\%$ of the cost, on CPU.
 
+Its effect has the opposite sign to the other two: patching it raises the logit difference,
+by $0.27$ exactly and $0.23$ estimated (Figure~\ref{fig:atp}).
+% manifest: results/gpt2_atp_heads.json
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/exp10_gpt2_atp.png}
+\caption{Attribution estimate against exact activation patching, one point per head of
+GPT-2 small (mean of three seeds). The line is equality.}
+\label{fig:atp}
+\end{figure}
+
 \paragraph{What it does not say.} This is not ACDC: there are no edges, no iterative pruning
 and no threshold sweep, so no circuit is recovered. One model, one task and one corruption; a
 linear estimate that agrees here has not been shown to agree where attention saturates. Layer~9

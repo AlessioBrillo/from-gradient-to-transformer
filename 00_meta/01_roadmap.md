@@ -13,7 +13,7 @@ The spine: from foundational math, through classical ML and deep learning, to tr
 > **Status banner (2026-12-06).** This file is the *original plan*, kept as the syllabus. The
 > record of what was actually done is [[portfolio/RESULTS]] (per-rung status) and
 > [[portfolio/LEDGER|the Honesty Ledger]]. Differences from the plan:
-> a **Rung 7** (GPT-2 small, pre-registered) was added; **Rung 6** (ACDC) and the tools below were
+> a **Rung 7** (GPT-2 small, pre-registered) was added; **Rung 6** (ACDC, later replaced by attribution patching, ADR-0040) and the tools below were
 > descoped, namely Weights & Biases, Hugging Face Spaces, TransformerLens, SAELens and `sae-vis`
 > (the repository uses its own hooks and SAE; reasons in [[06_production_ai/notes/descope-register]]);
 > and CI is the Woodpecker pipeline, not GitHub Actions.
@@ -250,7 +250,7 @@ These are not a separate phase — they grow with you. Engage with them at each 
 
 5. **Rung 5 — Sparse autoencoder on residual stream.** Train an SAE on the capstone model's activations; build a feature dashboard; report sparsity/reconstruction tradeoff and dead feature rate.
 
-6. **Rung 6 (stretch) — Automated vs. hand-found circuit comparison.** Run ACDC on the Rung 4 task and compare the recovered subgraph to the manual circuit. *Descoped 2026-08-01: the placeholder implementation simulated results instead of running ACDC; deleted rather than kept as scaffolding.*
+6. **Rung 6 (stretch) — Automated vs. hand-found circuit comparison.** Run ACDC on the Rung 4 task and compare the recovered subgraph to the manual circuit. *Descoped 2026-08-01: the placeholder implementation simulated results instead of running ACDC; deleted rather than kept as scaffolding. Added 2026-12-11: attribution patching, the cheap approximation, was run and checked against activation patching on GPT-2 small (ADR-0040, [[portfolio/RESULTS]]); ACDC itself stays descoped.*
 
 **Topics / pipeline**
 - Model: decoder-only transformer (embedding → RoPE → blocks → RMSNorm → unembed).

@@ -28,7 +28,7 @@ Operational subset of the [[00_meta/02_skill-tree|skill tree]]. Check an item on
 - [x] **Logit lens** — exercise: [[04_nlp_and_transformers/exercises/ex-01-transformer-from-scratch]]; proof: [[04_nlp_and_transformers/proofs/logit-lens]]
 - [x] **Activation patching** — exercise: [[04_nlp_and_transformers/exercises/ex-03-activation-patching]]; proof: [[04_nlp_and_transformers/proofs/circuit-analysis-complete]]
 - [x] **Path patching** — trace effects along specific edges in the computational graph (note: [[04_nlp_and_transformers/notes/path-patching]]) — exercise: [[04_nlp_and_transformers/exercises/ex-03-activation-patching]]; proof: [[04_nlp_and_transformers/proofs/circuit-analysis-complete]]
-- [~] **Attribution patching (AtP)**
+- [~] **Attribution patching (AtP)** — implemented and checked against activation patching in Rung 6 (note: [[04_nlp_and_transformers/notes/attribution-patching]]); no exercise or proof of mine yet
 
 ## Tooling
 - [-] **TransformerLens:** (descoped 2026-11-17: the library was never used; the repository's hooks are hand-written and are validated against the Hugging Face reference on GPT-2 small instead, see [[docs/adr/0034-gpt2-small-real-model-test]]) HookedTransformer, hook points, ActivationCache, built-in patching (note: [[04_nlp_and_transformers/notes/mi-tooling]])

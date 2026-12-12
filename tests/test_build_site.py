@@ -5,7 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from scripts.build_site import REPO_URL, build_site, out_path, rewrite_href
+from scripts.build_site import (
+    CARD_FIGURES,
+    REPO_URL,
+    build_site,
+    out_path,
+    rewrite_href,
+)
 
 
 def test_out_path_maps_markdown_to_html() -> None:
@@ -69,3 +75,15 @@ def test_no_published_page_links_to_a_markdown_file(site: Path) -> None:
         hrefs = re.findall(r'href="([^"]+)"', page.read_text(encoding="utf-8"))
         local_md = [h for h in hrefs if not h.startswith(("http", "#", "mailto")) and ".md" in h]
         assert local_md == [], f"{page.relative_to(site)} links to {local_md[:3]}"
+
+
+def test_home_page_shows_every_rung_as_a_card_with_its_figure(site: Path) -> None:
+    import re
+
+    page = (site / "index.html").read_text(encoding="utf-8")
+    cards = re.search(r'<ul class="cards">(.*?)</ul>', page, re.DOTALL)
+    assert cards is not None
+    assert cards.group(1).count("<li>") == 9  # one per row of the README's results table
+    images = re.findall(r'<img src="([^"]+)"', cards.group(1))
+    assert len(images) == len(CARD_FIGURES)
+    assert all((site / src).is_file() for src in images)

@@ -204,6 +204,7 @@ reproduce-pythia-ablation:
 # Rung 6: attribution patching against activation patching on GPT-2 small (ADR-0040).
 reproduce-gpt2-atp:
 	uv run --extra real python -m src.experiments.exp10_gpt2_atp
+	uv run --extra real python -m src.experiments.exp10_gpt2_atp --heads
 
 # The attention patterns behind the site's head explorer (portfolio/explorer/gpt2_heads.json).
 explorer:
@@ -447,10 +448,11 @@ figures:
 	uv run python -m src.experiments.exp3_superposition --epochs 600 --num-samples 8000 --batch-size 512 --single-sparsity 0.01 --seeds 0,1,2
 	uv run python -m src.experiments.exp4_circuit_patching --quick --seeds 0,1,2
 	uv run python -m src.experiments.exp5_sae_dashboard --quick
-	# The two figures drawn only from tracked manifests are written straight into the curated set.
+	# The three figures drawn only from tracked manifests are written straight into the curated set.
 	uv run python scripts/plot_sae_sweep.py
 	uv run python scripts/plot_pythia_formation.py
-	@echo "Experiment figures regenerated in figures/; the two manifest plots in portfolio/figures/."
+	uv run python scripts/plot_gpt2_atp.py
+	@echo "Experiment figures regenerated in figures/; the three manifest plots in portfolio/figures/."
 
 # --- Paper (Micro-Phase 16: the drift fix) ---
 # Compiles portfolio/paper/main.tex. Graceful when no LaTeX toolchain is
