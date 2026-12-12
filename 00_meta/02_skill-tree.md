@@ -88,7 +88,8 @@ Nine exercises and proofs were written by an AI assistant on 2026-11-17 to close
   own targets.
 - [~] **CI smoke tests** (fast per-experiment shape/gradient checks) — pre-existing pytest
   step; 2026-08-02 fixed a `python-version` mismatch (3.11 pinned vs. 3.12 resolved) and
-  made the non-blocking mypy step distinguish "reported errors" from "mypy crashed."
+  made the mypy step distinguish "reported errors" from "mypy crashed"; since
+  2026-12-12 `mypy --strict` over `src/` is a blocking step.
 - [-] **Feature dashboard deployment** (Hugging Face Spaces for SAE browser) — descoped 2026-10-11: a browsable dashboard is a product, and the science it would show is already in the manifests
 - [ ] ML system design (minimal — design doc for the capstone pipeline)
 - [x] **Reproducible job durability: checkpoint/resume survives a real process kill** — atomic

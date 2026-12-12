@@ -1,4 +1,4 @@
-.PHONY: sync test test-cov lint lint-fix typecheck typecheck-strict typecheck-new \
+.PHONY: sync test test-cov lint lint-fix typecheck \
 	ci-check reproduce reproduce-quick reproduce-grokking reproduce-induction \
 	reproduce-superposition reproduce-patching reproduce-sae \
 	reproduce-multiseed verify-claims clean paper paper-check figures \
@@ -59,48 +59,11 @@ lint:
 lint-fix:
 	uv run ruff check --fix src/ tests/ scripts/
 
-# Non-blocking: strict mode currently reports 250 errors (2026-11-07 count;
-# the 2026-08-01 baseline was 154, +22 by 2026-08-18, +20 since through new
-# research code — not from a tool
-# upgrade: verified identical under mypy 1.20.2, 2.1.0, and 2.3.0. After fixing a
-# python_version mismatch that previously made mypy crash on numpy's stubs
-# before checking a single line of src/ — see pyproject.toml
-# [tool.mypy]). Mostly missing-generic-args pedantry (dict -> dict[str,
-# Any], DataLoader -> DataLoader[Any]), not caught bugs, but 250 is real
-# work, not something to silently claim fixed. Tracked as follow-up. Unlike
-# `|| true`, this still fails on a genuine mypy crash (exit 2) — see
-# .woodpecker/ci.yml for why that distinction matters.
-# `python -m mypy`, not the `mypy` console script: on Windows the
-# console-script shims are blocked by Application Control (os error 4551),
-# so the local mirror of this gate could not run the very commands the
-# Woodpecker pipeline runs. The module invocation works everywhere.
+# Blocking: all of src/ passes `mypy --strict` (strict = true in pyproject.toml [tool.mypy]).
+# `python -m mypy`, not the `mypy` console script: on Windows the console-script shims are
+# blocked by Application Control (os error 4551). The module invocation works everywhere.
 typecheck:
-	@uv run python -m mypy src/ --ignore-missing-imports; code=$$?; \
-	if [ $$code -eq 2 ]; then echo "mypy crashed (exit 2) — failing."; exit 1; fi; \
-	exit 0
-
-typecheck-strict:
-	uv run python -m mypy src/ --ignore-missing-imports
-
-# Blocking: a small, deliberately-growing allowlist of modules held to
-# `mypy --strict` with zero tolerance from the day they were written. New
-# modules land here; existing modules move here as their error count is
-# paid down — a ratchet, not a someday-fix-it-all pass. src/reproducibility.py,
-# src/experiments/checkpointing.py, merge_manifests.py and src/data/datasets.py joined
-# on 2026-12-06 once mypy reported no issues on them; exp1-6 and the models are still
-# in the non-blocking strict run below.
-# The induction modules joined the list on 2026-10-20, when the content task
-# made the detector task-aware: a detector whose offsets are wrong is worse
-# than no detector, so its types are held to the strict bar from the start.
-# The circuit-level measurement (copy_circuit.py) and the verdict module
-# (content_verdict.py) joined it on 2026-10-22: the verdict decides what the
-# repository claims, so its criteria are typed like the code that measures
-# them.
-# --follow-imports=silent: without it, mypy also fails this target on
-# errors in whatever these two files transitively import (caught in CI —
-# see .woodpecker/ci.yml's blocking step comment).
-typecheck-new:
-	uv run python -m mypy src/results.py src/experiments/runner.py src/experiments/induction_tasks.py src/experiments/induction_detection.py src/experiments/copy_circuit.py src/experiments/content_verdict.py src/models/gpt2.py src/models/attention_only_transformer.py src/models/one_layer_transformer.py src/training/optim.py src/training/loop.py src/evaluation/metrics.py src/evaluation/leakage.py src/experiments/exp7_gpt2_small.py src/reproducibility.py src/experiments/checkpointing.py src/experiments/merge_manifests.py src/data/datasets.py --ignore-missing-imports --follow-imports=silent
+	uv run python -m mypy src/
 
 # --- CI mirror (local replica of .woodpecker/ci.yml) ---
 # Same steps as the pipeline, in the same order: the `gate` step (lint ... docs-audit and
@@ -109,7 +72,7 @@ typecheck-new:
 # the config extends @commitlint/config-conventional, which `npx commitlint` alone
 # cannot resolve. `commitlint-new` lints everything the push will add (origin/dev..HEAD):
 # HEAD alone misses a bad commit that sits below a merge commit.
-ci-check: lint vault-check typecheck-new typecheck test-cov check-refs docs-audit verify-claims paper-check markdown-lint commitlint-new commitlint-head
+ci-check: lint vault-check typecheck test-cov check-refs docs-audit verify-claims paper-check markdown-lint commitlint-new commitlint-head
 
 markdown-lint:
 	@echo "=== markdownlint (same invocation as the pipeline) ==="
