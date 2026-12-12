@@ -20,7 +20,7 @@ steps:
       - ci-uv:/root/.cache/uv
     commands:
       - apt-get update -q && apt-get install -y -q make
-      - uv sync --frozen --all-extras
+      - uv sync --locked --all-extras
       - make lint vault-check typecheck test-cov check-refs docs-audit
       - uv run python -m src.results verify
 
