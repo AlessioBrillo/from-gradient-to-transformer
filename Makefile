@@ -372,8 +372,10 @@ SAE_N ?= 64 128 256
 # ADR-0038 repeats the sweep with SAE seeds 43 and 44 (`SAE_SEEDS="43 44"`); seed 42 keeps
 # the ADR-0036 file names.
 SAE_SEEDS ?= 42
+# ADR-0043 resamples dead features every SAE_RESAMPLE epochs (0 is off; adds an `_r<N>` suffix).
+SAE_RESAMPLE ?= 0
 reproduce-sae-sweep:
-	@for n in $(SAE_N); do for seed in $(SAE_SEEDS); do suffix=; [ $$seed = 42 ] || suffix=_s$$seed; [ $(SAE_MODEL_SEED) = 0 ] || suffix=$$suffix"_m$(SAE_MODEL_SEED)"; 		echo "=== Rung 5 sweep: dictionary of $$n features ==="; 		uv run python -m src.experiments.exp5_sae_dashboard --n-features $$n --seeds $$seed 			--activations-from "$(SAE_CKPT)" --source-vocab-size 2048 --source-seq-len 64 			--source-d-model 64 --source-n-layers 2 --source-n-heads 4 --source-task periodic 			--source-model-seed $(SAE_MODEL_SEED) --source-git-sha 191cde3 --source-epochs 3000 			--manifest-path results/exp5_sae_n$$n$$suffix.json || exit 1; 	done; done
+	@for n in $(SAE_N); do for seed in $(SAE_SEEDS); do suffix=; [ $$seed = 42 ] || suffix=_s$$seed; [ $(SAE_MODEL_SEED) = 0 ] || suffix=$$suffix"_m$(SAE_MODEL_SEED)"; [ $(SAE_RESAMPLE) = 0 ] || suffix=$$suffix"_r$(SAE_RESAMPLE)"; 		echo "=== Rung 5 sweep: dictionary of $$n features ==="; 		uv run python -m src.experiments.exp5_sae_dashboard --n-features $$n --seeds $$seed --resample-dead-every $(SAE_RESAMPLE) 			--activations-from "$(SAE_CKPT)" --source-vocab-size 2048 --source-seq-len 64 			--source-d-model 64 --source-n-layers 2 --source-n-heads 4 --source-task periodic 			--source-model-seed $(SAE_MODEL_SEED) --source-git-sha 191cde3 --source-epochs 3000 			--manifest-path results/exp5_sae_n$$n$$suffix.json || exit 1; 	done; done
 
 reproduce-sae:
 	@echo "=== Rung 5: SAE feature dashboard ==="
