@@ -39,8 +39,9 @@ Output:
 import argparse
 import logging
 import time
+from collections.abc import Sized
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -163,7 +164,7 @@ def build_autoencoder(n_features: int, n_dimensions: int, seed: int) -> "ToyAuto
 
 
 def train_autoencoder(
-    model: nn.Module,
+    model: ToyAutoencoder,
     loader: DataLoader[Any],
     importance: torch.Tensor,
     epochs: int,
@@ -176,7 +177,7 @@ def train_autoencoder(
     importance = importance.to(DEVICE)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
 
-    history = {"loss": []}
+    history: dict[str, Any] = {"loss": []}
 
     for _epoch in tqdm(range(epochs), desc="Training AE"):
         epoch_loss = 0.0
@@ -189,7 +190,7 @@ def train_autoencoder(
             optimizer.step()
             epoch_loss += loss.item() * x.size(0)
 
-        history["loss"].append(epoch_loss / len(loader.dataset))
+        history["loss"].append(epoch_loss / len(cast(Sized, loader.dataset)))
 
     return history
 
@@ -197,7 +198,7 @@ def train_autoencoder(
 # ---------------------------------------------------------------------------
 # Analysis
 # ---------------------------------------------------------------------------
-def compute_feature_geometry(model: nn.Module, threshold: float = 0.5) -> dict[str, Any]:
+def compute_feature_geometry(model: ToyAutoencoder, threshold: float = 0.5) -> dict[str, Any]:
     """Analyze how the model's encoder represents each ground-truth feature.
 
     There is no external ground truth to compare against here — features are
@@ -286,7 +287,7 @@ def is_pentagon_like(gap_metrics: dict[str, Any], min_gap: float = 45.0) -> bool
     if gap_metrics["n_directions"] < 3:
         return False
     expected = gap_metrics["expected_gap"]
-    return gap_metrics["gap_min"] >= min_gap and gap_metrics["gap_std"] < 0.35 * expected
+    return bool(gap_metrics["gap_min"] >= min_gap and gap_metrics["gap_std"] < 0.35 * expected)
 
 
 def plot_feature_directions(

@@ -58,7 +58,8 @@ class PCA:
         if self.components_ is None or self.mean_ is None:
             raise RuntimeError("PCA not fitted. Call .fit() first.")
         X = np.asarray(X, dtype=np.float64)
-        return (X - self.mean_) @ self.components_.T
+        projected: np.ndarray = (X - self.mean_) @ self.components_.T
+        return projected
 
     def fit_transform(self, X: np.ndarray) -> np.ndarray:
         self.fit(X)
@@ -68,7 +69,8 @@ class PCA:
         if self.components_ is None or self.mean_ is None:
             raise RuntimeError("PCA not fitted. Call .fit() first.")
         X_transformed = np.asarray(X_transformed, dtype=np.float64)
-        return X_transformed @ self.components_ + self.mean_
+        restored: np.ndarray = X_transformed @ self.components_ + self.mean_
+        return restored
 
 
 class KMeans:
@@ -154,8 +156,10 @@ class KMeans:
             raise RuntimeError("KMeans not fitted. Call .fit() first.")
         X = np.asarray(X, dtype=np.float64)
         distances = np.linalg.norm(X[:, np.newaxis] - self.cluster_centers_, axis=2)
-        return distances.argmin(axis=1)
+        labels: np.ndarray = distances.argmin(axis=1)
+        return labels
 
     def fit_predict(self, X: np.ndarray) -> np.ndarray:
         self.fit(X)
+        assert self.labels_ is not None
         return self.labels_

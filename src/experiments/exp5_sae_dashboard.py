@@ -242,7 +242,7 @@ def train_sae(
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     mse_loss = nn.MSELoss()
 
-    history = {"loss": [], "mse": [], "l1": [], "l0": []}
+    history: dict[str, list[float]] = {"loss": [], "mse": [], "l1": [], "l0": []}
 
     for epoch in tqdm(range(epochs), desc="Training SAE"):
         epoch_loss = 0.0

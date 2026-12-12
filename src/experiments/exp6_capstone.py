@@ -30,6 +30,7 @@ run against its checkpoints. No figure files are written by this module.
 import argparse
 import logging
 import math
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, Optional
 
@@ -37,6 +38,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F  # noqa: N812
 import yaml
+from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 from tqdm import tqdm
 
@@ -85,7 +87,7 @@ def make_modular_addition_data(
     train_pairs = all_pairs[:split_idx]
     val_pairs = all_pairs[split_idx:]
 
-    def _to_tensor(pairs: list[Any]) -> torch.Tensor:
+    def _to_tensor(pairs: list[Any]) -> tuple[torch.Tensor, torch.Tensor]:
         a = torch.tensor([p[0] for p in pairs], dtype=torch.long) + vocab_offset
         b = torch.tensor([p[1] for p in pairs], dtype=torch.long) + vocab_offset
         target = (a - vocab_offset + b - vocab_offset) % modulus
@@ -165,12 +167,12 @@ class RoundRobinDataLoader:
         self.total_batches = sum(self.lengths)
         self._cursor = 0
 
-    def __iter__(self):
+    def __iter__(self) -> "RoundRobinDataLoader":
         self.iterators = [iter(dl) for dl in self.dataloaders]
         self._cursor = 0
         return self
 
-    def __next__(self):
+    def __next__(self) -> tuple[Any, ...]:
         # True round-robin: resume from the cursor so successive calls
         # alternate across loaders instead of draining loader 0 first.
         # Exhausted iterators are skipped; StopIteration when all are done.
@@ -193,7 +195,7 @@ class RoundRobinDataLoader:
             return x, y, None, 1
         raise StopIteration
 
-    def __len__(self):
+    def __len__(self) -> int:
         return self.total_batches
 
 
@@ -352,7 +354,7 @@ except ImportError:  # pragma: no cover - exp1 is always present in-repo
 
 def compute_k_composition_scores(
     model: DecoderOnlyTransformer,
-    dataloader: DataLoader[Any],
+    dataloader: Iterable[Any],
     num_batches: int = 10,
 ) -> dict[str, Any]:
     """Compute K-composition scores for induction head detection.
@@ -425,9 +427,8 @@ def compute_k_composition_scores(
     )
     best["_diagnosis_step1_max"] = float(max(diag["step1_l0_duplicate_mass"] or [0.0]))
     best["_diagnosis_step2"] = float(diag["step2_k_composition"])
-    best["_diagnosis_best_pair"] = (
-        f"L{layers[0]}H{diag['best_l0_head']}-L{layers[1]}H{diag['best_l1_head']}"
-    )
+    pair = f"L{layers[0]}H{diag['best_l0_head']}-L{layers[1]}H{diag['best_l1_head']}"
+    best["_diagnosis_best_pair"] = pair  # type: ignore[assignment]  # a label
     return best
 
 
@@ -442,12 +443,12 @@ def harvest_activations(
 ) -> dict[str, torch.Tensor]:
     """Harvest activations from specified hooks for SAE training."""
     model.eval()
-    activations = {hook: [] for hook in hooks}
+    activations: dict[str, list[torch.Tensor]] = {hook: [] for hook in hooks}
 
     handles = []
 
-    def make_hook(name):
-        def hook_fn(module, input_, output):
+    def make_hook(name: str) -> Callable[..., None]:
+        def hook_fn(module: nn.Module, input_: Any, output: Any) -> None:
             if isinstance(output, tuple):
                 output = output[0]
             activations[name].append(output.detach().cpu())
@@ -559,9 +560,9 @@ def train_single_seed(
         weight_decay=train_cfg["weight_decay"],
     )
 
-    def lr_lambda(step):
+    def lr_lambda(step: int) -> float:
         if step < train_cfg["warmup_steps"]:
-            return step / train_cfg["warmup_steps"]
+            return float(step / train_cfg["warmup_steps"])
         progress = (step - train_cfg["warmup_steps"]) / (
             train_cfg["steps"] - train_cfg["warmup_steps"]
         )
@@ -598,7 +599,7 @@ def train_single_seed(
     step = start_step
     pbar = tqdm(total=train_cfg["steps"], initial=start_step, desc=f"Seed {seed}")
 
-    metrics_log = {
+    metrics_log: dict[str, list[float]] = {
         "modular_loss": [],
         "induction_loss": [],
         "modular_acc": [],
@@ -1008,7 +1009,7 @@ def resolve_manifest_path(
         return Path(manifest_override)
     if quick:
         return RESULTS_DIR / "probe_exp6_capstone_quick.json"
-    return RESULTS_DIR / cfg["output"]["manifest_name"]
+    return RESULTS_DIR / str(cfg["output"]["manifest_name"])
 
 
 def main() -> None:
@@ -1081,7 +1082,7 @@ def main() -> None:
     # Run multi-seed
     checkpoint_dir = CHECKPOINTS_DIR if args.save_model else None
 
-    def seed_fn(seed):
+    def seed_fn(seed: int) -> dict[str, float]:
         return train_single_seed(
             cfg,
             seed,
@@ -1104,7 +1105,11 @@ def main() -> None:
         aggregate=aggregate.aggregate,
         wall_clock_seconds=aggregate.wall_clock_seconds,
         device=str(DEVICE),
-        n_parameters=aggregate.per_seed[0].get("model_params") if aggregate.per_seed else None,
+        n_parameters=(
+            int(aggregate.per_seed[0]["model_params"])
+            if aggregate.per_seed and "model_params" in aggregate.per_seed[0]
+            else None
+        ),
     )
     manifest_path = resolve_manifest_path(args.manifest_path, cfg, quick=args.quick)
     manifest.save(manifest_path)

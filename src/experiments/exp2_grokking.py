@@ -87,7 +87,7 @@ def make_modular_addition_data(
     train_pairs = all_pairs[:split_idx]
     val_pairs = all_pairs[split_idx:]
 
-    def _to_tensor(pairs: list[Any]) -> torch.Tensor:
+    def _to_tensor(pairs: list[Any]) -> tuple[torch.Tensor, torch.Tensor]:
         a = torch.tensor([p[0] for p in pairs], dtype=torch.long)
         b = torch.tensor([p[1] for p in pairs], dtype=torch.long)
         target = (a + b) % modulus
@@ -113,7 +113,7 @@ def make_modular_addition_data(
 # Training
 # ---------------------------------------------------------------------------
 @torch.no_grad()
-def evaluate(model: nn.Module, loader: DataLoader[Any]) -> tuple[float, float]:
+def evaluate(model: OneLayerTransformer, loader: DataLoader[Any]) -> tuple[float, float]:
     model.eval()
     total_loss = 0.0
     total_correct = 0
@@ -160,7 +160,7 @@ def make_lr_scheduler(
 
 
 def train_model(
-    model: nn.Module,
+    model: OneLayerTransformer,
     train_loader: DataLoader[Any],
     val_loader: DataLoader[Any],
     epochs: int,
@@ -209,10 +209,12 @@ def train_model(
     set_seed(seed)
     model = model.to(DEVICE)
 
-    _wandb = None
+    _wandb: Any = None
     if use_wandb:
         try:
-            import wandb as _wandb
+            import wandb
+
+            _wandb = wandb
 
             _wandb.init(
                 project="from-gradient-to-transformer",
@@ -250,7 +252,7 @@ def train_model(
     scheduler = make_lr_scheduler(optimizer, schedule, epochs, schedule_epochs, warmup_epochs)
     criterion = nn.CrossEntropyLoss()
 
-    history = {
+    history: dict[str, Any] = {
         "train_loss": [],
         "val_loss": [],
         "train_acc": [],
@@ -458,7 +460,9 @@ def fourier_decompose_embeddings(embed_weight: torch.Tensor, modulus: int) -> di
     }
 
 
-def analyze_fourier_sparsity(fourier_result: dict[str, Any], top_k: int = 10) -> dict:
+def analyze_fourier_sparsity(
+    fourier_result: dict[str, Any], top_k: int = 10
+) -> dict[str, Any]:
     """Analyze how sparse the Fourier representation is.
 
     The key signature of the grokking Fourier algorithm: the model uses a
@@ -565,7 +569,7 @@ def fourier_sparsity_progress(
     return float(1.0 - entropy / entropy_max)
 
 
-def weight_norm_progress(model: nn.Module) -> float:
+def weight_norm_progress(model: OneLayerTransformer) -> float:
     """Global L2 norm of all trainable parameters — Nanda et al.'s weight-norm
     progress measure. Rises during circuit formation and falls during the
     cleanup phase (unnecessary weights decay toward zero)."""
@@ -580,7 +584,7 @@ def weight_norm_progress(model: nn.Module) -> float:
 # Causal ablation: remove Fourier frequencies
 # ---------------------------------------------------------------------------
 def ablate_frequencies(
-    model: nn.Module,
+    model: OneLayerTransformer,
     loader: DataLoader[Any],
     frequencies_to_keep: list[int],
 ) -> float:
@@ -639,7 +643,7 @@ def ablate_frequencies(
 
 
 def run_ablation_sweep(
-    model: nn.Module,
+    model: OneLayerTransformer,
     loader: DataLoader[Any],
     fourier_result: dict[str, Any],
     modulus: int,
@@ -694,7 +698,9 @@ def run_ablation_sweep(
 # ---------------------------------------------------------------------------
 # Progress measures
 # ---------------------------------------------------------------------------
-def compute_progress_measures(history: dict[str, Any], fourier_result: dict, modulus: int) -> dict:
+def compute_progress_measures(
+    history: dict[str, Any], fourier_result: dict[str, Any], modulus: int
+) -> dict[str, Any]:
     """Analyze the three phases of grokking.
 
     Phase 1 - Memorization: train loss drops, val loss stays high.
@@ -710,7 +716,7 @@ def compute_progress_measures(history: dict[str, Any], fourier_result: dict, mod
     # Phase 1 → Phase 2: when val accuracy first exceeds 1/P (random chance)
     random_baseline = 1.0 / modulus
     phase1_end = np.where(val_acc > random_baseline * 2)[0]
-    phase1_end = int(phase1_end[0]) if len(phase1_end) > 0 else len(val_acc) // 3
+    phase1_at = int(phase1_end[0]) if len(phase1_end) > 0 else len(val_acc) // 3
 
     # Phase 2 → Phase 3: when Fourier sparsity stops increasing rapidly
     # (embedding norm plateau indicates circuit consolidation)
@@ -723,14 +729,14 @@ def compute_progress_measures(history: dict[str, Any], fourier_result: dict, mod
             phase2_end = len(embed_norm) - 1
     else:
         phase2_end = len(embed_norm) - 1
-    if phase2_end < phase1_end or phase2_end >= len(embed_norm) - 1:
+    if phase2_end < phase1_at or phase2_end >= len(embed_norm) - 1:
         phase2_end = len(embed_norm) - 1
 
     return {
-        "phase1_end": int(phase1_end),
+        "phase1_end": int(phase1_at),
         "phase2_end": int(phase2_end),
-        "memorization_epochs": int(phase1_end),
-        "circuit_formation_epochs": int(phase2_end - phase1_end),
+        "memorization_epochs": int(phase1_at),
+        "circuit_formation_epochs": int(phase2_end - phase1_at),
         "cleanup_epochs": int(len(val_acc) - phase2_end),
     }
 

@@ -38,7 +38,8 @@ class RMSNorm(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         rms = x.norm(dim=-1, keepdim=True) / (x.size(-1) ** 0.5)
-        return x / (rms + self.eps) * self.scale
+        out: torch.Tensor = x / (rms + self.eps) * self.scale
+        return out
 
 
 class RotaryEmbedding(nn.Module):
@@ -47,6 +48,8 @@ class RotaryEmbedding(nn.Module):
     Applies rotation to query and key vectors based on position,
     giving the model a natural notion of relative position.
     """
+
+    inv_freq: torch.Tensor  # a registered buffer
 
     def __init__(self, d_head: int, max_seq_len: int = 4096, base: float = 10000.0) -> None:
         super().__init__()
@@ -107,6 +110,7 @@ class Attention(nn.Module):
 
         self.rope = RotaryEmbedding(self.d_head, max_seq_len, base=rotary_base)
 
+        self.causal_mask: torch.Tensor
         self.register_buffer(
             "causal_mask",
             torch.triu(torch.full((1, 1, max_seq_len, max_seq_len), float("-inf")), diagonal=1),
@@ -120,7 +124,7 @@ class Attention(nn.Module):
         past_kv: Optional[tuple[torch.Tensor, torch.Tensor]] = None,
         cache: Optional[dict[str, Any]] = None,
         cache_prefix: str = "",
-    ) -> torch.Tensor:
+    ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
         B, S, D = x.shape
 
         Q = self.W_Q(x).view(B, S, self.n_heads, self.d_head).transpose(1, 2)
@@ -197,7 +201,8 @@ class MLP(nn.Module):
             cache[f"{cache_prefix}.mlp_pre"] = hidden.detach().cpu()
             cache[f"{cache_prefix}.mlp_out"] = out.detach().cpu()
 
-        return out
+        result: torch.Tensor = out
+        return result
 
 
 class TransformerBlock(nn.Module):
@@ -420,7 +425,7 @@ class DecoderOnlyTransformer(nn.Module):
         """
         self.eval()
         generated = input_ids.clone()
-        out = []
+        out: list[torch.Tensor] = []
         # Allocated up front so the single-token-prompt path (which never
         # prefills) has a well-defined cache to attend against.
         past_kv: list[Optional[tuple[torch.Tensor, torch.Tensor]]] = [None] * self.n_layers
@@ -438,7 +443,7 @@ class DecoderOnlyTransformer(nn.Module):
             # cache, so drop it and re-prefill from the truncated prefix.
             if generated.size(1) > self.max_seq_len:
                 generated = generated[:, -self.max_seq_len :]
-                past_kv: list[Optional[tuple[torch.Tensor, torch.Tensor]]] = [None] * self.n_layers
+                past_kv = [None] * self.n_layers
                 logits, cache = self(generated, return_cache=True)
                 past_kv = self._extend_past_kv(past_kv, cache, generated.device)
             else:

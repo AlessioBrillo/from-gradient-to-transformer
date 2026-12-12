@@ -94,9 +94,9 @@ def path_effects(
         direction = model.wte.weight[io] - model.wte.weight[s]
 
         def effect(change: torch.Tensor) -> torch.Tensor:
-            return (model.ln_f(resid + change) * direction).sum(-1).mean() - (
-                model.ln_f(resid) * direction
-            ).sum(-1).mean()
+            moved: torch.Tensor = (model.ln_f(resid + change) * direction).sum(-1).mean()
+            clean_ld: torch.Tensor = (model.ln_f(resid) * direction).sum(-1).mean()
+            return moved - clean_ld
 
         direct = effect(delta[:, -1])
         indirect: dict[Head, torch.Tensor] = {}

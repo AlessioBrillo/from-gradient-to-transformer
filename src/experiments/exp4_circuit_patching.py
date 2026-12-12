@@ -30,13 +30,14 @@ import argparse
 import logging
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from torch import nn
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.hooks import RemovableHandle
 from tqdm import tqdm
 
 from src.experiments.checkpointing import (
@@ -67,8 +68,8 @@ from src.experiments.induction_tasks import (
     task_datasets,
 )
 from src.experiments.runner import aggregate_metrics, parse_seeds, run_seeds
-from src.models.attention_only_transformer import AttentionOnlyTransformer
-from src.models.decoder_only_transformer import DecoderOnlyTransformer
+from src.models.attention_only_transformer import AttentionOnlyBlock, AttentionOnlyTransformer
+from src.models.decoder_only_transformer import Attention, DecoderOnlyTransformer
 from src.reproducibility import set_seed
 from src.results import (
     ResultsManifest,
@@ -78,6 +79,9 @@ from src.results import (
 )
 
 logger = logging.getLogger(__name__)
+
+# The two model families this rung analyses.
+Transformer = AttentionOnlyTransformer | DecoderOnlyTransformer
 
 FIGURES_DIR = Path("figures")
 
@@ -114,7 +118,7 @@ def _task_spec(
 
 
 def _run_task_probe(
-    model: nn.Module,
+    model: Transformer,
     task: str,
     vocab_size: int,
     seq_len: int,
@@ -146,7 +150,7 @@ def _run_task_probe(
 # written against the *cache* protocol both models implement, so the same
 # code validates either family — and `--from-checkpoint` can therefore point
 # at the very model Rung 1 trained.
-def _forward_varnames(model: nn.Module) -> tuple[Any, ...]:
+def _forward_varnames(model: Transformer) -> tuple[Any, ...]:
     """The *parameters* of `model.forward`.
 
     `__code__.co_varnames` would also list local variables — and
@@ -165,7 +169,7 @@ def _forward_varnames(model: nn.Module) -> tuple[Any, ...]:
         return ()
 
 
-def _forward_with_cache(model: nn.Module, inputs: torch.Tensor) -> tuple[Any, ...]:
+def _forward_with_cache(model: Transformer, inputs: torch.Tensor) -> tuple[Any, ...]:
     """`(logits, cache)` for either model family.
 
     `AttentionOnlyTransformer` fills the `cache` dict it is handed;
@@ -182,28 +186,28 @@ def _forward_with_cache(model: nn.Module, inputs: torch.Tensor) -> tuple[Any, ..
     return out[0], out[1]
 
 
-def _attn_module(model: nn.Module, layer: int) -> nn.Module:
+def _attn_module(model: Transformer, layer: int) -> Attention | AttentionOnlyBlock:
     """The attention module of a layer, for either family.
 
     `DecoderOnlyTransformer` nests it (`blocks[i].attn`); the attention-only
     block *is* the attention module (`blocks[i]`).
     """
     block = model.blocks[layer]
-    return getattr(block, "attn", block)
+    return cast(Attention | AttentionOnlyBlock, getattr(block, "attn", block))
 
 
-def _is_attention_only(model: nn.Module) -> bool:
+def _is_attention_only(model: Transformer) -> bool:
     """True for the attention-only family (no MLP branch to keep clean)."""
-    return not hasattr(getattr(model, "blocks", [])[0], "attn")
+    return not hasattr(model.blocks[0], "attn")
 
 
 def _install_resid_mid_patch(
-    model: nn.Module,
+    model: Transformer,
     layer: int,
     pos: int,
     target_resid_mid: torch.Tensor,
     resid_pre: torch.Tensor,
-):
+) -> RemovableHandle:
     """Hook that makes the layer's mid-residual equal `target_resid_mid` at
     position `pos`.
 
@@ -221,14 +225,14 @@ def _install_resid_mid_patch(
     attn_module = _attn_module(model, layer)
     if _is_attention_only(model):
 
-        def hook(module, input, output):
+        def hook(module: nn.Module, input: Any, output: Any) -> Any:
             out = output.clone()
             out[:, pos : pos + 1, :] = target_resid_mid
             return out
 
     else:
 
-        def hook(module, input, output):
+        def hook(module: nn.Module, input: Any, output: Any) -> Any:
             attn_out, kv = output
             attn_out = attn_out.clone()
             attn_out[:, pos : pos + 1, :] = target_resid_mid - resid_pre
@@ -239,7 +243,7 @@ def _install_resid_mid_patch(
 
 @torch.no_grad()
 def compute_attention_patterns(
-    model: nn.Module, inputs: torch.Tensor
+    model: Transformer, inputs: torch.Tensor
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Per-layer attention probabilities averaged over heads, plus the raw cache.
 
@@ -259,7 +263,7 @@ def compute_attention_patterns(
 
 
 def detect_induction_heads(
-    model: nn.Module,
+    model: Transformer,
     inputs: torch.Tensor,
     threshold: float = INDUCTION_MASS_THRESHOLD,
     prefix_len: Optional[int] = None,
@@ -307,7 +311,7 @@ COUNTERFACTUAL_MODES = (COUNTERFACTUAL_DISJOINT, COUNTERFACTUAL_MINIMAL_PAIR)
 
 
 def detect_copy_circuit(
-    model: nn.Module,
+    model: Transformer,
     inputs: torch.Tensor,
     threshold: float = INDUCTION_MASS_THRESHOLD,
     composition_threshold: float = COMPOSITION_THRESHOLD,
@@ -344,7 +348,7 @@ def detect_copy_circuit(
 
 
 def train_model(
-    model: nn.Module,
+    model: Transformer,
     train_loader: DataLoader[Any],
     val_loader: DataLoader[Any],
     epochs: int = 2000,
@@ -369,7 +373,7 @@ def train_model(
     set_seed(seed)
     model.train()
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
-    history = {"train_loss": [], "val_loss": [], "val_acc": []}
+    history: dict[str, list[float]] = {"train_loss": [], "val_loss": [], "val_acc": []}
 
     for epoch in tqdm(range(epochs), desc="Training"):
         model.train()
@@ -380,7 +384,7 @@ def train_model(
             opt.zero_grad()
             logits, _ = model(x)
             loss = nn.functional.cross_entropy(logits.view(-1, logits.size(-1)), y.view(-1))
-            loss.backward()
+            loss.backward()  # type: ignore[no-untyped-call]
             # Gradient clipping, now that it is a parameter. exp4 used to
             # train with no clipping at all while exp2 and exp6 both apply
             # `gradient_clip` from config — the same adamw + wd recipe with an
@@ -427,7 +431,7 @@ def train_model(
 
 
 def run_activation_patching(
-    model: nn.Module,
+    model: Transformer,
     clean_inputs: torch.Tensor,
     clean_answers: torch.Tensor,
     corrupted_inputs: torch.Tensor,
@@ -436,7 +440,7 @@ def run_activation_patching(
     positions_to_patch: list[int],
     batch_size: int = 32,
     pos: int = -1,
-) -> dict[str, Any]:
+) -> dict[tuple[int, int], dict[str, Any]]:
     """Run residual stream activation patching.
 
     For each (layer, position), overrides resid_mid at that position with its
@@ -466,7 +470,7 @@ def run_activation_patching(
         dict mapping (layer, position) -> (clean_diff, patched_diff, recovery)
     """
     model.eval()
-    results: dict[str, Any] = {}
+    results: dict[tuple[int, int], dict[str, Any]] = {}
     device = model_device(model)
     clean_inputs = clean_inputs.to(device)
     corrupted_inputs = corrupted_inputs.to(device)
@@ -528,7 +532,7 @@ def run_activation_patching(
 
 
 def run_path_patching_to_logits(
-    model: nn.Module,
+    model: Transformer,
     clean_inputs: torch.Tensor,
     clean_answers: torch.Tensor,
     corrupted_inputs: torch.Tensor,
@@ -536,7 +540,7 @@ def run_path_patching_to_logits(
     heads: list[tuple[int, int]],
     pos: int = -1,
     batch_size: int = 32,
-) -> dict[str, Any]:
+) -> dict[tuple[int, int], dict[str, Any]]:
     """Path-patch a single head's *direct* contribution to the logits.
 
     Unlike activation patching (which corrupts resid_mid and lets the
@@ -560,7 +564,7 @@ def run_path_patching_to_logits(
         dict mapping (layer, head) -> (clean_diff, patched_diff, effect)
     """
     model.eval()
-    results: dict[str, Any] = {}
+    results: dict[tuple[int, int], dict[str, Any]] = {}
     device = model_device(model)
     clean_inputs = clean_inputs.to(device)
     corrupted_inputs = corrupted_inputs.to(device)
@@ -620,7 +624,7 @@ def run_path_patching_to_logits(
 
 
 def run_group_path_patching_to_logits(
-    model: nn.Module,
+    model: Transformer,
     clean_inputs: torch.Tensor,
     clean_answers: torch.Tensor,
     corrupted_inputs: torch.Tensor,
@@ -698,14 +702,14 @@ def run_group_path_patching_to_logits(
 
 
 def run_head_ablation(
-    model: nn.Module,
+    model: Transformer,
     inputs: torch.Tensor,
     answers: torch.Tensor,
     counterfactuals: torch.Tensor,
     induction_heads: list[tuple[int, int]],
     batch_size: int = 32,
     pos: int = -1,
-) -> dict[str, Any]:
+) -> dict[tuple[int, int], dict[str, Any]]:
     """Zero-ablate individual induction heads and measure effect.
 
     Uses head_mask on the Attention module to zero a specific head's
@@ -716,7 +720,7 @@ def run_head_ablation(
     confidence margin).
     """
     model.eval()
-    results: dict[str, Any] = {}
+    results: dict[tuple[int, int], dict[str, Any]] = {}
     device = model_device(model)
     inputs = inputs.to(device)
     batch_size = min(batch_size, inputs.size(0))
@@ -787,7 +791,7 @@ def plot_attention_patterns(
 
 
 def plot_patching_results(
-    results: dict[str, Any],
+    results: dict[tuple[int, int], dict[str, Any]],
     n_layers: int,
     n_positions: int,
     save_path: Path,
@@ -821,7 +825,7 @@ def plot_patching_results(
 
 
 def plot_head_ablation(
-    results: dict[str, Any],
+    results: dict[tuple[int, int], dict[str, Any]],
     save_path: Path,
 ) -> None:
     """Plot head ablation effects."""
@@ -867,7 +871,7 @@ def _checkpoint_for_seed(args: argparse.Namespace, seed: int) -> Optional[Path]:
 
 def _build_model(
     args: argparse.Namespace, seed: int, load_weights: bool = True
-) -> tuple[nn.Module, Optional[dict[str, Any]]]:
+) -> tuple[Transformer, Optional[dict[str, Any]]]:
     """The model this rung analyses.
 
     With `--from-checkpoint` it is **the model Rung 1 trained** (an
@@ -889,7 +893,7 @@ def _build_model(
     set_seed(seed)
     checkpoint = _checkpoint_for_seed(args, seed)
     if checkpoint is None:
-        model = DecoderOnlyTransformer(
+        model: Transformer = DecoderOnlyTransformer(
             vocab_size=args.vocab_size,
             d_model=args.d_model,
             n_layers=args.n_layers,
@@ -930,6 +934,7 @@ def _build_model(
         },
         source_label="--from-checkpoint",
     )
+    assert state is not None  # the path exists, checked above
     # Strict load: a checkpoint without metadata still fails loudly (on the
     # shapes) rather than loading a partially-compatible model.
     model.load_state_dict(state["model"])
@@ -986,10 +991,10 @@ def run_single_seed(seed: int, args: argparse.Namespace) -> dict[str, float]:
     fresh_batches_fn = _make_fresh_batches_fn(args, seed) if args.fresh_batches else None
 
     if checkpoint is not None:
-        history = {"train_loss": [], "val_loss": [], "val_acc": []}
+        history: dict[str, Any] = {"train_loss": [], "val_loss": [], "val_acc": []}
         with torch.no_grad():
-            logits, _ = model(val_loader.dataset.tensors[0][:32].to(DEVICE))
-            labels = val_loader.dataset.tensors[1][:32].to(DEVICE)
+            logits, _ = model(cast(TensorDataset, val_loader.dataset).tensors[0][:32].to(DEVICE))
+            labels = cast(TensorDataset, val_loader.dataset).tensors[1][:32].to(DEVICE)
             history["val_acc"].append(float((logits.argmax(-1) == labels).float().mean().item()))
             history["val_loss"].append(0.0)
             history["train_loss"].append(0.0)

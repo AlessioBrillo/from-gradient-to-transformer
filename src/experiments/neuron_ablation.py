@@ -63,11 +63,7 @@ def compute_neuron_importance(
     model.eval()
 
     # Hook to capture MLP post-ReLU activations
-    mlp_activations = []
-
-    def hook_fn(module, input, output):
-        # output is (B, 2, d_mlp) after W_in and ReLU
-        mlp_activations.append(output.detach().cpu())
+    mlp_activations: list[torch.Tensor] = []
 
     # Register hook on the ReLU output (which is the input to W_out)
     # The MLP is: W_out(ReLU(W_in(h_ln)))
@@ -89,7 +85,7 @@ def compute_neuron_importance(
     handle.remove()
 
     if not mlp_activations:
-        return torch.zeros(model.d_mlp)
+        return torch.zeros(model.W_in.out_features)
 
     all_acts = torch.cat(mlp_activations, dim=0)[:num_samples]  # (samples, 2, d_mlp)
     # Average over batch and sequence positions -> (d_mlp,)
@@ -217,7 +213,7 @@ def run_fourier_ablation_for_comparison(
     return steps, accuracies
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Neuron ablation on dense grokking checkpoints")
     parser.add_argument("--seeds", type=str, default="0,1,2", help="Comma-separated seeds")
     parser.add_argument(

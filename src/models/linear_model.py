@@ -9,7 +9,8 @@ from numpy.linalg import LinAlgError
 def _add_bias(X: np.ndarray) -> np.ndarray:
     if X.ndim != 2:
         raise ValueError(f"Expected 2D array, got shape {X.shape}")
-    return np.c_[np.ones(X.shape[0]), X]
+    augmented: np.ndarray = np.c_[np.ones(X.shape[0]), X]
+    return augmented
 
 
 def _sigmoid(z: np.ndarray) -> np.ndarray:
@@ -89,7 +90,7 @@ class LinearRegression:
             X_aug = _add_bias(X)
         else:
             X_aug = X.copy()
-        n = X_aug.shape[1]
+        n: int = X_aug.shape[1]
         w = rng.standard_normal(n) * 0.01
         for _ in range(epochs):
             idx = rng.permutation(X_aug.shape[0])
@@ -110,7 +111,8 @@ class LinearRegression:
         if self.coef_ is None:
             raise RuntimeError("Model not fitted yet. Call .fit() first.")
         X = np.asarray(X, dtype=np.float64)
-        return X @ self.coef_ + self.intercept_
+        out: np.ndarray = X @ self.coef_ + self.intercept_
+        return out
 
 
 class LogisticRegression:
@@ -160,7 +162,7 @@ class LogisticRegression:
         else:
             X_aug = X.copy()
 
-        n = X_aug.shape[1]
+        n: int = X_aug.shape[1]
         w = rng.standard_normal(n) * 0.01
         # L2 regularization strength
         alpha = 1.0 / (self.C * X_aug.shape[0]) if self.C > 0 else 0.0
@@ -199,4 +201,5 @@ class LogisticRegression:
         if self.coef_ is None:
             raise RuntimeError("Model not fitted yet. Call .fit() first.")
         X = np.asarray(X, dtype=np.float64)
-        return X @ self.coef_ + self.intercept_
+        out: np.ndarray = X @ self.coef_ + self.intercept_
+        return out
