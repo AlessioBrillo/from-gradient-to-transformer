@@ -15,6 +15,7 @@
 | [0040](0040-gpt2-attribution-patching.md) | Rung 6: does attribution patching rank GPT-2's heads the way activation patching does? |
 | [0041](0041-sae-sweep-checkpoints.md) | Repeat the ADR-0036 dictionary-size sweep on two more source checkpoints |
 | [0042](0042-gpt2-l9h6-direct-vs-indirect.md) | Rung 6: why L9H6 is a name mover by direct path and not by full patching |
+| [0043](0043-sae-dead-feature-resampling.md) | Rung 5: does resampling dead features rescue the 64-feature dictionary on source model 1? |
 
 Numbers 0011-0022 and 0026 were never written (see ADR-0031). All ledgers up to 0030 are
 historical and closed, and were moved to the process archive on 2026-11-16; read them as a
