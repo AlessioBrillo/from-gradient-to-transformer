@@ -5,8 +5,8 @@ open and check; nothing here asks to be taken on trust.
 
 The project: train small transformers from scratch, reverse-engineer what they
 learned, and keep a public record in which every number is backed by a committed
-run manifest. It was built by one person, on a local CPU and free Kaggle/Colab
-GPUs.
+run manifest. It is one person's project, built with an AI coding agent
+([how](#how-this-was-built)) on a local CPU and free Kaggle/Colab GPUs.
 
 ## In 60 seconds
 
@@ -64,6 +64,10 @@ I built this repository with Claude Code, an AI coding agent, and I say so becau
 can check it. I directed the work and approved each plan; most of the code, the tests and the CI
 wiring was written by the agent and checked against the gate. The commit history cannot
 tell the two apart (every commit is under my account), which is why the `authorship` field exists.
+
+Who typed a line and who understands it are different questions. I know what is written in this
+repository in detail, and I can explain, derive and defend any of it: pick any number, proof or
+design decision and ask me. The `authorship` labels answer only the first question.
 
 Exercises and proofs carry an `authorship` field: `user` (written by me), `co` (written
 together) or `claude` (written by the agent). Today nine are marked `claude`; the rest are
