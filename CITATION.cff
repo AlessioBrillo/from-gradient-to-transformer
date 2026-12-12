@@ -9,8 +9,8 @@ abstract: >-
   study of when an induction head forms in Pythia-70m and whether it is
   causally used, with every public number traced to a committed run manifest.
 type: software
-version: 3.4.0
-date-released: 2026-12-11
+version: 3.4.1
+date-released: 2026-12-12
 authors:
   - family-names: Brillo
     given-names: Alessio
@@ -20,8 +20,8 @@ license: MIT
 preferred-citation:
   type: software
   title: "From Gradient to Transformer to Circuit"
-  version: 3.4.0
-  date-released: 2026-12-11
+  version: 3.4.1
+  date-released: 2026-12-12
   authors:
     - family-names: Brillo
       given-names: Alessio

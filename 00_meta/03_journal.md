@@ -38,6 +38,8 @@ first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md
 | 2026-12-11 | `v3.3.0` |
 | 2026-12-11 | ADR-0041 run: the 64-feature SAE pass holds on two of three source models and fails on the third |
 | 2026-12-11 | Fifteenth audit: the paper, writeup and model card behind the experiments; ADR-0040 run: attribution patching ranks GPT-2's heads like exact patching |
+| 2026-12-11 | `v3.4.0` |
+| 2026-12-12 | `v3.4.1`: results cards on the site, the Rung 6 figure, and the last passages that called attribution patching unimplemented |
 
 New entries go at the bottom of the table, one line each, only for something a reader of the
 repository would want to find.
