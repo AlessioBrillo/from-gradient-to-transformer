@@ -466,6 +466,19 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "issue #200 is closed; the run finished NEGATIVE",
         "2026-11-19",
     ),
+    *(
+        (
+            rel,
+            sentence,
+            "ADR-0042 measured it: the negative and backup name movers account for the "
+            "difference (results/gpt2_l9h6_paths.json)",
+            "2026-12-12",
+        )
+        for rel, sentence in (
+            ("portfolio/projects/rung-6-atp/index.md", "does not explain the difference"),
+            ("portfolio/RESULTS.md", "does not explain the gap"),
+        )
+    ),
 ]
 
 

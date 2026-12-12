@@ -816,8 +816,16 @@ GPT-2 small (mean of three seeds). The line is equality.}
 \paragraph{What it does not say.} This is not ACDC: there are no edges, no iterative pruning
 and no threshold sweep, so no circuit is recovered. One model, one task and one corruption; a
 linear estimate that agrees here has not been shown to agree where attention saturates. Layer~9
-head~6 is second by one-hop direct effect in the previous section and last here; the direct path
-and the full path are different quantities, and this run does not explain the gap.
+head~6 is second by one-hop direct effect in the previous section and last here.
+
+\paragraph{Where the difference goes.} A second pre-registered question (ADR-0042) followed
+the change of L9H6's output straight to the logits, through the whole network, and through one
+later head at a time. The direct path alone lowers the logit difference by $0.642$, the whole
+network raises it by $0.267$, and the negative and backup name movers of
+\citet{wang2023interpretability} account for $0.928$ of the $0.909$ between them (PASS). Summed over all 24
+later heads the single edges give $1.216$ and the remaining paths push back by $0.307$, so the
+edges do not add exactly.
+% manifest: results/gpt2_l9h6_paths.json
 
 \section{Induction in a Trained Language Model: Pythia-70m}
 \label{sec:pythia}

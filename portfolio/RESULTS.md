@@ -840,11 +840,18 @@ exact patching, L10H0 at about 6.7 and 8.3; L9H6 is at rank 142 of 144 under bot
 mover the estimate misses is one exact patching also puts last.
 
 **Limits**: one model, one task, one corruption; a linear estimate that agrees here is not shown to
-agree where attention saturates. This is not ACDC (no edges, no pruning). The reference name mover
-L9H6 is second by one-hop direct effect in [Rung 7](#rung-7--the-instrumentation-on-gpt-2-small-pre-registered-adr-0034-instrument-validated-causal-stages-not-reproduced) and last here; the full path and the
-direct path are different quantities and this run does not explain the gap.
+agree where attention saturates. This is not ACDC (no edges, no pruning).
 
-**Reproduce**: `make reproduce-gpt2-atp`. Page: [Rung 6](projects/rung-6-atp/index.md).
+**Why L9H6 is second by direct effect in [Rung 7](#rung-7--the-instrumentation-on-gpt-2-small-pre-registered-adr-0034-instrument-validated-causal-stages-not-reproduced) and last here**
+(ADR-0042, pre-registered, **PASS**). The direct path of L9H6 alone lowers the logit difference by
+0.642, the whole network raises it by 0.267, and the negative and backup name movers of Wang et al.,
+taken one edge at a time, account for 0.928 of the 0.909 between them (L10H7 0.37, L10H0 0.23,
+L11H10 0.18). Over all 24 later heads the edges sum to 1.216 and the remaining paths push back by
+0.307. One edge at a time, one task, one corruption.
+
+<!-- manifest: results/gpt2_l9h6_paths.json -->
+
+**Reproduce**: `make reproduce-gpt2-atp`, `make reproduce-gpt2-l9h6`. Page: [Rung 6](projects/rung-6-atp/index.md).
 
 ---
 

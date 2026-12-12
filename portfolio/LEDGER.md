@@ -32,6 +32,25 @@ entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 
+## 2026-12-12 — ADR-0042 run record: the negative and backup name movers account for L9H6's two verdicts
+
+<!-- manifest: results/gpt2_l9h6_paths.json -->
+
+A run record. [ADR-0042](../docs/adr/0042-gpt2-l9h6-direct-vs-indirect.md) was committed before the
+experiment module existed. **PASS**: the direct path of L9H6 lowers the logit difference by 0.642,
+the whole network raises it by 0.267, and the eight named receivers, one edge at a time, account for
+0.928 of the 0.909 between them. All 24 later heads together give 1.216 and the other paths push back
+by 0.307, so the edges do not add exactly and the share above 1 is not a precision claim.
+
+**What it changes.** The Rung 6 page and RESULTS said the difference between ADR-0035 and ADR-0040 on
+L9H6 was not explained.
+
+**What it does not show.** How the receiving heads compute what they do, or anything beyond this task
+and corruption.
+
+**A first run was thrown away.** It was recorded `git_dirty: true`: `uv.lock` still carried the
+previous project version, so the first `uv run` in a clean clone rewrote it (see the audit below).
+
 ## 2026-12-11 — ADR-0041 run record: the 64-feature dictionary passes on two source models of three, so "robust" is withdrawn
 
 <!-- manifest: results/exp5_sae_n64_m1.json -->
