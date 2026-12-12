@@ -18,6 +18,11 @@ rung: 6
 <!-- manifest: results/gpt2_atp.json -->
 **ADR-0040 PASS.** The rank correlation between the estimate and exact patching over the 144 heads is 0.964 ± 0.009 (three seeds), and nine to ten of the ten heads with the largest fall are the same under both. Two of the three name movers are in AtP's top 10 (L9H9 at rank 4, L10H0 at rank 6 or 7); L9H6 is not, and it is at rank 142 of 144 under exact patching too, so the two measures agree on it. The estimate took about 12 seconds per seed against about 543 seconds for the exact patching, 2.3% of the cost, on CPU.
 
+<!-- manifest: results/gpt2_atp_heads.json -->
+Patching L9H6 *raises* the logit difference (0.27 exactly, 0.23 estimated), while L9H9 and L10H0 lower it (0.41, 0.31):
+
+![Attribution estimate against exact patching, one point per head](../../figures/exp10_gpt2_atp.png)
+
 **Reproduce**: `make reproduce-gpt2-atp` (about 30 minutes on CPU after a one-time weight download).
 
 **Limitations**:
