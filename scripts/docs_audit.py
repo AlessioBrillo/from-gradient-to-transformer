@@ -479,6 +479,26 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
             ("portfolio/RESULTS.md", "does not explain the gap"),
         )
     ),
+    *(
+        (
+            rel,
+            "70.2",
+            "the pentagon check was re-run with a manifest (results/exp3_pentagon.json)",
+            "2026-12-12",
+        )
+        for rel in (
+            "portfolio/RESULTS.md",
+            "portfolio/projects/rung-3-superposition/index.md",
+            "07_capstone/writeup.md",
+            "portfolio/paper/main.tex",
+        )
+    ),
+    (
+        "portfolio/projects/rung-5-sae/index.md",
+        "so the size that works depends on the model (ADR-0041)\n- The source",
+        "ADR-0043: with dead-feature resampling 64 features pass on all three source models",
+        "2026-12-12",
+    ),
 ]
 
 

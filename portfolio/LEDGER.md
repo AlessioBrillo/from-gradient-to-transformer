@@ -14,7 +14,7 @@ Every audit that caught a real problem in this repository, newest first. The res
 <!-- manifest: results/exp1_induction_fixed_batches.json -->
 <!-- manifest: results/exp1_induction_fresh_batches.json -->
 
-Fifteen audits have now caught real problems in this repository's causal claims and
+Sixteen audits have now caught real problems in this repository's causal claims and
 evidence base. They include claims that were wrong or unbacked, a claim that was
 **right and had been called wrong by its own metric** (2026-10-14), four
 content-task audits (2026-10-22, 2026-10-25, 2026-11-04 and 2026-11-11) that found the
@@ -27,10 +27,55 @@ that found the run seed does not pin the model's initial weights, so two
 commands of one configuration disagreed — and a thirteenth (2026-11-17) that found
 the repository's own documentation of itself (a model card, a skill tree) stating
 things its evidence did not — and a fourteenth (2026-12-06) that found the
-tagged release contradicting itself in links, status and rules, and a fifteenth (2026-12-11) that found the paper, the writeup and the model card behind the experiments. All
+tagged release contradicting itself in links, status and rules, and a fifteenth (2026-12-11) that found the paper, the writeup and the model card behind the experiments, and a sixteenth (2026-12-12) that found a lock file that dirtied every clean clone and a published number with no manifest. All
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-12 — A clean clone could not record a clean run, and one public number had no manifest
+
+The sixteenth audit, run on the `v3.4.1` tree while re-running experiments.
+
+- **The lock file dirtied every clean clone.** `pyproject.toml` said 3.4.1 and `uv.lock` still the
+  previous version, so the first `uv run` rewrote it and the manifest recorded `git_dirty: true`.
+  Anybody reproducing a number would have produced unusable evidence. The lock is in sync and the
+  gate now runs `uv sync --locked`, which fails when it drifts.
+- **The pentagon geometry had no manifest.** RESULTS quoted its gaps and standard deviations from a
+  run of 2026-08-06, before the seeding fix, and an entry below said it had not been re-run.
+  `verify-claims` could not see it: an untagged number is invisible to it. Re-run on three seeds
+  (`results/exp3_pentagon.json`): the sparse-regime pentagon holds, the dense-regime statement
+  ("4 of 5 represented at sparsity 0.2 to 0.5") was wrong and is retracted.
+  <!-- manifest: results/exp3_pentagon.json -->
+- **Strict typing was advertised and not enforced.** `mypy --strict` reported over 200 errors in a
+  step that could not fail the gate. `src/` now passes it and the step is blocking. One error was a
+  real bug: a branch of `neuron_ablation.py` read an attribute the model does not have.
+- **A skill-tree entry had aged.** The multi-seed runner was described as wired into three of five
+  experiments; it is wired into all five.
+
+## 2026-12-12 — ADR-0043 run record: with dead-feature resampling the 64-feature dictionary passes on all three source models
+
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n64_m1.json -->
+<!-- manifest: results/exp5_sae_n64_s43_m1.json -->
+<!-- manifest: results/exp5_sae_n64_s44_m1.json -->
+<!-- manifest: results/exp5_sae_n64_m2.json -->
+<!-- manifest: results/exp5_sae_n64_m1_r200.json -->
+<!-- manifest: results/exp5_sae_n64_s43_m1_r200.json -->
+<!-- manifest: results/exp5_sae_n64_s44_m1_r200.json -->
+<!-- manifest: results/exp5_sae_n64_r200.json -->
+<!-- manifest: results/exp5_sae_n64_m2_r200.json -->
+
+A run record. [ADR-0043](../docs/adr/0043-sae-dead-feature-resampling.md) was committed before the
+resampling code existed. **PASS**: with resampling, source model 1 passes on SAE seeds 42, 43 and 44
+(12.5%, 7.8%, 6.2% dead) and models 0 and 2 still pass (3.1%, 1.6%).
+
+**What it changes.** ADR-0041's "the size that works depends on the model" holds only without
+resampling. The same run shows that without it model 1 passes on SAE seed 43 (23.4%) and fails on
+42 and 44 (32.8%, 26.6%): that model sits at the ceiling, and its ADR-0041 verdict depended on the
+SAE seed too. ADR-0043 said a PASS would not be attributable to resampling if model 1 also passed
+without it on both extra seeds; it passed on one.
+
+**What it does not show.** Sizes above 64, other schedules, or that the features mean anything.
 
 ## 2026-12-12 — ADR-0042 run record: the negative and backup name movers account for L9H6's two verdicts
 
@@ -459,7 +504,7 @@ unedited, as `results/<name>_pre_seedfix.json`. What the re-measurement showed:
   now agree (20.00 ± 0.00 both), which is the 2026-11-12 diagnosis confirmed. The phase transition did not
   move; the extreme-sparsity tail moved within its spread (16.33 ± 0.94 at 0.001).
   The pentagon geometry check (5 features into 2 dimensions) has no manifest and was **not** re-run in this pass
-  (it takes hours on the CPU used here): its figure and its gap statistics predate the fix and are reported as such.
+  (it takes hours on the CPU used here): its figure and its gap statistics predate the fix and are reported as such. *(Later: re-run with a manifest on 2026-12-12; see the sixteenth audit.)*
 - **Rung 1 and the fixed-vs-fresh comparison: the findings held.** Heads form early, in the first layer,
   and copy by position; fixed batches still memorize (0.0046 ± 0.0003
   against 0.5352 ± 0.0001).

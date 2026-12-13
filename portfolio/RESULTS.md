@@ -14,7 +14,7 @@ smoke tests (`make reproduce-quick`) and a full-scale mode (`make reproduce`).
 ## Summary
 
 The current status of every rung, and what to trust in what order. The audit trail
-that explains how each number came to be this one (fifteen audits, each with what
+that explains how each number came to be this one (sixteen audits, each with what
 was wrong and what changed) is the [Honesty Ledger](#honesty-ledger) below; the
 per-rung detail follows the ledger.
 
@@ -24,7 +24,7 @@ per-rung detail follows the ledger.
 | 2 — Grokking (primary flagship) | ✅ **REPRODUCED 2026-10-14** (the 2026-08-11 NO-GROK was a metric artifact) | Nanda protocol, P=113, GPU, 3 seeds: val accuracy 0.9999 ± 0.0002, **k_energy_90 = 5.7 ± 1.2 of 56 — sparse on 3/3 seeds**; the historical repo protocol re-reads the same way |
 | 3 — Superposition | ✅ Phase transition confirmed | Root cause found (no real bottleneck); rewritten, reproduces cleanly: 10/20 → 20/20 features represented |
 | 4 — Circuit Patching | ✅ **Cascade ran end to end on Rung 1's checkpoint** (2026-10-20, re-measured 2026-11-17) | Head ablation **0.5895 ± 0.1405**, path patching **0.7052 ± 0.0411** — the first end-to-end path-patching result against a real head; activation recovery 0.0834 |
-| 5 — SAE Dashboard | ✅ Synthetic reproduced; ✅ **the real-activation gap closed** (2026-10-20, re-measured 2026-11-17) | On the confirmed-head checkpoint the SAE is now *sparse*: L0 19.0/512 (3.7%), FVE 99.998%, MSE 0.0005 — against 53% L0 for the old undertrained model. The 512-feature dictionary is 8× the stream width and 66% of it never fires; in the pre-registered sweep (ADR-0036, three seeds with ADR-0038) 64 features pass and 128 and 256 fail on every seed of that checkpoint; on two other source models (ADR-0041) 64 features pass on one and fail on the other, so the size that works depends on the model |
+| 5 — SAE Dashboard | ✅ Synthetic reproduced; ✅ **the real-activation gap closed** (2026-10-20, re-measured 2026-11-17) | On the confirmed-head checkpoint the SAE is now *sparse*: L0 19.0/512 (3.7%), FVE 99.998%, MSE 0.0005 — against 53% L0 for the old undertrained model. The 512-feature dictionary is 8× the stream width and 66% of it never fires; in the pre-registered sweep (ADR-0036, three seeds with ADR-0038) 64 features pass and 128 and 256 fail on every seed of that checkpoint; on two other source models (ADR-0041) 64 features pass on one and fail on the other, so without resampling the size that works depends on the model; with dead-feature resampling (ADR-0043) 64 features pass on all three |
 | 6 — Attribution patching (ADR-0040) | [x] **PASS** (2026-12-11) | On GPT-2 small and the indirect-object task, the first-order estimate of every head's effect correlates with exact activation patching at Spearman 0.964 ± 0.009 over 144 heads, and nine to ten of the ten heads with the largest fall are shared; two of the three name movers are in its top 10. It costs 2.3% of the exact measurement. Not ACDC: no edges, no pruning; one model and one task |
 | 6 — ACDC | ❌ Deleted | Was fabricated data; removed 2026-08-01 rather than fixed; attribution patching above is the only part of Rung 6 that exists |
 | 1b — Content-based induction (issue #200) | [x] **Complete, verdict NEGATIVE (run 2026-11-09, re-run 2026-11-17)** | The task that removes the positional shortcut (repeats at varying distances; the best fixed offset explains 15.5–16.5% of the copy queries) is frozen in [ADR-0033](../docs/adr/0033-content-based-induction-task.md) and the [pre-registration](../07_capstone/notes/variable-distance-induction-preregistration.md). The 2026-11-09 run (PARTIAL, kept as `results/induction_content_pre_seedfix.json`) was repeated on GPU after the seeding fix (tag `v2.0.0-rc1`, `results/induction_content.json`; cascade on CPU, `results/exp4_content.json`). Both verdicts are now **NEGATIVE on all three seeds**: no head passes the frozen per-head rule. The behaviour is content-based on 3/3 seeds; the circuit is one head on one seed and a distributed group on two. Verdict artifact: `results/content_verdict.json` (derived, `make content-verdict`). |
@@ -66,7 +66,7 @@ protocol-ablation phase diagram (issue #168) never ran and was descoped on 2026-
 
 ## Honesty Ledger
 
-The audit trail (fifteen audits, newest first) is in [LEDGER](LEDGER.md). It stays a separate file so this page starts with results, not with corrections. Every retraction that changes a number quoted here is applied here too.
+The audit trail (sixteen audits, newest first) is in [LEDGER](LEDGER.md). It stays a separate file so this page starts with results, not with corrections. Every retraction that changes a number quoted here is applied here too.
 
 ---
 
@@ -545,12 +545,20 @@ them), not a metric-scale issue, not a training-budget issue, and not the untied
 hypothesis tested 2026-08-01. `mean_dimensionality` sits close to `1/n_dimensions × n_avg`
 across the sweep as expected for features sharing the bottleneck roughly evenly.
 
-**Geometry check (2026-08-06, 5 features → 2 dims)**: the small-case Gram check is now
-done — at and below sparsity 0.1 the 5 directions sit on a regular pentagon (gaps
-70.2–73.8°, std ≤ 1.4° vs ideal 72°; best 71.6–73.0°, std 0.5° at sparsity 0.02);
-the dense regime (0.2–0.5) is 4/5 represented and off-pentagon (std 22°+). The
-equiangular geometry is the sparse-phase attractor, not a dense-phase property.
-Figure: `portfolio/figures/exp3_pentagon_geometry.png`.
+## Rung 3, small case — the pentagon geometry check
+
+Re-run 2026-12-12, 5 features into 2 dimensions, seeds 0, 1, 2. At sparsity 0.1
+and below all five features are represented on every seed and the five directions sit on a regular
+pentagon: across seeds the smallest gap averages 71.1° to 71.4° and the largest 72.4° to 73.1°,
+against an ideal of 72°. In the dense regime they do not: 3 of 5 features are represented at
+sparsity 0.5, and at 0.2 the number varies between seeds, with a pentagon on one seed of three. The
+equiangular geometry is the sparse-phase attractor. Figure:
+`portfolio/figures/exp3_pentagon_geometry.png`.
+
+The earlier version of this paragraph (2026-08-06) had no manifest and predated the seeding fix. Its
+sparse-regime reading holds; its dense-regime reading ("4 of 5 represented at 0.2 to 0.5") does not.
+
+<!-- manifest: results/exp3_pentagon.json -->
 
 **Reference**: Elhage et al., "Toy Models of Superposition," Transformer Circuits Thread (Anthropic), 2022.
 
@@ -793,6 +801,37 @@ model 2 128 features pass. The ADR-0038 reading "a 64-feature dictionary is robu
 seeds, not across source models, and is withdrawn. Limits: three models of one training run, one
 task, one SAE seed for each new model; the 512 reference was not re-run on them.
 
+## Rung 5, follow-up — dead-feature resampling (ADR-0043)
+
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n64_m1.json -->
+<!-- manifest: results/exp5_sae_n64_s43_m1.json -->
+<!-- manifest: results/exp5_sae_n64_s44_m1.json -->
+<!-- manifest: results/exp5_sae_n64_m2.json -->
+<!-- manifest: results/exp5_sae_n64_m1_r200.json -->
+<!-- manifest: results/exp5_sae_n64_s43_m1_r200.json -->
+<!-- manifest: results/exp5_sae_n64_s44_m1_r200.json -->
+<!-- manifest: results/exp5_sae_n64_r200.json -->
+<!-- manifest: results/exp5_sae_n64_m2_r200.json -->
+
+Run 2026-12-12, pre-registered, **PASS**. The 64-feature
+dictionary again, with dead features re-initialised after epochs 200, 400, 600 and 800 (Bricken et
+al.). Share of features dead; the ADR-0036 ceiling is 25%.
+
+| Source model, SAE seed | Without resampling | With resampling |
+|---|---|---|
+| 1, seed 42 | 32.8% | 12.5% |
+| 1, seed 43 | 23.4% | 7.8% |
+| 1, seed 44 | 26.6% | 6.2% |
+| 0, seed 42 | 18.8% | 3.1% |
+| 2, seed 42 | 1.6% | 1.6% |
+
+With resampling every run passes all three criteria, so the failure on source model 1 was an SAE
+training problem that resampling removes on this task. Without it, model 1 sits at the ceiling: it
+passes on SAE seed 43 and fails on seeds 42 and 44, so the ADR-0041 verdict for that model depended
+on the SAE seed as well. Limits: three models of one training run, one task, one resampling
+schedule, size 64 only.
+
 **Reference**: Bricken et al., "Towards Monosemanticity" (2023); Cunningham et al., "Sparse Autoencoders Find Highly Interpretable Features in Language Models," ICLR 2024.
 
 **Figures**: `portfolio/figures/exp5_sparsity_tradeoff.png`,
@@ -842,8 +881,10 @@ mover the estimate misses is one exact patching also puts last.
 **Limits**: one model, one task, one corruption; a linear estimate that agrees here is not shown to
 agree where attention saturates. This is not ACDC (no edges, no pruning).
 
-**Why L9H6 is second by direct effect in [Rung 7](#rung-7--the-instrumentation-on-gpt-2-small-pre-registered-adr-0034-instrument-validated-causal-stages-not-reproduced) and last here**
-(ADR-0042, pre-registered, **PASS**). The direct path of L9H6 alone lowers the logit difference by
+## Rung 6, follow-up — why L9H6 has two ranks (ADR-0042)
+
+Why L9H6 is second by direct effect in [Rung 7](#rung-7--the-instrumentation-on-gpt-2-small-pre-registered-adr-0034-instrument-validated-causal-stages-not-reproduced) and last here:
+pre-registered, **PASS**. The direct path of L9H6 alone lowers the logit difference by
 0.642, the whole network raises it by 0.267, and the negative and backup name movers of Wang et al.,
 taken one edge at a time, account for 0.928 of the 0.909 between them (L10H7 0.37, L10H0 0.23,
 L11H10 0.18). Over all 24 later heads the edges sum to 1.216 and the remaining paths push back by

@@ -88,6 +88,16 @@ Attribution patching ranks GPT-2's heads almost like exact patching at a small f
 across SAE seeds **failed** on another source model, and the word "robust" was withdrawn
 <!-- manifest: results/exp5_sae_n64_m1.json -->.
 
+## 11. Two open questions closed, and the lock file (2026-12-12)
+
+**Believed:** two things were left unexplained, and a clean clone would reproduce a clean manifest.
+**Happened:** the head that one measure ranks second and another last turned out to be compensated by
+the negative and backup name movers <!-- manifest: results/gpt2_l9h6_paths.json -->; dead-feature
+resampling rescued the dictionary that failed
+<!-- manifest: results/exp5_sae_n64_m1_r200.json -->; and the lock file was out of step, so every
+clean clone recorded a dirty run. **Changed:** the gate fails when the lock drifts, and `src/` passes
+`mypy --strict` as a blocking step.
+
 ## What the journey shows
 
 Most of the turns are the same turn: a claim that passed its checks was wrong because the check

@@ -479,12 +479,12 @@ exact value moves with the seed, so it is quoted as a mean $\pm$ spread
 rather than a single count.
 
 \subsection{Geometric Verification: Pentagon Check}
-5 features $\to$ 2 dimensions at sparsity $\le 0.1$: the 5 directions
-sit on a regular pentagon (gaps $70.2\text{--}73.8^\circ$, std
-$\le 1.4^\circ$ vs ideal $72^\circ$; best at sparsity 0.02: gaps
-$71.6\text{--}73.0^\circ$, std $0.5^\circ$). Dense regime (sparsity
-0.2--0.5) is 4/5 represented and off-pentagon (std $22^\circ+$). The
-equiangular geometry is the sparse-phase attractor.
+5 features $\to$ 2 dimensions, three seeds. At sparsity $\le 0.1$ all five features are
+represented and the directions sit on a regular pentagon on every seed: the smallest gap averages
+$71.1$--$71.4^\circ$ and the largest $72.4$--$73.1^\circ$ against an ideal of $72^\circ$. In the
+dense regime they do not ($3$ of $5$ represented at sparsity $0.5$; a pentagon on one seed of three
+at $0.2$). The equiangular geometry is the sparse-phase attractor.
+% manifest: results/exp3_pentagon.json
 
 \section{Circuit Verification via Activation and Path Patching}
 \label{sec:patching}
@@ -582,7 +582,13 @@ so the 64-feature dictionary meets the frozen criteria and the other two do
 not. Those figures are SAE seed 42; seeds 43 and 44 (ADR-0038) give the same
 verdicts. On the checkpoints of two other models of the same training run
 (ADR-0041) the 64-feature dictionary has $1.6\%$ dead features on one and $32.8\%$ on the other, so
-the size that works depends on the model. This says nothing about interpretability.
+without resampling the size that works depends on the model. Resampling dead features
+\citep{bricken2023monosemanticity}, pre-registered in ADR-0043, removes that dependence at 64
+features: the model that failed has $12.5\%$, $7.8\%$ and $6.2\%$ dead features on three SAE seeds,
+and the other two still pass. This says nothing about interpretability.
+% manifest: results/exp5_sae_n64_m1_r200.json
+% manifest: results/exp5_sae_n64_s43_m1_r200.json
+% manifest: results/exp5_sae_n64_s44_m1_r200.json
 % manifest: results/exp5_sae_n64_m1.json
 % manifest: results/exp5_sae_n64_m2.json
 % manifest: results/exp5_sae_n64.json
@@ -905,7 +911,8 @@ loss for formation, and one ablation for use; no path was patched.
     are dead. A pre-registered sweep shows the dead share falling with
     the dictionary: 18.8\% at 64 features, 30.5\% at 128, 53.9\% at 256, but only
     on one source model: on two others the 64-feature dictionary has 32.8\% and
-    1.6\% dead (ADR-0041).
+    1.6\% dead (ADR-0041). Dead-feature resampling brings all three under the criterion at
+    64 features (ADR-0043).
     % manifest: results/exp5_real_activations.json
   \item \textbf{Path patching is validated end to end:} on Rung 1's own
     checkpoint the head-ablation effect is 0.5895 $\pm$ 0.1405 and the

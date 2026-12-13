@@ -55,6 +55,14 @@ document that cites it.
 | `results/exp5_sae_n128_m2.json` | RESULTS.md, LEDGER.md | active | Rung 5 sweep, 128 features, source model seed 2. ADR-0041 |
 | `results/exp5_sae_n256_m2.json` | RESULTS.md, LEDGER.md | active | Rung 5 sweep, 256 features, source model seed 2. ADR-0041 |
 | `results/gpt2_atp_heads.json` | RESULTS.md, LEDGER.md | active | The ADR-0040 run repeated with both values of every head, for the Rung 6 figure |
+| `results/exp3_pentagon.json` | paper, RESULTS.md, LEDGER.md, writeup.md | active | Rung 3 pentagon check, 3 seeds |
+| `results/exp5_sae_n64_s43_m1.json` | RESULTS.md, LEDGER.md | active | Rung 5, ADR-0043: 64 features, model 1, SAE seed 43, no resampling (ADR-0043 baseline) |
+| `results/exp5_sae_n64_s44_m1.json` | RESULTS.md, LEDGER.md | active | Rung 5, ADR-0043: 64 features, model 1, SAE seed 44, no resampling (ADR-0043 baseline) |
+| `results/exp5_sae_n64_m1_r200.json` | RESULTS.md, LEDGER.md | active | Rung 5, ADR-0043: 64 features, model 1, SAE seed 42, resampling |
+| `results/exp5_sae_n64_s43_m1_r200.json` | RESULTS.md, LEDGER.md | active | Rung 5, ADR-0043: 64 features, model 1, SAE seed 43, resampling |
+| `results/exp5_sae_n64_s44_m1_r200.json` | RESULTS.md, LEDGER.md | active | Rung 5, ADR-0043: 64 features, model 1, SAE seed 44, resampling |
+| `results/exp5_sae_n64_r200.json` | RESULTS.md, LEDGER.md | active | Rung 5, ADR-0043: 64 features, model 0, resampling |
+| `results/exp5_sae_n64_m2_r200.json` | RESULTS.md, LEDGER.md | active | Rung 5, ADR-0043: 64 features, model 2, resampling |
 | `results/gpt2_l9h6_paths.json` | RESULTS.md, LEDGER.md | active | Rung 6: direct, total and per-receiver effects of L9H6, L9H9 and L10H0. ADR-0042 |
 | `results/gpt2_atp.json` | RESULTS.md, LEDGER.md | active | Rung 6: attribution patching against exact activation patching on GPT-2 small, indirect-object task. ADR-0040 |
 | `results/pythia_ablation.json` | RESULTS.md, LEDGER.md | active | Rung 1c causal test: mean ablation of the Pythia-70m induction head at steps 1000 and 143000. ADR-0039 |
