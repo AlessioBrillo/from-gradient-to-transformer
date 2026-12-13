@@ -38,7 +38,10 @@ Output:
 
 import argparse
 import logging
+import time
+from collections.abc import Sized
 from pathlib import Path
+from typing import Any, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -161,20 +164,20 @@ def build_autoencoder(n_features: int, n_dimensions: int, seed: int) -> "ToyAuto
 
 
 def train_autoencoder(
-    model: nn.Module,
-    loader: DataLoader,
+    model: ToyAutoencoder,
+    loader: DataLoader[Any],
     importance: torch.Tensor,
     epochs: int,
     lr: float,
     seed: int,
-) -> dict:
+) -> dict[str, Any]:
     """Train the autoencoder with importance-weighted reconstruction loss."""
     set_seed(seed)
     model = model.to(DEVICE)
     importance = importance.to(DEVICE)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
 
-    history = {"loss": []}
+    history: dict[str, Any] = {"loss": []}
 
     for _epoch in tqdm(range(epochs), desc="Training AE"):
         epoch_loss = 0.0
@@ -187,7 +190,7 @@ def train_autoencoder(
             optimizer.step()
             epoch_loss += loss.item() * x.size(0)
 
-        history["loss"].append(epoch_loss / len(loader.dataset))
+        history["loss"].append(epoch_loss / len(cast(Sized, loader.dataset)))
 
     return history
 
@@ -195,7 +198,7 @@ def train_autoencoder(
 # ---------------------------------------------------------------------------
 # Analysis
 # ---------------------------------------------------------------------------
-def compute_feature_geometry(model: nn.Module, threshold: float = 0.5) -> dict:
+def compute_feature_geometry(model: ToyAutoencoder, threshold: float = 0.5) -> dict[str, Any]:
     """Analyze how the model's encoder represents each ground-truth feature.
 
     There is no external ground truth to compare against here — features are
@@ -254,7 +257,7 @@ def compute_feature_angles(weight: np.ndarray) -> list[float]:
     return sorted(angles.tolist())
 
 
-def angular_gap_metrics(angles: list[float]) -> dict:
+def angular_gap_metrics(angles: list[float]) -> dict[str, Any]:
     """Gaps between consecutive angles (circularly), the pentagon check.
 
     For n features evenly spaced on a circle the consecutive gaps are all
@@ -277,14 +280,14 @@ def angular_gap_metrics(angles: list[float]) -> dict:
     }
 
 
-def is_pentagon_like(gap_metrics: dict, min_gap: float = 45.0) -> bool:
+def is_pentagon_like(gap_metrics: dict[str, Any], min_gap: float = 45.0) -> bool:
     """True if the direction spacing is roughly equiangular (the pentagon
     arrangement). Heuristic: every consecutive gap exceeds `min_gap` and the
     spread (std) is small relative to the expected gap."""
     if gap_metrics["n_directions"] < 3:
         return False
     expected = gap_metrics["expected_gap"]
-    return gap_metrics["gap_min"] >= min_gap and gap_metrics["gap_std"] < 0.35 * expected
+    return bool(gap_metrics["gap_min"] >= min_gap and gap_metrics["gap_std"] < 0.35 * expected)
 
 
 def plot_feature_directions(
@@ -398,13 +401,13 @@ def plot_phase_change(
 SWEEP_SPARSITIES = (0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001)
 
 
-def run_sweep_seed(seed: int, args: argparse.Namespace) -> list[dict]:
+def run_sweep_seed(seed: int, args: argparse.Namespace) -> list[dict[str, Any]]:
     """Train one autoencoder per sparsity of the sweep and return the rows.
 
     One seed, the whole sweep: the figures and the phase-transition table
     come from here.
     """
-    rows: list[dict] = []
+    rows: list[dict[str, Any]] = []
     for sparsity in SWEEP_SPARSITIES:
         logger.info("=" * 60)
         logger.info(f"Sparsity: {sparsity:.4f} (seed {seed})")
@@ -443,7 +446,7 @@ def run_sweep_seed(seed: int, args: argparse.Namespace) -> list[dict]:
     return rows
 
 
-def sweep_row(results: list[dict]) -> dict[str, float]:
+def sweep_row(results: list[dict[str, Any]]) -> dict[str, float]:
     """One seed's sweep as a flat row of manifest metrics.
 
     The keys carry the sparsity, so the aggregate over seeds is a
@@ -499,6 +502,58 @@ def run_single_seed(seed: int, args: argparse.Namespace) -> dict[str, float]:
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+GEOMETRY_SPARSITIES = (0.5, 0.2, 0.1, 0.05, 0.02, 0.01)
+
+
+def geometry_seed(seed: int, args: argparse.Namespace, plot: bool = False) -> dict[str, float]:
+    """The 5-features-into-2-dimensions check for one seed, one block of metrics per sparsity."""
+    row: dict[str, float] = {}
+    for sparsity in GEOMETRY_SPARSITIES:
+        set_seed(seed)
+        dataset = SparseFeatureDataset(
+            n_features=5,
+            sparsity=sparsity,
+            num_samples=args.num_samples,
+            importance_decay=args.importance_decay,
+            seed=seed,
+        )
+        loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True)
+        model = build_autoencoder(5, 2, seed)
+        train_autoencoder(
+            model=model,
+            loader=loader,
+            importance=dataset.importance,
+            epochs=args.epochs,
+            lr=args.lr,
+            seed=seed,
+        )
+        represented = compute_feature_geometry(model, threshold=args.threshold)["n_represented"]
+        angles = compute_feature_angles(model.encoder.weight.data.cpu().numpy())
+        gaps = angular_gap_metrics(angles)
+        tag = f"s{sparsity:g}"
+        row.update(
+            {
+                f"{tag}_represented": float(represented),
+                f"{tag}_gap_min": gaps["gap_min"],
+                f"{tag}_gap_max": gaps["gap_max"],
+                f"{tag}_gap_std": gaps["gap_std"],
+                f"{tag}_pentagon": float(is_pentagon_like(gaps)),
+            }
+        )
+        logger.info(
+            f"seed {seed} sparsity {sparsity:g}: {represented}/5, gaps "
+            f"{gaps['gap_min']:.1f}-{gaps['gap_max']:.1f}, std {gaps['gap_std']:.1f}"
+        )
+    if plot:
+        plot_feature_directions(
+            angles,
+            save_path=FIGURES_DIR / "exp3_pentagon_geometry.png",
+            sparsity=sparsity,
+            n_features=5,
+        )
+    return row
+
+
 def main() -> None:
     FIGURES_DIR.mkdir(exist_ok=True)
     parser = argparse.ArgumentParser(
@@ -638,64 +693,27 @@ def main() -> None:
         return
 
     if args.geometry_check:
-        logger.info("=" * 60)
-        logger.info("PENTAGON GEOMETRY CHECK (5 features -> 2 dimensions)")
-        logger.info("=" * 60)
-        sparsity_values = [0.5, 0.2, 0.1, 0.05, 0.02, 0.01]
-        logger.info(
-            f"{'Sparsity':>10} | {'Represented':>10} | {'Gap min':>8} | "
-            f"{'Gap max':>8} | {'Gap std':>8} | {'Pentagon-like':>14}"
+        seeds = parse_seeds(args.sweep_seeds) if args.sweep_seeds else [args.seed]
+        t0 = time.monotonic()
+        rows = [geometry_seed(seed, args, plot=seed == seeds[0]) for seed in seeds]
+        manifest = ResultsManifest.from_run(
+            experiment="exp3_pentagon",
+            seeds=seeds,
+            args={k: v for k, v in vars(args).items() if k != "seeds"},
+            per_seed_metrics=rows,
+            aggregate=aggregate_metrics(rows),
+            wall_clock_seconds=time.monotonic() - t0,
+            device=str(DEVICE),
+            n_parameters=count_parameters(ToyAutoencoder(n_features=5, n_dimensions=2)),
         )
-        logger.info("-" * 68)
-        final_gaps = None
-        for sparsity in sparsity_values:
-            dataset = SparseFeatureDataset(
-                n_features=5,
-                sparsity=sparsity,
-                num_samples=args.num_samples,
-                importance_decay=args.importance_decay,
-                seed=args.seed,
-            )
-            loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True)
-            model = build_autoencoder(5, 2, args.seed)
-            train_autoencoder(
-                model=model,
-                loader=loader,
-                importance=dataset.importance,
-                epochs=args.epochs,
-                lr=args.lr,
-                seed=args.seed,
-            )
-            geometry = compute_feature_geometry(model, threshold=args.threshold)
-            W = model.encoder.weight.data.cpu().numpy()
-            angles = compute_feature_angles(W)
-            gaps = angular_gap_metrics(angles)
-            pentagon = is_pentagon_like(gaps)
-            logger.info(
-                f"{sparsity:>10.4f} | {geometry['n_represented']:>6d}/5 | "
-                f"{gaps['gap_min']:>8.1f} | {gaps['gap_max']:>8.1f} | "
-                f"{gaps['gap_std']:>8.1f} | {str(pentagon):>14}"
-            )
-            final_gaps = (gaps, sparsity, angles)
-        if final_gaps is not None:
-            gaps, sparsity, angles = final_gaps
-            plot_feature_directions(
-                angles,
-                save_path=FIGURES_DIR / "exp3_pentagon_geometry.png",
-                sparsity=sparsity,
-                n_features=5,
-            )
-            if is_pentagon_like(gaps):
-                logger.info(
-                    "✓ CONFIRMED: learned directions are approximately "
-                    f"equiangular (gaps {gaps['gap_min']:.1f}-{gaps['gap_max']:.1f}°, "
-                    f"std {gaps['gap_std']:.1f}° vs ideal {gaps['expected_gap']:.1f}°)"
-                )
-            else:
-                logger.warning(
-                    "Directions are not pentagon-like at the sparsest level — "
-                    "the geometric claim needs a closer look (see figure)."
-                )
+        path = resolve_manifest_path(
+            "exp3_pentagon",
+            Path("results") / "exp3_pentagon.json",
+            args.manifest_path,
+            args.quick,
+        )
+        manifest.save(path)
+        logger.info(f"Saved geometry manifest to {path}")
         return
 
     if args.single_sparsity is not None:
@@ -710,7 +728,7 @@ def main() -> None:
     # all (the sweep path wrote figures and stdout, never a record).
     sweep_seeds = parse_seeds(args.sweep_seeds) if args.sweep_seeds else [args.seed]
     per_seed_rows: list[dict[str, float]] = []
-    results: list[dict] = []
+    results: list[dict[str, Any]] = []
     for seed in sweep_seeds:
         results = run_sweep_seed(seed, args)
         per_seed_rows.append(sweep_row(results))

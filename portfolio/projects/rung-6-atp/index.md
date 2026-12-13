@@ -23,11 +23,24 @@ Patching L9H6 *raises* the logit difference (0.27 exactly, 0.23 estimated), whil
 
 ![Attribution estimate against exact patching, one point per head](../../figures/exp10_gpt2_atp.png)
 
-**Reproduce**: `make reproduce-gpt2-atp` (about 30 minutes on CPU after a one-time weight download).
+## Why L9H6 is a name mover by direct path only (ADR-0042)
+
+Patching L9H6 from the corrupted run can be followed three ways: the whole network, straight to the logits, and through one later head at a time. The question, fixed in [ADR-0042](../../../docs/adr/0042-gpt2-l9h6-direct-vs-indirect.md) before the code existed, was whether Wang et al.'s negative and backup name movers carry at least half of the difference between the first two.
+
+<!-- manifest: results/gpt2_l9h6_paths.json -->
+**PASS.** The direct path alone lowers the logit difference by 0.642 ± 0.019, the whole network raises it by 0.267 ± 0.021, and the eight named receivers account for 0.928 ± 0.040 of the 0.909 between them. The largest single receivers are L10H7, a negative name mover (0.37), L10H0, a name mover (0.23), and L11H10, the other negative name mover (0.18). Summed over all 24 later heads the single edges give 1.216, more than the gap, and the remaining paths (MLPs, longer paths, the final LayerNorm) push back by 0.307.
+
+So L9H6 does write the name, and the heads that read it undo more than what it wrote. That is why the two measures disagree. L9H9 shows the same compensation (direct -1.874, through the named receivers +1.725) but not enough to change its sign.
+
+![The effect of patching each name mover: direct path, through the named receivers, whole network](../../figures/exp11_gpt2_l9h6.png)
+
+This is one edge at a time on one task and one corruption: single-edge effects do not add exactly, and the result says where the difference goes, not how those heads compute it.
+
+**Reproduce**: `make reproduce-gpt2-atp` (about 30 minutes on CPU after a one-time weight download), and `make reproduce-gpt2-l9h6` (about 5 minutes).
 
 **Limitations**:
 - One model, one task, one corruption. AtP is linear: it agrees here, and this says nothing about tasks where attention saturates or paths cancel.
 - This is **not ACDC**: there are no edges, no iterative pruning and no threshold sweep. It shows AtP is a usable cheap screen of heads on this task, not that it recovers a circuit.
-- L9H6, a reference name mover that stage 8 of ADR-0035 ranks second by direct effect, sits at the bottom here under both measures. The direct path of one hop and the full path of every downstream effect are different quantities; this run does not explain the difference.
+- L9H6 sits at the bottom here although ADR-0035 ranks it second by direct effect. The follow-up below explains the difference for this task.
 
 **Links**: [RESULTS](../../RESULTS.md), [Honesty Ledger](../../LEDGER.md), [Rung 7](../rung-7-gpt2-small/index.md), [capstone MOC](../../../07_capstone/_MOC.md).

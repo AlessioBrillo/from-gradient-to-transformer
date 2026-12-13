@@ -29,6 +29,25 @@ Rows 1, 3, 4 and 7 are code, so they can start today. Rows 2, 5, 6, 8 and 9 are 
 them on paper first. When a row is done, link your note from the skill in
 [[00_meta/02_skill-tree]] and let `make vault-check` decide whether it can turn `[x]`.
 
+## The other skills still marked `[~]`
+
+The nine rows above cover cross-validation, the training loop, AdamW, regularization, grokking
+dynamics and BPE. These are the rest of the `[~]` entries in [[00_meta/02_skill-tree]], each with
+the smallest thing that would verify it. Create the note with `scripts/new_note.sh`.
+
+| Skill | Your task (without looking) | Done when |
+|---|---|---|
+| SVM and margin | Derive the dual of the hard-margin SVM and say what a support vector is; then solve XOR with a kernel you choose | your kernel SVM classifies the four XOR points, and the derivation is written |
+| Naive Bayes | Implement multinomial Naive Bayes with Laplace smoothing in NumPy | its predictions equal `sklearn.naive_bayes.MultinomialNB` on a random count matrix |
+| Scaling laws | State the Kaplan and Chinchilla compute-optimal allocations and derive the second from its loss form | the derivation is written, with one sentence on why the two disagree |
+| Reproducibility harness | Add a seeded experiment of your own that writes a manifest through `run_seeds` and `ResultsManifest` | `make verify-claims` passes with your tagged number |
+| `make reproduce` | Add the target that regenerates your experiment from a clean clone | the manifest records `git_dirty: false` |
+| CI smoke tests | Write a shape and gradient test for your experiment | it fails when you break the model on purpose, and passes again when you restore it |
+
+Two `[~]` entries are research items, checked on a deliverable and not on an exercise: the
+induction head (no circuit is stable across seeds on the content task) and the SAE dashboard
+(the dictionary still has dead features and the browsable artifact is descoped).
+
 ## Label the rest
 
 Fifty-two other exercises and proofs have no `authorship` label. Git cannot say who wrote them,

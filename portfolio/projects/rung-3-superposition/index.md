@@ -17,14 +17,15 @@ rung: 3
 **Key Result**:
 <!-- manifest: results/exp3_superposition.json -->
 <!-- manifest: results/exp3_superposition_sweep.json -->
-Phase transition reproduced: 10.00 ± 0.00 of 20 features represented at sparsity 0.5, rising to 20.00 ± 0.00 by sparsity 0.05 (three seeds, `results/exp3_superposition_sweep.json`). Regular pentagon geometry (gaps 70.2–73.8 deg, std <= 1.4 deg vs ideal 72 deg) is the sparse-phase attractor at sparsity <= 0.1; the dense regime sits off-pentagon.
+Phase transition reproduced: 10.00 ± 0.00 of 20 features represented at sparsity 0.5, rising to 20.00 ± 0.00 by sparsity 0.05 (three seeds, `results/exp3_superposition_sweep.json`). In the five-into-two case a regular pentagon is the sparse-phase attractor: at sparsity 0.1 and below it appears on all three seeds (`results/exp3_pentagon.json`); in the dense regime it does not.
+<!-- manifest: results/exp3_pentagon.json -->
 
 **Figure**:
-![Pentagon Geometry](../../figures/exp3_pentagon_geometry.png) <!-- manifest: results/exp3_superposition.json -->
+![Pentagon Geometry](../../figures/exp3_pentagon_geometry.png) <!-- manifest: results/exp3_pentagon.json -->
 ![Phase Change](../../figures/exp3_phase_change.png) <!-- manifest: results/exp3_superposition.json -->
 ![Feature Geometry](../../figures/exp3_feature_geometry.png) <!-- manifest: results/exp3_superposition.json -->
 
-**Reproduce**: `uv run python -m src.experiments.exp3_superposition --quick` (smoke test) or `--geometry-check` for the pentagon drill.
+**Reproduce**: `uv run python -m src.experiments.exp3_superposition --quick` (smoke test) or `make reproduce-exp3-geometry` for the pentagon check (about four hours on CPU).
 
 **Limitations**:
 - Synthetic data only — no real model activations yet

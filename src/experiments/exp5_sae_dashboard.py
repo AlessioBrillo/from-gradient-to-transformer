@@ -26,7 +26,7 @@ produces is the analysis plus the figures above.
 import argparse
 import logging
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -178,14 +178,61 @@ class SparseAutoencoder(nn.Module):
 # ---------------------------------------------------------------------------
 # Training
 # ---------------------------------------------------------------------------
+# ADR-0043 (after Bricken et al. 2023): same "dead" threshold as `analyze_features`.
+DEAD_THRESHOLD = 1e-4
+RESAMPLE_SAMPLES = 8192
+RESAMPLE_ENCODER_SCALE = 0.2
+
+
+@torch.no_grad()
+def resample_dead_features(
+    model: SparseAutoencoder,
+    optimizer: torch.optim.Optimizer,
+    data: torch.Tensor,
+    frequency: torch.Tensor,
+) -> int:
+    """Re-initialise the features that fired on fewer than `DEAD_THRESHOLD` of inputs.
+
+    Each dead feature takes one input, drawn with probability proportional to its squared
+    reconstruction error. Returns how many features were resampled.
+    """
+    dead = (frequency < DEAD_THRESHOLD).nonzero().flatten()
+    if len(dead) == 0:
+        return 0
+    pool = data[torch.randperm(len(data))[:RESAMPLE_SAMPLES]].to(model.b_dec.device)
+    weights = (model(pool)[0] - pool).pow(2).mean(dim=-1).pow(2)
+    picks = pool[torch.multinomial(weights, len(dead), replacement=False)]
+    directions = nn.functional.normalize(picks - model.b_dec, dim=-1)
+
+    alive = torch.ones(model.n_features, dtype=torch.bool)
+    alive[dead] = False
+    norms = model.encoder.weight[alive].norm(dim=-1)
+    scale = RESAMPLE_ENCODER_SCALE * (norms.mean() if len(norms) else torch.tensor(1.0))
+
+    model.decoder.weight[:, dead] = directions.T
+    model.encoder.weight[dead] = directions * scale
+    model.encoder.bias[dead] = 0.0
+    for param, index in (
+        (model.encoder.weight, (dead,)),
+        (model.encoder.bias, (dead,)),
+        (model.decoder.weight, (slice(None), dead)),
+    ):
+        state = optimizer.state.get(param, {})
+        for moment in ("exp_avg", "exp_avg_sq"):
+            if moment in state:
+                state[moment][index] = 0.0
+    return len(dead)
+
+
 def train_sae(
     model: SparseAutoencoder,
-    loader: DataLoader,
+    loader: DataLoader[Any],
     epochs: int,
     lr: float,
     l1_coeff: float,
     seed: int,
-) -> dict:
+    resample_dead_every: int = 0,
+) -> dict[str, Any]:
     """Train the SAE with reconstruction + L1 sparsity loss.
 
     Loss = MSE(reconstruction, input) + l1_coeff * L1(latent)
@@ -195,7 +242,7 @@ def train_sae(
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     mse_loss = nn.MSELoss()
 
-    history = {"loss": [], "mse": [], "l1": [], "l0": []}
+    history: dict[str, list[float]] = {"loss": [], "mse": [], "l1": [], "l0": []}
 
     for epoch in tqdm(range(epochs), desc="Training SAE"):
         epoch_loss = 0.0
@@ -203,6 +250,8 @@ def train_sae(
         epoch_l1 = 0.0
         epoch_l0 = 0.0
         n_batches = 0
+        fired = torch.zeros(model.n_features, device=DEVICE)
+        n_inputs = 0
 
         for x, _ in loader:
             x = x.to(DEVICE)
@@ -223,6 +272,15 @@ def train_sae(
             epoch_l1 += l1.item()
             epoch_l0 += (latent > 1e-6).float().sum(dim=-1).mean().item()
             n_batches += 1
+            if resample_dead_every:
+                fired += (latent.detach() > 1e-6).float().sum(dim=0)
+                n_inputs += len(x)
+
+        # Never after the last epoch: a resampled feature needs training before it is measured.
+        if resample_dead_every and (epoch + 1) % resample_dead_every == 0 and epoch + 1 < epochs:
+            data = cast(TensorDataset, loader.dataset).tensors[0]
+            n = resample_dead_features(model, optimizer, data, fired / n_inputs)
+            logger.info(f"Epoch {epoch + 1}: resampled {n} dead features")
 
         history["loss"].append(epoch_loss / n_batches)
         history["mse"].append(epoch_mse / n_batches)
@@ -246,7 +304,7 @@ def analyze_features(
     model: SparseAutoencoder,
     dataset: TensorDataset,
     feature_activations: torch.Tensor | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """Analyze SAE feature quality.
 
     Metrics:
@@ -316,8 +374,8 @@ def analyze_features(
 
 def evaluate_reconstruction(
     model: SparseAutoencoder,
-    loader: DataLoader,
-) -> dict:
+    loader: DataLoader[Any],
+) -> dict[str, Any]:
     """Evaluate reconstruction quality.
 
     Metrics:
@@ -383,7 +441,7 @@ def plot_sparsity_tradeoff(
 
 
 def plot_feature_histogram(
-    feature_analysis: dict,
+    feature_analysis: dict[str, Any],
     save_path: Path,
 ) -> None:
     """Plot mean and max activation per feature."""
@@ -520,7 +578,7 @@ def harvest_activations_from_checkpoint(
 
     captured: list[torch.Tensor] = []
 
-    def _hook(module: nn.Module, inp: tuple, out: torch.Tensor) -> None:
+    def _hook(module: nn.Module, inp: tuple[Any, ...], out: torch.Tensor) -> None:
         captured.append(inp[0].detach().cpu())
 
     handle = model.ln_final.register_forward_hook(_hook)
@@ -645,6 +703,7 @@ def run_single_seed(seed: int, args: argparse.Namespace) -> dict[str, float]:
         lr=args.lr,
         l1_coeff=args.l1_coeff,
         seed=seed,
+        resample_dead_every=args.resample_dead_every,
     )
     reconstruction = evaluate_reconstruction(sae, loader)
     feature_analysis = analyze_features(sae, dataset)
@@ -667,7 +726,7 @@ def run_single_seed(seed: int, args: argparse.Namespace) -> dict[str, float]:
     }
 
 
-def _manifest_args(args: argparse.Namespace) -> dict:
+def _manifest_args(args: argparse.Namespace) -> dict[str, Any]:
     """The recorded config: every flag except the seed *list*."""
     return {k: v for k, v in vars(args).items() if k != "seeds"}
 
@@ -682,7 +741,7 @@ def _resolved_manifest_path(args: argparse.Namespace) -> Path:
     )
 
 
-def _source_provenance(args: argparse.Namespace) -> dict | None:
+def _source_provenance(args: argparse.Namespace) -> dict[str, Any] | None:
     """The activation checkpoint this run read, when it read one."""
     if args.activations_from is None:
         return None
@@ -753,6 +812,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=1e-3,
         help="L1 sparsity coefficient",
+    )
+    parser.add_argument(
+        "--resample-dead-every",
+        type=int,
+        default=0,
+        help="Resample dead features every N epochs (ADR-0043); 0 is off",
     )
     parser.add_argument(
         "--num-samples",
@@ -985,6 +1050,7 @@ def main() -> None:
         lr=args.lr,
         l1_coeff=args.l1_coeff,
         seed=args.seed,
+        resample_dead_every=args.resample_dead_every,
     )
 
     # Evaluate

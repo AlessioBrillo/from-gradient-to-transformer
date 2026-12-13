@@ -8,7 +8,7 @@ Compares degradation curve to Fourier ablation curve.
 import argparse
 import logging
 from pathlib import Path
-from typing import List, Tuple
+from typing import Any, List, Tuple
 
 import matplotlib.pyplot as plt
 import torch
@@ -42,7 +42,7 @@ DEFAULT_BATCH_SIZE = 512
 
 def load_checkpoint(
     checkpoint_path: Path, d_model: int, d_mlp: int, n_heads: int, modulus: int
-) -> Tuple[OneLayerTransformer, dict]:
+) -> Tuple[OneLayerTransformer, dict[str, Any]]:
     """Load model from checkpoint."""
     model = OneLayerTransformer(
         d_model=d_model,
@@ -57,17 +57,13 @@ def load_checkpoint(
 
 
 def compute_neuron_importance(
-    model: OneLayerTransformer, val_loader: DataLoader, num_samples: int = 1000
+    model: OneLayerTransformer, val_loader: DataLoader[Any], num_samples: int = 1000
 ) -> torch.Tensor:
     """Compute importance of each MLP neuron by average activation magnitude using forward hooks."""
     model.eval()
 
     # Hook to capture MLP post-ReLU activations
-    mlp_activations = []
-
-    def hook_fn(module, input, output):
-        # output is (B, 2, d_mlp) after W_in and ReLU
-        mlp_activations.append(output.detach().cpu())
+    mlp_activations: list[torch.Tensor] = []
 
     # Register hook on the ReLU output (which is the input to W_out)
     # The MLP is: W_out(ReLU(W_in(h_ln)))
@@ -89,7 +85,7 @@ def compute_neuron_importance(
     handle.remove()
 
     if not mlp_activations:
-        return torch.zeros(model.d_mlp)
+        return torch.zeros(model.W_in.out_features)
 
     all_acts = torch.cat(mlp_activations, dim=0)[:num_samples]  # (samples, 2, d_mlp)
     # Average over batch and sequence positions -> (d_mlp,)
@@ -112,7 +108,7 @@ def ablate_neurons(model: OneLayerTransformer, neuron_indices: List[int]) -> One
     return ablated_model
 
 
-def evaluate_model(model: OneLayerTransformer, val_loader: DataLoader) -> float:
+def evaluate_model(model: OneLayerTransformer, val_loader: DataLoader[Any]) -> float:
     """Evaluate model accuracy on validation set."""
     model.eval()
     correct = 0
@@ -131,7 +127,7 @@ def evaluate_model(model: OneLayerTransformer, val_loader: DataLoader) -> float:
 
 def run_neuron_ablation_sweep(
     model: OneLayerTransformer,
-    val_loader: DataLoader,
+    val_loader: DataLoader[Any],
     num_steps: int = 20,
 ) -> Tuple[List[int], List[float]]:
     """Run neuron ablation sweep from 0 to all neurons."""
@@ -168,7 +164,7 @@ def run_neuron_ablation_sweep(
 
 def run_fourier_ablation_for_comparison(
     model: OneLayerTransformer,
-    val_loader: DataLoader,
+    val_loader: DataLoader[Any],
     modulus: int,
     d_mlp: int,
     num_steps: int = 20,
@@ -217,7 +213,7 @@ def run_fourier_ablation_for_comparison(
     return steps, accuracies
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Neuron ablation on dense grokking checkpoints")
     parser.add_argument("--seeds", type=str, default="0,1,2", help="Comma-separated seeds")
     parser.add_argument(

@@ -12,8 +12,10 @@ from src.experiments.exp5_sae_dashboard import (
     build_parser,
     evaluate_reconstruction,
     harvest_activations_from_checkpoint,
+    resample_dead_features,
 )
 from src.models.attention_only_transformer import AttentionOnlyTransformer
+from src.reproducibility import set_seed
 
 
 class TestSparseAutoencoder:
@@ -452,3 +454,31 @@ class TestTheSAEProvenance:
             logger.removeHandler(handler)
         assert activations.shape == (10, 8)
         assert any("dirty" in r.lower() for r in records)
+
+
+class TestDeadFeatureResampling:
+    """ADR-0043."""
+
+    def test_only_dead_features_change_and_they_then_fire(self) -> None:
+        set_seed(0)
+        data = torch.randn(512, 16)
+        sae = SparseAutoencoder(d_model=16, n_features=8)
+        with torch.no_grad():
+            sae.encoder.bias[[2, 5]] = -100.0  # never fire
+        optimizer = torch.optim.Adam(sae.parameters(), lr=1e-3)
+        sae(data)[0].pow(2).mean().backward()
+        optimizer.step()
+        sae._normalize_decoder()
+        frequency = (sae.get_feature_activations(data) > 1e-6).float().mean(dim=0)
+        before = sae.encoder.weight.detach().clone()
+
+        assert resample_dead_features(sae, optimizer, data, frequency) == 2
+
+        live = [0, 1, 3, 4, 6, 7]
+        assert torch.equal(sae.encoder.weight[live], before[live])
+        assert (sae.get_feature_activations(data)[:, [2, 5]] > 0).any(dim=0).all()
+        assert torch.allclose(sae.decoder.weight.norm(dim=0), torch.ones(8), atol=1e-5)
+        assert not optimizer.state[sae.encoder.weight]["exp_avg"][[2, 5]].any()
+
+    def test_training_with_resampling_is_off_by_default(self) -> None:
+        assert build_parser().parse_args([]).resample_dead_every == 0

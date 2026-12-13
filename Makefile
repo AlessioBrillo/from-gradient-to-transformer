@@ -1,10 +1,10 @@
-.PHONY: sync test test-cov lint lint-fix typecheck typecheck-strict typecheck-new \
+.PHONY: sync test test-cov lint lint-fix typecheck \
 	ci-check reproduce reproduce-quick reproduce-grokking reproduce-induction \
 	reproduce-superposition reproduce-patching reproduce-sae \
 	reproduce-multiseed verify-claims clean paper paper-check figures \
 	reproduce-grokking-probe reproduce-induction-standard reproduce-induction-1layer \
 	reproduce-exp3-geometry commitlint-head neuron-ablation \
-	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
+	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp reproduce-gpt2-l9h6 explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
 	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
 	remote-dry-grokking remote-run-grokking remote-run-induction remote-run-capstone remote-run-sweep remote-pin \
@@ -59,48 +59,11 @@ lint:
 lint-fix:
 	uv run ruff check --fix src/ tests/ scripts/
 
-# Non-blocking: strict mode currently reports 250 errors (2026-11-07 count;
-# the 2026-08-01 baseline was 154, +22 by 2026-08-18, +20 since through new
-# research code — not from a tool
-# upgrade: verified identical under mypy 1.20.2, 2.1.0, and 2.3.0. After fixing a
-# python_version mismatch that previously made mypy crash on numpy's stubs
-# before checking a single line of src/ — see pyproject.toml
-# [tool.mypy]). Mostly missing-generic-args pedantry (dict -> dict[str,
-# Any], DataLoader -> DataLoader[Any]), not caught bugs, but 250 is real
-# work, not something to silently claim fixed. Tracked as follow-up. Unlike
-# `|| true`, this still fails on a genuine mypy crash (exit 2) — see
-# .woodpecker/ci.yml for why that distinction matters.
-# `python -m mypy`, not the `mypy` console script: on Windows the
-# console-script shims are blocked by Application Control (os error 4551),
-# so the local mirror of this gate could not run the very commands the
-# Woodpecker pipeline runs. The module invocation works everywhere.
+# Blocking: all of src/ passes `mypy --strict` (strict = true in pyproject.toml [tool.mypy]).
+# `python -m mypy`, not the `mypy` console script: on Windows the console-script shims are
+# blocked by Application Control (os error 4551). The module invocation works everywhere.
 typecheck:
-	@uv run python -m mypy src/ --ignore-missing-imports; code=$$?; \
-	if [ $$code -eq 2 ]; then echo "mypy crashed (exit 2) — failing."; exit 1; fi; \
-	exit 0
-
-typecheck-strict:
-	uv run python -m mypy src/ --ignore-missing-imports
-
-# Blocking: a small, deliberately-growing allowlist of modules held to
-# `mypy --strict` with zero tolerance from the day they were written. New
-# modules land here; existing modules move here as their error count is
-# paid down — a ratchet, not a someday-fix-it-all pass. src/reproducibility.py,
-# src/experiments/checkpointing.py, merge_manifests.py and src/data/datasets.py joined
-# on 2026-12-06 once mypy reported no issues on them; exp1-6 and the models are still
-# in the non-blocking strict run below.
-# The induction modules joined the list on 2026-10-20, when the content task
-# made the detector task-aware: a detector whose offsets are wrong is worse
-# than no detector, so its types are held to the strict bar from the start.
-# The circuit-level measurement (copy_circuit.py) and the verdict module
-# (content_verdict.py) joined it on 2026-10-22: the verdict decides what the
-# repository claims, so its criteria are typed like the code that measures
-# them.
-# --follow-imports=silent: without it, mypy also fails this target on
-# errors in whatever these two files transitively import (caught in CI —
-# see .woodpecker/ci.yml's blocking step comment).
-typecheck-new:
-	uv run python -m mypy src/results.py src/experiments/runner.py src/experiments/induction_tasks.py src/experiments/induction_detection.py src/experiments/copy_circuit.py src/experiments/content_verdict.py src/models/gpt2.py src/models/attention_only_transformer.py src/models/one_layer_transformer.py src/training/optim.py src/training/loop.py src/evaluation/metrics.py src/evaluation/leakage.py src/experiments/exp7_gpt2_small.py src/reproducibility.py src/experiments/checkpointing.py src/experiments/merge_manifests.py src/data/datasets.py --ignore-missing-imports --follow-imports=silent
+	uv run python -m mypy src/
 
 # --- CI mirror (local replica of .woodpecker/ci.yml) ---
 # Same steps as the pipeline, in the same order: the `gate` step (lint ... docs-audit and
@@ -109,7 +72,7 @@ typecheck-new:
 # the config extends @commitlint/config-conventional, which `npx commitlint` alone
 # cannot resolve. `commitlint-new` lints everything the push will add (origin/dev..HEAD):
 # HEAD alone misses a bad commit that sits below a merge commit.
-ci-check: lint vault-check typecheck-new typecheck test-cov check-refs docs-audit verify-claims paper-check markdown-lint commitlint-new commitlint-head
+ci-check: lint vault-check typecheck test-cov check-refs docs-audit verify-claims paper-check markdown-lint commitlint-new commitlint-head
 
 markdown-lint:
 	@echo "=== markdownlint (same invocation as the pipeline) ==="
@@ -206,6 +169,10 @@ reproduce-gpt2-atp:
 	uv run --extra real python -m src.experiments.exp10_gpt2_atp
 	uv run --extra real python -m src.experiments.exp10_gpt2_atp --heads
 
+# Rung 6: why L9H6 is a name mover by direct path only (ADR-0042).
+reproduce-gpt2-l9h6:
+	uv run --extra real python -m src.experiments.exp11_gpt2_l9h6
+
 # The attention patterns behind the site's head explorer (portfolio/explorer/gpt2_heads.json).
 explorer:
 	uv run --extra real python -m src.experiments.exp7_gpt2_small --export-explorer
@@ -251,7 +218,7 @@ reproduce-induction-fresh:
 
 reproduce-exp3-geometry:
 	@echo "=== Rung 3: pentagon geometry check (5 features -> 2 dims) ==="
-	uv run python -m src.experiments.exp3_superposition --geometry-check
+	uv run python -m src.experiments.exp3_superposition --geometry-check --sweep-seeds 0,1,2
 
 # --- Rung 1 on the content-based task (issue #200, ADR-0033) ---
 # The periodic task cannot separate copying by content from copying by a
@@ -372,8 +339,10 @@ SAE_N ?= 64 128 256
 # ADR-0038 repeats the sweep with SAE seeds 43 and 44 (`SAE_SEEDS="43 44"`); seed 42 keeps
 # the ADR-0036 file names.
 SAE_SEEDS ?= 42
+# ADR-0043 resamples dead features every SAE_RESAMPLE epochs (0 is off; adds an `_r<N>` suffix).
+SAE_RESAMPLE ?= 0
 reproduce-sae-sweep:
-	@for n in $(SAE_N); do for seed in $(SAE_SEEDS); do suffix=; [ $$seed = 42 ] || suffix=_s$$seed; [ $(SAE_MODEL_SEED) = 0 ] || suffix=$$suffix"_m$(SAE_MODEL_SEED)"; 		echo "=== Rung 5 sweep: dictionary of $$n features ==="; 		uv run python -m src.experiments.exp5_sae_dashboard --n-features $$n --seeds $$seed 			--activations-from "$(SAE_CKPT)" --source-vocab-size 2048 --source-seq-len 64 			--source-d-model 64 --source-n-layers 2 --source-n-heads 4 --source-task periodic 			--source-model-seed $(SAE_MODEL_SEED) --source-git-sha 191cde3 --source-epochs 3000 			--manifest-path results/exp5_sae_n$$n$$suffix.json || exit 1; 	done; done
+	@for n in $(SAE_N); do for seed in $(SAE_SEEDS); do suffix=; [ $$seed = 42 ] || suffix=_s$$seed; [ $(SAE_MODEL_SEED) = 0 ] || suffix=$$suffix"_m$(SAE_MODEL_SEED)"; [ $(SAE_RESAMPLE) = 0 ] || suffix=$$suffix"_r$(SAE_RESAMPLE)"; 		echo "=== Rung 5 sweep: dictionary of $$n features ==="; 		uv run python -m src.experiments.exp5_sae_dashboard --n-features $$n --seeds $$seed --resample-dead-every $(SAE_RESAMPLE) 			--activations-from "$(SAE_CKPT)" --source-vocab-size 2048 --source-seq-len 64 			--source-d-model 64 --source-n-layers 2 --source-n-heads 4 --source-task periodic 			--source-model-seed $(SAE_MODEL_SEED) --source-git-sha 191cde3 --source-epochs 3000 			--manifest-path results/exp5_sae_n$$n$$suffix.json || exit 1; 	done; done
 
 reproduce-sae:
 	@echo "=== Rung 5: SAE feature dashboard ==="

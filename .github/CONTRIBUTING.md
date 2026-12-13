@@ -39,7 +39,7 @@ A confirmed discrepancy is recorded as a dated entry in the Honesty Ledger
 
   ```bash
   uv sync --all-extras
-  make lint vault-check typecheck-new typecheck test-cov check-refs docs-audit
+  make lint vault-check typecheck test-cov check-refs docs-audit
   make verify-claims
   ```
 

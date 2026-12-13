@@ -77,16 +77,19 @@ Nine exercises and proofs were written by an AI assistant on 2026-11-17 to close
 ## Phase 6 — Production AI (reframed: reproducible research infra)
 - [~] **Reproducibility harness: seeds, deterministic flags, pinned deps** — multi-seed
   runner + provenance manifests built 2026-08-02
-  (`src/experiments/runner.py`, `src/results.py`); wired into 3 of 5 experiments (exp1,
-  exp3, exp4). Exercise: [[06_production_ai/exercises/ex-02-results-manifest]]. Proof:
+  (`src/experiments/runner.py`, `src/results.py`); experiments 1 to 5 all run their seeds
+  through `run_seeds`. Exercise: [[06_production_ai/exercises/ex-02-results-manifest]]. Proof:
   [[06_production_ai/proofs/reproducible-from-clean-clone]] (passed GREEN 2026-08-27,
-  transcript committed). Still `[~]`: the multi-seed runner is wired into 3 of 5 experiments.
+  transcript committed). Still `[~]` by the rule above: no exercise or proof here is labelled
+  `user` or `co`.
 - [-] **Experiment tracking: W&B for loss curves and progress measures** — descoped 2026-09-08: no W&B credential ever worked; the run manifests are the record
 - [~] **`make reproduce` for every experiment** — pre-existing target still works; new
-  `make reproduce-multiseed` covers exp1/exp3/exp4, not yet exp2/exp5.
+  `make reproduce-multiseed` covers exp1/exp3/exp4; exp2 and exp5 take their seeds from their
+  own targets.
 - [~] **CI smoke tests** (fast per-experiment shape/gradient checks) — pre-existing pytest
   step; 2026-08-02 fixed a `python-version` mismatch (3.11 pinned vs. 3.12 resolved) and
-  made the non-blocking mypy step distinguish "reported errors" from "mypy crashed."
+  made the mypy step distinguish "reported errors" from "mypy crashed"; since
+  2026-12-12 `mypy --strict` over `src/` is a blocking step.
 - [-] **Feature dashboard deployment** (Hugging Face Spaces for SAE browser) — descoped 2026-10-11: a browsable dashboard is a product, and the science it would show is already in the manifests
 - [ ] ML system design (minimal — design doc for the capstone pipeline)
 - [x] **Reproducible job durability: checkpoint/resume survives a real process kill** — atomic

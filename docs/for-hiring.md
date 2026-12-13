@@ -32,7 +32,7 @@ Three things to open first:
 | Validating a cheap method against the expensive one | Attribution patching scores all 144 heads of GPT-2 small from one backward pass and agrees with exact patching at Spearman 0.964, at 2.3% of the cost; the pass rule was frozen first: [ADR-0040](adr/0040-gpt2-attribution-patching.md), [`exp10_gpt2_atp.py`](../src/experiments/exp10_gpt2_atp.py) |
 | Catching a wrong instrument | The detector measured the wrong attention offset, and the "0 of 8 heads" it produced was retracted: [ADR-0032](adr/0032-induction-detector-and-the-positional-shortcut.md) |
 | Reporting negative and partial results | A verdict that changed from PARTIAL to NEGATIVE when the experiment was re-run after a bug fix, published with the numbers that explain it and the first run kept: [`content_verdict.py`](../src/experiments/content_verdict.py), [Honesty Ledger](../portfolio/LEDGER.md) |
-| Retracting my own conclusions | Fifteen dated audits, each with what was wrong and what changed, including a "no grokking" verdict my own metric had manufactured: [Honesty Ledger](../portfolio/LEDGER.md) |
+| Retracting my own conclusions | Sixteen dated audits, each with what was wrong and what changed, including a "no grokking" verdict my own metric had manufactured: [Honesty Ledger](../portfolio/LEDGER.md) |
 | Writing it up | A LaTeX mini-paper compiled in CI: [`main.tex`](../portfolio/paper/main.tex) |
 
 ## Software engineering
@@ -42,7 +42,7 @@ Three things to open first:
 | A transformer from scratch | Decoder-only model with RMSNorm, rotary embeddings and a KV cache: [`decoder_only_transformer.py`](../src/models/decoder_only_transformer.py) |
 | Fundamentals without a framework | Reverse-mode autodiff, PCA, decision trees and a BPE tokenizer, each with tests: [`micrograd.py`](../src/training/micrograd.py), [`src/models/`](../src/models/) |
 | Testing | More than 800 test functions, including tests that plant a known mechanism and require the detector to find it: [`tests/`](../tests/), [`test_planted_induction_detector.py`](../tests/test_planted_induction_detector.py) |
-| A CI gate that means something | One pipeline, runnable locally, covering lint, strict typing on new code, tests with a coverage floor, and the two record checks: [`.woodpecker/ci.yml`](../.woodpecker/ci.yml) |
+| A CI gate that means something | One pipeline, runnable locally, covering lint, `mypy --strict` over all of `src/`, tests with a coverage floor, and the two record checks: [`.woodpecker/ci.yml`](../.woodpecker/ci.yml) |
 | Long runs that survive interruption | Checkpoint, resume and per-seed recovery manifests: [`checkpointing.py`](../src/experiments/checkpointing.py), [`merge_manifests.py`](../src/experiments/merge_manifests.py) |
 | Remote compute on a zero budget | A driver that renders a notebook, runs it on Kaggle, downloads the manifests and validates them before they enter the record: [`kaggle_run.py`](../scripts/kaggle_run.py), [`pin_remote_run.py`](../scripts/pin_remote_run.py), [GPU runs](agents/gpu-runs.md) |
 | Reproducibility | Pinned environment (`uv.lock`), seeded runs, and a clean-clone proof: [proof](../06_production_ai/proofs/reproducible-from-clean-clone.md), [`clean_clone_check.sh`](../scripts/clean_clone_check.sh) |
@@ -96,5 +96,6 @@ Stated plainly, because the rest of the repository is:
 ## Where to look next
 
 - The results at a glance: [README](../README.md#results)
+- How it went, turn by turn: [the journey in one page](journey.md)
 - The full record: [Honesty Ledger](../portfolio/LEDGER.md)
 - How to verify a number yourself: [for researchers](for-researchers.md)

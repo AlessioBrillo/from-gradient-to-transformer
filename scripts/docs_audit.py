@@ -466,6 +466,39 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "issue #200 is closed; the run finished NEGATIVE",
         "2026-11-19",
     ),
+    *(
+        (
+            rel,
+            sentence,
+            "ADR-0042 measured it: the negative and backup name movers account for the "
+            "difference (results/gpt2_l9h6_paths.json)",
+            "2026-12-12",
+        )
+        for rel, sentence in (
+            ("portfolio/projects/rung-6-atp/index.md", "does not explain the difference"),
+            ("portfolio/RESULTS.md", "does not explain the gap"),
+        )
+    ),
+    *(
+        (
+            rel,
+            "70.2",
+            "the pentagon check was re-run with a manifest (results/exp3_pentagon.json)",
+            "2026-12-12",
+        )
+        for rel in (
+            "portfolio/RESULTS.md",
+            "portfolio/projects/rung-3-superposition/index.md",
+            "07_capstone/writeup.md",
+            "portfolio/paper/main.tex",
+        )
+    ),
+    (
+        "portfolio/projects/rung-5-sae/index.md",
+        "so the size that works depends on the model (ADR-0041)\n- The source",
+        "ADR-0043: with dead-feature resampling 64 features pass on all three source models",
+        "2026-12-12",
+    ),
 ]
 
 
@@ -510,11 +543,13 @@ CURRENT_FACING = (
     "portfolio/projects/rung-3-superposition/index.md",
     "portfolio/projects/rung-4-circuit-patching/index.md",
     "portfolio/projects/rung-5-sae/index.md",
+    "portfolio/projects/rung-6-atp/index.md",
     "portfolio/projects/rung-7-gpt2-small/index.md",
     "00_meta/00_home.md",
     "docs/for-hiring.md",
     "docs/for-researchers.md",
     "docs/for-learners.md",
+    "docs/journey.md",
 )
 
 #: Numbers that are structural, not measurements: dates, seed counts, and

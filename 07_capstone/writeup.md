@@ -174,9 +174,10 @@ drops, represented features rise from 10/20 to 20.00 ± 0.00 of 20 — and the
 three-seed sweep records the same transition (10.00 ± 0.00 of 20 at sparsity
 0.5, 20.00 ± 0.00 by sparsity 0.05, degrading to 16.33 ± 0.94 at sparsity
 0.001). In the sparse
-regime five features settle on a regular pentagon in two dimensions (inter-angle
-gaps 70.2–73.8°, standard deviation ≤ 1.4°), matching the geometry Elhage et
-al. (2022) predicts. See [[04_nlp_and_transformers/notes/superposition-and-feature-capacity]].
+regime five features settle on a regular pentagon in two dimensions (at sparsity
+0.1 and below, on all three seeds), matching the geometry Elhage et
+al. (2022) predicts.
+<!-- manifest: results/exp3_pentagon.json --> See [[04_nlp_and_transformers/notes/superposition-and-feature-capacity]].
 
 ## 5. Circuit discovery via activation patching
 
@@ -318,10 +319,14 @@ tuned away.
   <!-- manifest: results/induction_content_derisk_standard.json -->
 - The real-activation SAE is sparse (L0 3.7%) but its dictionary is ~8× wider
   than the residual stream and 66% of its features never fire: the sparsity is
-  evidence about the over-completeness, not yet about disentanglement.
+  evidence about the over-completeness, not yet about disentanglement. A 64-feature
+  dictionary with dead-feature resampling passes the pre-registered rule on all three source
+  models (ADR-0043).
 - Attribution patching is a first-order approximation: it agrees with exact patching on
   GPT-2 small and the indirect-object task (ADR-0040), and nothing here shows where it
   breaks — see [[04_nlp_and_transformers/notes/attribution-patching]].
+- L9H6 is a name mover by its direct path only: the negative and backup name movers undo more
+  than it writes (ADR-0042), one edge at a time.
 - Activation patching can mislead via layernorm denominator effects and subspace
   projection illusions (Makelov, Lange & Nanda, 2023).
 - SAE interpretability is human-judged, and features can be illusory.
@@ -342,7 +347,7 @@ tuned away.
 - The hardest part of MI is not running experiments — it is forming precise,
   falsifiable hypotheses. The tools are easier than the thinking.
 - **A negative result honestly reported is more valuable than a positive result
-  overclaimed.** Fifteen audits have caught real bugs in this repo's own claims, and
+  overclaimed.** Sixteen audits have caught real bugs in this repo's own claims, and
   they are all still visible in [[portfolio/RESULTS]].
 
 ## Links

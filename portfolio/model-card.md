@@ -81,7 +81,8 @@ the metrics the experiments actually report; the values are in
 
 Rungs 1 to 4 and the capstone report mean ± std over three seeds. Rung 5's dictionary-size
 sweep has three SAE seeds on one source model and one SAE seed on each of two others (ADR-0041),
-and its verdict depends on the source model.
+and without resampling its verdict depends on the source model; with dead-feature resampling
+(ADR-0043) the 64-feature dictionary passes on all three.
 
 ## Limitations
 

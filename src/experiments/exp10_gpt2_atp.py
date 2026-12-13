@@ -110,7 +110,7 @@ def atp_scores(model: GPT2, batch: Batch) -> torch.Tensor:
     try:
         with torch.enable_grad(), _pre_hooks(model, keep):
             logits, _ = model(clean)
-            mean_logit_diff(logits, io, s).backward()
+            mean_logit_diff(logits, io, s).backward()  # type: ignore[no-untyped-call]
     finally:
         root.remove()
     scores = torch.empty(cfg.n_layers, cfg.n_heads)
@@ -172,7 +172,10 @@ def compare(atp: np.ndarray, patch: np.ndarray) -> dict[str, float]:
     """The ADR-0040 measures for one seed. Falls are `-effect`."""
     rho = spearman(atp.ravel(), patch.ravel())
     fall_atp, fall_patch = -atp, -patch
-    top = lambda m: {int(i) for i in np.argsort(-m.ravel())[:TOP_K]}  # noqa: E731
+
+    def top(m: np.ndarray) -> set[int]:
+        return {int(i) for i in np.argsort(-m.ravel())[:TOP_K]}
+
     biggest = np.argsort(-np.abs(patch.ravel()))[:N_SIGN_CHECK]
     metrics: dict[str, float] = {
         "spearman": rho,

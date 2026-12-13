@@ -1,6 +1,7 @@
 """Decision Tree and Random Forest from scratch (NumPy only)."""
 
 from collections import Counter
+from typing import Any
 
 import numpy as np
 
@@ -59,7 +60,7 @@ class DecisionTree:
         self.criterion = criterion
         self.max_features = max_features
         self.seed = seed
-        self.tree_: dict | None = None
+        self.tree_: dict[str, Any] | None = None
         self.n_classes_: int | None = None
         self.n_features_: int | None = None
         self._rng = np.random.default_rng(seed)
@@ -72,7 +73,7 @@ class DecisionTree:
         self.tree_ = self._grow(X, y, depth=0)
         return self
 
-    def _grow(self, X: np.ndarray, y: np.ndarray, depth: int) -> dict:
+    def _grow(self, X: np.ndarray, y: np.ndarray, depth: int) -> dict[str, Any]:
         n_samples, n_features = X.shape
         n_classes = len(np.unique(y))
 
@@ -109,13 +110,15 @@ class DecisionTree:
             k = min(n_features, self.max_features)
         return self._rng.choice(n_features, k, replace=False)
 
-    def _make_leaf(self, y: np.ndarray) -> dict:
+    def _make_leaf(self, y: np.ndarray) -> dict[str, Any]:
         if y.ndim == 1:
             values, counts = np.unique(y, return_counts=True)
             return {"value": values[counts.argmax()], "counts": counts.tolist()}
         return {"value": float(y.mean())}
 
-    def _best_split(self, X: np.ndarray, y: np.ndarray, feature_idxs: np.ndarray) -> dict | None:
+    def _best_split(
+        self, X: np.ndarray, y: np.ndarray, feature_idxs: np.ndarray
+    ) -> dict[str, Any] | None:
         best = None
         best_gain = -1.0
         criterion_fn = _CRITERION_FN.get(self.criterion, _gini)
@@ -147,7 +150,7 @@ class DecisionTree:
         X = np.asarray(X, dtype=np.float64)
         return np.array([self._predict_row(row, self.tree_) for row in X])
 
-    def _predict_row(self, row: np.ndarray, node: dict) -> float:
+    def _predict_row(self, row: np.ndarray, node: dict[str, Any]) -> float:
         if "value" in node:
             return float(node["value"])
         if row[node["feature"]] <= node["threshold"]:
