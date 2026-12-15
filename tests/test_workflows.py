@@ -12,9 +12,12 @@ is silence: every step succeeds, and the artifact is simply absent.
 
 from __future__ import annotations
 
+import fnmatch
 from pathlib import Path
 
 import yaml
+
+from scripts.build_site import PUBLISHED_GLOBS
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = REPO_ROOT / ".github" / "workflows"
@@ -63,6 +66,29 @@ class TestPagesDeploysThePaper:
         push_paths = data[True]["push"]["paths"]  # 'on:' parses as True
         assert any(p.startswith("portfolio") for p in push_paths)
 
+    def test_pages_path_filter_covers_every_published_file(self) -> None:
+        data = yaml.safe_load((WORKFLOWS / "pages.yml").read_text(encoding="utf-8"))
+        push_paths = data[True]["push"]["paths"]  # 'on:' parses as True
+
+        def covered(rel: str) -> bool:
+            for pattern in push_paths:
+                if pattern.endswith("/**"):
+                    if rel.startswith(pattern[:-2]):
+                        return True
+                elif fnmatch.fnmatchcase(rel, pattern):
+                    return True
+            return False
+
+        published = [
+            p.relative_to(REPO_ROOT).as_posix()
+            for pattern in PUBLISHED_GLOBS
+            for p in sorted(REPO_ROOT.glob(pattern))
+        ]
+        missing = [p for p in published if not covered(p)]
+        assert missing == [], f"pages.yml path filter misses {missing}"
+        assert covered("portfolio/explorer/index.html")
+        assert ".github/workflows/pages.yml" in push_paths
+
 
 class TestPaperCheck:
     def test_paper_check_guards_empty_bibliography(self) -> None:
@@ -74,3 +100,19 @@ class TestPaperCheck:
     def test_woodpecker_runs_paper_check(self) -> None:
         text = (REPO_ROOT / ".woodpecker" / "ci.yml").read_text(encoding="utf-8")
         assert "make paper-check" in text
+
+
+class TestReleasePublishesPaper:
+    def test_published_release_compiles_its_tag_and_uploads_pdf(self) -> None:
+        data = yaml.safe_load((WORKFLOWS / "release.yml").read_text(encoding="utf-8"))
+        assert data[True]["release"]["types"] == ["published"]
+        assert data["permissions"]["contents"] == "write"
+        steps = data["jobs"]["attach-paper"]["steps"]
+        checkout = next(s for s in steps if s.get("uses", "").startswith("actions/checkout@"))
+        assert "github.event.release.tag_name" in str(checkout["with"]["ref"])
+        latex = [s for s in steps if s.get("uses", "").startswith("xu-cheng/latex-action@")]
+        assert len(latex) == 1, "release.yml must use one pinned LaTeX action"
+        assert latex[0]["with"]["latexmk_use_lualatex"] is True
+        upload = next(s for s in steps if "gh release upload" in s.get("run", ""))
+        assert "paper.pdf" in upload["run"] and "--clobber" in upload["run"]
+        assert "GH_TOKEN" in upload["env"]

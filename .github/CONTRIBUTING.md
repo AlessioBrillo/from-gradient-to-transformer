@@ -53,5 +53,8 @@ A confirmed discrepancy is recorded as a dated entry in the Honesty Ledger
 
 ## Questions and ideas
 
-Use Issues for bugs and errata, and Discussions for questions, ideas and
-resources. See also the [Code of Conduct](CODE_OF_CONDUCT.md).
+Use [Issues](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new/choose)
+for bugs and errata, and [Discussions](https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions)
+for questions, ideas and resources (the [Q&A category](https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions/categories/q-a)
+is the best place for a question about the material). See also the
+[Code of Conduct](CODE_OF_CONDUCT.md).

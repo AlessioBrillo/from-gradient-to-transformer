@@ -314,8 +314,7 @@ re-measured (2026-11-17), and the accuracy gap did not move (kept as
 > annotation is not a measurement. The corrected detector
 > (`src/experiments/induction_detection.py`) reports the induction mass, the
 > previous-token control, the duplicate mass and the K-composition score, and
-> the standard-scale run that will produce the corrected numbers is issue
-> #169.
+> the standard-scale run that will produce the corrected numbers is issue #169.
 >
 > *The 2026-10-12 manifests recorded the previous-token mass under the old key
 > `peak_diag1_mass`; the re-measured ones use `peak_prev_token_mass` and add the
@@ -675,7 +674,10 @@ must move the logit diff somewhere.
 `exp1_checkpoint_seed0.pt`, epoch 3000), not from a quick-mode model: the
 head-ablation figure is the one that used to be missing, because head
 ablation is skipped whenever 0 induction heads are detected, and the cascade
-had never had a head to point at. It does now.
+had never had a head to point at. It does now. The patching figure was
+regenerated again on 2026-12-15 from the same seed-0 checkpoint after the
+2026-11-17 re-measure, with readable tick labels; its numbers match the
+`results/exp4_standard.json` seed-0 metrics.
 
 **Reference**: Wang et al., "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small," ICLR 2023. Zhang & Nanda, "Towards Best Practices of Activation Patching," ICLR 2024 — the corrective paper for exactly the site/metric mistakes found here.
 

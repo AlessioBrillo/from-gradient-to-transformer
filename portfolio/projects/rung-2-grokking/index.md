@@ -41,7 +41,7 @@ P=113 GPU 3-seed run, decided 2026-10-14: **REPRODUCED** — the sparse Fourier 
 
 On the same embeddings the old L1-mass k₉₉ reads 109–110/113 (dense) — that classifier is the
 2026-08-11 NO-GROK artifact, now retracted. See
-[grokking-dense-attractor](../essay/grokking-dense-attractor.html) for the full reversal narrative.
+[grokking-dense-attractor](../../essay/grokking-dense-attractor.md) for the full reversal narrative.
 
 ## Figures
 
@@ -56,6 +56,10 @@ On the same embeddings the old L1-mass k₉₉ reads 109–110/113 (dense) — t
 > The embeddings match the earlier CPU-era rendering; the captions now use the
 > sparse (energy) reading of the 2026-10-14 reversal. No re-run was needed: the
 > GPU checkpoints are on disk under `results/remote/grokking-p113/`.
+> The periodic dips after convergence in the curve are in the logged history
+> itself (training loss rises in the same epochs): a training wobble whose
+> cause was not analysed, not an evaluation artifact, and the final accuracy is
+> unaffected.
 
 ## Reproduce
 
@@ -77,7 +81,7 @@ the positive control; `notebooks/kaggle_phase_sweep.ipynb` is the phase-sweep no
 - [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
 - [research-plan](../../../07_capstone/research-plan.md) — where this flagship sits in the experiment ladder
 - [grokking-verdict-p113](../../../07_capstone/notes/grokking-verdict-p113.md) — full verdict analysis
-- [grokking essay](../essay/grokking-dense-attractor.html) — the reversal narrative
+- [grokking essay](../../essay/grokking-dense-attractor.md) - the reversal narrative
 
 ## Next Steps
 

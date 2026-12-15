@@ -2,20 +2,67 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GPT-2 small head explorer</title>
+<meta name="description" content="Interactive attention-pattern explorer for the heads of GPT-2 small, from the hand-written model of Rung 7.">
+<link rel="canonical" href="https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="From Gradient to Transformer to Circuit">
+<meta property="og:title" content="GPT-2 small head explorer">
+<meta property="og:description" content="Interactive attention-pattern explorer for the heads of GPT-2 small, from the hand-written model of Rung 7.">
+<meta property="og:url" content="https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html">
+<meta property="og:image" content="https://alessiobrillo.github.io/from-gradient-to-transformer/portfolio/figures/og_card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GPT-2 small head explorer">
+<meta name="twitter:description" content="Interactive attention-pattern explorer for the heads of GPT-2 small, from the hand-written model of Rung 7.">
+<meta name="twitter:image" content="https://alessiobrillo.github.io/from-gradient-to-transformer/portfolio/figures/og_card.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
-:root { --bg:#fff; --fg:#1b1f24; --muted:#59636e; --line:#d1d9e0; --link:#0969da; --heat:9,105,218; }
+:root { --bg:#fff; --fg:#1b1f24; --muted:#59636e; --line:#d1d9e0; --link:#0969da; --code:#f6f8fa; --heat:9,105,218; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --link:#4493f8; --heat:68,147,248; }
+  :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --link:#4493f8; --code:#161b22; --heat:68,147,248; }
 }
-body { background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; margin:0; }
-main { max-width:860px; margin:0 auto; padding:24px 16px 64px; }
-a { color:var(--link); }
+* { box-sizing:border-box; }
+body { background:var(--bg); color:var(--fg); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; margin:0; }
+a { color:var(--link); text-underline-offset:2px; }
+:focus-visible { outline:2px solid var(--link); outline-offset:2px; border-radius:3px; }
+.skip-link { position:absolute; left:-9999px; top:0; background:var(--bg); padding:8px 12px; }
+.skip-link:focus { left:8px; z-index:10; }
+.site-header { border-bottom:1px solid var(--line); padding:10px 16px; font-size:14px; }
+.site-header nav { max-width:960px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
+.site-header .nav-primary a { font-weight:500; }
+.site-header .nav-secondary { margin-top:6px; color:var(--muted); }
+.site-header nav a { white-space:nowrap; text-decoration:none; }
+.site-header nav a:hover { text-decoration:underline; }
+.site-header nav a[aria-current="page"] { color:var(--fg); font-weight:700;
+  text-decoration:underline; text-decoration-color:var(--link); text-decoration-thickness:2px; }
+main { max-width:860px; margin:0 auto; padding:28px 16px 64px; }
+h1 { line-height:1.25; margin:0 0 16px; font-size:2rem; }
 label { margin-right:16px; font-size:14px; white-space:nowrap; }
 select { font:inherit; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
-canvas { max-width:100%; border:1px solid var(--line); margin-top:16px; }
+canvas { max-width:100%; border:1px solid var(--line); margin-top:16px; border-radius:6px; }
 #status, .note { color:var(--muted); font-size:14px; }
-</style></head><body><main>
-<p><a href="../index.html">&larr; Portfolio</a></p>
+.site-footer { border-top:1px solid var(--line); color:var(--muted); font-size:13px;
+  max-width:860px; margin:0 auto; padding:20px 16px 36px; }
+.site-footer p { margin:.35rem 0; }
+@media print { .site-header, .site-footer, .skip-link { display:none; } }
+</style></head><body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+<nav class="nav-primary" aria-label="Primary">
+<a href="../index.html">Home</a> <a href="../portfolio/RESULTS.html">Results</a>
+<a href="../portfolio/LEDGER.html">Ledger</a> <a href="../paper.pdf">Paper</a>
+<a href="../explorer/index.html" aria-current="page">Explorer</a>
+<a href="https://github.com/AlessioBrillo/from-gradient-to-transformer">GitHub</a>
+</nav>
+<nav class="nav-secondary" aria-label="For readers"><span class="nav-label">For readers:</span>
+<a href="../docs/for-hiring.html">For hiring</a> <a href="../docs/for-researchers.html">For researchers</a>
+<a href="../docs/for-learners.html">For learners</a> <a href="../docs/journey.html">Journey</a>
+<a href="../docs/audit-kit.html">Audit kit</a> <a href="../portfolio/essay/index.html">Essays</a>
+<a href="../portfolio/model-card.html">Model card</a>
+</nav>
+</header>
+<main id="content">
 <h1>GPT-2 small head explorer</h1>
 <p>Attention pattern of one head on one prompt, from the hand-written model of Rung 7
 (<a href="../portfolio/projects/rung-7-gpt2-small/index.html">the rung page</a>). Row = the token that looks,
@@ -68,4 +115,10 @@ fetch("gpt2_heads.json").then((r) => r.json()).then((d) => {
   draw();
 }).catch((e) => { $("status").textContent = "Could not load gpt2_heads.json (" + e + "). Open this page from the built site, not from a file."; });
 </script>
-</main></body></html>
+</main>
+<footer class="site-footer">
+<p><strong>From Gradient to Transformer to Circuit</strong> · v{{VERSION}} · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/LICENSE">MIT License</a></p>
+<p><a href="https://github.com/AlessioBrillo/from-gradient-to-transformer">Source on GitHub</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/releases">Releases</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/CITATION.cff">Citation</a> · <a href="../portfolio/index.html">Portfolio index</a></p>
+<p><a href="https://github.com/AlessioBrillo">Alessio Brillo on GitHub</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions">Discussions</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/issues">Issues</a></p>
+</footer>
+</body></html>

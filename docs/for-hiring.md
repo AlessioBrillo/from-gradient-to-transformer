@@ -88,10 +88,13 @@ Stated plainly, because the rest of the repository is:
   of Pythia-70m (attention, loss and the ablation of one head).
 - **Teamwork.** This is solo work. The review discipline is real (pull requests,
   a gate, written audits), but the reviewer was me.
-- **Open results.** Two rungs are not clean wins: the content-based copying
-  verdict is NEGATIVE, and the sparse autoencoder's dictionary is mostly dead
-  features at its original width of 512 (a 64-feature one passes the pre-registered rule on two of three
-  source models and fails on the third). Both are in the [Honesty Ledger](../portfolio/LEDGER.md).
+- **Open results.** Three rungs are not clean wins: the content-based copying
+  verdict (Rung 1b) is NEGATIVE, the GPT-2 small run (Rung 7) failed four of its
+  eight pre-registered stages, and the sparse autoencoder's dictionary is mostly
+  dead features at its original width of 512. A 64-feature dictionary passes the
+  pre-registered rule on all three source models once dead features are resampled
+  (ADR-0043); without resampling its verdict depended on the source model
+  (ADR-0041). All are in the [Honesty Ledger](../portfolio/LEDGER.md).
 
 ## Where to look next
 
@@ -99,3 +102,9 @@ Stated plainly, because the rest of the repository is:
 - How it went, turn by turn: [the journey in one page](journey.md)
 - The full record: [Honesty Ledger](../portfolio/LEDGER.md)
 - How to verify a number yourself: [for researchers](for-researchers.md)
+
+## Contact
+
+- GitHub profile: [AlessioBrillo](https://github.com/AlessioBrillo)
+- Questions and corrections: [GitHub Discussions, Q&A](https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions/categories/q-a)
+- Bugs, broken links or a number that does not reproduce: [Issues](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new/choose)

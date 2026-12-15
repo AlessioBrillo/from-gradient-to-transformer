@@ -685,3 +685,13 @@ class TestFromCheckpoint:
         metrics = run_single_seed(0, self._args(tmp_path))
         assert metrics["source_model_seed"] == 0.0
         assert metrics["checkpoint_epoch"] == 2.0
+
+
+def test_patching_plot_labels_at_most_ten_positions_and_keeps_the_endpoints() -> None:
+    from src.experiments.exp4_circuit_patching import _patching_tick_indices
+
+    assert _patching_tick_indices(5) == [0, 1, 2, 3, 4]
+    indices = _patching_tick_indices(24)
+    assert len(indices) <= 10
+    assert indices == sorted(set(indices))
+    assert indices[0] == 0 and indices[-1] == 23
