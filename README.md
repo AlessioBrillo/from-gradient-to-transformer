@@ -10,6 +10,11 @@ manifest, and a CI gate fails when one does not.
 
 ![Grokking on modular addition: validation accuracy jumps long after training accuracy saturates](portfolio/figures/exp2_grokking_curve.png)
 
+*The periodic dips after convergence are in the logged curves themselves:
+training loss rises in the same epochs, so this is a training wobble, not an
+evaluation artifact. Its cause was not analysed; the final accuracy is
+unaffected.*
+
 **Live site:** <https://alessiobrillo.github.io/from-gradient-to-transformer/> · [mini-paper (PDF)](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf) · [GPT-2 attention-head explorer](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html)
 
 ## Start here

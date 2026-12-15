@@ -56,6 +56,10 @@ On the same embeddings the old L1-mass k₉₉ reads 109–110/113 (dense) — t
 > The embeddings match the earlier CPU-era rendering; the captions now use the
 > sparse (energy) reading of the 2026-10-14 reversal. No re-run was needed: the
 > GPU checkpoints are on disk under `results/remote/grokking-p113/`.
+> The periodic dips after convergence in the curve are in the logged history
+> itself (training loss rises in the same epochs): a training wobble whose
+> cause was not analysed, not an evaluation artifact, and the final accuracy is
+> unaffected.
 
 ## Reproduce
 
