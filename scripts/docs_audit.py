@@ -447,6 +447,13 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-11-19",
     ),
     (
+        "docs/for-hiring.md",
+        "a 64-feature one passes the pre-registered rule on two of three",
+        "ADR-0043: with dead-feature resampling the 64-feature dictionary "
+        "passes on all three source models",
+        "2026-12-12",
+    ),
+    (
         "docs/for-researchers.md",
         "and anything on a\nnatural-language model",
         "Rung 7 runs the instruments on pretrained GPT-2 small "

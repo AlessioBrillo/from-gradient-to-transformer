@@ -314,8 +314,7 @@ re-measured (2026-11-17), and the accuracy gap did not move (kept as
 > annotation is not a measurement. The corrected detector
 > (`src/experiments/induction_detection.py`) reports the induction mass, the
 > previous-token control, the duplicate mass and the K-composition score, and
-> the standard-scale run that will produce the corrected numbers is issue
-> #169.
+> the standard-scale run that will produce the corrected numbers is issue #169.
 >
 > *The 2026-10-12 manifests recorded the previous-token mass under the old key
 > `peak_diag1_mass`; the re-measured ones use `peak_prev_token_mass` and add the

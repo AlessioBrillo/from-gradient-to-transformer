@@ -9,7 +9,7 @@ Central map of the vault. Everything starts here.
 
 ## Headline Result
 
-The target research contribution: **mechanistic reverse-engineering of a transformer's learned algorithms at micro scale**. The primary flagship, grokking modular addition (Rung 2), is **REPRODUCED 2026-10-14**: val accuracy 0.9999 ± 0.0002 on the Nanda protocol (GPU, 3 seeds) with k_energy_90 = 5.7 ± 1.2 of 56 — the sparse Fourier circuit Nanda et al. describe. The 2026-08-11 NO-GROK verdict was an L1-mass metric artifact, retracted after the 2026-10-08 audit (see [[portfolio/LEDGER|Honesty Ledger]]). Rung 3's superposition phase transition remains root-caused and reproduced (2026-08-02).
+The target research contribution: **mechanistic reverse-engineering of a transformer's learned algorithms at micro scale**. The flagship, grokking modular addition (Rung 2), is **REPRODUCED 2026-10-14**: val accuracy 0.9999 ± 0.0002 on the Nanda protocol (GPU, 3 seeds) with k_energy_90 = 5.7 ± 1.2 of 56 — the sparse Fourier circuit Nanda et al. describe. The 2026-08-11 NO-GROK verdict was an L1-mass metric artifact, retracted after the 2026-10-08 audit (see [[portfolio/LEDGER|Honesty Ledger]]). Rung 3's superposition phase transition remains root-caused and reproduced (2026-08-02); the later pre-registered rungs (1c Pythia-70m, 6 attribution patching, 7 GPT-2 small) are summarized in [[portfolio/RESULTS]].
 
 See [[portfolio/RESULTS]] for the exact per-rung status and [[portfolio/LEDGER|the Honesty Ledger]], and [[portfolio/README]] for all showcase artifacts. The mini-paper compiles from `portfolio/paper/main.tex` (`make paper`) and ships as a PDF with the live site.
 
