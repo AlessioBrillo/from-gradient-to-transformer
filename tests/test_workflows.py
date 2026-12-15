@@ -100,3 +100,19 @@ class TestPaperCheck:
     def test_woodpecker_runs_paper_check(self) -> None:
         text = (REPO_ROOT / ".woodpecker" / "ci.yml").read_text(encoding="utf-8")
         assert "make paper-check" in text
+
+
+class TestReleasePublishesPaper:
+    def test_published_release_compiles_its_tag_and_uploads_pdf(self) -> None:
+        data = yaml.safe_load((WORKFLOWS / "release.yml").read_text(encoding="utf-8"))
+        assert data[True]["release"]["types"] == ["published"]
+        assert data["permissions"]["contents"] == "write"
+        steps = data["jobs"]["attach-paper"]["steps"]
+        checkout = next(s for s in steps if s.get("uses", "").startswith("actions/checkout@"))
+        assert "github.event.release.tag_name" in str(checkout["with"]["ref"])
+        latex = [s for s in steps if s.get("uses", "").startswith("xu-cheng/latex-action@")]
+        assert len(latex) == 1, "release.yml must use one pinned LaTeX action"
+        assert latex[0]["with"]["latexmk_use_lualatex"] is True
+        upload = next(s for s in steps if "gh release upload" in s.get("run", ""))
+        assert "paper.pdf" in upload["run"] and "--clobber" in upload["run"]
+        assert "GH_TOKEN" in upload["env"]
