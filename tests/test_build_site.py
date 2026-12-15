@@ -9,8 +9,10 @@ from scripts.build_site import (
     CARD_FIGURES,
     REPO_URL,
     build_site,
+    github_slugify,
     out_path,
     rewrite_href,
+    validate_site,
 )
 
 
@@ -87,3 +89,47 @@ def test_home_page_shows_every_rung_as_a_card_with_its_figure(site: Path) -> Non
     images = re.findall(r'<img src="([^"]+)"', cards.group(1))
     assert len(images) == len(CARD_FIGURES)
     assert all((site / src).is_file() for src in images)
+
+
+def test_manifest_tags_do_not_split_paragraphs_on_the_site(site: Path) -> None:
+    import re
+
+    for page in site.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        assert "<!-- manifest" not in text, page.relative_to(site)
+        assert not re.search(r"<p>\s*,\s*</p>", text), page.relative_to(site)
+    home = (site / "index.html").read_text(encoding="utf-8")
+    assert "The manifests behind that table: Rung 1c, Rung 1, Rung 2" in home
+
+
+def test_long_pages_have_a_toc_and_github_compatible_heading_ids(site: Path) -> None:
+    for name in ("portfolio/RESULTS.html", "portfolio/LEDGER.html"):
+        text = (site / name).read_text(encoding="utf-8")
+        assert 'class="toc"' in text, name
+    results = (site / "portfolio" / "RESULTS.html").read_text(encoding="utf-8")
+    assert 'id="honesty-ledger"' in results
+    assert (
+        'id="rung-7--the-instrumentation-on-gpt-2-small-pre-registered-adr-0034-'
+        'instrument-validated-causal-stages-not-reproduced"' in results
+    )
+    assert github_slugify("Rung 7 — The Instrumentation (ADR-0034; ok)", "-") == (
+        "rung-7--the-instrumentation-adr-0034-ok"
+    )
+
+
+def test_every_local_link_and_anchor_in_the_site_resolves(site: Path) -> None:
+    assert validate_site(site) == []
+
+
+def test_validate_site_reports_a_broken_link_and_a_missing_anchor(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text(
+        '<a href="missing.html">x</a><a href="#nope">y</a>'
+        '<a href="other.html#ok">z</a><img src="missing.png">',
+        encoding="utf-8",
+    )
+    (tmp_path / "other.html").write_text('<h2 id="ok">ok</h2>', encoding="utf-8")
+    problems = validate_site(tmp_path)
+    assert len(problems) == 3
+    assert any("broken href missing.html" in p for p in problems)
+    assert any("missing anchor #nope" in p for p in problems)
+    assert any("broken src missing.png" in p for p in problems)

@@ -32,9 +32,15 @@ PUBLISHED_GLOBS = [
     "docs/journey.md",
 ]
 FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
+# The same manifest tag syntax checked by scripts/docs_audit.py. The tags stay in
+# the markdown sources (the record checks read them there) but are removed from
+# the rendered site: Python-Markdown splits a paragraph around an HTML comment,
+# which used to turn the README's manifest list into a column of stray commas.
+MANIFEST_TAG_RE = re.compile(r"<!--\s*manifest:\s*\S+\s*-->")
+TOC_WORD_THRESHOLD = 3000
 ATTR_RE = re.compile(r'(href|src)="([^"]+)"')
 TITLE_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
-RESULTS_TABLE_RE = re.compile(r"(<h2>Results</h2>.*?)<table>(.*?)</table>", re.DOTALL)
+RESULTS_TABLE_RE = re.compile(r"(<h2[^>]*>Results</h2>.*?)<table>(.*?)</table>", re.DOTALL)
 ROW_RE = re.compile(r"<tr>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*</tr>", re.DOTALL)
 # Figure of each card on the home page, keyed by the rung label that opens the table row.
 CARD_FIGURES = {
@@ -147,9 +153,97 @@ def results_cards(body: str) -> str:
     return RESULTS_TABLE_RE.sub(cards, body, count=1)
 
 
+def _strip_manifest_tags(text: str) -> str:
+    """Remove manifest comment tags without splitting a paragraph.
+
+    Tags stay in the markdown sources for the record checks. A line that is only
+    a tag disappears; a tag at the start of a line that carries trailing text
+    (`, Rung 1`) merges that text back into the previous line, so a list like
+    the README's reads as one sentence; inline tags are just removed.
+    """
+    out_lines: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            out_lines.append(line)
+            continue
+        if MANIFEST_TAG_RE.fullmatch(stripped):
+            continue
+        match = MANIFEST_TAG_RE.match(stripped)
+        if match:
+            rest = stripped[match.end() :].strip()
+            if not rest:
+                continue
+            if out_lines and out_lines[-1].strip():
+                previous = out_lines[-1].rstrip()
+                if rest.startswith(",") and previous.endswith(","):
+                    rest = rest[1:].lstrip()
+                    if rest:
+                        out_lines[-1] = previous + " " + rest
+                elif rest[0] in ",.;:":
+                    out_lines[-1] = previous + rest
+                else:
+                    out_lines[-1] = previous + " " + rest
+            else:
+                out_lines.append(rest)
+            continue
+        out_lines.append(MANIFEST_TAG_RE.sub("", line))
+    return "\n".join(out_lines)
+
+
+def github_slugify(value: str, separator: str) -> str:
+    """GitHub's heading-anchor algorithm, so `#anchor` links work on both surfaces.
+
+    Python-Markdown's default slugify collapses repeated hyphens; GitHub replaces
+    each space with a hyphen and drops punctuation, which is why headings with an
+    em dash get `--` in their anchors. The existing links in RESULTS.md depend on
+    that convention.
+    """
+    value = value.strip().lower()
+    value = re.sub(r"[^\w\s-]", "", value)
+    return value.replace(" ", separator)
+
+
+def _flatten_toc(tokens: list[dict[str, object]], depth: int = 0) -> list[str]:
+    items: list[str] = []
+    for token in tokens:
+        level = int(token.get("level", 2))  # type: ignore[call-overload]
+        if level <= 3:
+            ident = html.escape(str(token["id"]))
+            name = str(token["name"])
+            items.append(f'<li class="toc-l{level}"><a href="#{ident}">{name}</a></li>')
+        children = token.get("children")
+        if isinstance(children, list) and children:
+            items.extend(_flatten_toc(children, depth + 1))
+    return items
+
+
+def _render_toc(tokens: list[dict[str, object]]) -> str:
+    items = _flatten_toc(tokens)
+    if not items:
+        return ""
+    return (
+        '<nav class="toc" aria-label="Table of contents">'
+        '<p class="toc-title">Contents</p><ul>' + "".join(items) + "</ul></nav>"
+    )
+
+
 def _render(src: Path, published: set[Path], root: Path) -> str:
-    text = FRONT_MATTER_RE.sub("", (root / src).read_text(encoding="utf-8"))
-    body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    raw = FRONT_MATTER_RE.sub("", (root / src).read_text(encoding="utf-8"))
+    text = _strip_manifest_tags(raw)
+    md = markdown.Markdown(
+        extensions=["tables", "fenced_code", "sane_lists", "toc"],
+        extension_configs={
+            "toc": {"slugify": github_slugify, "permalink": False, "toc_depth": "2-3"}
+        },
+    )
+    body = md.convert(text)
+    if len(raw.split()) >= TOC_WORD_THRESHOLD and md.toc_tokens:
+        toc = _render_toc(md.toc_tokens)
+        if "</h1>" in body:
+            body = body.replace("</h1>", f"</h1>\n{toc}", 1)
+        else:
+            body = toc + body
     body = ATTR_RE.sub(
         lambda m: f'{m.group(1)}="{html.escape(rewrite_href(m.group(2), src, published, root))}"',
         body,
@@ -162,6 +256,44 @@ def _render(src: Path, published: set[Path], root: Path) -> str:
     return PAGE.format(
         title=html.escape(title), body=body, root="../" * depth, repo=REPO_URL
     )
+
+
+def validate_site(out: Path) -> list[str]:
+    """Check every local link, image and anchor in the built site.
+
+    GitHub Pages serves a 404 for a missing target, and a missing `#fragment`
+    silently lands at the top of the page; neither fails the build. The paper
+    PDF is exempt when it was not built locally: the Pages workflow asserts
+    `_site/paper.pdf` explicitly before deploying.
+    """
+    problems: list[str] = []
+    pages = sorted(out.rglob("*.html"))
+    ids_by_page: dict[Path, set[str]] = {}
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        ids_by_page[page.resolve()] = set(re.findall(r'\bid="([^"]+)"', text))
+    for page in pages:
+        text = page.read_text(encoding="utf-8")
+        rel_page = page.relative_to(out).as_posix()
+        for attr, href in re.findall(r'\b(href|src)="([^"]+)"', text):
+            if href.startswith(("http://", "https://", "mailto:", "data:", "javascript:")):
+                continue
+            path_part, _, fragment = href.partition("#")
+            path_part = path_part.split("?", 1)[0]
+            if not path_part:
+                if fragment and fragment not in ids_by_page[page.resolve()]:
+                    problems.append(f"{rel_page}: missing anchor #{fragment}")
+                continue
+            target = (page.parent / path_part).resolve()
+            if not target.exists():
+                if target == (out / "paper.pdf").resolve():
+                    continue
+                problems.append(f"{rel_page}: broken {attr} {href}")
+                continue
+            if fragment and target.suffix.lower() == ".html":
+                if fragment not in ids_by_page.get(target, set()):
+                    problems.append(f"{rel_page}: missing anchor {href}")
+    return problems
 
 
 def build_site(out: Path, root: Path = Path(".")) -> None:
@@ -182,6 +314,11 @@ def build_site(out: Path, root: Path = Path(".")) -> None:
     if pdf.exists():
         shutil.copy(pdf, out / "paper.pdf")
     (out / ".nojekyll").write_text("")
+    problems = validate_site(out)
+    if problems:
+        raise ValueError(
+            "site validation failed:\n" + "\n".join(f"  - {p}" for p in problems)
+        )
 
 
 def main() -> None:

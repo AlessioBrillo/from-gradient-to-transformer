@@ -14,10 +14,13 @@ on:
       - 'README.md'
       - 'portfolio/**'
       - 'docs/for-*.md'
+      - 'docs/journey.md'
+      - 'docs/audit-kit.md'
       - 'scripts/build_site.py'
       - 'src/results.py'
       - 'results/**'
       - 'Makefile'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:  # Allow manual trigger
 
 permissions:
