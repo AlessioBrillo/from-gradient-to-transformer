@@ -102,3 +102,9 @@ Stated plainly, because the rest of the repository is:
 - How it went, turn by turn: [the journey in one page](journey.md)
 - The full record: [Honesty Ledger](../portfolio/LEDGER.md)
 - How to verify a number yourself: [for researchers](for-researchers.md)
+
+## Contact
+
+- GitHub profile: [AlessioBrillo](https://github.com/AlessioBrillo)
+- Questions and corrections: [GitHub Discussions, Q&A](https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions/categories/q-a)
+- Bugs, broken links or a number that does not reproduce: [Issues](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new/choose)

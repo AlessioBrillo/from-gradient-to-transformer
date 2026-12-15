@@ -2,6 +2,7 @@
 
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/commits/main"><img src="https://badgen.net/github/last-commit/AlessioBrillo/from-gradient-to-transformer" alt="GitHub last commit"></a>
+<a href=".woodpecker/ci.yml"><img src="https://img.shields.io/badge/CI%20gate-Woodpecker%20%28local%20gate%29-lightgrey" alt="CI gate: Woodpecker (local gate)"></a>
 
 I train small transformers from scratch and reverse-engineer the algorithms they
 learn, with hand-written hooks, activation patching, path patching and sparse
@@ -15,7 +16,7 @@ training loss rises in the same epochs, so this is a training wobble, not an
 evaluation artifact. Its cause was not analysed; the final accuracy is
 unaffected.*
 
-**Live site:** <https://alessiobrillo.github.io/from-gradient-to-transformer/> · [mini-paper (PDF)](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf) · [GPT-2 attention-head explorer](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html)
+**Live site:** <https://alessiobrillo.github.io/from-gradient-to-transformer/> · [mini-paper (PDF)](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf) · [GPT-2 attention-head explorer](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html) · [Releases](https://github.com/AlessioBrillo/from-gradient-to-transformer/releases)
 
 ## Start here
 
@@ -82,6 +83,11 @@ Two checks keep it that way, and both run in CI:
 The mechanism does not depend on these experiments: see "Reusing the method" in
 [docs/for-researchers.md](docs/for-researchers.md).
 
+The merge gate is the [Woodpecker pipeline](.woodpecker/ci.yml): `ci-local` runs the
+same steps locally and `make gate-status` posts a green local run as the `ci/local`
+commit status. The CI badge above names that gate and its local mirror; it does
+not claim a passing run.
+
 ## Essays
 
 Five short pieces on how results here went wrong and how each was caught: [portfolio/essay](portfolio/essay/README.md).
@@ -143,6 +149,12 @@ I designed the research programme and the pre-registrations, decided what to ret
 Claude Code (Anthropic's coding agent) wrote much of the code, tests and prose under my direction;
 the record checks above exist because that makes unbacked claims easy to produce. The details, and
 how to read the `authorship` field, are in [for hiring](docs/for-hiring.md).
+
+## Questions and corrections
+
+- Questions about the material: [GitHub Discussions, Q&A](https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions/categories/q-a)
+- Bugs, broken links or errata: [open an issue](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new/choose)
+- A number that does not reproduce: [CONTRIBUTING](.github/CONTRIBUTING.md) has the reporting checklist
 
 ## Contributing
 
