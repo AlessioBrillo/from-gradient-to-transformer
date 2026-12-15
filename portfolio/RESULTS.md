@@ -674,7 +674,10 @@ must move the logit diff somewhere.
 `exp1_checkpoint_seed0.pt`, epoch 3000), not from a quick-mode model: the
 head-ablation figure is the one that used to be missing, because head
 ablation is skipped whenever 0 induction heads are detected, and the cascade
-had never had a head to point at. It does now.
+had never had a head to point at. It does now. The patching figure was
+regenerated again on 2026-12-15 from the same seed-0 checkpoint after the
+2026-11-17 re-measure, with readable tick labels; its numbers match the
+`results/exp4_standard.json` seed-0 metrics.
 
 **Reference**: Wang et al., "Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small," ICLR 2023. Zhang & Nanda, "Towards Best Practices of Activation Patching," ICLR 2024 — the corrective paper for exactly the site/metric mistakes found here.
 
