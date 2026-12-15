@@ -34,6 +34,8 @@ The flagship is reproduced; the others are reported as measured, negatives
 included. The full record, with every retraction, is the
 [Honesty Ledger](portfolio/LEDGER.md).
 
+![Research roadmap: seven rungs and a capstone with their recorded status](portfolio/figures/roadmap.svg)
+
 | Rung | Question | Where it stands |
 |------|----------|-----------------|
 | [1 Prefix copying](portfolio/projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | Yes: 3 heads per seed, copy-offset mass 0.81, ablation effect 0.59, path-patch effect 0.71. The copy follows a **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |

@@ -116,6 +116,29 @@ def test_cards_without_a_figure_use_a_text_status_panel(site: Path) -> None:
     assert "ablation stages did not reproduce" in cards.group(1)
 
 
+def test_site_ships_a_readable_accessible_roadmap_svg(site: Path) -> None:
+    import xml.etree.ElementTree as ET
+
+    svg_path = site / "portfolio" / "figures" / "roadmap.svg"
+    assert svg_path.is_file()
+    home = (site / "index.html").read_text(encoding="utf-8")
+    assert 'src="portfolio/figures/roadmap.svg"' in home
+    root = ET.parse(svg_path).getroot()
+    ns = "{http://www.w3.org/2000/svg}"
+    assert root.find(f"{ns}title") is not None
+    assert root.find(f"{ns}desc") is not None
+    assert root.attrib.get("role") == "img"
+    backgrounds = [
+        rect.attrib.get("fill")
+        for rect in root.findall(f"{ns}rect")
+        if rect.attrib.get("width") == "1148"
+    ]
+    assert backgrounds == ["#ffffff"], "roadmap needs an explicit light card background"
+    text = svg_path.read_text(encoding="utf-8")
+    assert "v3.5.0" in text
+    assert "#1b1f24" in text and "#57606a" in text
+
+
 def test_site_ships_meta_favicon_sitemap_robots_and_404(site: Path) -> None:
     home = (site / "index.html").read_text(encoding="utf-8")
     assert f'<link rel="canonical" href="{SITE_URL}index.html">' in home
