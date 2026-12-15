@@ -15,10 +15,16 @@ import os
 import re
 import shutil
 from pathlib import Path
+from string import Template
 
 import markdown
 
 REPO_URL = "https://github.com/AlessioBrillo/from-gradient-to-transformer"
+SITE_URL = "https://alessiobrillo.github.io/from-gradient-to-transformer/"
+GITHUB_PROFILE_URL = "https://github.com/AlessioBrillo"
+DISCUSSIONS_URL = f"{REPO_URL}/discussions"
+ISSUES_URL = f"{REPO_URL}/issues"
+OG_IMAGE_URL = f"{SITE_URL}portfolio/figures/og_card.png"
 PUBLISHED_GLOBS = [
     "README.md",
     "portfolio/README.md",
@@ -52,59 +58,123 @@ CARD_FIGURES = {
     "5 ": "exp5_sae_sweep.png",
     "6 ": "exp10_gpt2_atp.png",
 }
+# Rungs with no figure of their own get an honest text panel instead of a
+# borrowed or invented image.
+CARD_STATUS = {
+    "1b": ("Verdict", "Both pre-registered verdicts NEGATIVE"),
+    "7 ": ("Status", "Instruments validated; ablation stages did not reproduce"),
+}
+PRIMARY_NAV = [
+    ("Home", "index.html"),
+    ("Results", "portfolio/RESULTS.html"),
+    ("Ledger", "portfolio/LEDGER.html"),
+    ("Paper", "paper.pdf"),
+    ("Explorer", "explorer/index.html"),
+    ("GitHub", REPO_URL),
+]
+READER_NAV = [
+    ("For hiring", "docs/for-hiring.html"),
+    ("For researchers", "docs/for-researchers.html"),
+    ("For learners", "docs/for-learners.html"),
+    ("Journey", "docs/journey.html"),
+    ("Audit kit", "docs/audit-kit.html"),
+    ("Essays", "portfolio/essay/index.html"),
+    ("Model card", "portfolio/model-card.html"),
+]
 
-PAGE = """<!doctype html>
+PAGE = Template(
+    """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title}</title>
+<title>$title</title>
+$meta
 <style>
-:root {{ --bg:#fff; --fg:#1b1f24; --muted:#59636e; --line:#d1d9e0;
-  --link:#0969da; --code:#f6f8fa; }}
-@media (prefers-color-scheme: dark) {{
-  :root {{ --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#30363d;
-    --link:#4493f8; --code:#161b22; }}
-}}
-body {{ background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; margin:0; }}
-main {{ max-width:860px; margin:0 auto; padding:24px 16px 64px; }}
-nav {{ border-bottom:1px solid var(--line); padding:12px 16px; font-size:14px; }}
-nav a {{ margin-right:16px; white-space:nowrap; line-height:2; }}
-a {{ color:var(--link); }}
-img {{ max-width:100%; height:auto; }}
-table {{ border-collapse:collapse; display:block; overflow-x:auto; }}
-th, td {{ border:1px solid var(--line); padding:6px 12px; }}
-code, pre {{ background:var(--code); border-radius:6px; }}
-code {{ padding:2px 5px; font-size:90%; }}
-pre {{ padding:12px; overflow-x:auto; }} pre code {{ padding:0; }}
-ul.cards {{ list-style:none; padding:0; display:grid; gap:16px;
-  grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }}
-ul.cards li {{ border:1px solid var(--line); border-radius:8px; padding:12px; }}
-ul.cards h3 {{ margin:8px 0; font-size:16px; }}
-ul.cards img {{ width:100%; height:150px; object-fit:contain; background:#fff; border-radius:4px; }}
-ul.cards p {{ margin:8px 0; font-size:14px; }}
-blockquote {{ margin:0; padding:0 16px; color:var(--muted); border-left:4px solid var(--line); }}
+:root { --bg:#fff; --fg:#1b1f24; --muted:#59636e; --line:#d1d9e0;
+  --link:#0969da; --code:#f6f8fa; --card:#fff; --shadow:0 1px 2px rgba(27,31,36,.06); }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#30363d;
+    --link:#4493f8; --code:#161b22; --card:#0d1117; --shadow:none; }
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--fg);
+  font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; margin:0; }
+a { color:var(--link); text-underline-offset:2px; }
+a:hover { text-decoration-thickness:2px; }
+:focus-visible { outline:2px solid var(--link); outline-offset:2px; border-radius:3px; }
+.skip-link { position:absolute; left:-9999px; top:0; background:var(--bg); padding:8px 12px; }
+.skip-link:focus { left:8px; z-index:10; }
+.site-header { border-bottom:1px solid var(--line); padding:10px 16px; font-size:14px; }
+.site-header nav { max-width:960px; margin:0 auto; display:flex; flex-wrap:wrap;
+  align-items:baseline; gap:4px 16px; }
+.site-header .nav-primary a { font-weight:500; }
+.site-header .nav-secondary { margin-top:6px; color:var(--muted); }
+.site-header .nav-secondary .nav-label { color:var(--muted); }
+.site-header nav a { white-space:nowrap; text-decoration:none; }
+.site-header nav a:hover { text-decoration:underline; }
+.site-header nav a[aria-current="page"] { color:var(--fg); font-weight:700;
+  text-decoration:underline; text-decoration-color:var(--link); text-decoration-thickness:2px; }
+main { max-width:860px; margin:0 auto; padding:28px 16px 64px; }
+h1, h2, h3 { line-height:1.25; scroll-margin-top:16px; }
+h1 { margin:0 0 16px; font-size:2rem; }
+h2 { margin-top:2.2rem; padding-bottom:.3rem; border-bottom:1px solid var(--line);
+  font-size:1.45rem; }
+h3 { margin-top:1.6rem; font-size:1.15rem; }
+p, ul, ol, blockquote, table { margin:0 0 1rem; }
+img { max-width:100%; height:auto; border-radius:6px; }
+table { border-collapse:collapse; display:block; overflow-x:auto; max-width:100%; }
+th, td { border:1px solid var(--line); padding:6px 12px; text-align:left; vertical-align:top; }
+th { background:var(--code); }
+code, pre { background:var(--code); border-radius:6px; }
+code { padding:2px 5px; font-size:90%; }
+pre { padding:12px 14px; overflow-x:auto; }
+pre code { padding:0; }
+ul.cards { list-style:none; padding:0; display:grid; gap:16px;
+  grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+ul.cards li { border:1px solid var(--line); border-radius:10px; padding:12px;
+  background:var(--card); box-shadow:var(--shadow); }
+ul.cards h3 { margin:8px 0; font-size:16px; }
+ul.cards img { width:100%; height:150px; object-fit:contain; background:#fff; border-radius:4px; }
+ul.cards p { margin:8px 0; font-size:14px; }
+.no-figure { height:150px; display:flex; flex-direction:column; justify-content:center;
+  align-items:center; gap:6px; padding:10px; text-align:center; font-size:13px;
+  color:var(--muted); background:var(--code); border:1px dashed var(--line);
+  border-radius:4px; }
+.no-figure .tag { font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+blockquote { margin-left:0; padding:4px 16px; color:var(--muted);
+  border-left:4px solid var(--line); }
+blockquote p:last-child { margin-bottom:0; }
+.toc { border:1px solid var(--line); border-radius:8px; background:var(--code);
+  padding:12px 16px; margin:0 0 24px; font-size:14px; }
+.toc .toc-title { font-weight:700; margin:0 0 6px; }
+.toc ul { list-style:none; padding-left:0; margin:0; columns:2; column-gap:24px; }
+.toc .toc-l3 { padding-left:1em; }
+.toc a { text-decoration:none; }
+.toc a:hover { text-decoration:underline; }
+.site-footer { border-top:1px solid var(--line); color:var(--muted); font-size:13px;
+  max-width:860px; margin:0 auto; padding:20px 16px 36px; }
+.site-footer p { margin:.35rem 0; }
+@media (max-width:640px) { .toc ul { columns:1; } h1 { font-size:1.65rem; } }
+@media print {
+  .site-header, .site-footer, .toc, .skip-link { display:none; }
+  body { background:#fff; color:#000; }
+  main { max-width:none; padding:0; }
+  a { color:#000; }
+}
 </style></head><body>
-<nav><a href="{root}index.html">Home</a><a href="{root}portfolio/RESULTS.html">Results</a>
-<a href="{root}portfolio/LEDGER.html">Ledger</a>
-<a href="{root}explorer/index.html">Head explorer</a>
-<a href="{root}paper.pdf">Paper (PDF)</a>
-<a href="{root}docs/for-hiring.html">For hiring</a>
-<a href="{root}docs/for-researchers.html">For researchers</a>
-<a href="{root}docs/for-learners.html">For learners</a>
-<a href="{root}docs/journey.html">Journey</a>
-<a href="{root}docs/audit-kit.html">Audit kit</a>
-<a href="{root}portfolio/essay/index.html">Essays</a>
-<a href="{root}portfolio/model-card.html">Model card</a><a href="{repo}">GitHub</a>
-<a href="{root}portfolio/projects/rung-1-induction-heads/index.html">Rung 1 prefix copying</a>
-<a href="{root}portfolio/projects/rung-2-grokking/index.html">Rung 2 grokking</a>
-<a href="{root}portfolio/projects/rung-3-superposition/index.html">Rung 3 superposition</a>
-<a href="{root}portfolio/projects/rung-4-circuit-patching/index.html">Rung 4 circuits</a>
-<a href="{root}portfolio/projects/rung-5-sae/index.html">Rung 5 SAE</a>
-<a href="{root}portfolio/projects/rung-6-atp/index.html">Rung 6 attribution</a>
-<a href="{root}portfolio/projects/rung-7-gpt2-small/index.html">Rung 7 GPT-2</a></nav>
-<main>
-{body}
-</main></body></html>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+<nav class="nav-primary" aria-label="Primary">$nav_primary</nav>
+<nav class="nav-secondary" aria-label="For readers"><span class="nav-label">For readers:</span>
+$nav_secondary</nav>
+</header>
+<main id="content">
+$body
+</main>
+$footer
+</body></html>
 """
+)
 
 
 def out_path(md: Path) -> Path:
@@ -131,6 +201,144 @@ def rewrite_href(href: str, src: Path, published: set[Path], root: Path) -> str:
     return href
 
 
+def _esc(value: str) -> str:
+    return html.escape(value, quote=True)
+
+
+def repo_version(root: Path) -> str:
+    """Version string from CITATION.cff, so the footer cannot drift from the release."""
+    path = root / "CITATION.cff"
+    if not path.exists():
+        return ""
+    match = re.search(
+        r"(?m)^version:\s*['\"]?([^'\"\s]+)['\"]?\s*$", path.read_text(encoding="utf-8")
+    )
+    return match.group(1) if match else ""
+
+
+def _page_description(full_text: str) -> str:
+    """Use front-matter description when present, else the first prose paragraph."""
+    front = FRONT_MATTER_RE.match(full_text)
+    if front:
+        match = re.search(r"(?m)^description:\s*(.+)$", front.group(0))
+        if match:
+            desc = match.group(1).strip().strip("'\"")
+            if desc:
+                return desc
+    text = FRONT_MATTER_RE.sub("", full_text)
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    lines: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        while stripped.startswith(">"):
+            stripped = stripped[1:].lstrip()
+        if not lines:
+            if (
+                not stripped
+                or stripped.startswith(("#", "<", "![", "|"))
+                or MANIFEST_TAG_RE.fullmatch(stripped)
+            ):
+                continue
+            lines.append(stripped)
+        else:
+            if not stripped or stripped.startswith(("#", "<", "|")):
+                break
+            if stripped.startswith(("- ", "* ")):
+                break
+            lines.append(stripped)
+    raw = " ".join(lines)
+    raw = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", raw)
+    raw = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", raw)
+    raw = re.sub(r"[`*_]", "", raw)
+    raw = re.sub(r"\s+", " ", raw).strip()
+    if len(raw) > 158:
+        raw = raw[:155].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return raw
+
+
+def _meta_tags(
+    title: str, description: str, canonical: str, root_prefix: str, noindex: bool = False
+) -> str:
+    parts = [
+        f'<meta name="description" content="{_esc(description)}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="From Gradient to Transformer to Circuit">',
+        f'<meta property="og:title" content="{_esc(title)}">',
+        f'<meta property="og:description" content="{_esc(description)}">',
+        f'<meta property="og:image" content="{_esc(OG_IMAGE_URL)}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{_esc(title)}">',
+        f'<meta name="twitter:description" content="{_esc(description)}">',
+        f'<meta name="twitter:image" content="{_esc(OG_IMAGE_URL)}">',
+        f'<link rel="icon" href="{root_prefix}favicon.svg" type="image/svg+xml">',
+    ]
+    if canonical:
+        parts.insert(1, f'<link rel="canonical" href="{_esc(canonical)}">')
+        parts.insert(2, f'<meta property="og:url" content="{_esc(canonical)}">')
+    if noindex:
+        parts.append('<meta name="robots" content="noindex">')
+    return "\n".join(parts)
+
+
+def _nav_links(items: list[tuple[str, str]], current: str, root_prefix: str) -> str:
+    links: list[str] = []
+    for label, target in items:
+        if target.startswith(("http://", "https://")):
+            links.append(f'<a href="{_esc(target)}">{_esc(label)}</a>')
+            continue
+        attr = ' aria-current="page"' if target == current else ""
+        links.append(f'<a href="{root_prefix}{_esc(target)}"{attr}>{_esc(label)}</a>')
+    return " ".join(links)
+
+
+def _footer_html(root_prefix: str, version: str) -> str:
+    ver = f" · v{_esc(version)}" if version else ""
+    return (
+        '<footer class="site-footer">\n'
+        f"<p><strong>From Gradient to Transformer to Circuit</strong>{ver} · "
+        f'<a href="{REPO_URL}/blob/main/LICENSE">MIT License</a></p>\n'
+        f'<p><a href="{REPO_URL}">Source on GitHub</a> · '
+        f'<a href="{REPO_URL}/releases">Releases</a> · '
+        f'<a href="{REPO_URL}/blob/main/CITATION.cff">Citation</a> · '
+        f'<a href="{root_prefix}portfolio/index.html">Portfolio index</a></p>\n'
+        f'<p><a href="{GITHUB_PROFILE_URL}">Alessio Brillo on GitHub</a> · '
+        f'<a href="{DISCUSSIONS_URL}">Discussions</a> · '
+        f'<a href="{ISSUES_URL}">Issues</a></p>\n'
+        "</footer>"
+    )
+
+
+def _root_prefix_for(out_rel: str) -> str:
+    parent = Path(out_rel).parent
+    depth = 0 if parent == Path(".") else len(parent.parts)
+    return "../" * depth
+
+
+def render_page(
+    body: str,
+    *,
+    title: str,
+    description: str,
+    out_rel: str,
+    version: str,
+    canonical: bool = True,
+    noindex: bool = False,
+) -> str:
+    root_prefix = _root_prefix_for(out_rel)
+    canonical_url = f"{SITE_URL}{out_rel}" if canonical else ""
+    return PAGE.substitute(
+        title=_esc(title),
+        meta=_meta_tags(title, description, canonical_url, root_prefix, noindex),
+        root=root_prefix,
+        nav_primary=_nav_links(PRIMARY_NAV, out_rel, root_prefix),
+        nav_secondary=_nav_links(READER_NAV, out_rel, root_prefix),
+        footer=_footer_html(root_prefix, version),
+        body=body,
+    )
+
+
 def results_cards(body: str) -> str:
     """Turn the home page's results table into cards. The text is the README's, so the
     record has one source and `docs-audit` keeps checking it."""
@@ -139,14 +347,23 @@ def results_cards(body: str) -> str:
         items = []
         for name, question, status in ROW_RE.findall(table.group(2)):
             label = re.sub(r"<[^>]+>", "", name)
-            figure = CARD_FIGURES.get(label[:2])
-            image = (
-                f'<img src="portfolio/figures/{figure}" alt="{html.escape(label)}" loading="lazy">'
-                if figure
-                else ""
-            )
+            key = label[:2]
+            figure = CARD_FIGURES.get(key)
+            if figure:
+                panel = (
+                    f'<img src="portfolio/figures/{figure}" alt="{_esc(label)}" loading="lazy">'
+                )
+            elif key in CARD_STATUS:
+                tag, claim = CARD_STATUS[key]
+                panel = (
+                    f'<div class="no-figure" role="note" aria-label="{_esc(claim)}">'
+                    f'<span class="tag">{_esc(tag)}</span>'
+                    f"<span>{_esc(claim)}</span></div>"
+                )
+            else:
+                panel = ""
             items.append(
-                f"<li>{image}<h3>{name}</h3><p><strong>{question}</strong></p><p>{status}</p></li>"
+                f"<li>{panel}<h3>{name}</h3><p><strong>{question}</strong></p><p>{status}</p></li>"
             )
         return f'{table.group(1)}<ul class="cards">{"".join(items)}</ul>'
 
@@ -228,8 +445,9 @@ def _render_toc(tokens: list[dict[str, object]]) -> str:
     )
 
 
-def _render(src: Path, published: set[Path], root: Path) -> str:
-    raw = FRONT_MATTER_RE.sub("", (root / src).read_text(encoding="utf-8"))
+def _render(src: Path, published: set[Path], root: Path, version: str) -> str:
+    full_text = (root / src).read_text(encoding="utf-8")
+    raw = FRONT_MATTER_RE.sub("", full_text)
     text = _strip_manifest_tags(raw)
     md = markdown.Markdown(
         extensions=["tables", "fenced_code", "sane_lists", "toc"],
@@ -252,9 +470,12 @@ def _render(src: Path, published: set[Path], root: Path) -> str:
         body = results_cards(body)
     title_match = TITLE_RE.search(text)
     title = title_match.group(1).strip() if title_match else src.stem
-    depth = len(out_path(src).parent.parts)
-    return PAGE.format(
-        title=html.escape(title), body=body, root="../" * depth, repo=REPO_URL
+    return render_page(
+        body,
+        title=title,
+        description=_page_description(full_text),
+        out_rel=out_path(src).as_posix(),
+        version=version,
     )
 
 
@@ -296,29 +517,73 @@ def validate_site(out: Path) -> list[str]:
     return problems
 
 
+def _sitemap_xml(published: set[Path], root: Path) -> str:
+    urls = {f"{SITE_URL}{out_path(src).as_posix()}" for src in published}
+    if (root / "portfolio" / "explorer" / "index.html").exists():
+        urls.add(f"{SITE_URL}explorer/index.html")
+    entries = "\n".join(f"  <url><loc>{html.escape(url)}</loc></url>" for url in sorted(urls))
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{entries}\n</urlset>\n"
+    )
+
+
+def _not_found_page(version: str) -> str:
+    body = (
+        "<h1>Page not found</h1>\n"
+        "<p>The page you asked for is not here. Try the "
+        '<a href="index.html">home page</a> or the '
+        '<a href="portfolio/RESULTS.html">results</a>.</p>'
+    )
+    return render_page(
+        body,
+        title="Page not found — From Gradient to Transformer to Circuit",
+        description="This page does not exist on the From Gradient to Transformer to Circuit site.",
+        out_rel="404.html",
+        version=version,
+        canonical=False,
+        noindex=True,
+    )
+
+
 def build_site(out: Path, root: Path = Path(".")) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    version = repo_version(root)
     published = {
         p.relative_to(root) for pattern in PUBLISHED_GLOBS for p in sorted(root.glob(pattern))
     }
     for src in sorted(published):
         dest = out / out_path(src)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(_render(src, published, root), encoding="utf-8")
+        dest.write_text(_render(src, published, root, version), encoding="utf-8")
     figures = root / "portfolio" / "figures"
     if figures.exists():
         shutil.copytree(figures, out / "portfolio" / "figures", dirs_exist_ok=True)
+    favicon = figures / "favicon.svg"
+    if favicon.exists():
+        shutil.copy(favicon, out / "favicon.svg")
     explorer = root / "portfolio" / "explorer"
     if explorer.exists():
         shutil.copytree(explorer, out / "explorer", dirs_exist_ok=True)
+        explorer_index = out / "explorer" / "index.html"
+        if explorer_index.exists():
+            explorer_text = explorer_index.read_text(encoding="utf-8")
+            explorer_index.write_text(
+                explorer_text.replace("{{VERSION}}", _esc(version)), encoding="utf-8"
+            )
     pdf = root / "portfolio" / "paper" / "main.pdf"
     if pdf.exists():
         shutil.copy(pdf, out / "paper.pdf")
-    (out / ".nojekyll").write_text("")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    (out / "sitemap.xml").write_text(_sitemap_xml(published, root), encoding="utf-8")
+    (out / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8"
+    )
+    (out / "404.html").write_text(_not_found_page(version), encoding="utf-8")
     problems = validate_site(out)
     if problems:
-        raise ValueError(
-            "site validation failed:\n" + "\n".join(f"  - {p}" for p in problems)
-        )
+        raise ValueError("site validation failed:\n" + "\n".join(f"  - {p}" for p in problems))
 
 
 def main() -> None:
