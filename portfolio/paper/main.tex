@@ -9,7 +9,13 @@
 \title{From Gradient to Transformer to Circuit: \\
   \large Reverse-Engineering a Micro-Transformer}
 \author{Alessio Brillo}
-\date{\today}
+\date{Version 3.5.0 --- 13 December 2026\\
+  \small\url{https://github.com/AlessioBrillo/from-gradient-to-transformer}}
+\hypersetup{
+  pdftitle={From Gradient to Transformer to Circuit: Reverse-Engineering a Micro-Transformer},
+  pdfauthor={Alessio Brillo},
+  pdfsubject={Mechanistic interpretability research report}
+}
 
 \begin{document}
 \maketitle
@@ -44,12 +50,15 @@ instrumented transformers from scratch on algorithmic tasks where the
 ground-truth algorithm is known, then trace the learning dynamics and
 final circuits with full causal access.
 
-The experimental arc spans six rungs and a capstone (Rung~6, automated circuit discovery, was descoped):
+The experimental arc spans seven rungs and a capstone (Rung~6 as first planned,
+automated circuit discovery, was descoped and replaced by attribution patching):
 \begin{enumerate}
   \item[Rung~1.] \textbf{Prefix-copying heads} -- the first stage of the canonical in-context learning
     circuit (\citep{olsson2022induction}), trained on repeated-token sequences. The
     detector fixed in 2026-10 shows the trained heads copy at a fixed offset, so they are
-    not induction heads; a content-based task tests the stronger claim.
+    not induction heads. Rung~1b removes the positional shortcut with a content-based
+    task (ADR-0033), and Rung~1c follows the same question during Pythia-70m training
+    (ADR-0037, ADR-0039).
   \item[Rung~2.] \textbf{Grokking modular addition} -- delayed generalization on
     $a+b \bmod P$ with Fourier reverse-engineering (\citep{nanda2023progress}).
   \item[Rung~3.] \textbf{Toy models of superposition} -- geometric phase transition
@@ -60,6 +69,9 @@ The experimental arc spans six rungs and a capstone (Rung~6, automated circuit d
   \item[Rung~5.] \textbf{Sparse autoencoders} -- feature extraction on synthetic and
     real residual-stream activations (\citep{bricken2023monosemanticity};
     \citep{cunningham2024sparse}).
+  \item[Rung~6.] \textbf{Attribution patching} -- a one-pass first-order estimate of
+    every head's causal effect, checked against exact activation patching on GPT-2
+    small and pre-registered (ADR-0040) (Section~\ref{sec:atp}).
   \item[Capstone.] \textbf{Capstone} -- a joint modular-addition + induction
     transformer with full instrumentation (Fourier, K-composition,
     patching, SAE).

@@ -2,6 +2,7 @@
 
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
 <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/commits/main"><img src="https://badgen.net/github/last-commit/AlessioBrillo/from-gradient-to-transformer" alt="GitHub last commit"></a>
+<a href=".woodpecker/ci.yml"><img src="https://img.shields.io/badge/CI%20gate-Woodpecker%20%28local%20gate%29-lightgrey" alt="CI gate: Woodpecker (local gate)"></a>
 
 I train small transformers from scratch and reverse-engineer the algorithms they
 learn, with hand-written hooks, activation patching, path patching and sparse
@@ -10,7 +11,12 @@ manifest, and a CI gate fails when one does not.
 
 ![Grokking on modular addition: validation accuracy jumps long after training accuracy saturates](portfolio/figures/exp2_grokking_curve.png)
 
-**Live site:** <https://alessiobrillo.github.io/from-gradient-to-transformer/> · [mini-paper (PDF)](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf) · [GPT-2 attention-head explorer](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html)
+*The periodic dips after convergence are in the logged curves themselves:
+training loss rises in the same epochs, so this is a training wobble, not an
+evaluation artifact. Its cause was not analysed; the final accuracy is
+unaffected.*
+
+**Live site:** <https://alessiobrillo.github.io/from-gradient-to-transformer/> · [mini-paper (PDF)](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf) · [GPT-2 attention-head explorer](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html) · [Releases](https://github.com/AlessioBrillo/from-gradient-to-transformer/releases)
 
 ## Start here
 
@@ -28,11 +34,13 @@ The flagship is reproduced; the others are reported as measured, negatives
 included. The full record, with every retraction, is the
 [Honesty Ledger](portfolio/LEDGER.md).
 
+![Research roadmap: seven rungs and a capstone with their recorded status](portfolio/figures/roadmap.svg)
+
 | Rung | Question | Where it stands |
 |------|----------|-----------------|
 | [1 Prefix copying](portfolio/projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | Yes: 3 heads per seed, copy-offset mass 0.81, ablation effect 0.59, path-patch effect 0.71. The copy follows a **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
-| 1b Content-based copying | Does the copy become content-based when the positional shortcut is removed? | Behaviour: yes on 3/3 seeds (copy accuracy 0.9968–0.9997 against a 15.5–16.5% fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head, so both verdicts are **NEGATIVE** |
-| 1c Formation in Pythia-70m | When does an induction head appear in training, and does it match by content? | Between steps 512 and 1000, and by content from the start: both pre-registered verdicts **pass** (ADR-0037). **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
+| [1b Content-based copying](docs/adr/0033-content-based-induction-task.md) | Does the copy become content-based when the positional shortcut is removed? | Behaviour: yes on 3/3 seeds (copy accuracy 0.9968–0.9997 against a 15.5–16.5% fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head, so both verdicts are **NEGATIVE** |
+| [1c Formation in Pythia-70m](portfolio/projects/rung-1-induction-heads/index.md) ([ADR-0037](docs/adr/0037-pythia-induction-formation.md)) | When does an induction head appear in training, and does it match by content? | Between steps 512 and 1000, and by content from the start: both pre-registered verdicts **pass** (ADR-0037). **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
 | [2 Grokking ★](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced**: validation accuracy 0.9999 ± 0.0002, embedding energy in 5.7 ± 1.2 of 56 frequencies, 3/3 seeds |
 | [3 Superposition](portfolio/projects/rung-3-superposition/index.md) | How do features pack into fewer dimensions as sparsity changes? | Phase transition reproduced: 10/20 features represented when features are dense, 20/20 when they are sparse |
 | [4 Circuit patching](portfolio/projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | Yes, on Rung 1's own checkpoint: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 |
@@ -76,6 +84,11 @@ Two checks keep it that way, and both run in CI:
 
 The mechanism does not depend on these experiments: see "Reusing the method" in
 [docs/for-researchers.md](docs/for-researchers.md).
+
+The merge gate is the [Woodpecker pipeline](.woodpecker/ci.yml): `ci-local` runs the
+same steps locally and `make gate-status` posts a green local run as the `ci/local`
+commit status. The CI badge above names that gate and its local mirror; it does
+not claim a passing run.
 
 ## Essays
 
@@ -138,6 +151,12 @@ I designed the research programme and the pre-registrations, decided what to ret
 Claude Code (Anthropic's coding agent) wrote much of the code, tests and prose under my direction;
 the record checks above exist because that makes unbacked claims easy to produce. The details, and
 how to read the `authorship` field, are in [for hiring](docs/for-hiring.md).
+
+## Questions and corrections
+
+- Questions about the material: [GitHub Discussions, Q&A](https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions/categories/q-a)
+- Bugs, broken links or errata: [open an issue](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new/choose)
+- A number that does not reproduce: [CONTRIBUTING](.github/CONTRIBUTING.md) has the reporting checklist
 
 ## Contributing
 

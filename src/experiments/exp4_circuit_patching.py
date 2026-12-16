@@ -790,6 +790,17 @@ def plot_attention_patterns(
     logger.info(f"Saved attention patterns to {save_path}")
 
 
+def _patching_tick_indices(n_positions: int, max_labels: int = 10) -> list[int]:
+    """Indices of the position ticks to label: at most `max_labels`, endpoints kept."""
+    if n_positions <= max_labels:
+        return list(range(n_positions))
+    step = max(1, int(np.ceil(n_positions / max_labels)))
+    indices = list(range(0, n_positions, step))
+    if indices[-1] != n_positions - 1:
+        indices.append(n_positions - 1)
+    return indices
+
+
 def plot_patching_results(
     results: dict[tuple[int, int], dict[str, Any]],
     n_layers: int,
@@ -809,8 +820,11 @@ def plot_patching_results(
     fig, ax = plt.subplots(figsize=(10, 6))
     vmax = max(abs(matrix.min()), abs(matrix.max()), 0.01)
     im = ax.imshow(matrix, cmap="RdYlBu_r", aspect="auto", vmin=-vmax, vmax=vmax)
-    ax.set_xticks(range(len(positions)))
-    ax.set_xticklabels([f"Pos {p}" for p in positions])
+    # The standard run has 24 positions; labelling every one of them
+    # overprints the axis into an unreadable smear.
+    tick_idx = _patching_tick_indices(len(positions))
+    ax.set_xticks(tick_idx)
+    ax.set_xticklabels([f"Pos {positions[i]}" for i in tick_idx])
     ax.set_yticks(range(len(layers)))
     ax.set_yticklabels([f"Layer {l}" for l in layers])
     ax.set_xlabel("Token Position")

@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1148 654" width="1148" height="654" role="img" aria-labelledby="roadmap-title roadmap-desc" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="roadmap-title">Research roadmap at version 3.5.0</title>
+  <desc id="roadmap-desc">Seven rungs and a capstone with their recorded status. Rung 1: prefix-copying heads form but copy by fixed offset, not content (positional). Rung 1b: content-based copying, pre-registered verdict NEGATIVE. Rung 1c: Pythia-70m formation, both verdicts PASS, causally used in one training run. Rung 2: grokking modular addition reproduced with the sparse Fourier circuit. Rung 3: superposition phase transition reproduced. Rung 4: activation and path patching validate the method on a real head that copies by position. Rung 5: sparse autoencoders partly; 64-feature dictionary passes with dead-feature resampling. Rung 6: attribution patching pre-registered PASS; not ACDC. Rung 7: GPT-2 small instruments work, ablation stages did not reproduce, one-hop path patching did. Capstone: phase 7 gate passed; the joint run keeps the modular/induction dissociation.</desc>
+
+  <rect width="1148" height="654" fill="#ffffff"/>
+
+  <text x="32" y="46" font-size="24" font-weight="700" fill="#1b1f24">Research roadmap</text>
+  <text x="32" y="72" font-size="13.5" fill="#59636e">Seven rungs, a capstone and what each one established as of version 3.5.0.</text>
+
+  <!-- Row 1 -->
+  <g>
+    <rect x="32" y="100" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="48" y="114" width="92" height="20" rx="10" fill="#fff8c5"/>
+    <text x="94" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7d4e00">POSITIONAL</text>
+    <text x="274" y="129" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">RUNG 1</text>
+    <text x="48" y="162" font-size="15.5" font-weight="700" fill="#1b1f24">Prefix-copying heads</text>
+    <text x="48" y="188" font-size="12.5" fill="#57606a">Heads form, but the copy follows</text>
+    <text x="48" y="206" font-size="12.5" fill="#57606a">a fixed offset: prefix copying,</text>
+    <text x="48" y="224" font-size="12.5" fill="#57606a">not induction.</text>
+  </g>
+  <g>
+    <rect x="306" y="100" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="322" y="114" width="72" height="20" rx="10" fill="#ffebe9"/>
+    <text x="358" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a40e26">NEGATIVE</text>
+    <text x="548" y="129" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">RUNG 1b</text>
+    <text x="322" y="162" font-size="15.5" font-weight="700" fill="#1b1f24">Content-based copying</text>
+    <text x="322" y="188" font-size="12.5" fill="#57606a">Behaviour is content-based, but</text>
+    <text x="322" y="206" font-size="12.5" fill="#57606a">the pre-registered per-head rule</text>
+    <text x="322" y="224" font-size="12.5" fill="#57606a">confirms no head.</text>
+  </g>
+  <g>
+    <rect x="580" y="100" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="596" y="114" width="48" height="20" rx="10" fill="#dafbe1"/>
+    <text x="620" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#116329">PASS</text>
+    <text x="822" y="129" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">RUNG 1c</text>
+    <text x="596" y="162" font-size="15.5" font-weight="700" fill="#1b1f24">Pythia-70m formation</text>
+    <text x="596" y="188" font-size="12.5" fill="#57606a">An induction head appears during</text>
+    <text x="596" y="206" font-size="12.5" fill="#57606a">training and matches by content;</text>
+    <text x="596" y="224" font-size="12.5" fill="#57606a">causally used (one training run).</text>
+  </g>
+  <g>
+    <rect x="854" y="100" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="870" y="114" width="88" height="20" rx="10" fill="#dafbe1"/>
+    <text x="914" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#116329">REPRODUCED</text>
+    <text x="1096" y="129" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">RUNG 2</text>
+    <text x="870" y="162" font-size="15.5" font-weight="700" fill="#1b1f24">Grokking modular addition</text>
+    <text x="870" y="188" font-size="12.5" fill="#57606a">Sparse Fourier circuit appears</text>
+    <text x="870" y="206" font-size="12.5" fill="#57606a">on the Nanda protocol across</text>
+    <text x="870" y="224" font-size="12.5" fill="#57606a">three seeds.</text>
+  </g>
+
+  <!-- Row 2 -->
+  <g>
+    <rect x="32" y="272" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="48" y="286" width="88" height="20" rx="10" fill="#dafbe1"/>
+    <text x="92" y="300" text-anchor="middle" font-size="10.5" font-weight="700" fill="#116329">REPRODUCED</text>
+    <text x="274" y="301" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">RUNG 3</text>
+    <text x="48" y="334" font-size="15.5" font-weight="700" fill="#1b1f24">Superposition</text>
+    <text x="48" y="360" font-size="12.5" fill="#57606a">Geometric phase transition in a</text>
+    <text x="48" y="378" font-size="12.5" fill="#57606a">ReLU autoencoder; three-seed</text>
+    <text x="48" y="396" font-size="12.5" fill="#57606a">sparsity sweep.</text>
+  </g>
+  <g>
+    <rect x="306" y="272" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="322" y="286" width="76" height="20" rx="10" fill="#dafbe1"/>
+    <text x="360" y="300" text-anchor="middle" font-size="10.5" font-weight="700" fill="#116329">VALIDATED</text>
+    <text x="548" y="301" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">RUNG 4</text>
+    <text x="322" y="334" font-size="15.5" font-weight="700" fill="#1b1f24">Circuit patching</text>
+    <text x="322" y="360" font-size="12.5" fill="#57606a">Activation and path patching run</text>
+    <text x="322" y="378" font-size="12.5" fill="#57606a">end to end on a real head. That</text>
+    <text x="322" y="396" font-size="12.5" fill="#57606a">head copies by position.</text>
+  </g>
+  <g>
+    <rect x="580" y="272" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="596" y="286" width="58" height="20" rx="10" fill="#fff8c5"/>
+    <text x="625" y="300" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7d4e00">PARTLY</text>
+    <text x="822" y="301" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">RUNG 5</text>
+    <text x="596" y="334" font-size="15.5" font-weight="700" fill="#1b1f24">Sparse autoencoders</text>
+    <text x="596" y="360" font-size="12.5" fill="#57606a">512-feature dictionary is mostly</text>
+    <text x="596" y="378" font-size="12.5" fill="#57606a">dead; 64 features pass with</text>
+    <text x="596" y="396" font-size="12.5" fill="#57606a">dead-feature resampling.</text>
+  </g>
+  <g>
+    <rect x="854" y="272" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="870" y="286" width="48" height="20" rx="10" fill="#dafbe1"/>
+    <text x="894" y="300" text-anchor="middle" font-size="10.5" font-weight="700" fill="#116329">PASS</text>
+    <text x="1096" y="301" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">RUNG 6</text>
+    <text x="870" y="334" font-size="15.5" font-weight="700" fill="#1b1f24">Attribution patching</text>
+    <text x="870" y="360" font-size="12.5" fill="#57606a">Pre-registered: agrees with exact</text>
+    <text x="870" y="378" font-size="12.5" fill="#57606a">patching on GPT-2 small. Not</text>
+    <text x="870" y="396" font-size="12.5" fill="#57606a">ACDC (no edges, no pruning).</text>
+  </g>
+
+  <!-- Row 3 -->
+  <g>
+    <rect x="32" y="444" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="48" y="458" width="56" height="20" rx="10" fill="#fff8c5"/>
+    <text x="76" y="472" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7d4e00">MIXED</text>
+    <text x="274" y="473" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">RUNG 7</text>
+    <text x="48" y="506" font-size="15.5" font-weight="700" fill="#1b1f24">GPT-2 small</text>
+    <text x="48" y="532" font-size="12.5" fill="#57606a">Instruments match the reference;</text>
+    <text x="48" y="550" font-size="12.5" fill="#57606a">ablation stages did not reproduce;</text>
+    <text x="48" y="568" font-size="12.5" fill="#57606a">one-hop path patching did.</text>
+  </g>
+  <g>
+    <rect x="306" y="444" width="258" height="154" rx="10" fill="#ffffff" stroke="#d1d9e0" stroke-width="1.2"/>
+    <rect x="322" y="458" width="96" height="20" rx="10" fill="#dafbe1"/>
+    <text x="370" y="472" text-anchor="middle" font-size="10.5" font-weight="700" fill="#116329">GATE PASSED</text>
+    <text x="548" y="473" text-anchor="end" font-size="10.5" letter-spacing="0.08em" fill="#59636e">CAPSTONE</text>
+    <text x="322" y="506" font-size="15.5" font-weight="700" fill="#1b1f24">Joint capstone run</text>
+    <text x="322" y="532" font-size="12.5" fill="#57606a">Phase 7 gate passed; the joint</text>
+    <text x="322" y="550" font-size="12.5" fill="#57606a">run keeps the modular/induction</text>
+    <text x="322" y="568" font-size="12.5" fill="#57606a">dissociation.</text>
+  </g>
+  <g>
+    <rect x="580" y="444" width="532" height="154" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.2"/>
+    <text x="598" y="472" font-size="13.5" font-weight="700" fill="#1b1f24">How to read this</text>
+    <circle cx="604" cy="495" r="5" fill="#1a7f37"/>
+    <text x="616" y="499" font-size="12.5" fill="#57606a">Pass or reproduced</text>
+    <circle cx="760" cy="495" r="5" fill="#9a6700"/>
+    <text x="772" y="499" font-size="12.5" fill="#57606a">Partial or mixed</text>
+    <circle cx="922" cy="495" r="5" fill="#cf222e"/>
+    <text x="934" y="499" font-size="12.5" fill="#57606a">Pre-registered negative</text>
+    <text x="598" y="528" font-size="12.5" fill="#57606a">Statuses summarize the record at v3.5.0. Full numbers and</text>
+    <text x="598" y="546" font-size="12.5" fill="#57606a">manifests are in portfolio/RESULTS.md; retractions stay visible</text>
+    <text x="598" y="564" font-size="12.5" fill="#57606a">in portfolio/LEDGER.md. Rung 6 was replanned from ACDC.</text>
+  </g>
+</svg>

@@ -1,0 +1,42 @@
+# Attach the compiled mini-paper PDF to a published GitHub release.
+# This is publishing, not the CI gate: the merge gate is .woodpecker/ci.yml.
+name: Attach paper PDF to release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  attach-paper:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Compile the mini-paper (LaTeX)
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: portfolio/paper
+          latexmk_use_lualatex: true
+          args: -pdf -interaction=nonstopmode -halt-on-error
+
+      - name: Verify the PDF and name the asset paper.pdf
+        run: |
+          test -f portfolio/paper/main.pdf || {
+            echo "::error::portfolio/paper/main.pdf missing - the LaTeX step failed"
+            exit 1
+          }
+          cp portfolio/paper/main.pdf paper.pdf
+          ls -lh paper.pdf
+
+      - name: Upload paper.pdf to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" paper.pdf --clobber --repo "$GITHUB_REPOSITORY"
