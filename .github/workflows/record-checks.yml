@@ -1,0 +1,51 @@
+# Informational mirror of the record checks for visibility on GitHub.
+# The merge gate is the Woodpecker pipeline in .woodpecker/ci.yml; this
+# workflow is not required and does not deploy anything. Paper compilation is
+# checked by the Woodpecker gate and by the Pages deploy workflow.
+name: Record checks (mirror)
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --frozen --all-extras
+
+      - name: Lint, vault, types, tests, links and docs audit
+        run: make lint vault-check typecheck test-cov check-refs docs-audit
+
+      - name: Verify claims
+        run: uv run python -m src.results verify
+
+      - name: Markdown lint
+        run: make markdown-lint

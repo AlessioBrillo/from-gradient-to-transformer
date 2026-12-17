@@ -1,8 +1,8 @@
 # From Gradient to Transformer to Circuit
 
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
-<a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/commits/main"><img src="https://badgen.net/github/last-commit/AlessioBrillo/from-gradient-to-transformer" alt="GitHub last commit"></a>
-<a href=".woodpecker/ci.yml"><img src="https://img.shields.io/badge/CI%20gate-Woodpecker%20%28local%20gate%29-lightgrey" alt="CI gate: Woodpecker (local gate)"></a>
+<a href=".woodpecker/ci.yml"><img src="https://img.shields.io/badge/CI%20gate-Woodpecker%20%28authoritative%29-lightgrey" alt="CI gate: Woodpecker (authoritative)"></a>
+<a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/actions/workflows/record-checks.yml"><img src="https://github.com/AlessioBrillo/from-gradient-to-transformer/actions/workflows/record-checks.yml/badge.svg" alt="Record checks mirror on GitHub Actions"></a>
 
 I train small transformers from scratch and reverse-engineer the algorithms they
 learn, with hand-written hooks, activation patching, path patching and sparse
@@ -11,10 +11,11 @@ manifest, and a CI gate fails when one does not.
 
 ![Grokking on modular addition: validation accuracy jumps long after training accuracy saturates](portfolio/figures/exp2_grokking_curve.png)
 
-*The periodic dips after convergence are in the logged curves themselves:
-training loss rises in the same epochs, so this is a training wobble, not an
-evaluation artifact. Its cause was not analysed; the final accuracy is
-unaffected.*
+*A small transformer memorizes a modular-addition table for a long time before validation
+accuracy jumps to near-perfect: the grokking transition, plotted from the committed run.
+The periodic dips after convergence are in the logged curves themselves: training loss rises
+in the same epochs, so this is a training wobble, not an evaluation artifact. Its cause was
+not analysed; the final accuracy is unaffected.*
 
 **Live site:** <https://alessiobrillo.github.io/from-gradient-to-transformer/> · [mini-paper (PDF)](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf) · [GPT-2 attention-head explorer](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html) · [Releases](https://github.com/AlessioBrillo/from-gradient-to-transformer/releases)
 
@@ -36,19 +37,23 @@ included. The full record, with every retraction, is the
 
 ![Research roadmap: seven rungs and a capstone with their recorded status](portfolio/figures/roadmap.svg)
 
-| Rung | Question | Where it stands |
-|------|----------|-----------------|
-| [1 Prefix copying](portfolio/projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | Yes: 3 heads per seed, copy-offset mass 0.81, ablation effect 0.59, path-patch effect 0.71. The copy follows a **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
-| [1b Content-based copying](docs/adr/0033-content-based-induction-task.md) | Does the copy become content-based when the positional shortcut is removed? | Behaviour: yes on 3/3 seeds (copy accuracy 0.9968–0.9997 against a 15.5–16.5% fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head, so both verdicts are **NEGATIVE** |
-| [1c Formation in Pythia-70m](portfolio/projects/rung-1-induction-heads/index.md) ([ADR-0037](docs/adr/0037-pythia-induction-formation.md)) | When does an induction head appear in training, and does it match by content? | Between steps 512 and 1000, and by content from the start: both pre-registered verdicts **pass** (ADR-0037). **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
-| [2 Grokking ★](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced**: validation accuracy 0.9999 ± 0.0002, embedding energy in 5.7 ± 1.2 of 56 frequencies, 3/3 seeds |
-| [3 Superposition](portfolio/projects/rung-3-superposition/index.md) | How do features pack into fewer dimensions as sparsity changes? | Phase transition reproduced: 10/20 features represented when features are dense, 20/20 when they are sparse |
-| [4 Circuit patching](portfolio/projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | Yes, on Rung 1's own checkpoint: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 |
-| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | Partly: sparse (3.7% of 512 features active) but 66% of the features never fire. A pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%); same verdicts on three SAE seeds; on two other source models (ADR-0041) the 64-feature one passes on one and fails on the other; with dead-feature resampling (ADR-0043) it passes on all three |
-| [6 Attribution patching](portfolio/projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040): Spearman 0.964 ± 0.009 over 144 heads, two of three name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
-| [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **The instruments work** (match the Hugging Face reference; the two literature induction heads rank first and second of 144). **Ablation did not reproduce** under zero or mean ablation. **One-hop path patching did**: the three name movers rank first to third. Pre-registered (ADR-0034, ADR-0035); four of eight stages failed and are reported |
+| Rung | Question | Verdict | Key result |
+|------|----------|---------|------------|
+| [1 Prefix copying](portfolio/projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | **Yes, fixed-offset** | 3 heads per seed; copy-offset mass 0.81, ablation effect 0.59, path-patch effect 0.71. The copy follows the **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
+| [1b Content-based copying](docs/adr/0033-content-based-induction-task.md) | Does the copy become content-based when the positional shortcut is removed? | **Both pre-registered verdicts NEGATIVE** | Behaviour: yes on 3/3 seeds (copy accuracy 0.9968–0.9997 against a 15.5–16.5% fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head |
+| [1c Formation in Pythia-70m](portfolio/projects/rung-1-induction-heads/index.md) ([ADR-0037](docs/adr/0037-pythia-induction-formation.md)) | When does an induction head appear in training, and does it match by content? | **Both pre-registered verdicts pass** (ADR-0037) | Between steps 512 and 1000, and by content from the start. **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
+| [2 Grokking ★](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | Validation accuracy 0.9999 ± 0.0002, embedding energy in 5.7 ± 1.2 of 56 frequencies, 3/3 seeds |
+| [3 Superposition](portfolio/projects/rung-3-superposition/index.md) | How do features pack into fewer dimensions as sparsity changes? | **Phase transition reproduced** | 10/20 features represented when features are dense, 20/20 when they are sparse |
+| [4 Circuit patching](portfolio/projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | **Yes, end to end** | On Rung 1's own checkpoint: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 |
+| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | **Partly: sparse, but most features dead** | 3.7% of 512 features active, 66% never fire. Pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%); same verdicts on three SAE seeds. Two other source models (ADR-0041): 64 passes on one, fails on the other; dead-feature resampling (ADR-0043) passes on all three |
+| [6 Attribution patching](portfolio/projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040) | Spearman 0.964 ± 0.009 over 144 heads, two of three name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
+| [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank first and second of 144. Under zero or mean ablation, four of eight pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third |
 
-★ Flagship. Rung 6 as first planned (automated circuit discovery) was descoped on
+The table is the short version. The per-rung detail, caveats and every stage are
+in [portfolio/RESULTS.md](portfolio/RESULTS.md) and the
+[rung index](portfolio/projects/README.md).
+
+★ Flagship. Rung 6 as first planned (automated circuit discovery) was deleted on
 2026-08-01: its placeholder simulated the comparison with random draws. What exists is
 attribution patching, with a real run behind it; ACDC itself stays descoped.
 
@@ -87,8 +92,10 @@ The mechanism does not depend on these experiments: see "Reusing the method" in
 
 The merge gate is the [Woodpecker pipeline](.woodpecker/ci.yml): `ci-local` runs the
 same steps locally and `make gate-status` posts a green local run as the `ci/local`
-commit status. The CI badge above names that gate and its local mirror; it does
-not claim a passing run.
+commit status. The `Record checks (mirror)` GitHub Actions workflow runs the record
+checks for visibility on GitHub, and the Pages workflow deploys the site; neither is
+the gate. The Woodpecker badge labels the gate; the Actions badge reports the mirror's
+status and is not the gate.
 
 ## Essays
 
@@ -120,9 +127,13 @@ Everything runs from the repository root.
 | `src/results.py`, `scripts/docs_audit.py` | Run manifests and the two record checks |
 | `results/` | The tracked manifests: seeds, arguments, per-seed metrics, git SHA, device |
 | `portfolio/` | The Honesty Ledger, the mini-paper (LaTeX), the model card, one page per rung |
+| `notebooks/` | Kaggle/Colab notebooks for the GPU runs; see the [notebook index](notebooks/README.md) |
+| `configs/` | YAML configs for the capstone and the phase-diagram sweeps |
+| `references/` | Papers, books and courses the notes draw on |
+| `docs/` | The [reader guides](docs/README.md) (hiring, researchers, learners), journey, audit kit and [ADRs](docs/adr/README.md) |
 | `01_foundations/` … `07_capstone/` | The learning vault: notes, exercises and proofs for each phase |
-| `docs/adr/` | Research and architecture decisions that are still current |
 | `archive/process/` | Frozen process history. Not current |
+| [`Dockerfile`](Dockerfile) | Reproduce the record without a local install: `docker build -t fgt .`, then `docker run --rm fgt` verifies claims or `docker run --rm fgt make reproduce-quick` runs the CPU smoke test |
 
 The vault opens in [Obsidian](https://obsidian.md/) (`00_meta/00_home.md` is the
 map). The domain vocabulary is in [`CONTEXT.md`](CONTEXT.md).
@@ -161,8 +172,10 @@ how to read the `authorship` field, are in [for hiring](docs/for-hiring.md).
 ## Contributing
 
 Corrections, errata and independent reproductions are welcome: see
-[CONTRIBUTING](.github/CONTRIBUTING.md). The merge gate is the Woodpecker
-pipeline in `.woodpecker/ci.yml`, not GitHub Actions.
+[CONTRIBUTING](.github/CONTRIBUTING.md), including the
+[reproduction issue template](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new?template=04_reproduction.yml).
+The merge gate is the Woodpecker pipeline in `.woodpecker/ci.yml`, not GitHub
+Actions.
 
 ## Citation and license
 

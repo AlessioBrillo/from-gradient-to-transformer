@@ -88,6 +88,7 @@ class TestPagesDeploysThePaper:
         assert missing == [], f"pages.yml path filter misses {missing}"
         assert covered("portfolio/explorer/index.html")
         assert ".github/workflows/pages.yml" in push_paths
+        assert "CITATION.cff" in push_paths
 
 
 class TestPaperCheck:
@@ -100,6 +101,76 @@ class TestPaperCheck:
     def test_woodpecker_runs_paper_check(self) -> None:
         text = (REPO_ROOT / ".woodpecker" / "ci.yml").read_text(encoding="utf-8")
         assert "make paper-check" in text
+
+
+class TestRecordChecksMirror:
+    """GitHub Actions mirrors the record checks for visibility; it is not the gate."""
+
+    def test_mirror_workflow_is_explicitly_informational(self) -> None:
+        path = WORKFLOWS / "record-checks.yml"
+        assert path.is_file()
+        text = path.read_text(encoding="utf-8")
+        assert "name: Record checks (mirror)" in text
+        assert "not required and does not deploy" in text
+
+    def test_mirror_runs_the_record_checks_on_prs_and_dev(self) -> None:
+        data = yaml.safe_load((WORKFLOWS / "record-checks.yml").read_text(encoding="utf-8"))
+        on = data[True]
+        assert on["push"]["branches"] == ["dev", "main"]
+        assert on["pull_request"]["branches"] == ["dev", "main"]
+        steps = data["jobs"]["record-checks"]["steps"]
+        runs = "\n".join(str(s.get("run", "")) for s in steps)
+        for command in (
+            "lint",
+            "vault-check",
+            "typecheck",
+            "test-cov",
+            "check-refs",
+            "docs-audit",
+            "markdown-lint",
+            "verify",
+        ):
+            assert command in runs, command
+        assert set(data["jobs"]) == {"record-checks"}
+        assert data["permissions"] == {"contents": "read"}
+
+    def test_pages_path_filter_covers_adr_pages(self) -> None:
+        data = yaml.safe_load((WORKFLOWS / "pages.yml").read_text(encoding="utf-8"))
+        push_paths = data[True]["push"]["paths"]
+        assert "docs/adr/*.md" in push_paths
+
+
+class TestReproductionTemplate:
+    def test_reproduction_template_asks_for_command_commit_and_manifest(self) -> None:
+        path = REPO_ROOT / ".github" / "ISSUE_TEMPLATE" / "04_reproduction.yml"
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert data["name"] == "Reproduction report"
+        assert data["labels"] == ["reproduction"]
+        fields = {
+            item["id"]: item
+            for item in data["body"]
+            if item.get("type") != "markdown"
+        }
+        assert {"command", "outcome", "environment", "manifest"} <= set(fields)
+        for required in ("command", "outcome", "environment"):
+            assert fields[required]["validations"]["required"] is True
+        for doc in (".github/CONTRIBUTING.md", "README.md"):
+            text = (REPO_ROOT / doc).read_text(encoding="utf-8")
+            assert "04_reproduction.yml" in text, doc
+
+
+class TestDependabot:
+    def test_transformers_major_updates_are_ignored(self) -> None:
+        path = REPO_ROOT / ".github" / "dependabot.yml"
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        pip = next(u for u in data["updates"] if u["package-ecosystem"] == "pip")
+        assert pip["target-branch"] == "dev"
+        ignore = pip["ignore"]
+        assert any(
+            entry["dependency-name"] == "transformers"
+            and "version-update:semver-major" in entry["update-types"]
+            for entry in ignore
+        )
 
 
 class TestReleasePublishesPaper:

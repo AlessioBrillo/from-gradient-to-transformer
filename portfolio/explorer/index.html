@@ -10,13 +10,16 @@
 <meta property="og:description" content="Interactive attention-pattern explorer for the heads of GPT-2 small, from the hand-written model of Rung 7.">
 <meta property="og:url" content="https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html">
 <meta property="og:image" content="https://alessiobrillo.github.io/from-gradient-to-transformer/portfolio/figures/og_card.png">
+<meta property="og:image:alt" content="From Gradient to Transformer to Circuit: research on small transformers, every number traced to a committed run manifest">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="GPT-2 small head explorer">
 <meta name="twitter:description" content="Interactive attention-pattern explorer for the heads of GPT-2 small, from the hand-written model of Rung 7.">
 <meta name="twitter:image" content="https://alessiobrillo.github.io/from-gradient-to-transformer/portfolio/figures/og_card.png">
+<meta name="twitter:image:alt" content="From Gradient to Transformer to Circuit: research on small transformers, every number traced to a committed run manifest">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "GPT-2 small head explorer", "description": "Interactive attention-pattern explorer for the heads of GPT-2 small, from the hand-written model of Rung 7.", "url": "https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html", "isPartOf": {"@type": "WebSite", "name": "From Gradient to Transformer to Circuit", "url": "https://alessiobrillo.github.io/from-gradient-to-transformer/"}}]}</script>
 <style>
 :root { --bg:#fff; --fg:#1b1f24; --muted:#59636e; --line:#d1d9e0; --link:#0969da; --code:#f6f8fa; --heat:9,105,218; }
 @media (prefers-color-scheme: dark) {
@@ -59,6 +62,7 @@ canvas { max-width:100%; border:1px solid var(--line); margin-top:16px; border-r
 <a href="../docs/for-hiring.html">For hiring</a> <a href="../docs/for-researchers.html">For researchers</a>
 <a href="../docs/for-learners.html">For learners</a> <a href="../docs/journey.html">Journey</a>
 <a href="../docs/audit-kit.html">Audit kit</a> <a href="../portfolio/essay/index.html">Essays</a>
+<a href="../portfolio/projects/index.html">Rungs</a> <a href="../docs/adr/index.html">ADRs</a>
 <a href="../portfolio/model-card.html">Model card</a>
 </nav>
 </header>
@@ -119,6 +123,6 @@ fetch("gpt2_heads.json").then((r) => r.json()).then((d) => {
 <footer class="site-footer">
 <p><strong>From Gradient to Transformer to Circuit</strong> · v{{VERSION}} · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/LICENSE">MIT License</a></p>
 <p><a href="https://github.com/AlessioBrillo/from-gradient-to-transformer">Source on GitHub</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/releases">Releases</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/CITATION.cff">Citation</a> · <a href="../portfolio/index.html">Portfolio index</a></p>
-<p><a href="https://github.com/AlessioBrillo">Alessio Brillo on GitHub</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions">Discussions</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/issues">Issues</a></p>
+<p>Written and maintained by <a href="https://github.com/AlessioBrillo">Alessio Brillo</a> · <a href="../docs/for-hiring.html">For hiring</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions">Discussions</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/issues">Issues</a></p>
 </footer>
 </body></html>

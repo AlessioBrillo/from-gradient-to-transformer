@@ -1,0 +1,47 @@
+name: "Reproduction report"
+description: Report an independent run - matching or not
+title: "[Reproduction] "
+labels: [reproduction]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for running the experiment. A report that disagrees is as useful as one that matches.
+        Please include the command, the commit and the manifest your run wrote.
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and commit
+      description: The exact command you ran and the commit SHA it ran on (`git rev-parse HEAD`)
+      placeholder: "uv run python -m src.experiments.exp2_grokking --quick  @ <sha>"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome
+      options:
+        - Matched the published manifest
+        - Disagreed with the published manifest
+        - Run failed or could not start
+        - Partial run (say how far it got below)
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, CPU/GPU, Python and `uv.lock` commit (or paste the manifest's `device` and environment fields)
+    validations:
+      required: true
+  - type: textarea
+    id: manifest
+    attributes:
+      label: Manifest and output
+      description: Attach or paste the `results/*.json` your run wrote, and any relevant log excerpt
+      placeholder: "results/<experiment>.json"
+  - type: textarea
+    id: notes
+    attributes:
+      label: What differed (if anything)
+      description: Which number, verdict or stage differed, and by how much

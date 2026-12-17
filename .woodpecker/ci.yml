@@ -1,4 +1,5 @@
-# CI gate, the only one: GitHub Actions keeps just the Pages deploy. Local: `ci-local`
+# CI gate, the only one. GitHub Actions runs an informational mirror of the record checks
+# (.github/workflows/record-checks.yml) and deploys Pages; neither is the gate. Local: `ci-local`
 # (a Docker wrapper around `woodpecker-cli exec`, installed on the maintainer machine, not in
 # this repository) or `make ci-check`, which runs the same steps without Docker.
 # The commitlint step needs git history, which `ci-local` does not copy (it ships the working
