@@ -34,7 +34,9 @@ Before the fix the pre-registered run verdict was PARTIAL (seed 0 PARTIAL) and t
 <!-- manifest: results/pythia_ablation.json -->
 
 **Figure**:
-![Training curves with loss bump](../../figures/exp1_training_bump.png) <!-- manifest: results/exp1_induction_heads.json -->
+![Training and validation curves for the fixed-batches and fresh-batches runs, with a training-loss bump after convergence](../../figures/exp1_training_bump.png) <!-- manifest: results/exp1_induction_heads.json -->
+
+*Fixed vs fresh batches: the fresh-batches model generalizes, while the fixed-batches model memorizes the training set. The bump in the loss is in the logged history, not an evaluation artifact.*
 
 **Reproduce**: `uv run python -m src.experiments.exp1_induction_heads --quick` (smoke test) or `--standard` for the emergence-boundary run.
 

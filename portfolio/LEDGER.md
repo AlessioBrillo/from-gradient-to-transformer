@@ -14,6 +14,36 @@ Every audit that caught a real problem in this repository, newest first. The res
 <!-- manifest: results/exp1_induction_fixed_batches.json -->
 <!-- manifest: results/exp1_induction_fresh_batches.json -->
 
+## Index of audits
+
+| Date | Audit |
+|------|-------|
+| 2026-12-12 | [A clean clone could not record a clean run, and one public number had no manifest](#2026-12-12--a-clean-clone-could-not-record-a-clean-run-and-one-public-number-had-no-manifest) |
+| 2026-12-12 | [ADR-0043 run record: with dead-feature resampling the 64-feature dictionary passes on all three source models](#2026-12-12--adr-0043-run-record-with-dead-feature-resampling-the-64-feature-dictionary-passes-on-all-three-source-models) |
+| 2026-12-12 | [ADR-0042 run record: the negative and backup name movers account for L9H6's two verdicts](#2026-12-12--adr-0042-run-record-the-negative-and-backup-name-movers-account-for-l9h6s-two-verdicts) |
+| 2026-12-11 | [ADR-0041 run record: the 64-feature dictionary passes on two source models of three, so "robust" is withdrawn](#2026-12-11--adr-0041-run-record-the-64-feature-dictionary-passes-on-two-source-models-of-three-so-robust-is-withdrawn) |
+| 2026-12-11 | [The record had not followed the experiments: a contradiction, a paper without Pythia, and a ratchet that missed it](#2026-12-11--the-record-had-not-followed-the-experiments-a-contradiction-a-paper-without-pythia-and-a-ratchet-that-missed-it) |
+| 2026-12-11 | [ADR-0040 run record: attribution patching ranks GPT-2's heads like exact patching; the first manifest was dirty and was thrown away](#2026-12-11--adr-0040-run-record-attribution-patching-ranks-gpt-2s-heads-like-exact-patching-the-first-manifest-was-dirty-and-was-thrown-away) |
+| 2026-12-10 | [ADR-0039 run record: the Pythia-70m induction head is causally used; the first two remote runs were thrown away](#2026-12-10--adr-0039-run-record-the-pythia-70m-induction-head-is-causally-used-the-first-two-remote-runs-were-thrown-away) |
+| 2026-12-08 | [ADR-0038 run record: the sweep verdicts hold on three SAE seeds](#2026-12-08--adr-0038-run-record-the-sweep-verdicts-hold-on-three-sae-seeds) |
+| 2026-12-08 | [ADR-0037 run record: the induction head of Pythia-70m appears between steps 512 and 1000](#2026-12-08--adr-0037-run-record-the-induction-head-of-pythia-70m-appears-between-steps-512-and-1000) |
+| 2026-12-07 | [ADR-0036 run record: a 64-feature dictionary passes, 128 and 256 fail](#2026-12-07--adr-0036-run-record-a-64-feature-dictionary-passes-128-and-256-fail) |
+| 2026-12-06 | [The record contradicted itself after v3.0.0: moved links, a rule stated three ways, and checks that were not what the documents said](#2026-12-06--the-record-contradicted-itself-after-v300-moved-links-a-rule-stated-three-ways-and-checks-that-were-not-what-the-documents-said) |
+| 2026-11-21 | [ADR-0035 run record: two stages FAIL, one PASSES, and two runs were thrown away](#2026-11-21--adr-0035-run-record-two-stages-fail-one-passes-and-two-runs-were-thrown-away) |
+| 2026-11-17 | [The record described models it never trained, and a rule nobody enforced](#2026-11-17--the-record-described-models-it-never-trained-and-a-rule-nobody-enforced) |
+| 2026-11-12 | [The run seed did not pin the model's initial weights: two commands of one configuration disagreed](#2026-11-12--the-run-seed-did-not-pin-the-models-initial-weights-two-commands-of-one-configuration-disagreed) |
+| 2026-11-11 | [The published verdict was not the verdict the code computes, and the run's strongest numbers were never published](#2026-11-11--the-published-verdict-was-not-the-verdict-the-code-computes-and-the-runs-strongest-numbers-were-never-published) |
+| 2026-11-04 | [Finalization of Content Task Instrumentation](#2026-11-04--finalization-of-content-task-instrumentation) |
+| 2026-10-25 | [The content-task instrument cannot measure its own question: wrong chance level, invalid shares, an empty candidate group, and a missing standard-geometry de-risk](#2026-10-25--the-content-task-instrument-cannot-measure-its-own-question-wrong-chance-level-invalid-shares-an-empty-candidate-group-and-a-missing-standard-geometry-de-risk) |
+| 2026-10-22 | [The content-task run could not have produced a verdict: a KeyError, a gate with no manifest, and a probe that contradicted the addendum](#2026-10-22--the-content-task-run-could-not-have-produced-a-verdict-a-keyerror-a-gate-with-no-manifest-and-a-probe-that-contradicted-the-addendum) |
+| 2026-10-19 | [The induction detector measured the previous-token head: every "0 / N heads" was a statement about the detector](#2026-10-19--the-induction-detector-measured-the-previous-token-head-every-0--n-heads-was-a-statement-about-the-detector) |
+| 2026-10-14 | [The NO-GROK verdict was the metric's fault: the sparse circuit was there all along](#2026-10-14--the-no-grok-verdict-was-the-metrics-fault-the-sparse-circuit-was-there-all-along) |
+| 2026-10-11 | [Integrity pass: the one solid finding had no manifest behind it](#2026-10-11--integrity-pass-the-one-solid-finding-had-no-manifest-behind-it) |
+| 2026-10-08 | [Integrity pass: a paper section written ahead of its data](#2026-10-08--integrity-pass-a-paper-section-written-ahead-of-its-data) |
+| 2026-08-02 | [Micro-Phase 8, the Evidence Pass: correct-but-unmeasured code gets measured](#2026-08-02--micro-phase-8-the-evidence-pass-correct-but-unmeasured-code-gets-measured) |
+| 2026-08-01 | [Validity Pass: three causal claims were measuring the wrong thing](#2026-08-01--validity-pass-three-causal-claims-were-measuring-the-wrong-thing) |
+| 2026-07-26 | [Reproducibility Audit: Real Bug Found, Claims Reconciled to Evidence](#2026-07-26--reproducibility-audit-real-bug-found-claims-reconciled-to-evidence) |
+
 Sixteen audits have now caught real problems in this repository's causal claims and
 evidence base. They include claims that were wrong or unbacked, a claim that was
 **right and had been called wrong by its own metric** (2026-10-14), four

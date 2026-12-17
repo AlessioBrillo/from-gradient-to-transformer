@@ -23,6 +23,8 @@ Patching L9H6 *raises* the logit difference (0.27 exactly, 0.23 estimated), whil
 
 ![Attribution estimate against exact patching, one point per head](../../figures/exp10_gpt2_atp.png)
 
+*Attribution patching against exact patching on GPT-2 small: one point per attention head.*
+
 ## Why L9H6 is a name mover by direct path only (ADR-0042)
 
 Patching L9H6 from the corrupted run can be followed three ways: the whole network, straight to the logits, and through one later head at a time. The question, fixed in [ADR-0042](../../../docs/adr/0042-gpt2-l9h6-direct-vs-indirect.md) before the code existed, was whether Wang et al.'s negative and backup name movers carry at least half of the difference between the first two.
@@ -33,6 +35,8 @@ Patching L9H6 from the corrupted run can be followed three ways: the whole netwo
 So L9H6 does write the name, and the heads that read it undo more than what it wrote. That is why the two measures disagree. L9H9 shows the same compensation (direct -1.874, through the named receivers +1.725) but not enough to change its sign.
 
 ![The effect of patching each name mover: direct path, through the named receivers, whole network](../../figures/exp11_gpt2_l9h6.png)
+
+*The L9H6 effect through the direct path, through the named receivers, and through the whole network (ADR-0042).*
 
 This is one edge at a time on one task and one corruption: single-edge effects do not add exactly, and the result says where the difference goes, not how those heads compute it.
 

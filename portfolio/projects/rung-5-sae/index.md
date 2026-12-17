@@ -23,8 +23,13 @@ rung: 5
 Synthetic baseline (manifest-backed): FVE 0.9749, L0 96.6/512, 39/512 dead. On the real residual stream of Rung 1's confirmed-head checkpoint (`results/exp5_real_activations.json`, re-measured 2026-11-17): FVE 0.99998, L0 19.0/512 (3.7% active), but 66% of the features never fire. The dictionary is sparse and about eight times wider than the 64-dimensional stream it covers: the size, not the sparsity, is the open question. An older run on an undertrained checkpoint read dense (53% active); that was a statement about the model, not the SAE.
 
 **Figures**:
-![Sparsity Tradeoff](../../figures/exp5_sparsity_tradeoff.png) <!-- manifest: results/exp5_sae_dashboard.json -->
-![Feature Histogram](../../figures/exp5_feature_histogram.png) <!-- manifest: results/exp5_sae_dashboard.json -->
+![Line plot of reconstruction error and active features across sparsity penalties for the synthetic SAE](../../figures/exp5_sparsity_tradeoff.png) <!-- manifest: results/exp5_sae_dashboard.json -->
+
+*Sparsity tradeoff on synthetic activations: reconstruction error against the number of active features.*
+
+![Histogram of SAE feature activation frequencies on synthetic activations](../../figures/exp5_feature_histogram.png) <!-- manifest: results/exp5_sae_dashboard.json -->
+
+*Feature activation histogram for the synthetic SAE.*
 Real-activation figures: `portfolio/figures/exp5_*_real.png`, regenerated from the 2026-11-17 manifest.
 
 **Reproduce**: `uv run python -m src.experiments.exp5_sae_dashboard --quick` (smoke test, synthetic).

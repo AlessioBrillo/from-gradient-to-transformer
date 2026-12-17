@@ -11,6 +11,7 @@ Usage: uv run python scripts/build_site.py --out _site
 
 import argparse
 import html
+import json
 import os
 import re
 import shutil
@@ -25,17 +26,137 @@ GITHUB_PROFILE_URL = "https://github.com/AlessioBrillo"
 DISCUSSIONS_URL = f"{REPO_URL}/discussions"
 ISSUES_URL = f"{REPO_URL}/issues"
 OG_IMAGE_URL = f"{SITE_URL}portfolio/figures/og_card.png"
+OG_IMAGE_ALT = (
+    "From Gradient to Transformer to Circuit: research on small transformers, "
+    "every number traced to a committed run manifest"
+)
+#: Descriptions for pages whose first prose paragraph is not a good summary.
+#: They stay here rather than in YAML front matter because GitHub renders front
+#: matter as a table at the top of the file; the docs pages are read on both
+#: GitHub and the site.
+DESCRIPTIONS = {
+    "README.md": (
+        "I train small transformers from scratch and reverse-engineer what they "
+        "learn; every public number traces to a committed run manifest."
+    ),
+    "docs/for-hiring.md": (
+        "A two-minute map from skill to evidence: each capability this repository "
+        "demonstrates, linked to the file, test or audit that proves it."
+    ),
+    "docs/for-researchers.md": (
+        "What this repository reproduces, what it does not, and how to check any "
+        "published number against the committed run manifest behind it."
+    ),
+    "docs/for-learners.md": (
+        "A seven-phase study path from gradient descent to mechanistic "
+        "interpretability: notes, exercises and proofs, published so you can follow it."
+    ),
+    "docs/journey.md": (
+        "Eleven turns that changed what this repository claims: what was believed, "
+        "what the evidence showed, and what changed in the record."
+    ),
+    "docs/audit-kit.md": (
+        "A small method for keeping a research repository honest: run manifests, "
+        "claim tags, ratchets and a ledger that records every retraction."
+    ),
+    "docs/adr/README.md": (
+        "Index of the architecture decisions and pre-registrations behind each "
+        "rung, with the historical process ledgers linked to the archive."
+    ),
+    "docs/adr/0031-closure.md": (
+        "Freezes the micro-phase continuum-ledger process: ADR-0001 to ADR-0030 "
+        "stay archived as historical records, and v1.0 work moves to GitHub Issues."
+    ),
+    "docs/adr/0032-induction-detector-and-the-positional-shortcut.md": (
+        "Two facts, established on 2026-10-19 and 2026-10-20, that change what "
+        "this repository can claim about Rung 1."
+    ),
+    "docs/adr/0033-content-based-induction-task.md": (
+        "Why the induction claim needs a task without the fixed-offset shortcut, "
+        "and the content-based task that removes it."
+    ),
+    "docs/adr/0034-gpt2-small-real-model-test.md": (
+        "Pre-registers the test of the hand-written instrumentation on GPT-2 small, "
+        "with the pass and fail criteria frozen before the run."
+    ),
+    "docs/adr/0035-gpt2-mean-ablation-and-direct-path-patching.md": (
+        "Re-asks the two failed GPT-2 small stages with mean ablation, and measures "
+        "the direct path of the name movers."
+    ),
+    "docs/adr/0036-sae-dictionary-size-sweep.md": (
+        "Pre-registers a sparse-autoencoder dictionary-size sweep: can a smaller "
+        "dictionary remove the dead features of the Rung 5 SAE?"
+    ),
+    "docs/adr/0037-pythia-induction-formation.md": (
+        "Asks when induction heads form during Pythia-70m training, and whether "
+        "they match by content rather than a fixed offset."
+    ),
+    "docs/adr/0038-sae-sweep-seeds.md": (
+        "Repeats the ADR-0036 dictionary-size sweep on two more SAE seeds to test "
+        "whether the verdicts hold across seeds."
+    ),
+    "docs/adr/0039-pythia-induction-head-ablation.md": (
+        "Tests whether the induction head found in Pythia-70m is causally used, "
+        "by mean-ablating it and comparing against random heads."
+    ),
+    "docs/adr/0040-gpt2-attribution-patching.md": (
+        "Pre-registers attribution patching against exact activation patching on "
+        "GPT-2 small: does one pass rank every head the same way?"
+    ),
+    "docs/adr/0041-sae-sweep-checkpoints.md": (
+        "Repeats the ADR-0036 dictionary-size sweep on two more source checkpoints "
+        "to test whether the right dictionary size depends on the model."
+    ),
+    "docs/adr/0042-gpt2-l9h6-direct-vs-indirect.md": (
+        "Explains why GPT-2 small's L9H6 is a name mover by direct path but not "
+        "under full network patching."
+    ),
+    "docs/adr/0043-sae-dead-feature-resampling.md": (
+        "Asks whether resampling dead features rescues the 64-feature dictionary "
+        "on the source model where it failed."
+    ),
+    "portfolio/RESULTS.md": (
+        "Thesis: I build a decoder-only transformer from scratch, then reverse-engineer "
+        "what it learns; every public number traces to a committed manifest."
+    ),
+    "portfolio/LEDGER.md": (
+        "Every audit that caught a real problem in this repository, newest first, "
+        "with what was wrong and what changed in the record."
+    ),
+    "portfolio/essay/a-test-that-encodes-the-bug.md": (
+        "A stable public number about induction heads was a statement about the "
+        "detector, not the model: how a test encoded the bug."
+    ),
+    "portfolio/essay/grokking-dense-attractor.md": (
+        "The original account of the grokking reversal, kept with its corrections: "
+        "the sparse Fourier circuit was there all along."
+    ),
+    "portfolio/essay/the-metric-that-called-a-circuit-dense.md": (
+        "A metric called a sparse Fourier circuit dense: the accuracy was real, the "
+        "verdict was the metric's, and a known-answer test showed why."
+    ),
+    "portfolio/essay/what-a-seed-pins.md": (
+        "A run reports seed = 1; this essay asks what that pins, and why it took a "
+        "fix to pin the model's starting weights too."
+    ),
+    "portfolio/essay/zero-ablation-vs-mean-ablation.md": (
+        "Why two failed GPT-2 small causal stages were re-asked with mean ablation, "
+        "and what the pre-registered follow-up showed."
+    ),
+}
 PUBLISHED_GLOBS = [
     "README.md",
     "portfolio/README.md",
     "portfolio/RESULTS.md",
     "portfolio/LEDGER.md",
     "portfolio/model-card.md",
+    "portfolio/projects/README.md",
     "portfolio/projects/*/index.md",
     "portfolio/essay/*.md",
     "docs/for-*.md",
     "docs/audit-kit.md",
     "docs/journey.md",
+    "docs/adr/*.md",
 ]
 FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 # The same manifest tag syntax checked by scripts/docs_audit.py. The tags stay in
@@ -47,7 +168,10 @@ TOC_WORD_THRESHOLD = 3000
 ATTR_RE = re.compile(r'(href|src)="([^"]+)"')
 TITLE_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
 RESULTS_TABLE_RE = re.compile(r"(<h2[^>]*>Results</h2>.*?)<table>(.*?)</table>", re.DOTALL)
-ROW_RE = re.compile(r"<tr>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*</tr>", re.DOTALL)
+ROW_RE = re.compile(
+    r"<tr>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*</tr>",
+    re.DOTALL,
+)
 # Figure of each card on the home page, keyed by the rung label that opens the table row.
 CARD_FIGURES = {
     "1 ": "exp4_attention_patterns.png",
@@ -58,8 +182,22 @@ CARD_FIGURES = {
     "5 ": "exp5_sae_sweep.png",
     "6 ": "exp10_gpt2_atp.png",
 }
+#: Descriptive alt text for the home-page card figures.
+CARD_ALT = {
+    "1 ": "Attention patterns of the confirmed prefix-copying head on the Rung 1 checkpoint",
+    "1c": "Induction-head attention mass in Pythia-70m across training checkpoints",
+    "2 ": (
+        "Grokking curve on modular addition: validation accuracy jumps after "
+        "training accuracy saturates"
+    ),
+    "3 ": "Superposition phase change: features represented against feature sparsity",
+    "4 ": "Activation-patching and path-patching results on the Rung 1 checkpoint",
+    "5 ": "Sparse-autoencoder dictionary-size sweep across source models",
+    "6 ": "Attribution-patching estimate against exact patching effect for GPT-2 small heads",
+}
 # Rungs with no figure of their own get an honest text panel instead of a
-# borrowed or invented image.
+# borrowed or invented image. The panel carries the verdict, so the same
+# claim is not repeated twice in the card.
 CARD_STATUS = {
     "1b": ("Verdict", "Both pre-registered verdicts NEGATIVE"),
     "7 ": ("Status", "Instruments validated; ablation stages did not reproduce"),
@@ -79,6 +217,8 @@ READER_NAV = [
     ("Journey", "docs/journey.html"),
     ("Audit kit", "docs/audit-kit.html"),
     ("Essays", "portfolio/essay/index.html"),
+    ("Rungs", "portfolio/projects/index.html"),
+    ("ADRs", "docs/adr/index.html"),
     ("Model card", "portfolio/model-card.html"),
 ]
 
@@ -121,7 +261,7 @@ h2 { margin-top:2.2rem; padding-bottom:.3rem; border-bottom:1px solid var(--line
   font-size:1.45rem; }
 h3 { margin-top:1.6rem; font-size:1.15rem; }
 p, ul, ol, blockquote, table { margin:0 0 1rem; }
-img { max-width:100%; height:auto; border-radius:6px; }
+img { max-width:100%; height:auto; border-radius:6px; background:#fff; }
 table { border-collapse:collapse; display:block; overflow-x:auto; max-width:100%; }
 th, td { border:1px solid var(--line); padding:6px 12px; text-align:left; vertical-align:top; }
 th { background:var(--code); }
@@ -134,6 +274,7 @@ ul.cards { list-style:none; padding:0; display:grid; gap:16px;
 ul.cards li { border:1px solid var(--line); border-radius:10px; padding:12px;
   background:var(--card); box-shadow:var(--shadow); }
 ul.cards h3 { margin:8px 0; font-size:16px; }
+ul.cards .verdict { font-weight:600; margin:6px 0; }
 ul.cards img { width:100%; height:150px; object-fit:contain; background:#fff; border-radius:4px; }
 ul.cards p { margin:8px 0; font-size:14px; }
 .no-figure { height:150px; display:flex; flex-direction:column; justify-content:center;
@@ -216,8 +357,29 @@ def repo_version(root: Path) -> str:
     return match.group(1) if match else ""
 
 
-def _page_description(full_text: str) -> str:
-    """Use front-matter description when present, else the first prose paragraph."""
+def repo_doi(root: Path) -> str:
+    """DOI from CITATION.cff once Zenodo has archived a release, else empty."""
+    path = root / "CITATION.cff"
+    if not path.exists():
+        return ""
+    match = re.search(
+        r"(?m)^doi:\s*['\"]?([^'\"\s]+)['\"]?\s*$", path.read_text(encoding="utf-8")
+    )
+    return match.group(1) if match else ""
+
+
+def _page_description(full_text: str, src: Path | None = None) -> str:
+    """Use the curated description, front-matter description, or first prose paragraph.
+
+    A plain character cut produced descriptions that stopped mid-sentence
+    ("...path patching and…", "...published so that you…"). Prefer the last
+    complete sentence that fits; only fall back to a word boundary with an
+    ellipsis when no sentence ends in range, and never cut a word in half.
+    """
+    if src is not None:
+        curated = DESCRIPTIONS.get(src.as_posix())
+        if curated:
+            return curated
     front = FRONT_MATTER_RE.match(full_text)
     if front:
         match = re.search(r"(?m)^description:\s*(.+)$", front.group(0))
@@ -252,12 +414,25 @@ def _page_description(full_text: str) -> str:
     raw = re.sub(r"[`*_]", "", raw)
     raw = re.sub(r"\s+", " ", raw).strip()
     if len(raw) > 158:
-        raw = raw[:155].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+        boundary = max(
+            raw.rfind(". ", 0, 159),
+            raw.rfind("! ", 0, 159),
+            raw.rfind("? ", 0, 159),
+        )
+        if boundary >= 60:
+            raw = raw[: boundary + 1]
+        else:
+            raw = raw[:155].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     return raw
 
 
 def _meta_tags(
-    title: str, description: str, canonical: str, root_prefix: str, noindex: bool = False
+    title: str,
+    description: str,
+    canonical: str,
+    root_prefix: str,
+    noindex: bool = False,
+    jsonld: str = "",
 ) -> str:
     parts = [
         f'<meta name="description" content="{_esc(description)}">',
@@ -266,20 +441,75 @@ def _meta_tags(
         f'<meta property="og:title" content="{_esc(title)}">',
         f'<meta property="og:description" content="{_esc(description)}">',
         f'<meta property="og:image" content="{_esc(OG_IMAGE_URL)}">',
+        f'<meta property="og:image:alt" content="{_esc(OG_IMAGE_ALT)}">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:title" content="{_esc(title)}">',
         f'<meta name="twitter:description" content="{_esc(description)}">',
         f'<meta name="twitter:image" content="{_esc(OG_IMAGE_URL)}">',
+        f'<meta name="twitter:image:alt" content="{_esc(OG_IMAGE_ALT)}">',
         f'<link rel="icon" href="{root_prefix}favicon.svg" type="image/svg+xml">',
     ]
     if canonical:
         parts.insert(1, f'<link rel="canonical" href="{_esc(canonical)}">')
         parts.insert(2, f'<meta property="og:url" content="{_esc(canonical)}">')
+    if jsonld:
+        parts.append(f'<script type="application/ld+json">{jsonld}</script>')
     if noindex:
         parts.append('<meta name="robots" content="noindex">')
     return "\n".join(parts)
+
+
+def _jsonld(
+    title: str,
+    description: str,
+    canonical: str,
+    version: str,
+    doi: str,
+    is_home: bool,
+) -> str:
+    """Schema.org metadata, generated as JSON so the page cannot ship invalid JSON."""
+    graph: list[dict[str, object]] = [
+        {
+            "@type": "WebPage",
+            "name": title,
+            "description": description,
+            "url": canonical,
+            "isPartOf": {
+                "@type": "WebSite",
+                "name": "From Gradient to Transformer to Circuit",
+                "url": SITE_URL,
+            },
+        }
+    ]
+    if is_home:
+        software: dict[str, object] = {
+            "@type": "SoftwareSourceCode",
+            "name": "From Gradient to Transformer to Circuit",
+            "description": description,
+            "codeRepository": REPO_URL,
+            "license": f"{REPO_URL}/blob/main/LICENSE",
+            "programmingLanguage": "Python",
+            "version": version,
+            "author": {
+                "@type": "Person",
+                "name": "Alessio Brillo",
+                "url": GITHUB_PROFILE_URL,
+            },
+            "keywords": [
+                "mechanistic interpretability",
+                "transformers",
+                "grokking",
+                "superposition",
+                "sparse autoencoders",
+                "reproducible research",
+            ],
+        }
+        if doi:
+            software["identifier"] = f"https://doi.org/{doi}"
+        graph.append(software)
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
 
 
 def _nav_links(items: list[tuple[str, str]], current: str, root_prefix: str) -> str:
@@ -288,22 +518,32 @@ def _nav_links(items: list[tuple[str, str]], current: str, root_prefix: str) -> 
         if target.startswith(("http://", "https://")):
             links.append(f'<a href="{_esc(target)}">{_esc(label)}</a>')
             continue
-        attr = ' aria-current="page"' if target == current else ""
+        is_current = target == current
+        if not is_current and target.endswith("/index.html"):
+            # Section indexes mark their descendants current too (ADR pages -> ADRs,
+            # rung pages -> Rungs); the root index is exact-match only.
+            is_current = current.startswith(target[: -len("index.html")])
+        attr = ' aria-current="page"' if is_current else ""
         links.append(f'<a href="{root_prefix}{_esc(target)}"{attr}>{_esc(label)}</a>')
     return " ".join(links)
 
 
-def _footer_html(root_prefix: str, version: str) -> str:
+def _footer_html(root_prefix: str, version: str, doi: str = "") -> str:
     ver = f" · v{_esc(version)}" if version else ""
+    doi_link = (
+        f' · <a href="https://doi.org/{_esc(doi)}">DOI</a>' if doi else ""
+    )
     return (
         '<footer class="site-footer">\n'
         f"<p><strong>From Gradient to Transformer to Circuit</strong>{ver} · "
-        f'<a href="{REPO_URL}/blob/main/LICENSE">MIT License</a></p>\n'
+        f'<a href="{REPO_URL}/blob/main/LICENSE">MIT License</a>{doi_link}</p>\n'
         f'<p><a href="{REPO_URL}">Source on GitHub</a> · '
         f'<a href="{REPO_URL}/releases">Releases</a> · '
         f'<a href="{REPO_URL}/blob/main/CITATION.cff">Citation</a> · '
         f'<a href="{root_prefix}portfolio/index.html">Portfolio index</a></p>\n'
-        f'<p><a href="{GITHUB_PROFILE_URL}">Alessio Brillo on GitHub</a> · '
+        f'<p>Written and maintained by '
+        f'<a href="{GITHUB_PROFILE_URL}">Alessio Brillo</a> · '
+        f'<a href="{root_prefix}docs/for-hiring.html">For hiring</a> · '
         f'<a href="{DISCUSSIONS_URL}">Discussions</a> · '
         f'<a href="{ISSUES_URL}">Issues</a></p>\n'
         "</footer>"
@@ -325,16 +565,25 @@ def render_page(
     version: str,
     canonical: bool = True,
     noindex: bool = False,
+    doi: str = "",
+    is_home: bool = False,
 ) -> str:
     root_prefix = _root_prefix_for(out_rel)
     canonical_url = f"{SITE_URL}{out_rel}" if canonical else ""
+    jsonld = (
+        _jsonld(title, description, canonical_url, version, doi, is_home)
+        if canonical_url
+        else ""
+    )
     return PAGE.substitute(
         title=_esc(title),
-        meta=_meta_tags(title, description, canonical_url, root_prefix, noindex),
+        meta=_meta_tags(
+            title, description, canonical_url, root_prefix, noindex, jsonld=jsonld
+        ),
         root=root_prefix,
         nav_primary=_nav_links(PRIMARY_NAV, out_rel, root_prefix),
         nav_secondary=_nav_links(READER_NAV, out_rel, root_prefix),
-        footer=_footer_html(root_prefix, version),
+        footer=_footer_html(root_prefix, version, doi),
         body=body,
     )
 
@@ -345,25 +594,31 @@ def results_cards(body: str) -> str:
 
     def cards(table: re.Match[str]) -> str:
         items = []
-        for name, question, status in ROW_RE.findall(table.group(2)):
+        for name, question, verdict, key_result in ROW_RE.findall(table.group(2)):
             label = re.sub(r"<[^>]+>", "", name)
             key = label[:2]
             figure = CARD_FIGURES.get(key)
             if figure:
+                alt = CARD_ALT.get(key, label)
                 panel = (
-                    f'<img src="portfolio/figures/{figure}" alt="{_esc(label)}" loading="lazy">'
+                    f'<img src="portfolio/figures/{figure}" alt="{_esc(alt)}" '
+                    'loading="lazy" decoding="async">'
                 )
+                verdict_html = f'<p class="verdict">{verdict}</p>'
             elif key in CARD_STATUS:
                 tag, claim = CARD_STATUS[key]
                 panel = (
-                    f'<div class="no-figure" role="note" aria-label="{_esc(claim)}">'
+                    f'<div class="no-figure" role="note">'
                     f'<span class="tag">{_esc(tag)}</span>'
                     f"<span>{_esc(claim)}</span></div>"
                 )
+                verdict_html = ""
             else:
                 panel = ""
+                verdict_html = f'<p class="verdict">{verdict}</p>'
             items.append(
-                f"<li>{panel}<h3>{name}</h3><p><strong>{question}</strong></p><p>{status}</p></li>"
+                f"<li>{panel}<h3>{name}</h3>{verdict_html}"
+                f"<p><strong>{question}</strong></p><p>{key_result}</p></li>"
             )
         return f'{table.group(1)}<ul class="cards">{"".join(items)}</ul>'
 
@@ -445,10 +700,38 @@ def _render_toc(tokens: list[dict[str, object]]) -> str:
     )
 
 
-def _render(src: Path, published: set[Path], root: Path, version: str) -> str:
+def _image_hints(body: str, *, eager_first: bool) -> str:
+    """Lazy-load markdown images, keeping the README hero eager for LCP.
+
+    Only markdown-rendered images (alt before src) are touched; raw HTML badges
+    keep their attributes and load normally.
+    """
+    seen = 0
+
+    def add(_match: re.Match[str]) -> str:
+        nonlocal seen
+        first = seen == 0
+        seen += 1
+        if eager_first and first:
+            return '<img fetchpriority="high" decoding="async" '
+        return '<img loading="lazy" decoding="async" '
+
+    return re.sub(r'<img (?=alt=")', add, body)
+
+
+def _render(
+    src: Path, published: set[Path], root: Path, version: str, doi: str
+) -> str:
     full_text = (root / src).read_text(encoding="utf-8")
     raw = FRONT_MATTER_RE.sub("", full_text)
     text = _strip_manifest_tags(raw)
+    title_match = TITLE_RE.search(text)
+    if title_match:
+        title = title_match.group(1).strip()
+    else:
+        front = FRONT_MATTER_RE.match(full_text)
+        fm_title = re.search(r"(?m)^title:\s*(.+)$", front.group(0)) if front else None
+        title = fm_title.group(1).strip().strip("'\"") if fm_title else src.stem
     md = markdown.Markdown(
         extensions=["tables", "fenced_code", "sane_lists", "toc"],
         extension_configs={
@@ -456,6 +739,12 @@ def _render(src: Path, published: set[Path], root: Path, version: str) -> str:
         },
     )
     body = md.convert(text)
+    if not re.search(r"<h1(?:\s|>)", body, re.IGNORECASE):
+        # Front-matter-only pages (the rung project pages without an H1 and the
+        # ADRs) need a visible page heading; GitHub renders the front matter,
+        # the site strips it.
+        heading_id = html.escape(github_slugify(title, "-"))
+        body = f'<h1 id="{heading_id}">{html.escape(title)}</h1>\n' + body
     if len(raw.split()) >= TOC_WORD_THRESHOLD and md.toc_tokens:
         toc = _render_toc(md.toc_tokens)
         if "</h1>" in body:
@@ -466,16 +755,17 @@ def _render(src: Path, published: set[Path], root: Path, version: str) -> str:
         lambda m: f'{m.group(1)}="{html.escape(rewrite_href(m.group(2), src, published, root))}"',
         body,
     )
+    body = _image_hints(body, eager_first=src == Path("README.md"))
     if src == Path("README.md"):
         body = results_cards(body)
-    title_match = TITLE_RE.search(text)
-    title = title_match.group(1).strip() if title_match else src.stem
     return render_page(
         body,
         title=title,
-        description=_page_description(full_text),
+        description=_page_description(full_text, src),
         out_rel=out_path(src).as_posix(),
         version=version,
+        doi=doi,
+        is_home=(src == Path("README.md")),
     )
 
 
@@ -550,13 +840,14 @@ def _not_found_page(version: str) -> str:
 def build_site(out: Path, root: Path = Path(".")) -> None:
     out.mkdir(parents=True, exist_ok=True)
     version = repo_version(root)
+    doi = repo_doi(root)
     published = {
         p.relative_to(root) for pattern in PUBLISHED_GLOBS for p in sorted(root.glob(pattern))
     }
     for src in sorted(published):
         dest = out / out_path(src)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(_render(src, published, root, version), encoding="utf-8")
+        dest.write_text(_render(src, published, root, version, doi), encoding="utf-8")
     figures = root / "portfolio" / "figures"
     if figures.exists():
         shutil.copytree(figures, out / "portfolio" / "figures", dirs_exist_ok=True)
