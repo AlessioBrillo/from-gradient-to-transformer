@@ -21,9 +21,17 @@ Phase transition reproduced: 10.00 ± 0.00 of 20 features represented at sparsit
 <!-- manifest: results/exp3_pentagon.json -->
 
 **Figure**:
-![Pentagon Geometry](../../figures/exp3_pentagon_geometry.png) <!-- manifest: results/exp3_pentagon.json -->
-![Phase Change](../../figures/exp3_phase_change.png) <!-- manifest: results/exp3_superposition.json -->
-![Feature Geometry](../../figures/exp3_feature_geometry.png) <!-- manifest: results/exp3_superposition.json -->
+![Bar chart comparing the pentagon geometry of the learned solution with the target feature geometry](../../figures/exp3_pentagon_geometry.png) <!-- manifest: results/exp3_pentagon.json -->
+
+*Pentagon geometry check: the learned representation matches the sparse-regime target.*
+
+![Phase change in superposition: number of represented features against feature sparsity](../../figures/exp3_phase_change.png) <!-- manifest: results/exp3_superposition.json -->
+
+*Phase change: dense features are packed into fewer dimensions, sparse features each get one.*
+
+![Feature geometry plots across sparsity levels for the toy autoencoder](../../figures/exp3_feature_geometry.png) <!-- manifest: results/exp3_superposition.json -->
+
+*Feature geometry across sparsity levels.*
 
 **Reproduce**: `uv run python -m src.experiments.exp3_superposition --quick` (smoke test) or `make reproduce-exp3-geometry` for the pentagon check (about four hours on CPU).
 

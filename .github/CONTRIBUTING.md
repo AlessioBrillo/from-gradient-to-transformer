@@ -18,7 +18,7 @@ first: the repository follows one person's study path, and not everything fits.
 
 ## How to report a number that does not reproduce
 
-Open an issue with:
+Open a [reproduction report](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new?template=04_reproduction.yml) with:
 
 1. the command you ran and the commit you ran it on;
 2. the manifest it wrote (`results/*.json`), attached or pasted;
@@ -34,8 +34,9 @@ A confirmed discrepancy is recorded as a dated entry in the Honesty Ledger
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
   `type(scope): message`, with the types and scopes listed in
   `commitlint.config.mjs`.
-- The merge gate is the Woodpecker pipeline in `.woodpecker/ci.yml`. The same
-  commands run locally:
+- The merge gate is the Woodpecker pipeline in `.woodpecker/ci.yml`, not
+  GitHub Actions (the `Record checks (mirror)` workflow is informational).
+  The same commands run locally:
 
   ```bash
   uv sync --all-extras

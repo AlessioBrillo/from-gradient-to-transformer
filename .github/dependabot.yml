@@ -12,6 +12,13 @@ updates:
     labels:
       - dependencies
       - automated
+    ignore:
+      # transformers 5 changed enough of the API that this repo's hand-written
+      # GPT-2 and Pythia instrumentation needs a deliberate migration with the
+      # real-model tests, not a routine Dependabot bump.
+      - dependency-name: "transformers"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: github-actions
     directory: /

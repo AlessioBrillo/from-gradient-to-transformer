@@ -16,6 +16,8 @@ on:
       - 'docs/for-*.md'
       - 'docs/journey.md'
       - 'docs/audit-kit.md'
+      - 'docs/adr/*.md'
+      - 'CITATION.cff'
       - 'scripts/build_site.py'
       - 'src/results.py'
       - 'results/**'

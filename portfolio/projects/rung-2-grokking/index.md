@@ -45,10 +45,21 @@ On the same embeddings the old L1-mass k₉₉ reads 109–110/113 (dense) — t
 
 ## Figures
 
-![Grokking Curve](../../figures/exp2_grokking_curve.png) <!-- manifest: results/grokking_nanda_p113.json -->
-![Fourier Weights](../../figures/exp2_fourier_weights.png) <!-- manifest: results/grokking_nanda_p113.json -->
-![Frequency Ablation](../../figures/exp2_frequency_ablation.png) <!-- manifest: results/grokking_nanda_p113.json -->
-![Progress Measures](../../figures/exp2_progress_measures.png) <!-- manifest: results/grokking_nanda_p113.json -->
+![Validation and training accuracy against training steps, showing grokking on modular addition](../../figures/exp2_grokking_curve.png) <!-- manifest: results/grokking_nanda_p113.json -->
+
+*The grokking curve from the Nanda-protocol run: validation accuracy jumps to near-perfect only after training accuracy has saturated.*
+
+![Heatmap of the Fourier frequencies learned in the embedding and unembedding weights](../../figures/exp2_fourier_weights.png) <!-- manifest: results/grokking_nanda_p113.json -->
+
+*Fourier weights of the learned modular-addition solution: energy concentrates on a few frequencies.*
+
+![Bar chart of validation accuracy after ablating individual Fourier frequencies](../../figures/exp2_frequency_ablation.png) <!-- manifest: results/grokking_nanda_p113.json -->
+
+*Frequency ablation: removing the frequencies used by the circuit collapses accuracy.*
+
+![Line plots of the restricted loss and excluded loss progress measures over training](../../figures/exp2_progress_measures.png) <!-- manifest: results/grokking_nanda_p113.json -->
+
+*Progress measures during training: the restricted and excluded losses move as the circuit forms.*
 
 > Note: the four `exp2_*` figures above were regenerated 2026-10-17 from the
 > P=113 seed-0 GPU checkpoint of job A (`results/grokking_nanda_p113.json`);
