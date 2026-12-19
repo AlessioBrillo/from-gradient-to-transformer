@@ -37,17 +37,40 @@ included. The full record, with every retraction, is the
 
 ![Research roadmap: seven rungs and a capstone with their recorded status](portfolio/figures/roadmap.svg)
 
+<!-- status:begin -->
+
 | Rung | Question | Verdict | Key result |
-|------|----------|---------|------------|
-| [1 Prefix copying](portfolio/projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | **Yes, fixed-offset** | 3 heads per seed; copy-offset mass 0.81, ablation effect 0.59, path-patch effect 0.71. The copy follows the **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
-| [1b Content-based copying](docs/adr/0033-content-based-induction-task.md) | Does the copy become content-based when the positional shortcut is removed? | **Both pre-registered verdicts NEGATIVE** | Behaviour: yes on 3/3 seeds (copy accuracy 0.9968–0.9997 against a 15.5–16.5% fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head |
-| [1c Formation in Pythia-70m](portfolio/projects/rung-1-induction-heads/index.md) ([ADR-0037](docs/adr/0037-pythia-induction-formation.md)) | When does an induction head appear in training, and does it match by content? | **Both pre-registered verdicts pass** (ADR-0037) | Between steps 512 and 1000, and by content from the start. **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
-| [2 Grokking ★](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | Validation accuracy 0.9999 ± 0.0002, embedding energy in 5.7 ± 1.2 of 56 frequencies, 3/3 seeds |
+|---|---|---|---|
+| [1 Prefix copying](portfolio/projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | **Yes, fixed-offset** | 3 heads per seed; copy-offset mass 0.81 [0.76–0.91], ablation effect 0.59 [0.46–0.79], path-patch effect 0.71 [0.65–0.74]. The copy follows the **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
+| [1b Content-based copying](docs/adr/0033-content-based-induction-task.md) | Does the copy become content-based when the positional shortcut is removed? | **Both pre-registered verdicts NEGATIVE** | Behaviour: yes (copy accuracy 0.9986 [0.9968–0.9997] against a 0.159 [0.155–0.165] fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head |
+| [1c Formation in Pythia-70m](portfolio/projects/rung-1-induction-heads/index.md) ([ADR-0037](docs/adr/0037-pythia-induction-formation.md)) | When does an induction head appear in training, and does it match by content? | **Both pre-registered verdicts pass** | Between steps 512 and 1000, and by content from the start. **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
+| [2 Grokking ★](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | Validation accuracy 0.9999 [0.9997–1.0000], embedding energy in 5.7 [4.0–7.0] of 56 frequencies; 3/3 seeds sparse |
 | [3 Superposition](portfolio/projects/rung-3-superposition/index.md) | How do features pack into fewer dimensions as sparsity changes? | **Phase transition reproduced** | 10/20 features represented when features are dense, 20/20 when they are sparse |
-| [4 Circuit patching](portfolio/projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | **Yes, end to end** | On Rung 1's own checkpoint: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 |
-| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | **Partly: sparse, but most features dead** | 3.7% of 512 features active, 66% never fire. Pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%); same verdicts on three SAE seeds. Two other source models (ADR-0041): 64 passes on one, fails on the other; dead-feature resampling (ADR-0043) passes on all three |
-| [6 Attribution patching](portfolio/projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040) | Spearman 0.964 ± 0.009 over 144 heads, two of three name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
-| [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank first and second of 144. Under zero or mean ablation, four of eight pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third |
+| [4 Circuit patching](portfolio/projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | **Yes, end to end** | On Rung 1's own checkpoint: head ablation 0.5895 [0.4638–0.7856], path patching 0.7052 [0.6479–0.7421] |
+| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | **Partly: sparse, but most features dead** | 3.7% of 512 features active, 66% never fire. Pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%), with the same verdicts on three SAE seeds. On two other source models (ADR-0041) 64 passes on one and fails on the other; dead-feature resampling (ADR-0043) passes on all three |
+| [6 Attribution patching](portfolio/projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040) | Spearman 0.964 [0.952–0.971] over 144 heads, 2 of 3 name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
+| [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank 1 and 2 of 144. Under zero or mean ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third |
+| [Capstone: joint training](07_capstone/execution-log.md) | Does one decoder-only transformer learn both tasks at once? | **No: modular addition does not form** | After 20000 steps modular accuracy is 0.17 [0.15–0.21] and induction accuracy 0.5034 [0.5032–0.5036]; the same modular task alone groks (Rung 2) |
+
+<!-- manifest: results/induction_standard.json -->
+<!-- manifest: results/exp4_standard.json -->
+<!-- manifest: results/exp1_induction_fixed_batches.json -->
+<!-- manifest: results/exp1_induction_fresh_batches.json -->
+<!-- manifest: results/induction_content.json -->
+<!-- manifest: results/pythia_formation.json -->
+<!-- manifest: results/pythia_ablation.json -->
+<!-- manifest: results/grokking_nanda_p113.json -->
+<!-- manifest: results/exp3_superposition_sweep.json -->
+<!-- manifest: results/exp3_superposition.json -->
+<!-- manifest: results/exp5_real_activations.json -->
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n128.json -->
+<!-- manifest: results/exp5_sae_n256.json -->
+<!-- manifest: results/gpt2_atp.json -->
+<!-- manifest: results/gpt2_small_stage2.json -->
+<!-- manifest: results/capstone_20k.json -->
+
+<!-- status:end -->
 
 The table is the short version. The per-rung detail, caveats and every stage are
 in [portfolio/RESULTS.md](portfolio/RESULTS.md) and the
@@ -56,21 +79,6 @@ in [portfolio/RESULTS.md](portfolio/RESULTS.md) and the
 ★ Flagship. Rung 6 as first planned (automated circuit discovery) was deleted on
 2026-08-01: its placeholder simulated the comparison with random draws. What exists is
 attribution patching, with a real run behind it; ACDC itself stays descoped.
-
-The manifests behind that table: Rung 1c
-<!-- manifest: results/pythia_formation.json -->,
-<!-- manifest: results/pythia_ablation.json -->, Rung 1
-<!-- manifest: results/induction_standard.json -->, Rung 2
-<!-- manifest: results/grokking_nanda_p113.json -->, Rung 3
-<!-- manifest: results/exp3_superposition.json -->, Rung 4
-<!-- manifest: results/exp4_standard.json -->, Rung 5
-<!-- manifest: results/exp5_real_activations.json -->, Rung 1 fixed-vs-fresh
-<!-- manifest: results/exp1_induction_fixed_batches.json -->,
-<!-- manifest: results/exp1_induction_fresh_batches.json -->, Rung 1b content task
-<!-- manifest: results/induction_content.json -->, Rung 1b causal addendum
-<!-- manifest: results/exp4_content.json -->, Rung 7
-<!-- manifest: results/gpt2_small_stage2.json -->, Rung 6
-<!-- manifest: results/gpt2_atp.json -->.
 
 ## Why the record can be trusted
 

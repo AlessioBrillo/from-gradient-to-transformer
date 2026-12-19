@@ -20,29 +20,42 @@ that explains how each number came to be this one (sixteen audits, each with wha
 was wrong and what changed) is the [Honesty Ledger](#honesty-ledger) below; the
 per-rung detail follows the ledger.
 
-| Rung | Status | Key Result |
-|------|--------|------------|
-| 1 — Prefix-Copying Heads (fallback flagship) | ✅ **A head forms at standard scale — and it is positional** (2026-10-20) | Corrected detector, GPU, 3 seeds, 3000 epochs: **3 heads/seed**, copy-offset mass **0.81** (previous-token control 0.05), all in the first layer; ablation effect **0.59**, path-patch effect **0.71** (re-measured 2026-11-17 after the seeding fix); the dissociation probe says the copy follows the **fixed offset** (period 0.81 vs content 0.03), and the K-composition is 0.08 — a single-head prefix-copying circuit, not the two-step induction circuit (ADR-0032) |
-| 2 — Grokking (primary flagship) | ✅ **REPRODUCED 2026-10-14** (the 2026-08-11 NO-GROK was a metric artifact) | Nanda protocol, P=113, GPU, 3 seeds: val accuracy 0.9999 ± 0.0002, **k_energy_90 = 5.7 ± 1.2 of 56 — sparse on 3/3 seeds**; the historical repo protocol re-reads the same way |
-| 3 — Superposition | ✅ Phase transition confirmed | Root cause found (no real bottleneck); rewritten, reproduces cleanly: 10/20 → 20/20 features represented |
-| 4 — Circuit Patching | ✅ **Cascade ran end to end on Rung 1's checkpoint** (2026-10-20, re-measured 2026-11-17) | Head ablation **0.5895 ± 0.1405**, path patching **0.7052 ± 0.0411** — the first end-to-end path-patching result against a real head; activation recovery 0.0834 |
-| 5 — SAE Dashboard | ✅ Synthetic reproduced; ✅ **the real-activation gap closed** (2026-10-20, re-measured 2026-11-17) | On the confirmed-head checkpoint the SAE is now *sparse*: L0 19.0/512 (3.7%), FVE 99.998%, MSE 0.0005 — against 53% L0 for the old undertrained model. The 512-feature dictionary is 8× the stream width and 66% of it never fires; in the pre-registered sweep (ADR-0036, three seeds with ADR-0038) 64 features pass and 128 and 256 fail on every seed of that checkpoint; on two other source models (ADR-0041) 64 features pass on one and fail on the other, so without resampling the size that works depends on the model; with dead-feature resampling (ADR-0043) 64 features pass on all three |
-| 6 — Attribution patching (ADR-0040) | [x] **PASS** (2026-12-11) | On GPT-2 small and the indirect-object task, the first-order estimate of every head's effect correlates with exact activation patching at Spearman 0.964 ± 0.009 over 144 heads, and nine to ten of the ten heads with the largest fall are shared; two of the three name movers are in its top 10. It costs 2.3% of the exact measurement. Not ACDC: no edges, no pruning; one model and one task |
-| 6 — ACDC | ❌ Deleted | Was a simulated placeholder (labeled in its logs); removed 2026-08-01 rather than kept next to real results; attribution patching above is the only part of Rung 6 that exists |
-| 1b — Content-based induction (issue #200) | [x] **Complete, verdict NEGATIVE (run 2026-11-09, re-run 2026-11-17)** | The task that removes the positional shortcut (repeats at varying distances; the best fixed offset explains 15.5–16.5% of the copy queries) is frozen in [ADR-0033](../docs/adr/0033-content-based-induction-task.md) and the [pre-registration](../07_capstone/notes/variable-distance-induction-preregistration.md). The 2026-11-09 run (PARTIAL, kept as `results/induction_content_pre_seedfix.json`) was repeated on GPU after the seeding fix (tag `v2.0.0-rc1`, `results/induction_content.json`; cascade on CPU, `results/exp4_content.json`). Both verdicts are now **NEGATIVE on all three seeds**: no head passes the frozen per-head rule. The behaviour is content-based on 3/3 seeds; the circuit is one head on one seed and a distributed group on two. Verdict artifact: `results/content_verdict.json` (derived, `make content-verdict`). |
-| 1c — Induction formation in Pythia-70m (pre-registered, ADR-0037) | [x] **Both verdicts PASS** (2026-12-08) | A head above the 0.3 threshold first appears at step 1000, with the jump in in-context gain, and it also matches at varying distances. Mean-ablating that head removes 61% of the gain at step 1000 and 13% at step 143000, both above random heads (ADR-0039, PASS); one training run |
-| 7 — GPT-2 small (pre-registered, ADR-0034) | ⚠️ **Instruments validated; ablation stages not reproduced, path patching is** (2026-11-21) | The hand-written implementation equals the Hugging Face reference; the shared detector ranks the two induction heads of the literature first and second of 144 heads; the model solves the indirect-object task. Ablating those two heads, or the three name movers, changed the behaviour no more than random heads do (zero and mean ablation); one-hop path patching ranks the three name movers first to third by direct effect (ADR-0035) |
+<!-- status:begin -->
 
-The manifests behind that table: Rung 1
-<!-- manifest: results/induction_standard.json -->, Rung 2
-<!-- manifest: results/grokking_nanda_p113.json -->, Rung 3
-<!-- manifest: results/exp3_superposition.json -->, Rung 4
-<!-- manifest: results/exp4_standard.json -->, Rung 5
-<!-- manifest: results/exp5_real_activations.json -->, Rung 1b
+| Rung | Question | Verdict | Key result |
+|---|---|---|---|
+| [1 Prefix copying](projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | **Yes, fixed-offset** | 3 heads per seed; copy-offset mass 0.81 [0.76–0.91], ablation effect 0.59 [0.46–0.79], path-patch effect 0.71 [0.65–0.74]. The copy follows the **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
+| [1b Content-based copying](../docs/adr/0033-content-based-induction-task.md) | Does the copy become content-based when the positional shortcut is removed? | **Both pre-registered verdicts NEGATIVE** | Behaviour: yes (copy accuracy 0.9986 [0.9968–0.9997] against a 0.159 [0.155–0.165] fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head |
+| [1c Formation in Pythia-70m](projects/rung-1-induction-heads/index.md) ([ADR-0037](../docs/adr/0037-pythia-induction-formation.md)) | When does an induction head appear in training, and does it match by content? | **Both pre-registered verdicts pass** | Between steps 512 and 1000, and by content from the start. **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
+| [2 Grokking ★](projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | Validation accuracy 0.9999 [0.9997–1.0000], embedding energy in 5.7 [4.0–7.0] of 56 frequencies; 3/3 seeds sparse |
+| [3 Superposition](projects/rung-3-superposition/index.md) | How do features pack into fewer dimensions as sparsity changes? | **Phase transition reproduced** | 10/20 features represented when features are dense, 20/20 when they are sparse |
+| [4 Circuit patching](projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | **Yes, end to end** | On Rung 1's own checkpoint: head ablation 0.5895 [0.4638–0.7856], path patching 0.7052 [0.6479–0.7421] |
+| [5 Sparse autoencoder](projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | **Partly: sparse, but most features dead** | 3.7% of 512 features active, 66% never fire. Pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%), with the same verdicts on three SAE seeds. On two other source models (ADR-0041) 64 passes on one and fails on the other; dead-feature resampling (ADR-0043) passes on all three |
+| [6 Attribution patching](projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040) | Spearman 0.964 [0.952–0.971] over 144 heads, 2 of 3 name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
+| [7 GPT-2 small](projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank 1 and 2 of 144. Under zero or mean ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third |
+| [Capstone: joint training](../07_capstone/execution-log.md) | Does one decoder-only transformer learn both tasks at once? | **No: modular addition does not form** | After 20000 steps modular accuracy is 0.17 [0.15–0.21] and induction accuracy 0.5034 [0.5032–0.5036]; the same modular task alone groks (Rung 2) |
+
+<!-- manifest: results/induction_standard.json -->
+<!-- manifest: results/exp4_standard.json -->
+<!-- manifest: results/exp1_induction_fixed_batches.json -->
+<!-- manifest: results/exp1_induction_fresh_batches.json -->
 <!-- manifest: results/induction_content.json -->
-<!-- manifest: results/exp4_content.json -->, Rung 7
-<!-- manifest: results/gpt2_small_stage2.json -->, Rung 6
-<!-- manifest: results/gpt2_atp.json -->.
+<!-- manifest: results/pythia_formation.json -->
+<!-- manifest: results/pythia_ablation.json -->
+<!-- manifest: results/grokking_nanda_p113.json -->
+<!-- manifest: results/exp3_superposition_sweep.json -->
+<!-- manifest: results/exp3_superposition.json -->
+<!-- manifest: results/exp5_real_activations.json -->
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n128.json -->
+<!-- manifest: results/exp5_sae_n256.json -->
+<!-- manifest: results/gpt2_atp.json -->
+<!-- manifest: results/gpt2_small_stage2.json -->
+<!-- manifest: results/capstone_20k.json -->
+
+<!-- status:end -->
+
+Rung 6 as first planned (ACDC) was a simulated placeholder and was deleted on 2026-08-01.
 
 **What to trust right now, in order**: (1) Rung 2's sparse-circuit reproduction —
 GPU, 3 seeds, both protocols, post-audit energy metric, manifests pinned with

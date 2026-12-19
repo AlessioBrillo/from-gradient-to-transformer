@@ -388,6 +388,7 @@ check-refs:
 # the manifest behind the status it states. See scripts/docs_audit.py.
 docs-audit:
 	uv run python scripts/docs_audit.py
+	uv run python -m src.status_table --check
 
 # --- Vault gate (CLAUDE.md: "Every note links at least 2 other notes") ---
 # The rule was written down in CLAUDE.md but enforced by nothing, so 20 of 124
