@@ -101,7 +101,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
             "(results/pythia_ablation.json)",
             "2026-12-10",
         )
-        for rel in ("README.md", "docs/for-hiring.md", "portfolio/RESULTS.md")
+        for rel in ("README.md", "portfolio/RESULTS.md")
     ),
     (
         "docs/for-researchers.md",
@@ -178,7 +178,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-12-06",
     ),
     (
-        "docs/for-hiring.md",
+        "README.md",
         "Each learning note carries an `authorship` field",
         "only exercises and proofs carry it, and only nine are labelled so far",
         "2026-12-06",
@@ -439,14 +439,14 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-11-19",
     ),
     (
-        "docs/for-hiring.md",
+        "README.md",
         "Nothing here was run on a production-scale language model.",
         "Rung 7 runs the instruments on pretrained GPT-2 small "
         "(results/gpt2_small_stage2.json)",
         "2026-11-19",
     ),
     (
-        "docs/for-hiring.md",
+        "README.md",
         "a 64-feature one passes the pre-registered rule on two of three",
         "ADR-0043: with dead-feature resampling the 64-feature dictionary "
         "passes on all three source models",
@@ -552,7 +552,6 @@ CURRENT_FACING = (
     "portfolio/projects/rung-6-atp/index.md",
     "portfolio/projects/rung-7-gpt2-small/index.md",
     "00_meta/00_home.md",
-    "docs/for-hiring.md",
     "docs/for-researchers.md",
     "docs/for-learners.md",
     "docs/journey.md",

@@ -23,10 +23,10 @@ not analysed; the final accuracy is unaffected.*
 
 | If you are | Read | Time |
 |---|---|---|
-| Evaluating me for a role | [What this repository demonstrates](docs/for-hiring.md): each skill mapped to the file, test or audit that proves it | 2 minutes |
+| Evaluating me for a role | [What this repository demonstrates](#what-this-repository-demonstrates): each skill mapped to what proves it | 2 minutes |
 | Curious how it went | [The journey in one page](docs/journey.md): eleven turns that changed what the repository claims | 5 minutes |
 | A researcher | [What is reproduced, what is not, and how to check a number](docs/for-researchers.md) | 5 minutes |
-| Applying the method to your own repository | [Audit kit](docs/audit-kit.md): manifests, tags, ratchets and a ledger | 10 minutes |
+| Applying the method to your own repository | [Reusing the method](docs/for-researchers.md#reusing-the-method): manifests, tags, ratchets and a ledger | 10 minutes |
 | Learning the subject | [The study path, phase by phase](docs/for-learners.md) | as long as you like |
 
 ## Results
@@ -79,6 +79,21 @@ in [portfolio/RESULTS.md](portfolio/RESULTS.md) and the
 ★ Flagship. Rung 6 as first planned (automated circuit discovery) was deleted on
 2026-08-01: its placeholder simulated the comparison with random draws. What exists is
 attribution patching, with a real run behind it; ACDC itself stays descoped.
+
+## What this repository demonstrates
+
+| Skill | Open this |
+|---|---|
+| Reproducing a published result | [Grokking with its sparse Fourier circuit](portfolio/projects/rung-2-grokking/index.md) |
+| Causal interpretability written by hand | [Activation patching, ablation and path patching](src/experiments/exp4_circuit_patching.py), no interpretability library |
+| Experiments that can fail | [GPT-2 small against rules fixed in advance](portfolio/projects/rung-7-gpt2-small/index.md), failed stages published |
+| Catching a wrong instrument | [The detector that measured the wrong offset](docs/adr/0032-induction-detector-and-the-positional-shortcut.md) |
+| A transformer from scratch | [RMSNorm, rotary embeddings, KV cache](src/models/decoder_only_transformer.py) |
+| A record that checks itself | [`results.py`](src/results.py), [`docs_audit.py`](scripts/docs_audit.py), [the gate](.woodpecker/ci.yml) |
+| Deciding and stopping | [ADRs](docs/adr/README.md), [the descope register](06_production_ai/notes/descope-register.md) |
+
+What it does not demonstrate: scale (the trained models are small and their tasks synthetic;
+the large models are pretrained ones, measured only) or teamwork (it is solo work).
 
 ## Why the record can be trusted
 
@@ -165,10 +180,12 @@ reason are listed in the [descope register](06_production_ai/notes/descope-regis
 
 ## How this was built
 
-I designed the research programme and the pre-registrations, decided what to retract, and ran the experiments.
-Claude Code (Anthropic's coding agent) wrote much of the code, tests and prose under my direction;
-the record checks above exist because that makes unbacked claims easy to produce. The details, and
-how to read the `authorship` field, are in [for hiring](docs/for-hiring.md).
+I designed the research programme and the pre-registrations, decided what to retract, and ran the
+experiments. Claude Code (Anthropic's coding agent) wrote much of the code, tests and prose under
+my direction; the record checks above exist because that makes unbacked claims easy to produce.
+I can explain and defend what is written here. Exercises and proofs carry an `authorship` field
+(`user`, `co` or `claude`); a skill counts as verified only with a solution I wrote or co-wrote,
+see [the skill tree](00_meta/02_skill-tree.md) and [your turn](00_meta/07_your-turn.md).
 
 ## Questions and corrections
 
