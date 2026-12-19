@@ -24,7 +24,7 @@ Obsidian vault + mechanistic interpretability research codebase: from gradient d
 - `portfolio/figures/` — the curated, tracked figure set (a build product: `make figures`)
 - `portfolio/` — RESULTS.md (status), LEDGER.md (Honesty Ledger), mini-paper (LaTeX), model card
 - `checklists/` — reproducibility checklist, datasets
-- `archive/process/` — frozen process history (micro-phase roadmaps, ledger ADRs 0001–0030). Not current; do not derive status from it.
+- Process history (micro-phase roadmaps, ledger ADRs 0001–0030) lives in `archive/process/` at tag `v3.5.0`, not in the tree. Not current; do not derive status from it.
 - `CONTEXT.md` — domain map, vocabulary, rung→module map. **Read it first.**
 - `scripts/new_note.sh` — create notes from templates
 - `templates/` — note.md, exercise.md, proof.md, project.md, paper-note.md
@@ -55,7 +55,6 @@ make remote-dry-grokking    # validate the GPU notebook, push nothing
 make remote-run-grokking GPU_USER=<you>   # Rung 2 audit (issue #167)
 make remote-run-induction GPU_USER=<you>  # Rung 1/4/5 cascade (issue #169)
 make remote-run-capstone GPU_USER=<you>   # capstone 3x20k (issue #170)
-make remote-run-sweep GPU_USER=<you>      # phase-diagram protocol ablation (issue #168)
 make remote-run-induction-content GPU_USER=<you>  # content-based induction task (issue #200)
 make remote-pin PIN_FROM=<dir>            # validate + install downloaded manifests
 ```
@@ -108,7 +107,7 @@ GitHub Actions is not the gate. The single source of truth is `.woodpecker/ci.ym
   pytest in 6 chunks with `--cov-append` (floor 73), then `make paper-check` in the texlive image.
 - **In the gate:** `lint vault-check typecheck test-cov check-refs docs-audit`, `src.results verify`, `paper-check`, `markdown-lint`, and `commitlint` on HEAD. `ci-local` ships no git history, so commitlint skips there and the commit-msg hook (`make hooks` installs it) enforces messages. GitHub Actions runs an informational `Record checks (mirror)` workflow (`.github/workflows/record-checks.yml`) and deploys Pages (`pages.yml`); neither is the gate.
 - **Status:** first green run recorded 2026-10-16 (lint, vault-check, test-cov 393 passed,
-  verify-claims=0); latest 2026-12-11 (whole `ci-local`, v3.4.0): 838 passed, 2 skipped, paper and markdown-lint green (coverage floor 73). `typecheck` is `mypy --strict` over `src/` and is blocking; `uv run` of it is blocked on this
+  verify-claims=0); latest 2026-12-19 (v3.6 workstream A, low-RAM steps because `ci-local` ran out of memory): 832 passed, 2 skipped, coverage 73%, paper and markdown-lint green. `typecheck` is `mypy --strict` over `src/` and is blocking; `uv run` of it is blocked on this
   host by an Application Control policy — they run in CI. If a step fails for an environment
   reason (image, network, missing tool), fix `.woodpecker/ci.yml`, not the code.
 - Done / merge-ready means this gate is green on the final tree. See `~/.agents/CI.md`.

@@ -36,12 +36,15 @@ from torch.utils.data import DataLoader, TensorDataset
 from tqdm import tqdm
 
 from src.experiments.checkpointing import validate_checkpoint_provenance
-from src.experiments.runner import aggregate_metrics, parse_seeds, run_seeds
+from src.experiments.runner import (
+    parse_seeds,
+    run_seeds,
+    write_seed_manifest,
+)
 from src.reproducibility import set_seed
 from src.results import (
     ResultsManifest,
     count_parameters,
-    per_seed_manifest_path,
     resolve_manifest_path,
 )
 
@@ -755,27 +758,17 @@ def _write_seed_manifest(
     wall_clock_seconds: float,
 ) -> Path:
     """Write the per-seed recovery manifest of a multi-seed run."""
-    manifest_path = per_seed_manifest_path(_resolved_manifest_path(args), seed)
-    manifest = ResultsManifest.from_run(
-        experiment="exp5_sae_dashboard",
-        seeds=[seed],
-        args=_manifest_args(args),
-        per_seed_metrics=[metrics],
-        aggregate=aggregate_metrics([metrics]),
-        wall_clock_seconds=wall_clock_seconds,
-        device=str(DEVICE),
-        n_parameters=int(metrics["n_parameters"]),
-        notes=(
-            "One seed of a multi-seed run, written when the seed finished "
-            "(recovery artifact; the multi-seed manifest is the record)."
-        ),
+    return write_seed_manifest(
+        "exp5_sae_dashboard",
+        _resolved_manifest_path(args),
+        seed,
+        _manifest_args(args),
+        metrics,
+        wall_clock_seconds,
+        str(DEVICE),
+        int(metrics["n_parameters"]),
+        _source_provenance(args),
     )
-    provenance = _source_provenance(args)
-    if provenance:
-        manifest.source_provenance = provenance
-    manifest.save(manifest_path)
-    logger.info(f"Saved seed {seed} recovery manifest to {manifest_path}")
-    return manifest_path
 
 
 # ---------------------------------------------------------------------------

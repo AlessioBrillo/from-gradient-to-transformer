@@ -106,7 +106,7 @@ class TestTheAuditFires:
         """The 2026-11-11 drift: a table carried the right tag and the wrong
         numbers. A tag proves that evidence exists; it does not prove that
         the number next to it is that evidence."""
-        target = REPO_ROOT / "portfolio/RESULTS.md"
+        target = REPO_ROOT / "portfolio/projects/rung-2-grokking/index.md"
         original = target.read_bytes()
         text = original.decode("utf-8")
         # The Rung 2 section cites results/grokking_nanda_p113.json, whose
@@ -119,7 +119,7 @@ class TestTheAuditFires:
                 )
             )
             problems = check_numbers_against_manifests()
-            assert any("RESULTS.md" in p for p in problems), problems
+            assert any("rung-2-grokking" in p for p in problems), problems
         finally:
             target.write_bytes(original)
         assert check_numbers_against_manifests() == []
@@ -185,7 +185,7 @@ class TestTheAuditFires:
     def test_a_document_that_stops_naming_its_manifest_is_caught(
         self, tmp_path: Path
     ) -> None:
-        target = REPO_ROOT / "CONTEXT.md"
+        target = REPO_ROOT / "README.md"
         original = target.read_bytes()
         try:
             # Drop one required tag and the audit has to notice.
@@ -238,9 +238,10 @@ class TestTheRung3TableIsManifestBacked:
     manifest's numbers -- and the ratchet must police it."""
 
     def _rung3_section(self) -> str:
-        text = (REPO_ROOT / "portfolio" / "RESULTS.md").read_text(encoding="utf-8")
+        page = REPO_ROOT / "portfolio" / "projects" / "rung-3-superposition" / "index.md"
+        text = page.read_text(encoding="utf-8")
         start = text.index("## Rung 3")
-        return text[start : text.index("## Rung 4", start)]
+        return text[start : text.index("## Rung 3, small case", start)]
 
     def test_the_section_cites_the_sweep_manifest(self) -> None:
         assert (
@@ -288,7 +289,7 @@ class TestTheRung3TableIsManifestBacked:
         tree dirty makes every manifest written afterwards claim
         `git_dirty: true` for a tree nobody changed.
         """
-        target = REPO_ROOT / "portfolio" / "RESULTS.md"
+        target = REPO_ROOT / "portfolio" / "projects" / "rung-3-superposition" / "index.md"
         original = target.read_bytes()
         text = original.decode("utf-8")
         # Read the row from the manifest rather than hard-coding it: the sweep was
@@ -302,7 +303,7 @@ class TestTheRung3TableIsManifestBacked:
         try:
             target.write_bytes(text.replace(good, bad, 1).encode("utf-8"))
             problems = check_numbers_against_manifests()
-            assert any("RESULTS.md" in p for p in problems), problems
+            assert any("rung-3-superposition" in p for p in problems), problems
         finally:
             target.write_bytes(original)
         assert check_numbers_against_manifests() == []

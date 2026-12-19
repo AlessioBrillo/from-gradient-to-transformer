@@ -39,31 +39,19 @@ task** <!-- manifest: results/induction_content.json -->, **Grokking**
 
 ## Rung → module map
 
-This table is a summary. `portfolio/RESULTS.md` is the single source of rung status; when the two differ, RESULTS wins and this table is the bug.
+Status is not repeated here: the generated table in `portfolio/RESULTS.md` is the source.
 
-| Rung | Module | Status |
-|---|---|---|
-| 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` | **A head forms at standard scale (GPU, 3 seeds, 2026-10-20)**, causal interventions land (ablation 0.59, path patching 0.71), but the copy is *positional*. On the content-based task (ADR-0033) both verdicts are **NEGATIVE** on 3/3 seeds. Details: `portfolio/RESULTS.md` |
-| 2 Grokking (flagship) | `src/experiments/exp2_grokking.py` | **REPRODUCED 2026-10-14**: sparse circuit on the Nanda protocol and the repo protocol, GPU, 3 seeds each |
-| 3 Superposition | `src/experiments/exp3_superposition.py` | **Fully reproduced** (the first rung to be; Rung 2 followed on 2026-10-14) |
-| 4 Circuit patching | `src/experiments/exp4_circuit_patching.py` | **The cascade ran end to end on Rung 1's own checkpoint**: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 — on a prefix-copying head, so it validates the method, not yet an induction circuit |
-| 5 SAE dashboard | `src/experiments/exp5_sae_dashboard.py` | Synthetic reproduces; on real activations the dictionary is sparse (L0 3.7%) but with 66% of 512 features dead; in the ADR-0036 sweep (three seeds) a 64-feature dictionary passes, 128 and 256 fail; on two other source models (ADR-0041) 64 features pass on one and fail on the other; with dead-feature resampling (ADR-0043) they pass on all three |
-| 6 Attribution patching | `src/experiments/exp10_gpt2_atp.py` | Pre-registered (ADR-0040), run 2026-12-11: **PASS**, the estimate ranks GPT-2's heads like exact patching (Spearman 0.964). ACDC itself stays descoped (2026-08-01) |
-| 7 GPT-2 small | `src/experiments/exp7_gpt2_small.py`, model in `src/models/gpt2.py` | Pre-registered (ADR-0034), run 2026-11-17: parity, induction-head ranking and the indirect-object task pass; the ablation stages (the two induction heads, the three name movers) do **not** reproduce under zero or mean ablation (ADR-0035, run 2026-11-21), while one-hop path patching ranks the three name movers first to third |
-| 1c Formation in Pythia-70m | `src/experiments/exp8_pythia_formation.py` | Pre-registered (ADR-0037), run 2026-12-08: both verdicts pass; the head is causally used (ADR-0039, run 2026-12-10, PASS at both checkpoints); one training run |
-
-The manifests behind that table, one per rung: Rung 1c
-<!-- manifest: results/pythia_formation.json -->,
-<!-- manifest: results/pythia_ablation.json -->, Rung 1
-<!-- manifest: results/induction_standard.json -->, Rung 2
-<!-- manifest: results/grokking_nanda_p113.json -->, Rung 3
-<!-- manifest: results/exp3_superposition.json -->, Rung 4
-<!-- manifest: results/exp4_standard.json -->, Rung 5
-<!-- manifest: results/exp5_real_activations.json -->, Rung 1b content task
-<!-- manifest: results/induction_content.json -->, Rung 1b causal addendum
-<!-- manifest: results/exp4_content.json -->, Rung 7
-<!-- manifest: results/gpt2_small_stage2.json -->, Rung 6
-<!-- manifest: results/gpt2_atp.json -->.
+| Rung | Module |
+|---|---|
+| 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` |
+| 1c Formation in Pythia-70m | `src/experiments/exp8_pythia_formation.py`, ablation in `exp9_pythia_ablation.py` |
+| 2 Grokking (flagship) | `src/experiments/exp2_grokking.py` |
+| 3 Superposition | `src/experiments/exp3_superposition.py` |
+| 4 Circuit patching | `src/experiments/exp4_circuit_patching.py` |
+| 5 SAE dashboard | `src/experiments/exp5_sae_dashboard.py` |
+| 6 Attribution patching | `src/experiments/exp10_gpt2_atp.py`, `exp11_gpt2_l9h6.py` |
+| 7 GPT-2 small | `src/experiments/exp7_gpt2_small.py`, model in `src/models/gpt2.py` |
+| Capstone | `src/experiments/exp6_capstone.py` |
 
 Shared model: `src/models/decoder_only_transformer.py` (RMSNorm + RoPE + causal
 multi-head attention + KV cache), used by `exp6` (capstone). Rung 1 uses
@@ -76,7 +64,6 @@ multi-head attention + KV cache), used by `exp6` (capstone). Rung 1 uses
 ```
 CONTEXT.md            ← this file
 docs/adr/             ← dated architecture/research decisions (0031 onward)
-archive/process/      ← frozen process history: micro-phase roadmaps, ledger ADRs 0001–0030
 portfolio/LEDGER.md   ← Honesty Ledger: the authority on what is true
 portfolio/RESULTS.md  ← per-rung status and numbers
 src/results.py        ← manifests + verify-claims
@@ -98,4 +85,4 @@ checklists/           ← reproducibility checklist
 
 Current status lives in `portfolio/RESULTS.md` (per-rung table) and `portfolio/LEDGER.md` (audits and retractions).
 Do not re-derive status from the ADR ledgers (0001–0030 are historical and closed,
-see `docs/adr/0031-closure.md`; they live in `archive/process/adr/`).
+see `docs/adr/0031-closure.md`; they live in `archive/process/adr/` at tag `v3.5.0`).

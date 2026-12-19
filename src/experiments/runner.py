@@ -21,9 +21,12 @@ import logging
 import time
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from src.results import ResultsManifest, per_seed_manifest_path
 
 logger = logging.getLogger(__name__)
 
@@ -181,6 +184,44 @@ def aggregate_metrics(per_seed: list[dict[str, float]]) -> dict[str, dict[str, f
             "n": float(len(values)),
         }
     return aggregate
+
+
+def write_seed_manifest(
+    experiment: str,
+    base_path: Path,
+    seed: int,
+    args: dict[str, Any],
+    metrics: dict[str, float],
+    wall_clock_seconds: float,
+    device: str,
+    n_parameters: int,
+    source_provenance: dict[str, Any] | None = None,
+) -> Path:
+    """Write the per-seed recovery manifest of a multi-seed run next to `base_path`.
+
+    The multi-seed manifest is the record; this file exists so a session that
+    dies at seed 2 still leaves seeds 0 and 1 recoverable.
+    """
+    manifest_path = per_seed_manifest_path(base_path, seed)
+    manifest = ResultsManifest.from_run(
+        experiment=experiment,
+        seeds=[seed],
+        args=args,
+        per_seed_metrics=[metrics],
+        aggregate=aggregate_metrics([metrics]),
+        wall_clock_seconds=wall_clock_seconds,
+        device=device,
+        n_parameters=n_parameters,
+        notes=(
+            "One seed of a multi-seed run, written when the seed finished "
+            "(recovery artifact; the multi-seed manifest is the record)."
+        ),
+    )
+    if source_provenance:
+        manifest.source_provenance = source_provenance
+    manifest.save(manifest_path)
+    logger.info(f"Saved seed {seed} recovery manifest to {manifest_path}")
+    return manifest_path
 
 
 def parse_seeds(seeds_arg: str) -> list[int]:

@@ -102,4 +102,4 @@ clean clone recorded a dirty run. **Changed:** the gate fails when the lock drif
 
 Most of the turns are the same turn: a claim that passed its checks was wrong because the check
 did not look at the thing claimed. The response each time was a check that does, committed next to
-the fix. The [audit kit](audit-kit.md) is that method without the experiments.
+the fix. [Reusing the method](for-researchers.md#reusing-the-method) is that method without the experiments.

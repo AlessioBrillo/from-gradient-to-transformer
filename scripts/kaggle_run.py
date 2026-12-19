@@ -48,8 +48,7 @@ logger = logging.getLogger(__name__)
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_STAGING = Path("results/remote")
 BRANCH_LINE_RE = re.compile(r'^BRANCH\s*=\s*["\']([^"\']*)["\']', re.MULTILINE)
-# The runnable surface: the experiment modules and the sweep driver (a
-# scripts/ entry point — the phase-diagram notebook runs it, not an experiment).
+# The runnable surface: the experiment modules and scripts/ entry points.
 MODULE_RE = re.compile(r"python -m ((?:src\.experiments|scripts)\.[a-z0-9_]+)")
 FLAG_RE = re.compile(r"--[a-z0-9][a-z0-9-]*")
 

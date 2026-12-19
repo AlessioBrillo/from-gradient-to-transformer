@@ -2,7 +2,7 @@
 
 | ADR | Topic |
 |-----|-------|
-| 0001-0030 | Process ledgers, one per micro-phase. Archived in [`archive/process/adr/`](../../archive/process/adr/) |
+| 0001-0030 | Process ledgers, one per micro-phase. Archived in [`archive/process/adr/`](https://github.com/AlessioBrillo/from-gradient-to-transformer/tree/v3.5.0/archive/process/adr/) |
 | [0031](0031-closure.md) | **Process frozen**; v1.0 tracked in GitHub Issues |
 | [0032](0032-induction-detector-and-the-positional-shortcut.md) | The induction detector measured the wrong offset; the repeated-token task admits a positional shortcut |
 | [0033](0033-content-based-induction-task.md) | The induction claim needs a task without the fixed-offset shortcut |

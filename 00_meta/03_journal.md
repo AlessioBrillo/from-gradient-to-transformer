@@ -6,7 +6,7 @@ tags: [log]
 
 One line per milestone, in order. The record of *what is true* is [[portfolio/RESULTS]] (per-rung
 status) and [[portfolio/LEDGER|the Honesty Ledger]] (audits and retractions). The day-by-day log of the
-first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md`; it is history, not status.
+first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md` at tag `v3.5.0`; it is history, not status.
 
 | Date | Milestone |
 |---|---|
