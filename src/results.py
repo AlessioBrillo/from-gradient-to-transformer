@@ -458,7 +458,11 @@ def _main() -> None:
         "--claims-file",
         type=Path,
         nargs="+",
-        default=[Path("portfolio/RESULTS.md"), Path("portfolio/LEDGER.md")],
+        default=[
+            Path("portfolio/RESULTS.md"),
+            Path("portfolio/LEDGER.md"),
+            *sorted(Path("portfolio/projects").glob("rung-*/index.md")),
+        ],
     )
 
     verify_p.add_argument("--paper-dir", type=Path, default=Path("portfolio/paper"))
