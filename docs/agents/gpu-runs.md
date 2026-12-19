@@ -1,7 +1,7 @@
 # GPU runs: Kaggle / Colab
 
 The repository's GPU-gated work needs GPU hours (issues 167, 169, 170 and 200 ran through this contract;
-issue 168, the phase sweep, was descoped on 2026-11-20 and its notebook is kept for whoever has the quota). This repo has no GPU; the free tiers cover it. Both runtimes share
+issue 168, the phase sweep, was descoped on 2026-11-20 and its code, last present at tag v3.5.0, was removed). This repo has no GPU; the free tiers cover it. Both runtimes share
 **one contract**, so which one you use changes nothing downstream:
 
 ```
@@ -45,21 +45,6 @@ files with the same basename, so a partial or silently-overwritten archive
 is impossible. The content notebook appends `results/content_verdict.json`
 to the same archive with `append_to_zip`, which refuses a name already
 present. See `tests/test_zip_manifests.py`.
-
-## Split a long sweep across sessions with `--cells`
-
-The phase diagram sweep names every cell in its config, in pre-registered
-order, so a long sweep can be split across GPU sessions without re-ordering
-the grid. Name the cells explicitly rather than taking a prefix:
-
-```bash
-python scripts/phase_diagram_sweep.py --cells p113_wd1,p29_wd1 \
-  --manifest-path results/phase_diagram.json
-```
-
-`--cells` refuses unknown ids and keeps the config's order; `--max-cells`
-still takes a prefix for quick tests. A resumed session re-reads its
-manifest and skips completed cells.
 
 ## One-time host setup
 
@@ -115,7 +100,6 @@ manifest and skips completed cells.
 | Grokking audit | `kaggle_grokking_p113.ipynb` | Does the Nanda-faithful protocol grok (job A)? Does the energy metric re-judge NO-GROK (job B)? | ~1–1.5h |
 | Induction cascade | `kaggle_induction_standard.ipynb` | Does a head emerge at large scale, then standard (issue #169)? With a confirmed head: exp4 ablation + path patching, exp5 real-activation SAE | ~2–3h |
 | Capstone | `kaggle_capstone_20k.ipynb` | The planned 3×20k-step joint run with full instrumentation (issue #170) | ~30–40 min + resume |
-| Phase sweep | `kaggle_phase_sweep.ipynb` | The protocol ablation from the Nanda-faithful baseline (issue #168) | ~1.5–2h |
 | Content induction | `kaggle_induction_content.ipynb` | Does a **content-based** induction head form when the fixed-offset shortcut is removed (issue #200)? Full-budget run (it records `confirmed_epoch`), then the exp4/exp5 cascade on the same checkpoint, with the checkpoint's epoch/commit/seed checked. Writes per-seed recovery manifests and the verdict artifact. The 2026-10-25 addendum removed the separate emergence run; the 2026-11-01 addendum made the distributed circuit a secondary finding | ~3-4h |
 | Pythia ablation | `kaggle_pythia_ablation.ipynb` | Is the induction head found in Pythia-70m causally used (ADR-0039)? Two checkpoints, mean and zero ablation, 20 random-head controls | a few minutes |
 

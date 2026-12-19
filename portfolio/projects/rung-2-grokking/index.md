@@ -76,7 +76,7 @@ On the same embeddings the old L1-mass k₉₉ reads 109–110/113 (dense) — t
 
 `uv run python -m src.experiments.exp2_grokking --quick` (smoke test); full P=113 via
 `notebooks/kaggle_grokking_p113.ipynb` on GPU (the P=59 control config re-measures
-the positive control; `notebooks/kaggle_phase_sweep.ipynb` is the phase-sweep notebook of issue #168).
+the positive control).
 
 ## Limitations
 
