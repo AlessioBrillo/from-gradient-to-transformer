@@ -17,6 +17,7 @@
 | [0042](0042-gpt2-l9h6-direct-vs-indirect.md) | Rung 6: why L9H6 is a name mover by direct path and not by full patching |
 | [0043](0043-sae-dead-feature-resampling.md) | Rung 5: does resampling dead features rescue the 64-feature dictionary on source model 1? |
 | [0044](0044-grokking-restricted-excluded-loss.md) | Rung 2: does the Fourier circuit form before validation accuracy jumps? |
+| [0045](0045-sae-loss-recovered-and-pca-baseline.md) | Rung 5: does the SAE reconstruction preserve behaviour, and does it beat PCA? |
 
 Numbers 0011-0022 and 0026 were never written (see ADR-0031). All ledgers up to 0030 are
 historical and closed, and were moved to the process archive on 2026-11-16; read them as a
