@@ -175,7 +175,7 @@ map). The domain vocabulary is in [`CONTEXT.md`](CONTEXT.md).
 Per-skill status is in the [skill tree](00_meta/02_skill-tree.md). A skill is checked `[x]`
 only when an exercise or proof written or co-written by the repository owner covers it
 (`authorship: user` or `co`). Material drafted by an AI assistant stays `[~]` until then; the
-nine open exercises are in [your turn](00_meta/07_your-turn.md). Items descoped with a dated
+open tasks are in [your turn](00_meta/07_your-turn.md). Items descoped with a dated
 reason are listed in the [descope register](06_production_ai/notes/descope-register.md).
 
 ## How this was built
