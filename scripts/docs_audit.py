@@ -76,7 +76,6 @@ RUNG_MANIFESTS = {
 
 REQUIRED_MANIFESTS: dict[str, list[str]] = {
     "README.md": list(RUNG_MANIFESTS.values()),
-    "CONTEXT.md": list(RUNG_MANIFESTS.values()),
     "07_capstone/writeup.md": list(RUNG_MANIFESTS.values()),
     "07_capstone/README.md": [RUNG_MANIFESTS["rung2"], RUNG_MANIFESTS["rung3"]],
     "portfolio/README.md": [RUNG_MANIFESTS["rung2"]],

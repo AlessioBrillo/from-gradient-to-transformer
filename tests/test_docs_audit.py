@@ -185,7 +185,7 @@ class TestTheAuditFires:
     def test_a_document_that_stops_naming_its_manifest_is_caught(
         self, tmp_path: Path
     ) -> None:
-        target = REPO_ROOT / "CONTEXT.md"
+        target = REPO_ROOT / "README.md"
         original = target.read_bytes()
         try:
             # Drop one required tag and the audit has to notice.

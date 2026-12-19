@@ -49,7 +49,7 @@ Train an SAE (start with ReLU baseline, then BatchTopK/JumpReLU) on activations 
 - *Compute:* Moderate — activation harvesting + SAE training over hours to a day.
 - *Reference:* Bricken et al., *Towards Monosemanticity*, 2023; Cunningham et al., ICLR 2024.
 
-### Rung 6 (Stretch) — Automated vs. Hand-Found Circuit Comparison — **Descoped 2026-08-01**
+### Rung 6 — Attribution patching (ACDC, the original plan, descoped 2026-08-01)
 Was meant to run ACDC (automated circuit discovery) on the Rung 4 task and compare the
 recovered subgraph to the manual circuit. The placeholder implementation
 (`exp6_automated_circuit.py`) simulated the comparison with `rng.poisson`/`rng.beta`/
@@ -109,7 +109,7 @@ the writeup.
   <!-- manifest: results/grokking_nanda_p113.json -->
 - [x] At least one circuit verification (activation + path patching, `src/experiments/exp4_circuit_patching.py`, fixed 2026-08-01 — see [[05_llm_engineering/proofs/intervention-validity]])
   <!-- manifest: results/exp4_standard.json -->
-- [x] Rungs 1–5 completed and results documented in [[portfolio/RESULTS]] — Rung 2 reproduced, Rung 3 reproduced, Rung 4's cascade ran end to end, Rung 5's real-activation dictionary is sparse; **Rung 1's content-based task ran on 2026-11-09** (issue #200): the copy is content-based on 3/3 seeds, the pre-registered per-head rule confirms no head on any seed (re-measured 2026-11-17 after the seeding fix; it confirmed one on 1/3 before), and both published verdicts, the pre-registered one and the causal addendum, are NEGATIVE
+- [x] Rungs 1–5 completed; per-rung verdicts and numbers are in the generated table of [[portfolio/RESULTS]]
   <!-- manifest: results/induction_standard.json -->
   <!-- manifest: results/induction_content.json -->
   <!-- manifest: results/exp4_content.json -->
