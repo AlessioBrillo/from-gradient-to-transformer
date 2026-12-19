@@ -24,7 +24,7 @@ See [[portfolio/RESULTS]] for the exact per-rung status and [[portfolio/LEDGER|t
 - [[05_glossary]] — term glossary (all linked)
 - [[06_obsidian-setup]] — vault configuration and workflow
 
-The process documents of 2026-08 to 2026-10 (the micro-phase roadmaps, the ledger ADRs 0001–0030, the gate-debt checklist and the launch drafts) are frozen history and live in `archive/process/`; see [[docs/adr/0031-closure]] for why the process was closed and [[docs/adr/README]] for the decisions that are still current.
+The process documents of 2026-08 to 2026-10 (the micro-phase roadmaps, the ledger ADRs 0001–0030, the gate-debt checklist and the launch drafts) are frozen history and live in `archive/process/` at tag `v3.5.0`; see [[docs/adr/0031-closure]] for why the process was closed and [[docs/adr/README]] for the decisions that are still current.
 
 ## Phases
 - [[01_foundations/_MOC|Phase 1 · Foundations]]

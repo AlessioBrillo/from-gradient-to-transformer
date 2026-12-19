@@ -64,7 +64,7 @@ Since 2026-12-11 Rung 6 is attribution patching, run for real and checked agains
 
 ```
 07_capstone/
-├── notes/          ← verdicts and design notes (the dated micro-phase sessions are in archive/process/)
+├── notes/          ← verdicts and design notes (the dated micro-phase sessions are at tag v3.5.0)
 ├── research-plan.md ← the original plan, rungs, timeline, distinctiveness gate
 ├── writeup.md      ← architectural decisions and final report
 └── execution-log.md ← what was actually run, with dates

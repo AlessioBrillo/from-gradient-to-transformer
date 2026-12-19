@@ -76,7 +76,6 @@ multi-head attention + KV cache), used by `exp6` (capstone). Rung 1 uses
 ```
 CONTEXT.md            ← this file
 docs/adr/             ← dated architecture/research decisions (0031 onward)
-archive/process/      ← frozen process history: micro-phase roadmaps, ledger ADRs 0001–0030
 portfolio/LEDGER.md   ← Honesty Ledger: the authority on what is true
 portfolio/RESULTS.md  ← per-rung status and numbers
 src/results.py        ← manifests + verify-claims
@@ -98,4 +97,4 @@ checklists/           ← reproducibility checklist
 
 Current status lives in `portfolio/RESULTS.md` (per-rung table) and `portfolio/LEDGER.md` (audits and retractions).
 Do not re-derive status from the ADR ledgers (0001–0030 are historical and closed,
-see `docs/adr/0031-closure.md`; they live in `archive/process/adr/`).
+see `docs/adr/0031-closure.md`; they live in `archive/process/adr/` at tag `v3.5.0`).

@@ -132,7 +132,6 @@ Everything runs from the repository root.
 | `references/` | Papers, books and courses the notes draw on |
 | `docs/` | The [reader guides](docs/README.md) (hiring, researchers, learners), journey, audit kit and [ADRs](docs/adr/README.md) |
 | `01_foundations/` … `07_capstone/` | The learning vault: notes, exercises and proofs for each phase |
-| `archive/process/` | Frozen process history. Not current |
 | [`Dockerfile`](Dockerfile) | Reproduce the record without a local install: `docker build -t fgt .`, then `docker run --rm fgt` verifies claims or `docker run --rm fgt make reproduce-quick` runs the CPU smoke test |
 
 The vault opens in [Obsidian](https://obsidian.md/) (`00_meta/00_home.md` is the

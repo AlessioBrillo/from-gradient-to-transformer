@@ -78,7 +78,7 @@ science either way.
 
 ## Links
 
-- [[archive/process/micro-phases/28_micro-phase-29-the-positive-negative]] — the roadmap whose
+- [28_micro-phase-29-the-positive-negative](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/micro-phases/28_micro-phase-29-the-positive-negative.md) — the roadmap whose
   Session 3 executes this study.
 - [[07_capstone/notes/grokking-verdict-p113]] — the verdict note this
   study extends; checkpoints and figures indexed there.

@@ -7,7 +7,7 @@ tags: [type/moc, phase/7, capstone, state/review]
 Index and links for the capstone phase. Detailed plan: [[07_capstone/README]].
 
 ## Key documents
-- [[archive/process/README|Archived process history]] — the dated session notes of the micro-phase process (shakedown, retune, positive-control runs). Frozen and not current: the status below and in [[portfolio/RESULTS]] supersedes them.
+- [Archived process history](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/README.md) — the dated session notes of the micro-phase process (shakedown, retune, positive-control runs). Frozen and not current: the status below and in [[portfolio/RESULTS]] supersedes them.
 - [[07_capstone/notes/capstone-gate-honest-negative|Capstone Gate — the honest negative]] — the Phase 7 gate answer: dense mechanism defended with manifests.
 - [[07_capstone/checklist|Capstone checklist]] — phase items and the stamped gate.
 - [[07_capstone/design|Capstone design]] — the joint-training pipeline: model, tasks, instrumentation, analysis chain, honest limits.
