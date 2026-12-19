@@ -71,7 +71,12 @@ from src.experiments.induction_tasks import (
     fixed_offset_baseline,
     task_datasets,
 )
-from src.experiments.runner import aggregate_metrics, parse_seeds, run_seeds
+from src.experiments.runner import (
+    aggregate_metrics,
+    parse_seeds,
+    run_seeds,
+    write_seed_manifest,
+)
 from src.models.attention_only_transformer import (
     AttentionOnlyBlock as AttentionOnlyBlock,
 )
@@ -81,7 +86,6 @@ from src.results import (
     ResultsManifest,
     count_parameters,
     git_provenance,
-    per_seed_manifest_path,
     resolve_manifest_path,
 )
 
@@ -1559,24 +1563,16 @@ def _write_seed_manifest(
     seeds 0 and 1 recoverable. It is a complete ``ResultsManifest`` for one
     seed, so ``scripts/merge_manifests.py`` can rebuild the aggregate.
     """
-    manifest_path = per_seed_manifest_path(_resolved_manifest_path(args), seed)
-    manifest = ResultsManifest.from_run(
-        experiment="exp1_induction_heads",
-        seeds=[seed],
-        args=_manifest_args(args),
-        per_seed_metrics=[metrics],
-        aggregate=aggregate_metrics([metrics]),
-        wall_clock_seconds=wall_clock_seconds,
-        device=str(DEVICE),
-        n_parameters=_probe_parameter_count(args),
-        notes=(
-            "One seed of a multi-seed run, written when the seed finished "
-            "(recovery artifact; the multi-seed manifest is the record)."
-        ),
+    return write_seed_manifest(
+        "exp1_induction_heads",
+        _resolved_manifest_path(args),
+        seed,
+        _manifest_args(args),
+        metrics,
+        wall_clock_seconds,
+        str(DEVICE),
+        _probe_parameter_count(args),
     )
-    manifest.save(manifest_path)
-    logger.info(f"Saved seed {seed} recovery manifest to {manifest_path}")
-    return manifest_path
 
 
 def _write_single_manifest(

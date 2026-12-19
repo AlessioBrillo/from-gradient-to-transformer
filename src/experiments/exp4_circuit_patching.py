@@ -67,14 +67,17 @@ from src.experiments.induction_tasks import (
     copy_query_minimal_pair_batch,
     task_datasets,
 )
-from src.experiments.runner import aggregate_metrics, parse_seeds, run_seeds
+from src.experiments.runner import (
+    parse_seeds,
+    run_seeds,
+    write_seed_manifest,
+)
 from src.models.attention_only_transformer import AttentionOnlyBlock, AttentionOnlyTransformer
 from src.models.decoder_only_transformer import Attention, DecoderOnlyTransformer
 from src.reproducibility import set_seed
 from src.results import (
     ResultsManifest,
     count_parameters,
-    per_seed_manifest_path,
     resolve_manifest_path,
 )
 
@@ -1211,27 +1214,17 @@ def _write_seed_manifest(
     n_parameters: int,
 ) -> Path:
     """Write the per-seed recovery manifest of a multi-seed run."""
-    manifest_path = per_seed_manifest_path(_resolved_manifest_path(args), seed)
-    manifest = ResultsManifest.from_run(
-        experiment="exp4_circuit_patching",
-        seeds=[seed],
-        args=_manifest_args(args),
-        per_seed_metrics=[metrics],
-        aggregate=aggregate_metrics([metrics]),
-        wall_clock_seconds=wall_clock_seconds,
-        device=str(DEVICE),
-        n_parameters=n_parameters,
-        notes=(
-            "One seed of a multi-seed run, written when the seed finished "
-            "(recovery artifact; the multi-seed manifest is the record)."
-        ),
+    return write_seed_manifest(
+        "exp4_circuit_patching",
+        _resolved_manifest_path(args),
+        seed,
+        _manifest_args(args),
+        metrics,
+        wall_clock_seconds,
+        str(DEVICE),
+        n_parameters,
+        {"checkpoints": [p]} if (p := _checkpoint_provenance(args, seed)) else None,
     )
-    provenance = _checkpoint_provenance(args, seed)
-    if provenance:
-        manifest.source_provenance = {"checkpoints": [provenance]}
-    manifest.save(manifest_path)
-    logger.info(f"Saved seed {seed} recovery manifest to {manifest_path}")
-    return manifest_path
 
 
 def apply_config_presets(args: argparse.Namespace) -> None:
