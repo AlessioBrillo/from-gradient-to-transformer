@@ -132,3 +132,28 @@ model, a rank that counts ties against the target head, the device read from the
 minutes on CPU after a one-time weight download) for stages 1 to 5, and the same command with
 `--adr0035` for stages 6 to 8 (about 55 minutes on CPU, resumable seed by seed). Stages 6 to 8 were
 recorded from a clean clone of commit 568747b.
+
+## Self-repair of the name movers (ADR-0046; FAIL as written)
+
+Pre-registered in [ADR-0046](../../../docs/adr/0046-gpt2-name-mover-self-repair.md): is the direct
+effect of the three name movers compensated downstream, compared with 12 unnamed heads of layers 9
+and 10? Effects are `LD(intervened) − LD(clean)` in logit units, means over three seeds with the
+range in brackets.
+
+<!-- manifest: results/gpt2_selfrepair.json -->
+
+- L9H6: direct effect -0.642 (range -0.660 to -0.617), total effect 0.267 (range 0.239 to 0.289)
+- L9H9: direct effect -1.874 (range -1.954 to -1.774), total effect -0.411 (range -0.431 to -0.395)
+- L10H0: direct effect -0.501 (range -0.547 to -0.476), total effect -0.307 (range -0.322 to -0.296)
+
+**Verdict: FAIL, as the rule is written.** The statistic is f = Σ(direct − total) / Σ|direct|, and
+the ADR reads f > 0 as compensation. That holds only when the direct effect is positive, and the
+name movers' is negative (removing them lowers the logit difference), so the rule gives
+f = -0.85 for the name movers and +1.09 for the controls, whose direct effects are near zero and
+whose ratio is noise. The sign convention is a defect of the pre-registration; the verdict stands.
+
+Without a criterion: the table shows what the rule was meant to look for. The total effect of L9H9 is
+about a quarter of its direct effect and that of L10H0 about two thirds, and L9H6's total effect has
+the **opposite** sign to its direct one (ADR-0042). Summed over the three heads the total effect is
+about 15% of the direct one. A rule with the sign handled correctly and a stable control would be a
+new ADR with a new run. The two induction heads are not covered (see the ADR).

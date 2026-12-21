@@ -18,6 +18,7 @@ Every audit that caught a real problem in this repository, newest first. The res
 
 | Date | Audit |
 |------|-------|
+| 2026-12-21 | [ADR-0046 run record: the pre-registered self-repair statistic has the wrong sign for a negative direct effect](#2026-12-21--adr-0046-run-record-the-pre-registered-self-repair-statistic-has-the-wrong-sign-for-a-negative-direct-effect) |
 | 2026-12-21 | [ADR-0044 run record: restricted loss does not lead validation loss on any seed](#2026-12-21--adr-0044-run-record-restricted-loss-does-not-lead-validation-loss-on-any-seed) |
 | 2026-12-12 | [A clean clone could not record a clean run, and one public number had no manifest](#2026-12-12--a-clean-clone-could-not-record-a-clean-run-and-one-public-number-had-no-manifest) |
 | 2026-12-12 | [ADR-0043 run record: with dead-feature resampling the 64-feature dictionary passes on all three source models](#2026-12-12--adr-0043-run-record-with-dead-feature-resampling-the-64-feature-dictionary-passes-on-all-three-source-models) |
@@ -62,6 +63,23 @@ tagged release contradicting itself in links, status and rules, and a fifteenth 
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-21 — ADR-0046 run record: the pre-registered self-repair statistic has the wrong sign for a negative direct effect
+
+<!-- manifest: results/gpt2_selfrepair.json -->
+
+Run from a clean clone of `eabb499`, three seeds, 15 heads, about ten minutes on CPU.
+
+- **Verdict FAIL as written.** f(name movers) = -0.85 against the ≥ 0.5 the ADR required.
+- **The defect is in the pre-registration, not in the run.** f is signed by the direct effect, which
+  is negative for a name mover; the ADR's own reading ("f > 0 means compensation") assumed the
+  opposite. The controls' f is large because their direct effects are almost zero. The check that
+  would have caught it was one line of arithmetic on ADR-0042's existing numbers, and was not done.
+- **What the numbers say anyway** is in the Rung 7 page, labelled as descriptive: the total effect
+  of the three heads together is about 15% of their direct effect, and L9H6's has the opposite
+  sign. This is not a verdict.
+- **What was not changed:** the threshold, the statistic and the verdict. A corrected rule needs a
+  new ADR and a new run.
 
 ## 2026-12-21 — ADR-0044 run record: restricted loss does not lead validation loss on any seed
 
