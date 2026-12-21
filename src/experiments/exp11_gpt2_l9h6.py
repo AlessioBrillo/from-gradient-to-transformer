@@ -64,7 +64,7 @@ def _w_o(model: GPT2, layer: int, head: int) -> torch.Tensor:
 
 
 def path_effects(
-    model: GPT2, batch: Batch, sender: Head
+    model: GPT2, batch: Batch, sender: Head, indirect_paths: bool = True
 ) -> tuple[torch.Tensor, torch.Tensor, dict[Head, torch.Tensor]]:
     """Total, direct and per-receiver indirect effects, each the mean over the batch."""
     clean, corrupt, io, s = batch
@@ -100,7 +100,7 @@ def path_effects(
 
         direct = effect(delta[:, -1])
         indirect: dict[Head, torch.Tensor] = {}
-        for lay in range(layer + 1, cfg.n_layers):
+        for lay in range(layer + 1, cfg.n_layers if indirect_paths else 0):
             block = cast(GPT2Block, model.blocks[lay])
             patched: dict[str, torch.Tensor] = {}
             block.attn(block.ln_1(cache[f"blocks.{lay}.resid_pre"] + delta), patched, "r")
