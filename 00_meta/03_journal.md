@@ -42,6 +42,7 @@ first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md
 | 2026-12-12 | `v3.4.1`: results cards on the site, the Rung 6 figure, and the last passages that called attribution patching unimplemented |
 | 2026-12-12 | Sixteenth audit (lock drift, a pentagon number without a manifest, typing not enforced); ADR-0042 explains L9H6; ADR-0043: resampling rescues the 64-feature SAE |
 | 2026-12-13 | `v3.5.0` |
+| 2026-12-21 | `v3.6.0`: one generated status table, RESULTS from 1057 to 100 lines, 124 archive files moved to a tag, three guides; ADR-0044 to 0047 run and recorded, two of them negative |
 
 New entries go at the bottom of the table, one line each, only for something a reader of the
 repository would want to find.

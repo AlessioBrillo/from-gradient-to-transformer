@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1148 654" width="1148" height="654" role="img" aria-labelledby="roadmap-title roadmap-desc" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
-  <title id="roadmap-title">Research roadmap at version 3.5.0</title>
+  <title id="roadmap-title">Research roadmap at version 3.6.0</title>
   <desc id="roadmap-desc">Seven rungs and a capstone with their recorded status. Rung 1: prefix-copying heads form but copy by fixed offset, not content (positional). Rung 1b: content-based copying, pre-registered verdict NEGATIVE. Rung 1c: Pythia-70m formation, both verdicts PASS, causally used in one training run. Rung 2: grokking modular addition reproduced with the sparse Fourier circuit. Rung 3: superposition phase transition reproduced. Rung 4: activation and path patching validate the method on a real head that copies by position. Rung 5: sparse autoencoders partly; 64-feature dictionary passes with dead-feature resampling. Rung 6: attribution patching pre-registered PASS; not ACDC. Rung 7: GPT-2 small instruments work, ablation stages did not reproduce, one-hop path patching did. Capstone: phase 7 gate passed; the joint run keeps the modular/induction dissociation.</desc>
 
   <rect width="1148" height="654" fill="#ffffff"/>
 
   <text x="32" y="46" font-size="24" font-weight="700" fill="#1b1f24">Research roadmap</text>
-  <text x="32" y="72" font-size="13.5" fill="#59636e">Seven rungs, a capstone and what each one established as of version 3.5.0.</text>
+  <text x="32" y="72" font-size="13.5" fill="#59636e">Seven rungs, a capstone and what each one established as of version 3.6.0.</text>
 
   <!-- Row 1 -->
   <g>
@@ -121,7 +121,7 @@
     <text x="772" y="499" font-size="12.5" fill="#57606a">Partial or mixed</text>
     <circle cx="922" cy="495" r="5" fill="#cf222e"/>
     <text x="934" y="499" font-size="12.5" fill="#57606a">Pre-registered negative</text>
-    <text x="598" y="528" font-size="12.5" fill="#57606a">Statuses summarize the record at v3.5.0. Full numbers and</text>
+    <text x="598" y="528" font-size="12.5" fill="#57606a">Statuses summarize the record at v3.6.0. Full numbers and</text>
     <text x="598" y="546" font-size="12.5" fill="#57606a">manifests are in portfolio/RESULTS.md; retractions stay visible</text>
     <text x="598" y="564" font-size="12.5" fill="#57606a">in portfolio/LEDGER.md. Rung 6 was replanned from ACDC.</text>
   </g>
