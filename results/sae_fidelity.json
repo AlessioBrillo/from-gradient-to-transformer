@@ -1,0 +1,116 @@
+{
+  "experiment": "sae_fidelity",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "args": {
+    "adr": "0045",
+    "n_features": 64,
+    "resample_dead_every": 200,
+    "epochs": 1000
+  },
+  "per_seed_metrics": [
+    {
+      "ce_clean": 3.3915457490365954e-05,
+      "ce_zero": 7.624617908477783,
+      "ce_sae": 0.02252092468738556,
+      "ce_pca": 3.5443958415985106,
+      "sae_loss_recovered": 0.9970507231279135,
+      "pca_loss_recovered": 0.5351402870785338,
+      "pca_components": 15.0,
+      "n_parameters": 8320.0
+    },
+    {
+      "ce_clean": 3.405787440715358e-05,
+      "ce_zero": 7.624617218017578,
+      "ce_sae": 0.009705165855586529,
+      "ce_pca": 5.008752864837646,
+      "sae_loss_recovered": 0.9987315886287745,
+      "pca_loss_recovered": 0.343082932960077,
+      "pca_components": 13.0,
+      "n_parameters": 8320.0
+    },
+    {
+      "ce_clean": 3.4200451540527866e-05,
+      "ce_zero": 7.624619941711426,
+      "ce_sae": 0.0007016752646304666,
+      "ce_pca": 1.2881120471954346,
+      "sae_loss_recovered": 0.9999124575635003,
+      "pca_loss_recovered": 0.8310625796004161,
+      "pca_components": 16.0,
+      "n_parameters": 8320.0
+    }
+  ],
+  "aggregate": {
+    "sae_loss_recovered": {
+      "mean": 0.9985649231067294,
+      "std": 0.0011742271336599042,
+      "min": 0.9970507231279135,
+      "max": 0.9999124575635003,
+      "n": 3.0
+    },
+    "n_parameters": {
+      "mean": 8320.0,
+      "std": 0.0,
+      "min": 8320.0,
+      "max": 8320.0,
+      "n": 3.0
+    },
+    "ce_sae": {
+      "mean": 0.01097592193586752,
+      "std": 0.008952877641845216,
+      "min": 0.0007016752646304666,
+      "max": 0.02252092468738556,
+      "n": 3.0
+    },
+    "ce_pca": {
+      "mean": 3.280420251210531,
+      "std": 1.5303712747166591,
+      "min": 1.2881120471954346,
+      "max": 5.008752864837646,
+      "n": 3.0
+    },
+    "ce_clean": {
+      "mean": 3.4057927812682466e-05,
+      "std": 1.1634833989944628e-07,
+      "min": 3.3915457490365954e-05,
+      "max": 3.4200451540527866e-05,
+      "n": 3.0
+    },
+    "ce_zero": {
+      "mean": 7.624618356068929,
+      "std": 1.156108535869862e-06,
+      "min": 7.624617218017578,
+      "max": 7.624619941711426,
+      "n": 3.0
+    },
+    "pca_loss_recovered": {
+      "mean": 0.5697619332130089,
+      "std": 0.2007154331711161,
+      "min": 0.343082932960077,
+      "max": 0.8310625796004161,
+      "n": 3.0
+    },
+    "pca_components": {
+      "mean": 14.666666666666666,
+      "std": 1.247219128924647,
+      "min": 13.0,
+      "max": 16.0,
+      "n": 3.0
+    }
+  },
+  "wall_clock_seconds": 2492.515999999945,
+  "git_sha": "eabb499",
+  "git_dirty": false,
+  "device": "cpu",
+  "torch_version": "2.12.1+cpu",
+  "numpy_version": "2.5.0",
+  "python_version": "3.12.14",
+  "n_parameters": 8320,
+  "created_at": "2026-12-21T08:46:21+00:00",
+  "notes": "ADR-0045 fidelity PASS; against PCA PASS",
+  "neuron_ablation": null,
+  "source_provenance": null
+}

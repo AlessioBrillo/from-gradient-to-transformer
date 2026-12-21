@@ -18,6 +18,7 @@ Every audit that caught a real problem in this repository, newest first. The res
 
 | Date | Audit |
 |------|-------|
+| 2026-12-21 | [ADR-0045 run record: the 64-feature SAE preserves the model's behaviour and beats a PCA of the same size](#2026-12-21--adr-0045-run-record-the-64-feature-sae-preserves-the-models-behaviour-and-beats-a-pca-of-the-same-size) |
 | 2026-12-21 | [ADR-0047 run record: the joint capstone model memorizes modular addition](#2026-12-21--adr-0047-run-record-the-joint-capstone-model-memorizes-modular-addition) |
 | 2026-12-21 | [ADR-0046 run record: the pre-registered self-repair statistic has the wrong sign for a negative direct effect](#2026-12-21--adr-0046-run-record-the-pre-registered-self-repair-statistic-has-the-wrong-sign-for-a-negative-direct-effect) |
 | 2026-12-21 | [ADR-0044 run record: restricted loss does not lead validation loss on any seed](#2026-12-21--adr-0044-run-record-restricted-loss-does-not-lead-validation-loss-on-any-seed) |
@@ -64,6 +65,20 @@ tagged release contradicting itself in links, status and rules, and a fifteenth 
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-21 — ADR-0045 run record: the 64-feature SAE preserves the model's behaviour and beats a PCA of the same size
+
+<!-- manifest: results/sae_fidelity.json -->
+
+Run from a clean clone of `eabb499` on CPU, about 45 minutes for three SAEs.
+
+- **Both verdicts PASS.** Loss recovered is at least 0.99 on every source model against the 0.95
+  required, and the SAE beats the PCA on 3 of 3 against the 2 of 3 required.
+- **What it adds:** the Rung 5 record had variance explained and sparsity but no measure of
+  behaviour and no baseline; the 99.998% variance figure is now backed by the model's own loss.
+- **What it does not add:** nothing about the meaning of the features, and one SAE seed only.
+- **Process note:** the first launch ran beside another job and the machine paged heavily; the
+  results do not depend on timing.
 
 ## 2026-12-21 — ADR-0047 run record: the joint capstone model memorizes modular addition
 

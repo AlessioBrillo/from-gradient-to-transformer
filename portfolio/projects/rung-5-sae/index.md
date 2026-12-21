@@ -213,3 +213,25 @@ they are regenerated from **the same checkpoint the tracked manifest names**
 own configuration, and the re-run reproduces the manifest's numbers exactly
 (L0 19.01/512, 336/512 dead, 65.6%). A figure that cannot be regenerated
 from the evidence is a claim, not a figure.
+
+## Behavioural fidelity and a PCA baseline (ADR-0045; both verdicts PASS)
+
+Pre-registered in [ADR-0045](../../../docs/adr/0045-sae-loss-recovered-and-pca-baseline.md):
+variance explained says nothing about whether the model still behaves the same when it reads the
+reconstruction, and has no baseline. The 64-feature dictionary with dead-feature resampling
+(ADR-0043) was retrained on each of the three source models, and the input of `ln_final` replaced by
+the SAE reconstruction or by a PCA of the same size (components = the SAE's mean active features).
+Loss recovered is `(CE_zero − CE) / (CE_zero − CE_clean)` on the predictable half of fresh sequences.
+
+<!-- manifest: results/sae_fidelity.json -->
+
+| Source model | SAE loss recovered | PCA loss recovered | PCA components |
+|---|---|---|---|
+| 0 | 0.997 | 0.535 | 15 |
+| 1 | 0.999 | 0.343 | 13 |
+| 2 | 1.000 | 0.831 | 16 |
+
+**Both verdicts PASS.** The SAE recovers more than 0.95 of the loss on all three source models, and it
+beats the PCA of the same size on all three, by 0.46, 0.66 and 0.17. Limits: one stream, one task,
+one SAE seed, and PCA with k components spends k numbers per input against the SAE's k numbers plus
+the choice of features. Passing says nothing about whether the features are interpretable.

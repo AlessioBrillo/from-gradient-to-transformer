@@ -92,7 +92,8 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
             f"Validation accuracy {m.span('grokking_nanda_p113', 'final_val_acc', '.4f')}, "
             f"embedding energy in {m.span('grokking_nanda_p113', 'k_energy_90', '.1f')} of 56 "
             f"frequencies; {m.stats('grokking_nanda_p113', 'energy_sparse')['mean'] * 3:.0f}/3 "
-            "seeds sparse",
+            "seeds sparse. The restricted-loss progress measure (ADR-0044) did not meet its "
+            "pre-registered rule",
         ),
         (
             f"[3 Superposition]({projects}/rung-3-superposition/index.md)",
@@ -121,7 +122,10 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
             f"{m.mean('exp5_sae_n256', 'dead_rate', '.0%')}), with the same verdicts on three SAE "
             "seeds. On two other source models "
             "(ADR-0041) 64 passes on one and fails on the other; dead-feature resampling "
-            "(ADR-0043) passes on all three",
+            "(ADR-0043) passes on all three. Loss recovered "
+            f"{m.span('sae_fidelity', 'sae_loss_recovered', '.3f')} against "
+            f"{m.span('sae_fidelity', 'pca_loss_recovered', '.2f')} for a PCA of the same size "
+            "(ADR-0045)",
         ),
         (
             f"[6 Attribution patching]({projects}/rung-6-atp/index.md)",
@@ -140,7 +144,8 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
             f"{m.mean('gpt2_small_stage2', 'rank_5_5', '.0f')} and "
             f"{m.mean('gpt2_small_stage2', 'rank_6_9', '.0f')} of 144. Under zero or mean "
             "ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path "
-            "patching ranks the three name movers first to third",
+            "patching ranks the three name movers first to third. A self-repair check "
+            "(ADR-0046) failed as written: its statistic has the wrong sign",
         ),
         (
             "[Capstone: joint training](07_capstone/execution-log.md)",
