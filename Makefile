@@ -2,12 +2,12 @@
 	ci-check reproduce reproduce-quick reproduce-grokking reproduce-induction \
 	reproduce-superposition reproduce-patching reproduce-sae \
 	reproduce-multiseed verify-claims clean paper paper-check figures \
-	reproduce-grokking-probe reproduce-induction-standard reproduce-induction-1layer \
+	reproduce-grokking-probe reproduce-induction-standard \
 	reproduce-exp3-geometry commitlint-head neuron-ablation \
 	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp reproduce-gpt2-l9h6 explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
 	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
-	remote-dry-grokking remote-run-grokking remote-run-induction remote-run-capstone remote-run-sweep remote-pin \
+	remote-dry-grokking remote-run-grokking remote-run-induction remote-run-capstone remote-pin \
 	docs-audit reproduce-induction-content reproduce-induction-content-quick \
 	reproduce-induction-content-derisk reproduce-induction-content-derisk-fixed \
 	reproduce-induction-content-derisk-standard content-verdict \
@@ -193,10 +193,6 @@ reproduce-grokking-probe:
 reproduce-induction-standard:
 	@echo "=== Rung 1: standard-scale fresh-batches (the domino) ==="
 	uv run python -m src.experiments.exp1_induction_heads --standard
-
-reproduce-induction-1layer:
-	@echo "=== Rung 1: 1-layer headless lower bound (matched config) ==="
-	uv run python -m src.experiments.exp1_induction_heads --standard --n-layers 1
 
 # Rung 1 matched fixed-vs-fresh comparison — the ONE SOLID Rung 1 finding
 # (portfolio/RESULTS.md:252-254), previously prose-only with no manifest behind
@@ -392,6 +388,7 @@ check-refs:
 # the manifest behind the status it states. See scripts/docs_audit.py.
 docs-audit:
 	uv run python scripts/docs_audit.py
+	uv run python -m src.status_table --check
 
 # --- Vault gate (CLAUDE.md: "Every note links at least 2 other notes") ---
 # The rule was written down in CLAUDE.md but enforced by nothing, so 20 of 124
@@ -455,8 +452,8 @@ paper-check:
 
 
 # --- Remote GPU runs (Kaggle/Colab; see docs/agents/gpu-runs.md) ---
-# The GPU work this repo ran (issue #200, the content-based induction task) and the
-# work it descoped (issue #168, the phase-diagram protocol ablation) runs on free
+# The GPU work this repo ran (issue #200, the content-based induction task, and the
+# later runs) uses free
 # Kaggle/Colab GPUs through one contract: the notebook clones a pinned ref,
 # the experiment writes its own manifest via --seeds --manifest-path, the
 # driver downloads it, and pin_remote_run.py validates + installs it.
@@ -507,10 +504,6 @@ remote-run-pythia-ablation:
 remote-run-capstone:
 	@echo "=== Capstone: 3 seeds x 20k steps (GPU) ==="
 	uv run --extra remote python scripts/kaggle_run.py --notebook notebooks/kaggle_capstone_20k.ipynb --branch $(GPU_BRANCH) --user $(GPU_USER) --poll --download
-
-remote-run-sweep:
-	@echo "=== Phase-diagram sweep: protocol ablation from the Nanda-faithful baseline (GPU) ==="
-	uv run --extra remote python scripts/kaggle_run.py --notebook notebooks/kaggle_phase_sweep.ipynb --branch $(GPU_BRANCH) --user $(GPU_USER) --poll --download
 
 remote-pin:
 	@echo "=== Validating and installing remote-run manifests (fail-closed) ==="

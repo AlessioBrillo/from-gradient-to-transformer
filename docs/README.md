@@ -5,11 +5,9 @@ evidence rather than asking to be taken on trust.
 
 | Document | Read it if you are | Time |
 |----------|--------------------|------|
-| [For hiring](for-hiring.md) | Evaluating the engineering and research skills behind this repository | 2 minutes |
 | [For researchers](for-researchers.md) | Asking what is reproduced, what is not, and how to check or dispute a number | 5 minutes |
 | [For learners](for-learners.md) | Following the seven-phase study path | as long as you like |
 | [Journey](journey.md) | Curious how the claims changed after each audit | 5 minutes |
-| [Audit kit](audit-kit.md) | Applying the manifest, tag and ratchet method to your own repository | 10 minutes |
 | [ADRs](adr/README.md) | Looking for a pre-registration or an architecture decision | reference |
 
 The current status of every rung is in [portfolio/RESULTS.md](../portfolio/RESULTS.md), the

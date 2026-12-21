@@ -239,7 +239,7 @@ seed 0) dissociates the two tasks: induction accuracy rises to 0.5041 while
 modular stays at chance (0.0047 against 1/113 = 0.0088), with dense Fourier
 (k₉₉ = 98.1 of P=113) and a K-composition score of 0.394 that is explicitly
 `_vacuous` — no head exists to attribute it to.
-See [[archive/process/capstone-notes/mp-88-shakedown-verdict]].
+See [mp-88-shakedown-verdict](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/capstone-notes/mp-88-shakedown-verdict.md).
 
 The 3×20,000-step capstone run (configs/capstone.yaml, d_model=256, 4 layers,
 8 heads, GPU, 3 seeds) shows the dissociation **persists at full budget**:
@@ -257,7 +257,7 @@ Control: 0.0062. All three *below* chance. **NO-MOVE.**
 <!-- manifest: results/probe_capstone_ab_offset.json -->
 <!-- manifest: results/probe_capstone_ab_reweight.json -->
 
-See [[archive/process/capstone-notes/mp-89-retune-verdict]].
+See [mp-89-retune-verdict](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/capstone-notes/mp-89-retune-verdict.md).
 
 ## 7b. Beyond the toy models: real language models
 

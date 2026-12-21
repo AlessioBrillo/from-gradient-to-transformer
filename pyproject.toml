@@ -1,6 +1,6 @@
 [project]
 name = "from-gradient-to-transformer"
-version = "3.5.0"
+version = "3.6.0"
 description = "From gradient descent to mechanistic interpretability: train small transformers and reverse-engineer their internals."
 authors = [{ name = "Alessio Brillo" }]
 license = { text = "MIT" }
@@ -12,7 +12,7 @@ dependencies = [
     "matplotlib>=3.8",
     "tqdm>=4.66",
     # Declared explicitly rather than leaned on transitively: exp6_capstone.py
-    # and scripts/phase_diagram_sweep.py import yaml directly. It used to work
+    # and exp6_memorization.py import yaml directly. It used to work
     # only because wandb happens to depend on PyYAML.
     "pyyaml>=6.0",
 ]

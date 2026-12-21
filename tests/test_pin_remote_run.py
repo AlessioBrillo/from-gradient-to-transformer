@@ -348,37 +348,6 @@ class TestProfile:
         assert "optional files not present, skipping" in proc.stderr
         assert "exp5_content.json" in proc.stderr
 
-    def test_profile_phase_diagram_requires_all_ten_cells(self, tmp_path: Path) -> None:
-        """The phase-diagram profile requires all ten cells of the sweep."""
-        src = self._write_manifests(
-            tmp_path,
-            [
-                "induction_content.json",  # not part of the profile: ignored
-            ]
-            + [f"phase_diagram_{cid}.json" for cid in (
-                "p113_nanda_wd10",
-                "p113_minibatch_wd10",
-                "p113_beta2_0999_wd10",
-                "p113_cosine_wd10",
-                "p113_renorm_wd10",
-                "p113_layernorm_wd10",
-                "p113_gradclip_1_wd10",
-                "p113_nanda_wd01",
-                "p113_nanda_wd05",
-                # p113_nanda_wd20 is missing: it must fail
-            )],
-        )
-        proc = subprocess.run(
-            _pinner_cmd(src, tmp_path / "results", "--profile", "phase-diagram", "--dry-run"),
-            capture_output=True,
-            text=True,
-            cwd=REPO_ROOT,
-            timeout=300,
-        )
-        assert proc.returncode != 0
-        assert "required by --profile" in proc.stderr
-        assert "phase_diagram_p113_nanda_wd20.json" in proc.stderr
-
     def test_profile_and_only_are_mutually_exclusive(self, tmp_path: Path) -> None:
         src = self._write_manifests(tmp_path, ["induction_content.json"])
         proc = subprocess.run(

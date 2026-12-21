@@ -23,10 +23,10 @@ not analysed; the final accuracy is unaffected.*
 
 | If you are | Read | Time |
 |---|---|---|
-| Evaluating me for a role | [What this repository demonstrates](docs/for-hiring.md): each skill mapped to the file, test or audit that proves it | 2 minutes |
+| Evaluating me for a role | [What this repository demonstrates](#what-this-repository-demonstrates): each skill mapped to what proves it | 2 minutes |
 | Curious how it went | [The journey in one page](docs/journey.md): eleven turns that changed what the repository claims | 5 minutes |
 | A researcher | [What is reproduced, what is not, and how to check a number](docs/for-researchers.md) | 5 minutes |
-| Applying the method to your own repository | [Audit kit](docs/audit-kit.md): manifests, tags, ratchets and a ledger | 10 minutes |
+| Applying the method to your own repository | [Reusing the method](docs/for-researchers.md#reusing-the-method): manifests, tags, ratchets and a ledger | 10 minutes |
 | Learning the subject | [The study path, phase by phase](docs/for-learners.md) | as long as you like |
 
 ## Results
@@ -37,17 +37,44 @@ included. The full record, with every retraction, is the
 
 ![Research roadmap: seven rungs and a capstone with their recorded status](portfolio/figures/roadmap.svg)
 
+<!-- status:begin -->
+
 | Rung | Question | Verdict | Key result |
-|------|----------|---------|------------|
-| [1 Prefix copying](portfolio/projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | **Yes, fixed-offset** | 3 heads per seed; copy-offset mass 0.81, ablation effect 0.59, path-patch effect 0.71. The copy follows the **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
-| [1b Content-based copying](docs/adr/0033-content-based-induction-task.md) | Does the copy become content-based when the positional shortcut is removed? | **Both pre-registered verdicts NEGATIVE** | Behaviour: yes on 3/3 seeds (copy accuracy 0.9968–0.9997 against a 15.5–16.5% fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head |
-| [1c Formation in Pythia-70m](portfolio/projects/rung-1-induction-heads/index.md) ([ADR-0037](docs/adr/0037-pythia-induction-formation.md)) | When does an induction head appear in training, and does it match by content? | **Both pre-registered verdicts pass** (ADR-0037) | Between steps 512 and 1000, and by content from the start. **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
-| [2 Grokking ★](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | Validation accuracy 0.9999 ± 0.0002, embedding energy in 5.7 ± 1.2 of 56 frequencies, 3/3 seeds |
+|---|---|---|---|
+| [1 Prefix copying](portfolio/projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | **Yes, fixed-offset** | 3 heads per seed; copy-offset mass 0.81 [0.76–0.91], ablation effect 0.59 [0.46–0.79], path-patch effect 0.71 [0.65–0.74]. The copy follows the **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
+| [1b Content-based copying](docs/adr/0033-content-based-induction-task.md) | Does the copy become content-based when the positional shortcut is removed? | **Both pre-registered verdicts NEGATIVE** | Behaviour: yes (copy accuracy 0.9986 [0.9968–0.9997] against a 0.159 [0.155–0.165] fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head |
+| [1c Formation in Pythia-70m](portfolio/projects/rung-1-induction-heads/index.md) ([ADR-0037](docs/adr/0037-pythia-induction-formation.md)) | When does an induction head appear in training, and does it match by content? | **Both pre-registered verdicts pass** | Between steps 512 and 1000, and by content from the start. **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
+| [2 Grokking ★](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | Validation accuracy 0.9999 [0.9997–1.0000], embedding energy in 5.7 [4.0–7.0] of 56 frequencies; 3/3 seeds sparse. The restricted-loss progress measure (ADR-0044) did not meet its pre-registered rule |
 | [3 Superposition](portfolio/projects/rung-3-superposition/index.md) | How do features pack into fewer dimensions as sparsity changes? | **Phase transition reproduced** | 10/20 features represented when features are dense, 20/20 when they are sparse |
-| [4 Circuit patching](portfolio/projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | **Yes, end to end** | On Rung 1's own checkpoint: head ablation 0.5895 ± 0.1405, path patching 0.7052 ± 0.0411 |
-| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | **Partly: sparse, but most features dead** | 3.7% of 512 features active, 66% never fire. Pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%); same verdicts on three SAE seeds. Two other source models (ADR-0041): 64 passes on one, fails on the other; dead-feature resampling (ADR-0043) passes on all three |
-| [6 Attribution patching](portfolio/projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040) | Spearman 0.964 ± 0.009 over 144 heads, two of three name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
-| [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank first and second of 144. Under zero or mean ablation, four of eight pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third |
+| [4 Circuit patching](portfolio/projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | **Yes, end to end** | On Rung 1's own checkpoint: head ablation 0.5895 [0.4638–0.7856], path patching 0.7052 [0.6479–0.7421] |
+| [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | **Partly: sparse, but most features dead** | 3.7% of 512 features active, 66% never fire. Pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%), with the same verdicts on three SAE seeds. On two other source models (ADR-0041) 64 passes on one and fails on the other; dead-feature resampling (ADR-0043) passes on all three. Loss recovered 0.999 [0.997–1.000] against 0.57 [0.34–0.83] for a PCA of the same size (ADR-0045) |
+| [6 Attribution patching](portfolio/projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040) | Spearman 0.964 [0.952–0.971] over 144 heads, 2 of 3 name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
+| [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank 1 and 2 of 144. Under zero or mean ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third. A self-repair check (ADR-0046) failed as written: its statistic has the wrong sign |
+| [Capstone: joint training](07_capstone/execution-log.md) | Does one decoder-only transformer learn both tasks at once? | **No: it memorizes modular addition and does not generalize** | After 20000 steps accuracy on the modular training equations is 1.00 and on held-out ones 0.17 [0.15–0.21]; induction accuracy is 0.5034 [0.5032–0.5036]. The same modular task alone groks (Rung 2); ADR-0047 |
+
+<!-- manifest: results/grokking_progress_p113.json -->
+<!-- manifest: results/gpt2_selfrepair.json -->
+<!-- manifest: results/capstone_memorization.json -->
+<!-- manifest: results/induction_standard.json -->
+<!-- manifest: results/exp4_standard.json -->
+<!-- manifest: results/exp1_induction_fixed_batches.json -->
+<!-- manifest: results/exp1_induction_fresh_batches.json -->
+<!-- manifest: results/induction_content.json -->
+<!-- manifest: results/pythia_formation.json -->
+<!-- manifest: results/pythia_ablation.json -->
+<!-- manifest: results/grokking_nanda_p113.json -->
+<!-- manifest: results/exp3_superposition_sweep.json -->
+<!-- manifest: results/exp3_superposition.json -->
+<!-- manifest: results/exp5_real_activations.json -->
+<!-- manifest: results/exp5_sae_n64.json -->
+<!-- manifest: results/exp5_sae_n128.json -->
+<!-- manifest: results/exp5_sae_n256.json -->
+<!-- manifest: results/sae_fidelity.json -->
+<!-- manifest: results/gpt2_atp.json -->
+<!-- manifest: results/gpt2_small_stage2.json -->
+<!-- manifest: results/capstone_20k.json -->
+
+<!-- status:end -->
 
 The table is the short version. The per-rung detail, caveats and every stage are
 in [portfolio/RESULTS.md](portfolio/RESULTS.md) and the
@@ -57,20 +84,20 @@ in [portfolio/RESULTS.md](portfolio/RESULTS.md) and the
 2026-08-01: its placeholder simulated the comparison with random draws. What exists is
 attribution patching, with a real run behind it; ACDC itself stays descoped.
 
-The manifests behind that table: Rung 1c
-<!-- manifest: results/pythia_formation.json -->,
-<!-- manifest: results/pythia_ablation.json -->, Rung 1
-<!-- manifest: results/induction_standard.json -->, Rung 2
-<!-- manifest: results/grokking_nanda_p113.json -->, Rung 3
-<!-- manifest: results/exp3_superposition.json -->, Rung 4
-<!-- manifest: results/exp4_standard.json -->, Rung 5
-<!-- manifest: results/exp5_real_activations.json -->, Rung 1 fixed-vs-fresh
-<!-- manifest: results/exp1_induction_fixed_batches.json -->,
-<!-- manifest: results/exp1_induction_fresh_batches.json -->, Rung 1b content task
-<!-- manifest: results/induction_content.json -->, Rung 1b causal addendum
-<!-- manifest: results/exp4_content.json -->, Rung 7
-<!-- manifest: results/gpt2_small_stage2.json -->, Rung 6
-<!-- manifest: results/gpt2_atp.json -->.
+## What this repository demonstrates
+
+| Skill | Open this |
+|---|---|
+| Reproducing a published result | [Grokking with its sparse Fourier circuit](portfolio/projects/rung-2-grokking/index.md) |
+| Causal interpretability written by hand | [Activation patching, ablation and path patching](src/experiments/exp4_circuit_patching.py), no interpretability library |
+| Experiments that can fail | [GPT-2 small against rules fixed in advance](portfolio/projects/rung-7-gpt2-small/index.md), failed stages published |
+| Catching a wrong instrument | [The detector that measured the wrong offset](docs/adr/0032-induction-detector-and-the-positional-shortcut.md) |
+| A transformer from scratch | [RMSNorm, rotary embeddings, KV cache](src/models/decoder_only_transformer.py) |
+| A record that checks itself | [`results.py`](src/results.py), [`docs_audit.py`](scripts/docs_audit.py), [the gate](.woodpecker/ci.yml) |
+| Deciding and stopping | [ADRs](docs/adr/README.md), [the descope register](06_production_ai/notes/descope-register.md) |
+
+What it does not demonstrate: scale (the trained models are small and their tasks synthetic;
+the large models are pretrained ones, measured only) or teamwork (it is solo work).
 
 ## Why the record can be trusted
 
@@ -132,7 +159,6 @@ Everything runs from the repository root.
 | `references/` | Papers, books and courses the notes draw on |
 | `docs/` | The [reader guides](docs/README.md) (hiring, researchers, learners), journey, audit kit and [ADRs](docs/adr/README.md) |
 | `01_foundations/` … `07_capstone/` | The learning vault: notes, exercises and proofs for each phase |
-| `archive/process/` | Frozen process history. Not current |
 | [`Dockerfile`](Dockerfile) | Reproduce the record without a local install: `docker build -t fgt .`, then `docker run --rm fgt` verifies claims or `docker run --rm fgt make reproduce-quick` runs the CPU smoke test |
 
 The vault opens in [Obsidian](https://obsidian.md/) (`00_meta/00_home.md` is the
@@ -153,15 +179,17 @@ map). The domain vocabulary is in [`CONTEXT.md`](CONTEXT.md).
 Per-skill status is in the [skill tree](00_meta/02_skill-tree.md). A skill is checked `[x]`
 only when an exercise or proof written or co-written by the repository owner covers it
 (`authorship: user` or `co`). Material drafted by an AI assistant stays `[~]` until then; the
-nine open exercises are in [your turn](00_meta/07_your-turn.md). Items descoped with a dated
+open tasks are in [your turn](00_meta/07_your-turn.md). Items descoped with a dated
 reason are listed in the [descope register](06_production_ai/notes/descope-register.md).
 
 ## How this was built
 
-I designed the research programme and the pre-registrations, decided what to retract, and ran the experiments.
-Claude Code (Anthropic's coding agent) wrote much of the code, tests and prose under my direction;
-the record checks above exist because that makes unbacked claims easy to produce. The details, and
-how to read the `authorship` field, are in [for hiring](docs/for-hiring.md).
+I designed the research programme and the pre-registrations, decided what to retract, and ran the
+experiments. Claude Code (Anthropic's coding agent) wrote much of the code, tests and prose under
+my direction; the record checks above exist because that makes unbacked claims easy to produce.
+I can explain and defend what is written here. Exercises and proofs carry an `authorship` field
+(`user`, `co` or `claude`); a skill counts as verified only with a solution I wrote or co-wrote,
+see [the skill tree](00_meta/02_skill-tree.md) and [your turn](00_meta/07_your-turn.md).
 
 ## Questions and corrections
 

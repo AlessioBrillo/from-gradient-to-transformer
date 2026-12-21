@@ -272,3 +272,15 @@ These are not a separate phase — they grow with you. Engage with them at each 
 
 **Proof to myself (graduation)**
 > Someone asks: "How does your transformer implement modular addition?" Explain the Fourier algorithm, show the progress measures, and demonstrate a causal ablation that confirms the mechanism. Gate green when you can defend every step, training to reverse-engineering.
+
+## Phase Gate Progress
+
+| Phase | Status | Gate proof |
+|-------|--------|------------|
+| 1 — Foundations | ✅ Complete | — |
+| 2 — Classical ML | ✅ Complete | complete-ml-pipeline |
+| 3 — Deep Learning | ✅ Complete | gradient-flow-and-architectures |
+| 4 — NLP & Transformers | ✅ Complete | circuit-analysis-complete |
+| 5 — LLM Engineering | [~] Instrumentation done (hooks, determinism, harvesting, circuit datasets proven; nnsight pending — not installed, and the capture protocol the repo uses does not need it) | — |
+| 6 — Production AI | [~] Reproducibility harness built (multi-seed + manifests + `verify-claims` + figure-provenance gate 2026-08-07, kill drill + bit-identical checkpoint/resume, CI/mypy fixed, paper compiled and shipped) — **W&B descoped 2026-09-08** (no credential ever worked; the manifests are the record), **HF Spaces descoped 2026-10-11** (the dashboard is a product, the science is in the manifests), **the mini-paper prose is written** (`portfolio/paper/main.tex`) | [reproducible-from-clean-clone](../06_production_ai/proofs/reproducible-from-clean-clone.md) (GREEN 2026-08-27, transcript committed) |
+| 7 — Capstone | ✅ Gate passed 2026-10-12 on the honest negative, **upgraded to the positive 2026-10-14** | [capstone-gate-honest-negative](../07_capstone/notes/capstone-gate-honest-negative.md) (dense mechanism defended with manifests) → superseded: the sparse circuit is real ([Rung 2](../portfolio/projects/rung-2-grokking/index.md)). The planned 3×20k joint run executed 2026-10-14: the modular/induction **dissociation persists at full budget** (induction 0.5034 ± 0.0002 — the same plateau as the 2k shakedown; modular 0.1699 ± 0.0286 vs 1.0 solo), recorded in the [capstone execution log](../07_capstone/execution-log.md), `results/capstone_20k.json` |

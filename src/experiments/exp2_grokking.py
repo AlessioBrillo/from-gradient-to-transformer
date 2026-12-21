@@ -21,7 +21,7 @@ Output:
 import argparse
 import logging
 import math
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, Optional
 
@@ -177,6 +177,7 @@ def train_model(
     betas: tuple[float, float] = (0.9, 0.999),
     grad_clip: Optional[float] = 1.0,
     warmup_epochs: int = 0,
+    on_epoch: Optional[Callable[[int, OneLayerTransformer], None]] = None,
 ) -> dict[str, Any]:
     """Train and return history with progress measures.
 
@@ -324,6 +325,8 @@ def train_model(
         val_loss, val_acc = evaluate(model, val_loader)
 
         scheduler.step()
+        if on_epoch is not None:
+            on_epoch(epoch + 1, model)
 
         embed_norm = model.embed.weight.norm(dim=-1)
         embed_norm_mean = embed_norm.mean().item()

@@ -39,10 +39,6 @@ DESCRIPTIONS = {
         "I train small transformers from scratch and reverse-engineer what they "
         "learn; every public number traces to a committed run manifest."
     ),
-    "docs/for-hiring.md": (
-        "A two-minute map from skill to evidence: each capability this repository "
-        "demonstrates, linked to the file, test or audit that proves it."
-    ),
     "docs/for-researchers.md": (
         "What this repository reproduces, what it does not, and how to check any "
         "published number against the committed run manifest behind it."
@@ -54,10 +50,6 @@ DESCRIPTIONS = {
     "docs/journey.md": (
         "Eleven turns that changed what this repository claims: what was believed, "
         "what the evidence showed, and what changed in the record."
-    ),
-    "docs/audit-kit.md": (
-        "A small method for keeping a research repository honest: run manifests, "
-        "claim tags, ratchets and a ledger that records every retraction."
     ),
     "docs/adr/README.md": (
         "Index of the architecture decisions and pre-registrations behind each "
@@ -115,6 +107,22 @@ DESCRIPTIONS = {
         "Asks whether resampling dead features rescues the 64-feature dictionary "
         "on the source model where it failed."
     ),
+    "docs/adr/0044-grokking-restricted-excluded-loss.md": (
+        "Asks whether the Fourier circuit of the grokking model forms before "
+        "validation accuracy jumps, using restricted and excluded loss."
+    ),
+    "docs/adr/0045-sae-loss-recovered-and-pca-baseline.md": (
+        "Asks whether the SAE reconstruction preserves the model's behaviour "
+        "and whether it beats a PCA of the same size."
+    ),
+    "docs/adr/0046-gpt2-name-mover-self-repair.md": (
+        "Asks whether the direct effect of the name movers is compensated "
+        "downstream, against unnamed control heads."
+    ),
+    "docs/adr/0047-capstone-memorizes-or-never-fits.md": (
+        "Asks whether the joint capstone model memorizes modular addition or "
+        "never fits it, from its committed checkpoints."
+    ),
     "portfolio/RESULTS.md": (
         "Thesis: I build a decoder-only transformer from scratch, then reverse-engineer "
         "what it learns; every public number traces to a committed manifest."
@@ -154,7 +162,6 @@ PUBLISHED_GLOBS = [
     "portfolio/projects/*/index.md",
     "portfolio/essay/*.md",
     "docs/for-*.md",
-    "docs/audit-kit.md",
     "docs/journey.md",
     "docs/adr/*.md",
 ]
@@ -201,6 +208,7 @@ CARD_ALT = {
 CARD_STATUS = {
     "1b": ("Verdict", "Both pre-registered verdicts NEGATIVE"),
     "7 ": ("Status", "Instruments validated; ablation stages did not reproduce"),
+    "Ca": ("Status", "Joint model memorizes modular addition, does not generalize"),
 }
 PRIMARY_NAV = [
     ("Home", "index.html"),
@@ -211,11 +219,9 @@ PRIMARY_NAV = [
     ("GitHub", REPO_URL),
 ]
 READER_NAV = [
-    ("For hiring", "docs/for-hiring.html"),
     ("For researchers", "docs/for-researchers.html"),
     ("For learners", "docs/for-learners.html"),
     ("Journey", "docs/journey.html"),
-    ("Audit kit", "docs/audit-kit.html"),
     ("Essays", "portfolio/essay/index.html"),
     ("Rungs", "portfolio/projects/index.html"),
     ("ADRs", "docs/adr/index.html"),
@@ -543,7 +549,6 @@ def _footer_html(root_prefix: str, version: str, doi: str = "") -> str:
         f'<a href="{root_prefix}portfolio/index.html">Portfolio index</a></p>\n'
         f'<p>Written and maintained by '
         f'<a href="{GITHUB_PROFILE_URL}">Alessio Brillo</a> · '
-        f'<a href="{root_prefix}docs/for-hiring.html">For hiring</a> · '
         f'<a href="{DISCUSSIONS_URL}">Discussions</a> · '
         f'<a href="{ISSUES_URL}">Issues</a></p>\n'
         "</footer>"

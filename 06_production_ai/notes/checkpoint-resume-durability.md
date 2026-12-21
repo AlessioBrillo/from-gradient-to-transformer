@@ -74,7 +74,7 @@ drill doesn't rule it out at a different concurrency level.
 
 ## Links
 - [[06_production_ai/exercises/ex-04-kill-drill]]
-- [[archive/process/micro-phases/11_micro-phase-12-resilient-flagship-run]]
+- [11_micro-phase-12-resilient-flagship-run](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/micro-phases/11_micro-phase-12-resilient-flagship-run.md)
 - [[04_nlp_and_transformers/notes/induction-heads]]
 - Code: `src/experiments/exp1_induction_heads.py` (`save_training_checkpoint`,
   `load_training_checkpoint`, `train_model`)

@@ -18,6 +18,10 @@ Every audit that caught a real problem in this repository, newest first. The res
 
 | Date | Audit |
 |------|-------|
+| 2026-12-21 | [ADR-0045 run record: the 64-feature SAE preserves the model's behaviour and beats a PCA of the same size](#2026-12-21--adr-0045-run-record-the-64-feature-sae-preserves-the-models-behaviour-and-beats-a-pca-of-the-same-size) |
+| 2026-12-21 | [ADR-0047 run record: the joint capstone model memorizes modular addition](#2026-12-21--adr-0047-run-record-the-joint-capstone-model-memorizes-modular-addition) |
+| 2026-12-21 | [ADR-0046 run record: the pre-registered self-repair statistic has the wrong sign for a negative direct effect](#2026-12-21--adr-0046-run-record-the-pre-registered-self-repair-statistic-has-the-wrong-sign-for-a-negative-direct-effect) |
+| 2026-12-21 | [ADR-0044 run record: restricted loss does not lead validation loss on any seed](#2026-12-21--adr-0044-run-record-restricted-loss-does-not-lead-validation-loss-on-any-seed) |
 | 2026-12-12 | [A clean clone could not record a clean run, and one public number had no manifest](#2026-12-12--a-clean-clone-could-not-record-a-clean-run-and-one-public-number-had-no-manifest) |
 | 2026-12-12 | [ADR-0043 run record: with dead-feature resampling the 64-feature dictionary passes on all three source models](#2026-12-12--adr-0043-run-record-with-dead-feature-resampling-the-64-feature-dictionary-passes-on-all-three-source-models) |
 | 2026-12-12 | [ADR-0042 run record: the negative and backup name movers account for L9H6's two verdicts](#2026-12-12--adr-0042-run-record-the-negative-and-backup-name-movers-account-for-l9h6s-two-verdicts) |
@@ -61,6 +65,73 @@ tagged release contradicting itself in links, status and rules, and a fifteenth 
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-21 — ADR-0045 run record: the 64-feature SAE preserves the model's behaviour and beats a PCA of the same size
+
+<!-- manifest: results/sae_fidelity.json -->
+
+Run from a clean clone of `eabb499` on CPU, about 45 minutes for three SAEs.
+
+- **Both verdicts PASS.** Loss recovered is at least 0.99 on every source model against the 0.95
+  required, and the SAE beats the PCA on 3 of 3 against the 2 of 3 required.
+- **What it adds:** the Rung 5 record had variance explained and sparsity but no measure of
+  behaviour and no baseline; the 99.998% variance figure is now backed by the model's own loss.
+- **What it does not add:** nothing about the meaning of the features, and one SAE seed only.
+- **Process note:** the first launch ran beside another job and the machine paged heavily; the
+  results do not depend on timing.
+
+## 2026-12-21 — ADR-0047 run record: the joint capstone model memorizes modular addition
+
+<!-- manifest: results/capstone_memorization.json -->
+
+The twenty committed checkpoints of each seed of the 20000-step capstone run, evaluated on the
+modular training and held-out equations. Run on the committed tree (`git_dirty: false`), CPU, under two
+minutes.
+
+- **Verdict PASS, 3 of 3 seeds.** Training accuracy reaches 0.99 by step 2000 and is 1.00 at step
+  20000; held-out accuracy rises slowly to 0.15, 0.21 and 0.15.
+- **The instrument gate held:** the held-out accuracy measured here equals the manifest's
+  `final_modular_acc` of every seed.
+- **What changes in the record:** the dissociation was described as modular addition not forming. It
+  forms as a lookup of the training equations and does not generalize, which is what the solo run
+  also did for thousands of steps before it grokked. The earlier phrase is replaced in the status
+  table. The Fourier reading (dense under the energy criterion) is unchanged.
+- **What it does not say:** why. The joint run used weight decay 0.1 and the grokking protocol 1.0;
+  that is a hypothesis for a later ADR, not a finding.
+
+## 2026-12-21 — ADR-0046 run record: the pre-registered self-repair statistic has the wrong sign for a negative direct effect
+
+<!-- manifest: results/gpt2_selfrepair.json -->
+
+Run from a clean clone of `eabb499`, three seeds, 15 heads, about ten minutes on CPU.
+
+- **Verdict FAIL as written.** f(name movers) = -0.85 against the ≥ 0.5 the ADR required.
+- **The defect is in the pre-registration, not in the run.** f is signed by the direct effect, which
+  is negative for a name mover; the ADR's own reading ("f > 0 means compensation") assumed the
+  opposite. The controls' f is large because their direct effects are almost zero. The check that
+  would have caught it was one line of arithmetic on ADR-0042's existing numbers, and was not done.
+- **What the numbers say anyway** is in the Rung 7 page, labelled as descriptive: the total effect
+  of the three heads together is about 15% of their direct effect, and L9H6's has the opposite
+  sign. This is not a verdict.
+- **What was not changed:** the threshold, the statistic and the verdict. A corrected rule needs a
+  new ADR and a new run.
+
+## 2026-12-21 — ADR-0044 run record: restricted loss does not lead validation loss on any seed
+
+<!-- manifest: results/grokking_progress_p113.json -->
+
+The Rung 2 progress measure asked for by ADR-0044, run from a clean clone of `c5f8910` on CPU,
+three seeds, 15000 epochs each.
+
+- **Verdict FAIL, 0 of 3 seeds.** The restricted loss halves 300 to 900 epochs after the validation
+  loss; the excluded loss reaches 10 times the training loss on one seed of three.
+- **What was not a problem:** the run is a prefix of the Nanda schedule (constant learning rate), all
+  three seeds reached validation accuracy 0.99 well inside the budget, and the manifest is clean.
+- **What it says about the pre-registration:** the criterion compares each loss with its own value
+  at the end of memorization, which favours a curve that starts high. It was fixed before the run
+  and is not changed. Rung 2's verdict is about the final model and is unaffected.
+- **Cost:** two processes in parallel thrashed this machine's memory; run one after another each
+  seed took about 40 to 100 minutes.
 
 ## 2026-12-12 — A clean clone could not record a clean run, and one public number had no manifest
 

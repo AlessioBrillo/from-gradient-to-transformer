@@ -1,0 +1,157 @@
+{
+  "experiment": "grokking_progress",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "args": {
+    "adr": "0044",
+    "modulus": 113,
+    "epochs": 15000,
+    "every": 100,
+    "protocol": "nanda"
+  },
+  "per_seed_metrics": [
+    {
+      "t_mem": 200.0,
+      "t_gen": 5400.0,
+      "t_restricted_half": 4100.0,
+      "t_val_half": 3200.0,
+      "excluded_over_train": 2.6523000980796687,
+      "restricted_leads": 0.0,
+      "excluded_rises": 0.0,
+      "seed_pass": 0.0,
+      "n_key_frequencies": 4.0,
+      "final_restricted_loss": 4.243429793859832e-05,
+      "final_val_loss": 0.0008074109209701419,
+      "final_val_acc": 1.0
+    },
+    {
+      "t_mem": 200.0,
+      "t_gen": 9100.0,
+      "t_restricted_half": 4100.0,
+      "t_val_half": 3600.0,
+      "excluded_over_train": 40.09914738160938,
+      "restricted_leads": 0.0,
+      "excluded_rises": 1.0,
+      "seed_pass": 0.0,
+      "n_key_frequencies": 8.0,
+      "final_restricted_loss": 0.001699987449683249,
+      "final_val_loss": 0.01755523681640625,
+      "final_val_acc": 0.996643919901555
+    },
+    {
+      "t_mem": 200.0,
+      "t_gen": 6900.0,
+      "t_restricted_half": 4800.0,
+      "t_val_half": 4500.0,
+      "excluded_over_train": 2.056529682637652,
+      "restricted_leads": 0.0,
+      "excluded_rises": 0.0,
+      "seed_pass": 0.0,
+      "n_key_frequencies": 7.0,
+      "final_restricted_loss": 1.1800717629739665e-06,
+      "final_val_loss": 3.49093388649635e-05,
+      "final_val_acc": 1.0
+    }
+  ],
+  "aggregate": {
+    "seed_pass": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "n": 3.0
+    },
+    "excluded_rises": {
+      "mean": 0.3333333333333333,
+      "std": 0.4714045207910317,
+      "min": 0.0,
+      "max": 1.0,
+      "n": 3.0
+    },
+    "t_gen": {
+      "mean": 7133.333333333333,
+      "std": 1519.5028426721974,
+      "min": 5400.0,
+      "max": 9100.0,
+      "n": 3.0
+    },
+    "t_val_half": {
+      "mean": 3766.6666666666665,
+      "std": 543.6502143433363,
+      "min": 3200.0,
+      "max": 4500.0,
+      "n": 3.0
+    },
+    "excluded_over_train": {
+      "mean": 14.935992387442234,
+      "std": 17.794699820308633,
+      "min": 2.056529682637652,
+      "max": 40.09914738160938,
+      "n": 3.0
+    },
+    "final_restricted_loss": {
+      "mean": 0.0005812006064616071,
+      "std": 0.000791281019705272,
+      "min": 1.1800717629739665e-06,
+      "max": 0.001699987449683249,
+      "n": 3.0
+    },
+    "final_val_loss": {
+      "mean": 0.006132519025413785,
+      "std": 0.00808323577836997,
+      "min": 3.49093388649635e-05,
+      "max": 0.01755523681640625,
+      "n": 3.0
+    },
+    "t_mem": {
+      "mean": 200.0,
+      "std": 0.0,
+      "min": 200.0,
+      "max": 200.0,
+      "n": 3.0
+    },
+    "restricted_leads": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "n": 3.0
+    },
+    "final_val_acc": {
+      "mean": 0.9988813066338517,
+      "std": 0.00158207133054379,
+      "min": 0.996643919901555,
+      "max": 1.0,
+      "n": 3.0
+    },
+    "t_restricted_half": {
+      "mean": 4333.333333333333,
+      "std": 329.9831645537222,
+      "min": 4100.0,
+      "max": 4800.0,
+      "n": 3.0
+    },
+    "n_key_frequencies": {
+      "mean": 6.333333333333333,
+      "std": 1.699673171197595,
+      "min": 4.0,
+      "max": 8.0,
+      "n": 3.0
+    }
+  },
+  "wall_clock_seconds": 267931.68700000003,
+  "git_sha": "c5f8910",
+  "git_dirty": false,
+  "device": "cpu",
+  "torch_version": "2.12.1+cpu",
+  "numpy_version": "2.5.0",
+  "python_version": "3.12.14",
+  "n_parameters": 225792,
+  "created_at": "2026-12-21T08:01:41+00:00",
+  "notes": "ADR-0044 verdict: FAIL",
+  "neuron_ablation": null,
+  "source_provenance": null
+}

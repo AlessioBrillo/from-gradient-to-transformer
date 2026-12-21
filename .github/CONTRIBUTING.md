@@ -50,7 +50,6 @@ A confirmed discrepancy is recorded as a dated entry in the Honesty Ledger
   manifest. `make verify-claims` and `make docs-audit` enforce this.
 - No test may write into `results/`; use `tmp_path` or `--manifest-path`.
 - A note must link to at least two other notes (`make vault-check`).
-- Do not edit `archive/process/`: it is frozen history.
 
 ## Questions and ideas
 

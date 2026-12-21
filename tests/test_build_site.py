@@ -95,7 +95,7 @@ def test_home_page_shows_every_rung_as_a_card_with_its_figure(site: Path) -> Non
     page = (site / "index.html").read_text(encoding="utf-8")
     cards = re.search(r'<ul class="cards">(.*?)</ul>', page, re.DOTALL)
     assert cards is not None
-    assert cards.group(1).count("<li>") == 9  # one per row of the README's results table
+    assert cards.group(1).count("<li>") == 10  # one per row of the README's results table
     images = re.findall(r'<img src="([^"]+)"[^>]*>', cards.group(1))
     assert len(images) == len(CARD_FIGURES)
     assert all((site / src).is_file() for src in images)
@@ -134,7 +134,7 @@ def test_manifest_tags_do_not_split_paragraphs_on_the_site(site: Path) -> None:
         assert "<!-- manifest" not in text, page.relative_to(site)
         assert not re.search(r"<p>\s*,\s*</p>", text), page.relative_to(site)
     home = (site / "index.html").read_text(encoding="utf-8")
-    assert "The manifests behind that table: Rung 1c, Rung 1, Rung 2" in home
+    assert "manifest:" not in home
 
 
 def test_cards_without_a_figure_use_a_text_status_panel(site: Path) -> None:
@@ -169,7 +169,7 @@ def test_site_ships_a_readable_accessible_roadmap_svg(site: Path) -> None:
     ]
     assert backgrounds == ["#ffffff"], "roadmap needs an explicit light card background"
     text = svg_path.read_text(encoding="utf-8")
-    assert "v3.5.0" in text
+    assert "v3.6.0" in text
     assert "#1b1f24" in text and "#57606a" in text
 
 
@@ -190,7 +190,6 @@ def test_site_ships_meta_favicon_sitemap_robots_and_404(site: Path) -> None:
         "index.html",
         "portfolio/RESULTS.html",
         "docs/journey.html",
-        "docs/audit-kit.html",
         "docs/adr/index.html",
         "docs/adr/0040-gpt2-attribution-patching.html",
         "portfolio/projects/index.html",
@@ -234,7 +233,7 @@ def test_home_page_has_schema_jsonld_with_version_and_author(site: Path) -> None
     assert "WebPage" in types and "SoftwareSourceCode" in types
     software = types["SoftwareSourceCode"]
     assert software["author"]["url"] == "https://github.com/AlessioBrillo"
-    assert software["version"] == "3.5.0"
+    assert software["version"] == "3.6.0"
     assert software["codeRepository"] == REPO_URL
     assert "identifier" not in software  # no DOI until Zenodo mints one
     adr = (site / "docs/adr/0040-gpt2-attribution-patching.html").read_text(
@@ -341,7 +340,7 @@ def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path)
         assert 'id="content"' in text, rel
         assert 'aria-label="Primary"' in text, rel
         assert 'aria-label="For readers"' in text, rel
-        assert "v3.5.0" in text and "MIT License" in text, rel
+        assert "v3.6.0" in text and "MIT License" in text, rel
         assert "Written and maintained by" in text, rel
         assert f'href="{GITHUB_PROFILE_URL}">Alessio Brillo</a>' in text, rel
         assert "{{VERSION}}" not in text, rel
@@ -351,11 +350,9 @@ def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path)
         ("index.html", "Home"),
         ("portfolio/RESULTS.html", "Results"),
         ("portfolio/LEDGER.html", "Ledger"),
-        ("docs/for-hiring.html", "For hiring"),
         ("docs/for-researchers.html", "For researchers"),
         ("docs/for-learners.html", "For learners"),
         ("docs/journey.html", "Journey"),
-        ("docs/audit-kit.html", "Audit kit"),
         ("portfolio/projects/index.html", "Rungs"),
         ("portfolio/projects/rung-2-grokking/index.html", "Rungs"),
         ("docs/adr/index.html", "ADRs"),
@@ -371,14 +368,14 @@ def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path)
 
 
 def test_long_pages_have_a_toc_and_github_compatible_heading_ids(site: Path) -> None:
-    for name in ("portfolio/RESULTS.html", "portfolio/LEDGER.html"):
-        text = (site / name).read_text(encoding="utf-8")
-        assert 'class="toc"' in text, name
+    ledger = (site / "portfolio" / "LEDGER.html").read_text(encoding="utf-8")
+    assert 'class="toc"' in ledger
     results = (site / "portfolio" / "RESULTS.html").read_text(encoding="utf-8")
     assert 'id="honesty-ledger"' in results
+    rung7 = site / "portfolio" / "projects" / "rung-7-gpt2-small" / "index.html"
     assert (
         'id="rung-7--the-instrumentation-on-gpt-2-small-pre-registered-adr-0034-'
-        'instrument-validated-causal-stages-not-reproduced"' in results
+        'instrument-validated-causal-stages-not-reproduced"' in rung7.read_text(encoding="utf-8")
     )
     assert github_slugify("Rung 7 — The Instrumentation (ADR-0034; ok)", "-") == (
         "rung-7--the-instrumentation-adr-0034-ok"

@@ -61,11 +61,11 @@ the trials, it does not consume the budget.
 
 ## Links
 
-- [[archive/process/adr/0003-research-return-ledger]] — row 2, whose budget this table
+- [0003-research-return-ledger](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/adr/0003-research-return-ledger.md) — row 2, whose budget this table
   spends.
 - [[07_capstone/notes/grokking-verdict-p113]] — the verdict that names
   the suspects.
 - [[07_capstone/notes/positive-control-protocol]] — the gate before
   this table.
-- [[archive/process/micro-phases/28_micro-phase-29-the-positive-negative]] — Session 2, the
+- [28_micro-phase-29-the-positive-negative](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/micro-phases/28_micro-phase-29-the-positive-negative.md) — Session 2, the
   roadmap that executes it.

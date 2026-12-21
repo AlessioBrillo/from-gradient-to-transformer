@@ -11,7 +11,6 @@ The Kaggle notebooks are linted in CI by `tests/test_remote_notebooks.py`.
 | [kaggle_induction_content.ipynb](kaggle_induction_content.ipynb) | Rung 1b content-based induction task and its causal addendum | `make remote-run-induction-content GPU_USER=<you>` |
 | [kaggle_pythia_ablation.ipynb](kaggle_pythia_ablation.ipynb) | Rung 1c Pythia-70m induction-head ablation (ADR-0039) | `make remote-run-pythia-ablation GPU_USER=<you>` |
 | [kaggle_capstone_20k.ipynb](kaggle_capstone_20k.ipynb) | Capstone three-seed training run with full instrumentation | `make remote-run-capstone GPU_USER=<you>` |
-| [kaggle_phase_sweep.ipynb](kaggle_phase_sweep.ipynb) | Protocol-ablation phase diagram (descoped; kept for whoever has the quota) | `make remote-run-sweep GPU_USER=<you>` |
 | [colab_grokking_full_run.ipynb](colab_grokking_full_run.ipynb) | Self-contained Colab run of the grokking setup | [Open in Colab](https://colab.research.google.com/github/AlessioBrillo/from-gradient-to-transformer/blob/main/notebooks/colab_grokking_full_run.ipynb) |
 | [capstone_teaching_artifact_v23.ipynb](capstone_teaching_artifact_v23.ipynb) | Self-contained teaching artifact: train a tiny joint model and reverse-engineer it on CPU | `make reproduce-notebook` |
 
