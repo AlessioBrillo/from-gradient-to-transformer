@@ -107,6 +107,18 @@ DESCRIPTIONS = {
         "Asks whether resampling dead features rescues the 64-feature dictionary "
         "on the source model where it failed."
     ),
+    "docs/adr/0044-grokking-restricted-excluded-loss.md": (
+        "Asks whether the Fourier circuit of the grokking model forms before "
+        "validation accuracy jumps, using restricted and excluded loss."
+    ),
+    "docs/adr/0045-sae-loss-recovered-and-pca-baseline.md": (
+        "Asks whether the SAE reconstruction preserves the model's behaviour "
+        "and whether it beats a PCA of the same size."
+    ),
+    "docs/adr/0046-gpt2-name-mover-self-repair.md": (
+        "Asks whether the direct effect of the name movers is compensated "
+        "downstream, against unnamed control heads."
+    ),
     "portfolio/RESULTS.md": (
         "Thesis: I build a decoder-only transformer from scratch, then reverse-engineer "
         "what it learns; every public number traces to a committed manifest."
