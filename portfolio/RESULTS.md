@@ -35,6 +35,9 @@ per-rung detail is on the rung pages linked at the end.
 | [7 GPT-2 small](projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank 1 and 2 of 144. Under zero or mean ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third. A self-repair check (ADR-0046) failed as written: its statistic has the wrong sign |
 | [Capstone: joint training](../07_capstone/execution-log.md) | Does one decoder-only transformer learn both tasks at once? | **No: it memorizes modular addition and does not generalize** | After 20000 steps accuracy on the modular training equations is 1.00 and on held-out ones 0.17 [0.15–0.21]; induction accuracy is 0.5034 [0.5032–0.5036]. The same modular task alone groks (Rung 2); ADR-0047 |
 
+<!-- manifest: results/grokking_progress_p113.json -->
+<!-- manifest: results/gpt2_selfrepair.json -->
+<!-- manifest: results/capstone_memorization.json -->
 <!-- manifest: results/induction_standard.json -->
 <!-- manifest: results/exp4_standard.json -->
 <!-- manifest: results/exp1_induction_fixed_batches.json -->
@@ -53,7 +56,6 @@ per-rung detail is on the rung pages linked at the end.
 <!-- manifest: results/gpt2_atp.json -->
 <!-- manifest: results/gpt2_small_stage2.json -->
 <!-- manifest: results/capstone_20k.json -->
-<!-- manifest: results/capstone_memorization.json -->
 
 <!-- status:end -->
 

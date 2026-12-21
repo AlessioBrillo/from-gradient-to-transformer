@@ -45,12 +45,21 @@ class Manifests:
         return mean if low == high else f"{mean} [{low}–{high}]"
 
 
+def expect(flag: bool, truth: bool, what: str) -> None:
+    """The wording below fits one outcome: fail loudly if a manifest now says otherwise."""
+    if flag != truth:
+        raise ValueError(f"{what} changed: rewrite its wording in src/status_table.py")
+
+
 def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
     """(rung and link, question, verdict, key result), in publication order."""
     projects = "portfolio/projects"
     ind, fixed, fresh = "induction_standard", "exp1_induction_fixed_batches", "induction_content"
     sae = "exp5_real_activations"
     content = fresh
+    expect(m.stats("grokking_progress_p113", "seed_pass")["max"] == 0, True, "ADR-0044 verdict")
+    expect(m.stats("gpt2_selfrepair", "adr0046_pass")["mean"] == 0, True, "ADR-0046 verdict")
+    expect(m.stats("capstone_memorization", "memorizes")["min"] == 1, True, "ADR-0047 verdict")
     return [
         (
             f"[1 Prefix copying]({projects}/rung-1-induction-heads/index.md)",

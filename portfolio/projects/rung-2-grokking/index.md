@@ -264,4 +264,7 @@ Nanda et al. describe. The pre-registered rule does not measure that: it compare
 reaches half of its own value at the end of memorization, and the validation loss starts so high
 that it passes half first. A rule that asks the question the figure suggests would be a new ADR; this
 one stands as written. Key frequencies are the strongest embedding frequencies of the final model,
-so the restricted loss is defined with hindsight.
+so the restricted loss is defined with hindsight. The logits of each snapshot were stored in half
+precision; the verdict does not depend on it (the loss gaps of 300 to 900 epochs are measured at
+losses between 1 and 10, and the excluded-to-training ratios of 2.65, 40.1 and 2.06 sit well away
+from the threshold of 10), but the late-training training loss is only approximate.

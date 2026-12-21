@@ -54,7 +54,8 @@ def test_a_tiny_run_passes_its_gate_and_writes_the_record(tmp_path, monkeypatch)
         model.eval()
         recorded.append({"final_modular_acc": em.accuracy(model, val.tensors[0], val.tensors[2])})
     (tmp_path / "cfg.yaml").write_text(yaml.safe_dump(cfg), encoding="utf-8")
-    (tmp_path / "rec.json").write_text(json.dumps({"per_seed_metrics": recorded}), encoding="utf-8")
+    record = json.dumps({"seeds": [0, 1, 2], "per_seed_metrics": recorded})
+    (tmp_path / "rec.json").write_text(record, encoding="utf-8")
     monkeypatch.setattr(em, "STEPS", (1, 2))
     monkeypatch.setattr(em, "CKPT", ckpts)
     monkeypatch.setattr(em, "CONFIG", tmp_path / "cfg.yaml")
@@ -65,5 +66,6 @@ def test_a_tiny_run_passes_its_gate_and_writes_the_record(tmp_path, monkeypatch)
     assert em.main() == 0
     assert (tmp_path / "results" / "capstone_memorization.json").is_file()
     recorded[0]["final_modular_acc"] += 0.5  # an instrument that disagrees with the record
-    (tmp_path / "rec.json").write_text(json.dumps({"per_seed_metrics": recorded}), encoding="utf-8")
+    record = json.dumps({"seeds": [0, 1, 2], "per_seed_metrics": recorded})
+    (tmp_path / "rec.json").write_text(record, encoding="utf-8")
     assert em.main() == 1

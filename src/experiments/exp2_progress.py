@@ -150,7 +150,7 @@ def run_seed(seed: int, epochs: int) -> tuple[list[dict[str, float]], dict[str, 
 
 def cached_seed(seed: int, epochs: int) -> dict[str, Any]:
     """`run_seed`, stored per seed so that a finished seed is never trained twice."""
-    path = CACHE / f"seed{seed}_{epochs}.json"
+    path = CACHE / f"seed{seed}_{epochs}_p{MODULUS}_every{EVERY}.json"
     if path.exists():
         stored: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
         return stored

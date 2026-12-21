@@ -62,5 +62,5 @@ def test_a_tiny_run_trains_measures_and_records(tmp_path, monkeypatch) -> None: 
     record = json.loads((tmp_path / "results" / "grokking_progress_p113.json").read_text("utf-8"))
     assert record["seeds"] == [0, 1, 2] and record["args"]["epochs"] == 10
     assert (tmp_path / "portfolio" / "figures" / "exp2_restricted_excluded.png").is_file()
-    assert len(list((tmp_path / "cache").glob("seed*_10.json"))) == 3
+    assert len(list((tmp_path / "cache").glob("seed*_10_p13_every5.json"))) == 3
     assert ep.main(["--seed", "1"]) == 0  # a cached seed is not trained again

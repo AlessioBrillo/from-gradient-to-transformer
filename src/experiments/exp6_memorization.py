@@ -62,7 +62,12 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     model_cfg, task = cfg["model"], cfg["task"]
+    if not CKPT.is_dir():
+        raise SystemExit(f"{CKPT} is missing: the capstone checkpoints are downloaded data, "
+                         "not committed (see docs/agents/gpu-runs.md)")
     recorded = json.loads(RECORDED.read_text(encoding="utf-8"))
+    if recorded["seeds"] != list(SEEDS):
+        raise SystemExit(f"{RECORDED} has seeds {recorded['seeds']}, expected {list(SEEDS)}")
     start, rows, curves = time.monotonic(), [], {}
     for seed in SEEDS:
         train, val = make_modular_addition_data(

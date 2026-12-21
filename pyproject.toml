@@ -12,7 +12,7 @@ dependencies = [
     "matplotlib>=3.8",
     "tqdm>=4.66",
     # Declared explicitly rather than leaned on transitively: exp6_capstone.py
-    # imports yaml directly. It used to work
+    # and exp6_memorization.py import yaml directly. It used to work
     # only because wandb happens to depend on PyYAML.
     "pyyaml>=6.0",
 ]

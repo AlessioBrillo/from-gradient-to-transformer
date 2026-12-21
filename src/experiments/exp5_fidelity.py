@@ -111,6 +111,9 @@ def run_model(model_seed: int, epochs: int, num_samples: int) -> dict[str, float
 
 def main(quick: bool = False) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
+    if not Path(CKPT).is_dir():
+        raise SystemExit(f"{CKPT} is missing: the source-model checkpoints are downloaded "
+                         "data, not committed (see docs/agents/gpu-runs.md)")
     epochs, num_samples = (5, 2000) if quick else (1000, 50000)
     start, rows = time.monotonic(), []
     for seed in MODEL_SEEDS[: 1 if quick else 3]:

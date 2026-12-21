@@ -452,8 +452,8 @@ paper-check:
 
 
 # --- Remote GPU runs (Kaggle/Colab; see docs/agents/gpu-runs.md) ---
-# The GPU work this repo ran (issue #200, the content-based induction task) and the
-# later runs use free
+# The GPU work this repo ran (issue #200, the content-based induction task, and the
+# later runs) uses free
 # Kaggle/Colab GPUs through one contract: the notebook clones a pinned ref,
 # the experiment writes its own manifest via --seeds --manifest-path, the
 # driver downloads it, and pin_remote_run.py validates + installs it.
