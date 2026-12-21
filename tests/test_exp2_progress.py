@@ -43,3 +43,24 @@ def test_the_verdict_needs_restricted_to_lead_and_excluded_to_rise() -> None:
         row["restricted_loss"] = row["val_loss"]
     assert seed_verdict(curve)["seed_pass"] == 0.0
     assert seed_verdict(curve[:3])["t_gen"] == -1.0
+
+
+def test_a_tiny_run_trains_measures_and_records(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The whole pipeline at P=13: train, snapshot, measure, cache, aggregate, write the record."""
+    import json
+
+    from src.experiments import exp2_progress as ep
+
+    monkeypatch.setattr(ep, "MODULUS", 13)
+    monkeypatch.setattr(ep, "EVERY", 5)
+    monkeypatch.setattr(ep, "EPOCHS", 10)
+    monkeypatch.setattr(ep, "CACHE", tmp_path / "cache")
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "results").mkdir()
+    (tmp_path / "portfolio" / "figures").mkdir(parents=True)
+    assert ep.main([]) == 0
+    record = json.loads((tmp_path / "results" / "grokking_progress_p113.json").read_text("utf-8"))
+    assert record["seeds"] == [0, 1, 2] and record["args"]["epochs"] == 10
+    assert (tmp_path / "portfolio" / "figures" / "exp2_restricted_excluded.png").is_file()
+    assert len(list((tmp_path / "cache").glob("seed*_10.json"))) == 3
+    assert ep.main(["--seed", "1"]) == 0  # a cached seed is not trained again

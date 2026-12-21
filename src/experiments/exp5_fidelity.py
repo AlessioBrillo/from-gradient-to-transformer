@@ -93,7 +93,8 @@ def run_model(model_seed: int, epochs: int, num_samples: int) -> dict[str, float
         return torch.from_numpy(np.asarray(back)).float().to(h.device).reshape(h.shape)
 
     model = AttentionOnlyTransformer(**ARCH)
-    model.load_state_dict(torch.load(ckpt, map_location=DEVICE)["model"])
+    raw = torch.load(ckpt, map_location=DEVICE)
+    model.load_state_dict(raw["model"] if "model" in raw else raw)
     model.to(DEVICE).eval()
     spec = TaskSpec.periodic(vocab_size=ARCH["vocab_size"], seq_len=ARCH["max_seq_len"])
     data, _ = task_datasets(spec, 2000, 1, 1000 + model_seed)

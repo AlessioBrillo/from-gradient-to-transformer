@@ -28,6 +28,7 @@ CKPT = Path("results/remote/capstone-20k/output3/repo/checkpoints")
 STEPS = tuple(range(1000, 20001, 1000))
 SEEDS = (0, 1, 2)
 MEMORIZES, GATE, MIN_SEEDS = 0.9, 0.01, 2
+CONFIG, RECORDED = Path("configs/capstone.yaml"), Path("results/capstone_20k.json")
 
 
 def accuracy(model: DecoderOnlyTransformer, x: torch.Tensor, y: torch.Tensor) -> float:
@@ -59,9 +60,9 @@ def verdict(rows: list[dict[str, float]]) -> str:
 
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    cfg = yaml.safe_load(Path("configs/capstone.yaml").read_text(encoding="utf-8"))
+    cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
     model_cfg, task = cfg["model"], cfg["task"]
-    recorded = json.loads(Path("results/capstone_20k.json").read_text(encoding="utf-8"))
+    recorded = json.loads(RECORDED.read_text(encoding="utf-8"))
     start, rows, curves = time.monotonic(), [], {}
     for seed in SEEDS:
         train, val = make_modular_addition_data(

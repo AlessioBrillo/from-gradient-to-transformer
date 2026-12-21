@@ -29,3 +29,26 @@ def test_replacing_the_stream_with_itself_changes_nothing_and_zeroing_it_hurts()
     clean = ce_with(model, data, None)
     assert abs(ce_with(model, data, lambda h: h) - clean) < 1e-6
     assert abs(ce_with(model, data, torch.zeros_like) - clean) > 1e-6
+
+
+def test_a_tiny_model_goes_through_the_whole_measurement(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Harvest, train a SAE, fit a PCA, replace the stream, and write the record."""
+    import json
+
+    from src.experiments import exp5_fidelity as ef
+
+    arch = {"vocab_size": 32, "d_model": 16, "n_layers": 1, "n_heads": 2, "max_seq_len": 16}
+    torch.manual_seed(0)
+    ckpt_dir = tmp_path / "ckpt"
+    ckpt_dir.mkdir()
+    for seed in ef.MODEL_SEEDS:
+        torch.save(AttentionOnlyTransformer(**arch).state_dict(),
+                   ckpt_dir / f"exp1_checkpoint_seed{seed}.pt")
+    monkeypatch.setattr(ef, "ARCH", arch)
+    monkeypatch.setattr(ef, "CKPT", str(ckpt_dir))
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "results").mkdir()
+    assert ef.main(quick=True) == 0
+    record = json.loads((tmp_path / "results" / "probe_sae_fidelity_quick.json").read_text("utf-8"))
+    row = record["per_seed_metrics"][0]
+    assert all(torch.isfinite(torch.tensor(v)) for v in row.values()) and row["pca_components"] >= 1
