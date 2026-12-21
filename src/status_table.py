@@ -145,11 +145,13 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
         (
             "[Capstone: joint training](07_capstone/execution-log.md)",
             "Does one decoder-only transformer learn both tasks at once?",
-            "**No: modular addition does not form**",
-            f"After {m.mean('capstone_20k', 'total_steps', '.0f')} steps modular accuracy is "
-            f"{m.span('capstone_20k', 'final_modular_acc')} and induction accuracy "
-            f"{m.span('capstone_20k', 'final_induction_acc', '.4f')}; the same modular task alone "
-            "groks (Rung 2)",
+            "**No: it memorizes modular addition and does not generalize**",
+            f"After {m.mean('capstone_20k', 'total_steps', '.0f')} steps accuracy on the "
+            f"modular training equations is "
+            f"{m.mean('capstone_memorization', 'train_acc_final', '.2f')} and on held-out "
+            f"ones {m.span('capstone_20k', 'final_modular_acc')}; induction accuracy is "
+            f"{m.span('capstone_20k', 'final_induction_acc', '.4f')}. The same modular task "
+            "alone groks (Rung 2); ADR-0047",
         ),
     ]
 

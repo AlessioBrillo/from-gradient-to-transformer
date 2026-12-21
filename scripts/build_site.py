@@ -208,7 +208,7 @@ CARD_ALT = {
 CARD_STATUS = {
     "1b": ("Verdict", "Both pre-registered verdicts NEGATIVE"),
     "7 ": ("Status", "Instruments validated; ablation stages did not reproduce"),
-    "Ca": ("Status", "Joint model: modular addition does not form"),
+    "Ca": ("Status", "Joint model memorizes modular addition, does not generalize"),
 }
 PRIMARY_NAV = [
     ("Home", "index.html"),

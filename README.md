@@ -50,7 +50,7 @@ included. The full record, with every retraction, is the
 | [5 Sparse autoencoder](portfolio/projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | **Partly: sparse, but most features dead** | 3.7% of 512 features active, 66% never fire. Pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%), with the same verdicts on three SAE seeds. On two other source models (ADR-0041) 64 passes on one and fails on the other; dead-feature resampling (ADR-0043) passes on all three |
 | [6 Attribution patching](portfolio/projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040) | Spearman 0.964 [0.952–0.971] over 144 heads, 2 of 3 name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
 | [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank 1 and 2 of 144. Under zero or mean ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third |
-| [Capstone: joint training](07_capstone/execution-log.md) | Does one decoder-only transformer learn both tasks at once? | **No: modular addition does not form** | After 20000 steps modular accuracy is 0.17 [0.15–0.21] and induction accuracy 0.5034 [0.5032–0.5036]; the same modular task alone groks (Rung 2) |
+| [Capstone: joint training](07_capstone/execution-log.md) | Does one decoder-only transformer learn both tasks at once? | **No: it memorizes modular addition and does not generalize** | After 20000 steps accuracy on the modular training equations is 1.00 and on held-out ones 0.17 [0.15–0.21]; induction accuracy is 0.5034 [0.5032–0.5036]. The same modular task alone groks (Rung 2); ADR-0047 |
 
 <!-- manifest: results/induction_standard.json -->
 <!-- manifest: results/exp4_standard.json -->
@@ -69,6 +69,7 @@ included. The full record, with every retraction, is the
 <!-- manifest: results/gpt2_atp.json -->
 <!-- manifest: results/gpt2_small_stage2.json -->
 <!-- manifest: results/capstone_20k.json -->
+<!-- manifest: results/capstone_memorization.json -->
 
 <!-- status:end -->
 

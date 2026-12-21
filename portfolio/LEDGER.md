@@ -18,6 +18,7 @@ Every audit that caught a real problem in this repository, newest first. The res
 
 | Date | Audit |
 |------|-------|
+| 2026-12-21 | [ADR-0047 run record: the joint capstone model memorizes modular addition](#2026-12-21--adr-0047-run-record-the-joint-capstone-model-memorizes-modular-addition) |
 | 2026-12-21 | [ADR-0046 run record: the pre-registered self-repair statistic has the wrong sign for a negative direct effect](#2026-12-21--adr-0046-run-record-the-pre-registered-self-repair-statistic-has-the-wrong-sign-for-a-negative-direct-effect) |
 | 2026-12-21 | [ADR-0044 run record: restricted loss does not lead validation loss on any seed](#2026-12-21--adr-0044-run-record-restricted-loss-does-not-lead-validation-loss-on-any-seed) |
 | 2026-12-12 | [A clean clone could not record a clean run, and one public number had no manifest](#2026-12-12--a-clean-clone-could-not-record-a-clean-run-and-one-public-number-had-no-manifest) |
@@ -63,6 +64,25 @@ tagged release contradicting itself in links, status and rules, and a fifteenth 
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-21 — ADR-0047 run record: the joint capstone model memorizes modular addition
+
+<!-- manifest: results/capstone_memorization.json -->
+
+The twenty committed checkpoints of each seed of the 20000-step capstone run, evaluated on the
+modular training and held-out equations. Run on the committed tree (`git_dirty: false`), CPU, under two
+minutes.
+
+- **Verdict PASS, 3 of 3 seeds.** Training accuracy reaches 0.99 by step 2000 and is 1.00 at step
+  20000; held-out accuracy rises slowly to 0.15, 0.21 and 0.15.
+- **The instrument gate held:** the held-out accuracy measured here equals the manifest's
+  `final_modular_acc` of every seed.
+- **What changes in the record:** the dissociation was described as modular addition not forming. It
+  forms as a lookup of the training equations and does not generalize, which is what the solo run
+  also did for thousands of steps before it grokked. The earlier phrase is replaced in the status
+  table. The Fourier reading (dense under the energy criterion) is unchanged.
+- **What it does not say:** why. The joint run used weight decay 0.1 and the grokking protocol 1.0;
+  that is a hypothesis for a later ADR, not a finding.
 
 ## 2026-12-21 — ADR-0046 run record: the pre-registered self-repair statistic has the wrong sign for a negative direct effect
 
