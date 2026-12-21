@@ -107,7 +107,7 @@ GitHub Actions is not the gate. The single source of truth is `.woodpecker/ci.ym
   pytest in 6 chunks with `--cov-append` (floor 73), then `make paper-check` in the texlive image.
 - **In the gate:** `lint vault-check typecheck test-cov check-refs docs-audit`, `src.results verify`, `paper-check`, `markdown-lint`, and `commitlint` on HEAD. `ci-local` ships no git history, so commitlint skips there and the commit-msg hook (`make hooks` installs it) enforces messages. GitHub Actions runs an informational `Record checks (mirror)` workflow (`.github/workflows/record-checks.yml`) and deploys Pages (`pages.yml`); neither is the gate.
 - **Status:** first green run recorded 2026-10-16 (lint, vault-check, test-cov 393 passed,
-  verify-claims=0); latest 2026-12-19 (v3.6 workstream A, low-RAM steps because `ci-local` ran out of memory): 832 passed, 2 skipped, coverage 73%, paper and markdown-lint green. `typecheck` is `mypy --strict` over `src/` and is blocking; `uv run` of it is blocked on this
+  verify-claims=0); latest 2026-12-21 (v3.6 workstreams A and C, the gate's steps run separately because `ci-local` ran out of memory): 847 passed, 1 skipped, coverage 74.25%, paper, markdown-lint and commitlint green. `typecheck` is `mypy --strict` over `src/` and is blocking; `uv run` of it is blocked on this
   host by an Application Control policy — they run in CI. If a step fails for an environment
   reason (image, network, missing tool), fix `.woodpecker/ci.yml`, not the code.
 - Done / merge-ready means this gate is green on the final tree. See `~/.agents/CI.md`.
