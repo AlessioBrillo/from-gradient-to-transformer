@@ -68,6 +68,7 @@ document that cites it.
 | `results/pythia_ablation.json` | RESULTS.md, LEDGER.md | active | Rung 1c causal test: mean ablation of the Pythia-70m induction head at steps 1000 and 143000. ADR-0039 |
 | `results/pythia_formation.json` | RESULTS.md, LEDGER.md | active | Rung 1c: induction-head formation across Pythia-70m checkpoints. ADR-0037 |
 | `results/grokking_nanda_p113.json` | paper, RESULTS.md | active | Rung 2 flagship |
+| `results/grokking_progress_p113.json` | LEDGER.md, Rung 2 page | active | Rung 2, ADR-0044: restricted and excluded loss, 3 seeds, CPU |
 | `results/grokking_p113_gpu_reanalysis.json` | RESULTS.md | active | GPU re-analysis |
 | `results/grokking_p59_repo_energy.json` | paper | active | Positive control P=59, 2/3 seeds sparse (MIXED) |
 | `results/grokking_repo_p113_energy.json` | paper | active | Repo protocol P=113 |

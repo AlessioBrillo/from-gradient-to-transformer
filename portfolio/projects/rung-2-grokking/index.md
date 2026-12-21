@@ -234,3 +234,34 @@ applied is the explicit one:
 
 The per-seed count (k/3) and the per-seed `k_energy_90` are reported next to
 every cell, so no reader has to infer them from an aggregate.
+
+## Restricted and excluded loss during grokking (ADR-0044; FAIL)
+
+Pre-registered in [ADR-0044](../../../docs/adr/0044-grokking-restricted-excluded-loss.md): does the
+key-frequency circuit contribute before validation accuracy jumps? Three seeds of the Nanda protocol
+at P=113, retrained on CPU for 15000 epochs with the logits on all inputs measured every 100 epochs
+(the committed checkpoints hold only the final model).
+
+**Verdict: FAIL.** No seed passes. The first criterion, that the restricted loss halves strictly
+before the validation loss does (each against its own value at the end of memorization), fails on all
+three seeds, where the restricted loss trails by 300 to 900 epochs. The second, that the excluded
+loss is at least 10 times the training loss before half of the generalisation epoch, holds on one
+seed of three.
+
+<!-- manifest: results/grokking_progress_p113.json -->
+
+| Seed | Validation accuracy 0.99 at epoch | Restricted loss halves at | Validation loss halves at | Excluded loss over training loss | Passes |
+|---|---|---|---|---|---|
+| 0 | 5400 | 4100 | 3200 | 2.65 | no |
+| 1 | 9100 | 4100 | 3600 | 40.10 | no |
+| 2 | 6900 | 4800 | 4500 | 2.06 | no |
+
+![Train, validation, restricted and excluded loss of seed 0](../../figures/exp2_restricted_excluded.png)
+
+What the figure shows, without a criterion: on seed 0 the excluded loss rises while the restricted
+loss is still high and then falls to the training loss at about epoch 5000, as in the three phases
+Nanda et al. describe. The pre-registered rule does not measure that: it compares when each curve
+reaches half of its own value at the end of memorization, and the validation loss starts so high
+that it passes half first. A rule that asks the question the figure suggests would be a new ADR; this
+one stands as written. Key frequencies are the strongest embedding frequencies of the final model,
+so the restricted loss is defined with hindsight.

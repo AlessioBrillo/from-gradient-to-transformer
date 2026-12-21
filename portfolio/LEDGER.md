@@ -18,6 +18,7 @@ Every audit that caught a real problem in this repository, newest first. The res
 
 | Date | Audit |
 |------|-------|
+| 2026-12-21 | [ADR-0044 run record: restricted loss does not lead validation loss on any seed](#2026-12-21--adr-0044-run-record-restricted-loss-does-not-lead-validation-loss-on-any-seed) |
 | 2026-12-12 | [A clean clone could not record a clean run, and one public number had no manifest](#2026-12-12--a-clean-clone-could-not-record-a-clean-run-and-one-public-number-had-no-manifest) |
 | 2026-12-12 | [ADR-0043 run record: with dead-feature resampling the 64-feature dictionary passes on all three source models](#2026-12-12--adr-0043-run-record-with-dead-feature-resampling-the-64-feature-dictionary-passes-on-all-three-source-models) |
 | 2026-12-12 | [ADR-0042 run record: the negative and backup name movers account for L9H6's two verdicts](#2026-12-12--adr-0042-run-record-the-negative-and-backup-name-movers-account-for-l9h6s-two-verdicts) |
@@ -61,6 +62,23 @@ tagged release contradicting itself in links, status and rules, and a fifteenth 
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-21 — ADR-0044 run record: restricted loss does not lead validation loss on any seed
+
+<!-- manifest: results/grokking_progress_p113.json -->
+
+The Rung 2 progress measure asked for by ADR-0044, run from a clean clone of `c5f8910` on CPU,
+three seeds, 15000 epochs each.
+
+- **Verdict FAIL, 0 of 3 seeds.** The restricted loss halves 300 to 900 epochs after the validation
+  loss; the excluded loss reaches 10 times the training loss on one seed of three.
+- **What was not a problem:** the run is a prefix of the Nanda schedule (constant learning rate), all
+  three seeds reached validation accuracy 0.99 well inside the budget, and the manifest is clean.
+- **What it says about the pre-registration:** the criterion compares each loss with its own value
+  at the end of memorization, which favours a curve that starts high. It was fixed before the run
+  and is not changed. Rung 2's verdict is about the final model and is unaffected.
+- **Cost:** two processes in parallel thrashed this machine's memory; run one after another each
+  seed took about 40 to 100 minutes.
 
 ## 2026-12-12 — A clean clone could not record a clean run, and one public number had no manifest
 
