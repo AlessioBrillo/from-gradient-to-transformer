@@ -119,6 +119,10 @@ DESCRIPTIONS = {
         "Asks whether the direct effect of the name movers is compensated "
         "downstream, against unnamed control heads."
     ),
+    "docs/adr/0047-capstone-memorizes-or-never-fits.md": (
+        "Asks whether the joint capstone model memorizes modular addition or "
+        "never fits it, from its committed checkpoints."
+    ),
     "portfolio/RESULTS.md": (
         "Thesis: I build a decoder-only transformer from scratch, then reverse-engineer "
         "what it learns; every public number traces to a committed manifest."
