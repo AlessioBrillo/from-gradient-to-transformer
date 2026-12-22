@@ -3,11 +3,13 @@
 The group, the controls, the statistic and the verdict rule were fixed in the ADR before this
 code was written.
 
-    uv run --extra real python -m src.experiments.exp12_selfrepair
+    uv run --extra real python -m src.experiments.exp12_selfrepair            # ADR-0046
+    uv run --extra real python -m src.experiments.exp12_selfrepair --adr0048  # ADR-0048
 """
 
 from __future__ import annotations
 
+import argparse
 import logging
 import time
 from pathlib import Path
@@ -47,11 +49,25 @@ def share(direct: list[float], total: list[float]) -> float:
     return float(sum(d - t for d, t in zip(direct, total)) / sum(abs(d) for d in direct))
 
 
+def signed_share(direct: list[float], total: list[float]) -> float:
+    """ADR-0048: g = 1 - sum(sign(direct) * total) / sum(|direct|), right for either sign."""
+    sign = [float(np.sign(d)) for d in direct]
+    return float(1 - sum(s * t for s, t in zip(sign, total)) / sum(abs(d) for d in direct))
+
+
 def verdict(f_movers: float, f_controls: float) -> bool:
     return f_movers >= MIN_SHARE and f_movers - f_controls >= MIN_MARGIN
 
 
-def main() -> int:
+SEEDS_0048 = (3, 4, 5)  # ADR-0048: seeds that ADR-0046 never used
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--adr0048", action="store_true", help="corrected statistic, seeds 3-5")
+    adr48 = parser.parse_args(argv).adr0048
+    seeds, stat = (SEEDS_0048, signed_share) if adr48 else (SEEDS, share)
+    adr, out = ("0048", "gpt2_selfrepair_adr0048") if adr48 else ("0046", "gpt2_selfrepair")
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     from transformers import GPT2LMHeadModel, GPT2TokenizerFast  # optional `real` extra
 
@@ -71,7 +87,7 @@ def main() -> int:
         return 1
     names, _ = single_token_names(tokenizer)
     controls, start, rows = control_heads(), time.monotonic(), []
-    for seed in SEEDS:
+    for seed in seeds:
         batches = ioi_corrupted_batches(tokenizer, names, seed)
         row: dict[str, float] = {}
         for head in (*NAME_MOVERS, *controls):
@@ -82,25 +98,28 @@ def main() -> int:
         rows.append(row)
         logger.info(f"seed {seed} done")
 
-    def group_share(heads: list[Head] | tuple[Head, ...]) -> float:
+    def group_share(heads: list[Head] | tuple[Head, ...], rs: list[dict[str, float]]) -> float:
         tags = [f"L{layer}H{h}" for layer, h in heads]
-        return share([float(np.mean([r[f"{t}_direct"] for r in rows])) for t in tags],
-                     [float(np.mean([r[f"{t}_total"] for r in rows])) for t in tags])
+        return stat([float(np.mean([r[f"{t}_direct"] for r in rs])) for t in tags],
+                    [float(np.mean([r[f"{t}_total"] for r in rs])) for t in tags])
 
-    f_movers, f_controls = group_share(NAME_MOVERS), group_share(controls)
+    f_movers, f_controls = group_share(NAME_MOVERS, rows), group_share(controls, rows)
     ok = verdict(f_movers, f_controls)
+    if adr48:  # the rule must also hold on every seed alone
+        ok = ok and all(verdict(group_share(NAME_MOVERS, [r]), group_share(controls, [r]))
+                        for r in rows)
     for row in rows:
-        row.update(f_name_movers=f_movers, f_controls=f_controls, adr0046_pass=float(ok))
+        row.update(f_name_movers=f_movers, f_controls=f_controls, **{f"adr{adr}_pass": float(ok)})
     logger.info(f"f(name movers) {f_movers:+.3f}  f(controls) {f_controls:+.3f}  "
-                f"ADR-0046 {'PASS' if ok else 'FAIL'}")
+                f"ADR-{adr} {'PASS' if ok else 'FAIL'}")
     ResultsManifest.from_run(
-        experiment="gpt2_selfrepair", seeds=list(SEEDS),
-        args={"model": MODEL_NAME, "adr": "0046", "controls": [list(c) for c in controls]},
+        experiment=out, seeds=list(seeds),
+        args={"model": MODEL_NAME, "adr": adr, "controls": [list(c) for c in controls]},
         per_seed_metrics=rows, aggregate=aggregate_metrics(rows),
         wall_clock_seconds=time.monotonic() - start,
         device=str(next(model.parameters()).device), n_parameters=count_parameters(model),
         notes=f"weights revision {revision}. Parity gate: {note1}.",
-    ).save(Path("results") / "gpt2_selfrepair.json")
+    ).save(Path("results") / f"{out}.json")
     return 0
 
 
