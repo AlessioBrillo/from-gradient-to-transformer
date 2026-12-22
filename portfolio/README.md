@@ -19,7 +19,7 @@ GPT-2 stages did not reproduce.
 | Artifact | Link |
 |----------|------|
 | Headline results | [RESULTS](RESULTS.md) |
-| Research plan | [research-plan](../07_capstone/research-plan.md) |
+| Research plan | [capstone plan](../07_capstone/README.md) |
 | Mini-paper | LaTeX source at [`paper/main.tex`](paper/main.tex); PDF compiled and shipped on the [live site](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf) (`make paper` compiles locally when a TeX toolchain is present) |
 | Model card | [model-card](model-card.md) |
 | GPT-2 attention-head explorer | [explorer](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html) on the live site |

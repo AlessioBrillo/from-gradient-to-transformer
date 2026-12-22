@@ -352,7 +352,7 @@ tuned away.
 
 ## Links
 
-- [[07_capstone/research-plan]] — the original ladder, timeline and distinctiveness gate
+- [[07_capstone/README]] — the original ladder, timeline and distinctiveness gate
 - [[07_capstone/execution-log]] — what was actually run, with dates
 - [[portfolio/LEDGER]] — the Honesty Ledger, the authority on what is true
 - [[07_capstone/_MOC]] — Phase 7 index and per-rung status

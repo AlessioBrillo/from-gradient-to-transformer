@@ -37,7 +37,7 @@ rung: 4
 
 **Links**:
 - [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
-- [research-plan](../../../07_capstone/research-plan.md) — where this rung sits in the experiment ladder
+- [capstone plan](../../../07_capstone/README.md) — where this rung sits in the experiment ladder
 - [intervention-validity](../../../05_llm_engineering/proofs/intervention-validity.md) — my patch-site and metric fix reconstruction
 
 **Next Steps**:

@@ -35,6 +35,6 @@ The capstone question (roadmap, Phase 7 gate): *"How does your transformer imple
   <!-- manifest: results/exp4_content.json -->
 
 ## Links
-- [[07_capstone/research-plan|Capstone research plan]]
+- [[07_capstone/README|Capstone research plan]]
 - [[07_capstone/README|Capstone README]]
 - [[portfolio/LEDGER|Honesty Ledger]]
