@@ -698,7 +698,7 @@ wheels = [
 
 [[package]]
 name = "from-gradient-to-transformer"
-version = "3.6.0"
+version = "3.7.0"
 source = { virtual = "." }
 dependencies = [
     { name = "matplotlib" },
@@ -749,7 +749,7 @@ requires-dist = [
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.4" },
     { name = "torch", specifier = ">=2.2" },
     { name = "tqdm", specifier = ">=4.66" },
-    { name = "transformers", marker = "extra == 'real'", specifier = ">=4.40,<5" },
+    { name = "transformers", marker = "extra == 'real'", specifier = ">=4.40,<6" },
     { name = "wandb", marker = "extra == 'tracking'", specifier = ">=0.17" },
 ]
 provides-extras = ["dev", "notebook", "tracking", "real", "remote"]

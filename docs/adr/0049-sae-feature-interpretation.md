@@ -2,7 +2,7 @@
 adr: 0049
 title: Ask what the live SAE features encode, and whether they are more nameable than PCA axes
 date: 2026-12-22
-status: ACCEPTED
+status: ACCEPTED, run pending
 phase: 5
 tags: [type/ledger, phase/5]
 ---
@@ -62,6 +62,13 @@ Two labels only; a feature that encodes a relation between positions (such as "t
 copy offset") scores low here by construction. One task, one SAE seed, held-out sequences drawn
 from the training distribution. The report lists the explained and unexplained counts, not a
 judgement of meaning.
+
+## Run
+
+Not run yet. A first attempt on 2026-12-22 was stopped at 25% of the first model because the host
+was saturated by other jobs (65 s per epoch against 2 s on an idle machine, about 1.5 hours in
+total when idle). Nothing is reported from it: `uv run python -m src.experiments.exp5_features`
+from a clean tree, then the Ledger entry and the manifest.
 
 ## What is reported
 
