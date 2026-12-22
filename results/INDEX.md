@@ -72,6 +72,7 @@ document that cites it.
 | `results/sae_fidelity.json` | LEDGER.md, Rung 5 page | active | Rung 5, ADR-0045: loss recovered of the 64-feature SAE and a PCA baseline, 3 source models |
 | `results/capstone_memorization.json` | LEDGER.md, README.md | active | Capstone, ADR-0047: modular train and held-out accuracy at 20 checkpoints per seed |
 | `results/gpt2_selfrepair.json` | LEDGER.md, Rung 7 page | active | Rung 7, ADR-0046: total against direct effect of the name movers and 12 controls |
+| `results/gpt2_selfrepair_adr0048.json` | LEDGER.md, Rung 7 page | active | Rung 7, ADR-0048: the self-repair test with the sign fixed, seeds 3 to 5 |
 | `results/grokking_p113_gpu_reanalysis.json` | RESULTS.md | active | GPU re-analysis |
 | `results/grokking_p59_repo_energy.json` | paper | active | Positive control P=59, 2/3 seeds sparse (MIXED) |
 | `results/grokking_repo_p113_energy.json` | paper | active | Repo protocol P=113 |
