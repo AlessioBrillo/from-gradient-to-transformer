@@ -17,6 +17,10 @@ from collections.abc import Sequence
 from pathlib import Path
 
 BEGIN, END = "<!-- status:begin -->", "<!-- status:end -->"
+LEGEND = (
+    "*Brackets are the minimum and maximum over the seeds in the manifest "
+    "(three unless stated), not confidence intervals.*"
+)
 REPO_ROOT = Path(__file__).resolve().parents[1]
 #: Document -> prefix that turns a repo-relative link into a link from it.
 TARGETS = {"README.md": "", "portfolio/RESULTS.md": "../"}
@@ -183,7 +187,7 @@ def render(prefix: str, root: Path = REPO_ROOT) -> str:
         lines.append(line)
     tags = [f"<!-- manifest: results/{name}.json -->" for name in m.used]
     # Blank lines keep markdown-lint happy around the table.
-    return "\n".join([BEGIN, "", *lines, "", *tags, "", END])
+    return "\n".join([BEGIN, "", *lines, "", LEGEND, "", *tags, "", END])
 
 
 def updated(text: str, block: str) -> str:

@@ -23,10 +23,8 @@ not analysed; the final accuracy is unaffected.*
 
 | If you are | Read | Time |
 |---|---|---|
-| Evaluating me for a role | [What this repository demonstrates](#what-this-repository-demonstrates): each skill mapped to what proves it | 2 minutes |
-| Curious how it went | [The journey in one page](docs/journey.md): eleven turns that changed what the repository claims | 5 minutes |
-| A researcher | [What is reproduced, what is not, and how to check a number](docs/for-researchers.md) | 5 minutes |
-| Applying the method to your own repository | [Reusing the method](docs/for-researchers.md#reusing-the-method): manifests, tags, ratchets and a ledger | 10 minutes |
+| Evaluating or curious | [What this repository demonstrates](#what-this-repository-demonstrates), then [the journey in one page](docs/journey.md) | 5 minutes |
+| A researcher, or reusing the method | [What is reproduced, what is not, how to check a number](docs/for-researchers.md) | 10 minutes |
 | Learning the subject | [The study path, phase by phase](docs/for-learners.md) | as long as you like |
 
 ## Results
@@ -51,6 +49,8 @@ included. The full record, with every retraction, is the
 | [6 Attribution patching](portfolio/projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040) | Spearman 0.964 [0.952–0.971] over 144 heads, 2 of 3 name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
 | [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank 1 and 2 of 144. Under zero or mean ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third. A self-repair check (ADR-0046) failed as written: its statistic has the wrong sign |
 | [Capstone: joint training](07_capstone/execution-log.md) | Does one decoder-only transformer learn both tasks at once? | **No: it memorizes modular addition and does not generalize** | After 20000 steps accuracy on the modular training equations is 1.00 and on held-out ones 0.17 [0.15–0.21]; induction accuracy is 0.5034 [0.5032–0.5036]. The same modular task alone groks (Rung 2); ADR-0047 |
+
+*Brackets are the minimum and maximum over the seeds in the manifest (three unless stated), not confidence intervals.*
 
 <!-- manifest: results/grokking_progress_p113.json -->
 <!-- manifest: results/gpt2_selfrepair.json -->
@@ -124,10 +124,6 @@ checks for visibility on GitHub, and the Pages workflow deploys the site; neithe
 the gate. The Woodpecker badge labels the gate; the Actions badge reports the mirror's
 status and is not the gate.
 
-## Essays
-
-Five short pieces on how results here went wrong and how each was caught: [portfolio/essay](portfolio/essay/README.md).
-
 ## Quickstart
 
 Requires Python 3.12, [uv](https://docs.astral.sh/uv/) and `make`. On Windows,
@@ -191,19 +187,14 @@ I can explain and defend what is written here. Exercises and proofs carry an `au
 (`user`, `co` or `claude`); a skill counts as verified only with a solution I wrote or co-wrote,
 see [the skill tree](00_meta/02_skill-tree.md) and [your turn](00_meta/07_your-turn.md).
 
-## Questions and corrections
-
-- Questions about the material: [GitHub Discussions, Q&A](https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions/categories/q-a)
-- Bugs, broken links or errata: [open an issue](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new/choose)
-- A number that does not reproduce: [CONTRIBUTING](.github/CONTRIBUTING.md) has the reporting checklist
-
 ## Contributing
 
-Corrections, errata and independent reproductions are welcome: see
-[CONTRIBUTING](.github/CONTRIBUTING.md), including the
-[reproduction issue template](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new?template=04_reproduction.yml).
-The merge gate is the Woodpecker pipeline in `.woodpecker/ci.yml`, not GitHub
-Actions.
+Corrections, errata, broken links and independent reproductions are welcome: see
+[CONTRIBUTING](.github/CONTRIBUTING.md) (it has the reporting checklist and the
+[reproduction issue template](https://github.com/AlessioBrillo/from-gradient-to-transformer/issues/new?template=04_reproduction.yml)).
+Questions about the material go to [GitHub Discussions](https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions/categories/q-a).
+Five short essays on how results here went wrong and how each was caught are in [portfolio/essay](portfolio/essay/README.md).
+The merge gate is the Woodpecker pipeline in `.woodpecker/ci.yml`, not GitHub Actions.
 
 ## Citation and license
 

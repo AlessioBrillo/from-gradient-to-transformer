@@ -35,6 +35,8 @@ per-rung detail is on the rung pages linked at the end.
 | [7 GPT-2 small](projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank 1 and 2 of 144. Under zero or mean ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third. A self-repair check (ADR-0046) failed as written: its statistic has the wrong sign |
 | [Capstone: joint training](../07_capstone/execution-log.md) | Does one decoder-only transformer learn both tasks at once? | **No: it memorizes modular addition and does not generalize** | After 20000 steps accuracy on the modular training equations is 1.00 and on held-out ones 0.17 [0.15–0.21]; induction accuracy is 0.5034 [0.5032–0.5036]. The same modular task alone groks (Rung 2); ADR-0047 |
 
+*Brackets are the minimum and maximum over the seeds in the manifest (three unless stated), not confidence intervals.*
+
 <!-- manifest: results/grokking_progress_p113.json -->
 <!-- manifest: results/gpt2_selfrepair.json -->
 <!-- manifest: results/capstone_memorization.json -->
@@ -61,31 +63,9 @@ per-rung detail is on the rung pages linked at the end.
 
 Rung 6 as first planned (ACDC) was a simulated placeholder and was deleted on 2026-08-01.
 
-**What to trust right now, in order**: (1) Rung 2's sparse-circuit reproduction —
-GPU, 3 seeds, both protocols, post-audit energy metric, manifests pinned with
-provenance; the checkpoints are on disk
-(`results/remote/grokking-p113/output2/repo/checkpoints/nanda/`) and the four
-`exp2_*` figures were regenerated from them 2026-10-17. (2) Rung 1's
-prefix-copying head — GPU, 3 seeds, standard scale, 3000 epochs, with the
-causal interventions (ablation 0.59, path patching 0.71, re-measured after the seeding fix) and the dissociation
-probe that says the copy is positional rather than content-based; the
-detector behind it is planted-tested, and the previous "0 / 8" was a detector
-artifact. (3) Rung 3's phase
-transition — reproduced cleanly, root cause understood, multi-seed manifest
-backs it. (4) Rung 5's real-activation SAE on the confirmed-head checkpoint:
-L0 3.7% with FVE 99.998% — the old "dense reconstruction" was a statement
-about the old undertrained model, and what remains is a dictionary 8× too
-large. (5) Rung 1's
-fixed-vs-fresh comparison — a real, large, matched effect, though at a scale still
-well below standard. (6) Rung 4's quick multi-seed re-run — activation patching
-runs cleanly; the standard-scale cascade above is the current number. The
-protocol-ablation phase diagram (issue #168) never ran and was descoped on 2026-11-20.
-
----
-
 ## Honesty Ledger
 
-The audit trail (sixteen audits, newest first) is in [LEDGER](LEDGER.md). It stays a separate file so this page starts with results, not with corrections. Every retraction that changes a number quoted here is applied here too.
+The audit trail (sixteen audits, newest first, every retraction) is the [Honesty Ledger](LEDGER.md); it is a separate file so this page starts with results, not corrections.
 
 ---
 
