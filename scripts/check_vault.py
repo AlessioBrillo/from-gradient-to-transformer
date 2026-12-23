@@ -107,11 +107,6 @@ def _outbound_links(body: str) -> set[str]:
     return names
 
 
-def _note_stem(path: Path, phases_root: Path) -> str:
-    """The bare note name used inside wikilinks, e.g. `induction-heads`."""
-    return path.stem
-
-
 def _phase_of(path: Path) -> str:
     """The `0N_name` directory this file lives in, e.g. `06_production_ai`."""
     for part in path.parts:
@@ -120,9 +115,7 @@ def _phase_of(path: Path) -> str:
     return ""
 
 
-def check_link_degree(
-    files: list[Path], problems: list[str], *, fix: bool = False
-) -> None:
+def check_link_degree(files: list[Path], problems: list[str]) -> None:
     """Flag notes with fewer than 2 outbound wikilinks."""
     for path in files:
         text = path.read_text(encoding="utf-8")

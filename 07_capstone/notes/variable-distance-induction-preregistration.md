@@ -624,6 +624,6 @@ causal verdict. The de-risk is a one-seed pilot and its run status is
 - [[docs/adr/0032-induction-detector-and-the-positional-shortcut]] — the
   audit that found the detector bug and the shortcut.
 - [[docs/adr/0033-content-based-induction-task]] — the design decision.
-- [[07_capstone/research-plan]] — the ladder this rung belongs to.
+- [[07_capstone/README]] — the ladder this rung belongs to.
 - [[04_nlp_and_transformers/notes/induction-heads]] — the mechanism's
   background.

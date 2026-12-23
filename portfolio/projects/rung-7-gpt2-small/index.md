@@ -157,3 +157,25 @@ about a quarter of its direct effect and that of L10H0 about two thirds, and L9H
 the **opposite** sign to its direct one (ADR-0042). Summed over the three heads the total effect is
 about 15% of the direct one. A rule with the sign handled correctly and a stable control would be a
 new ADR with a new run. The two induction heads are not covered (see the ADR).
+
+## Self-repair with the sign fixed (ADR-0048; PASS)
+
+[ADR-0048](../../../docs/adr/0048-selfrepair-corrected-statistic.md) replaces ADR-0046's statistic by
+`g = 1 − Σ sign(direct)·total / Σ|direct|`, which is right for either sign of the direct effect, and
+keeps its thresholds. It was committed before the run and measured on seeds 3, 4 and 5, which the
+first run never used: the corrected sign had been chosen after reading seeds 0 to 2, so those could
+not be a verdict.
+
+<!-- manifest: results/gpt2_selfrepair_adr0048.json -->
+
+- Name movers: g = 0.86, so 86% of their direct effect is not visible in the full-network effect.
+- 12 unnamed controls: g is negative, the opposite of hiding, and the margin over the name movers
+  is 1.48 (the rule asks for 0.25). The controls' direct effects are near zero, so their g is read
+  only through that margin.
+- The rule also held on each of the three seeds alone.
+
+**Verdict: PASS.** On this task the name movers' direct effect is mostly compensated downstream,
+which is the account of self-repair (McGrath et al. 2023) that ADR-0035's ablation gap invited. It
+shows that compensation exists, not where it comes from: the head-by-head account is
+[ADR-0042](../../../docs/adr/0042-gpt2-l9h6-direct-vs-indirect.md). One model, one task, one
+corruption. ADR-0046's FAIL stands as the record of the defective rule.

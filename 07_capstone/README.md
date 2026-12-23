@@ -60,12 +60,22 @@ Since 2026-12-11 Rung 6 is attribution patching, run for real and checked agains
 
 - *Reference:* Conmy et al., *ACDC*, NeurIPS 2023 (spotlight).
 
+## Rules the plan kept
+
+- **Distinctiveness gate.** Before publishing a rung, answer in one sentence "what did I add beyond the original?". A bare reproduction is table stakes: add an ablation or an extension, or do not headline it.
+- **Methods have limits, and the record says so.** Reproductions under-replicate (grokking depends on weight decay, train fraction and seed; SAEs have dead features). Attribution patching is a linear approximation; activation patching can mislead through the LayerNorm denominator and subspace illusions (Makelov, Lange and Nanda 2023); circuit-faithfulness metrics are not robust (Heimersheim and Janiak 2024).
+- **No safety overclaim.** This is the rigorous science of small models, not an alignment result.
+- **One library per job, no dead dependencies.** Every notebook becomes a tested module or is deleted. The plan once named TransformerLens, SAELens and W&B; none is used (see the note at the top of `pyproject.toml`).
+
+The original plan (ladder, timeline, flagship fallback, decision log) is `07_capstone/research-plan.md` at tag `v3.6.0`.
+
 ## Pipeline
 
 ```
 07_capstone/
 ├── notes/          ← verdicts and design notes (the dated micro-phase sessions are at tag v3.5.0)
-├── research-plan.md ← the original plan, rungs, timeline, distinctiveness gate
+├── design.md       ← the joint-training pipeline and its honest limits
+├── checklist.md    ← the phase gate and open items
 ├── writeup.md      ← architectural decisions and final report
 └── execution-log.md ← what was actually run, with dates
 ```

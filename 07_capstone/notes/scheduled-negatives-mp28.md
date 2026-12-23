@@ -88,5 +88,5 @@ no-head baseline stays the reference, and the honest delta is reported).
 
 - [0003-research-return-ledger](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/adr/0003-research-return-ledger.md) — the rows these negatives would close.
 - [27_micro-phase-28-the-execution](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/micro-phases/27_micro-phase-28-the-execution.md) — the session whose S3 drafted them.
-- [[07_capstone/research-plan]] · [[portfolio/RESULTS]] — where the struck/kept
+- [[07_capstone/README]] · [[portfolio/RESULTS]] — where the struck/kept
   verdict lands.

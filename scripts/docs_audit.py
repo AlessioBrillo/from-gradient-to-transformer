@@ -123,12 +123,6 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-12-12",
     ),
     (
-        "07_capstone/research-plan.md",
-        "Revisit only with a genuine implementation",
-        "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
-        "2026-12-12",
-    ),
-    (
         "04_nlp_and_transformers/notes/attribution-patching.md",
         "Not implemented, and the checklist item is aspirational",
         "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",

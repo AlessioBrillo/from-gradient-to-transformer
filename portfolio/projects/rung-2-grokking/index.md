@@ -90,7 +90,7 @@ the positive control).
 ## Links
 
 - [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
-- [research-plan](../../../07_capstone/research-plan.md) — where this flagship sits in the experiment ladder
+- [capstone plan](../../../07_capstone/README.md) — where this flagship sits in the experiment ladder
 - [grokking-verdict-p113](../../../07_capstone/notes/grokking-verdict-p113.md) — full verdict analysis
 - [grokking essay](../../essay/grokking-dense-attractor.md) - the reversal narrative
 

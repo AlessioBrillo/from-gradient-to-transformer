@@ -43,6 +43,7 @@ first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md
 | 2026-12-12 | Sixteenth audit (lock drift, a pentagon number without a manifest, typing not enforced); ADR-0042 explains L9H6; ADR-0043: resampling rescues the 64-feature SAE |
 | 2026-12-13 | `v3.5.0` |
 | 2026-12-21 | `v3.6.0`: one generated status table, RESULTS from 1057 to 100 lines, 124 archive files moved to a tag, three guides; ADR-0044 to 0047 run and recorded, two of them negative |
+| 2026-12-22 | `v3.7.0`: seed brackets labelled, Makefile and README trimmed, `GPU_BRANCH` required, research plan folded into the capstone README; ADR-0048: self-repair passes with the sign fixed on unseen seeds; ADR-0049 pre-registered, run pending |
 
 New entries go at the bottom of the table, one line each, only for something a reader of the
 repository would want to find.

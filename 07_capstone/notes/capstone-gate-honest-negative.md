@@ -2,7 +2,7 @@
 tags: [phase/7, type/proof, state/review]
 created: 2026-10-12
 updated: 2026-10-14
-consumes: [07_capstone/research-plan, 07_capstone/notes/grokking-verdict-p113, portfolio/RESULTS]
+consumes: [07_capstone/README, 07_capstone/notes/grokking-verdict-p113, portfolio/RESULTS]
 ---
 
 # Capstone Gate — The Honest Negative

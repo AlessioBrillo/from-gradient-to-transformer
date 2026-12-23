@@ -42,7 +42,7 @@ Real-activation figures: `portfolio/figures/exp5_feature_histogram_real.png` and
 
 **Links**:
 - [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
-- [research-plan](../../../07_capstone/research-plan.md) — where this rung sits in the experiment ladder
+- [capstone plan](../../../07_capstone/README.md) — where this rung sits in the experiment ladder
 - [trees-ensembles-pca](../../../02_classical_ml/proofs/trees-ensembles-pca.md) — PCA as the conceptual ancestor of SAEs
 
 **Next Steps**:
@@ -95,7 +95,7 @@ reconstructed better but far less sparsely than synthetic — 53% of the diction
 per input versus 17% for synthetic — and this repository read that as "a 32-dimensional
 residual stream from a small, undertrained model may simply not contain many genuinely
 sparse, disentangled features". That was the "what did I add beyond the original?"
-distinctiveness gate (`07_capstone/research-plan.md`) this rung was missing: a real
+distinctiveness gate (`07_capstone/README.md`) this rung was missing: a real
 degradation in the metric that matters (sparsity, not just reconstruction) is a more
 informative result than a second clean synthetic number would have been. The
 2026-10-20 run answers that gate with the model the rung was waiting for: the sparsity

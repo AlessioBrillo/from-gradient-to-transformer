@@ -17,6 +17,10 @@ from collections.abc import Sequence
 from pathlib import Path
 
 BEGIN, END = "<!-- status:begin -->", "<!-- status:end -->"
+LEGEND = (
+    "*Brackets are the minimum and maximum over the seeds in the manifest "
+    "(three unless stated), not confidence intervals.*"
+)
 REPO_ROOT = Path(__file__).resolve().parents[1]
 #: Document -> prefix that turns a repo-relative link into a link from it.
 TARGETS = {"README.md": "", "portfolio/RESULTS.md": "../"}
@@ -59,6 +63,7 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
     content = fresh
     expect(m.stats("grokking_progress_p113", "seed_pass")["max"] == 0, True, "ADR-0044 verdict")
     expect(m.stats("gpt2_selfrepair", "adr0046_pass")["mean"] == 0, True, "ADR-0046 verdict")
+    expect(m.stats("gpt2_selfrepair_adr0048", "adr0048_pass")["min"] == 1, True, "ADR-0048 verdict")
     expect(m.stats("capstone_memorization", "memorizes")["min"] == 1, True, "ADR-0047 verdict")
     return [
         (
@@ -154,7 +159,10 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
             f"{m.mean('gpt2_small_stage2', 'rank_6_9', '.0f')} of 144. Under zero or mean "
             "ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path "
             "patching ranks the three name movers first to third. A self-repair check "
-            "(ADR-0046) failed as written: its statistic has the wrong sign",
+            "(ADR-0046) failed as written because its statistic has the wrong sign; with the "
+            "sign fixed and on unseen seeds (ADR-0048) it **passes**: the name movers' direct "
+            f"effect is {m.mean('gpt2_selfrepair_adr0048', 'f_name_movers', '.2f')} "
+            "hidden by the full network, and unnamed heads do not behave that way",
         ),
         (
             "[Capstone: joint training](07_capstone/execution-log.md)",
@@ -183,7 +191,7 @@ def render(prefix: str, root: Path = REPO_ROOT) -> str:
         lines.append(line)
     tags = [f"<!-- manifest: results/{name}.json -->" for name in m.used]
     # Blank lines keep markdown-lint happy around the table.
-    return "\n".join([BEGIN, "", *lines, "", *tags, "", END])
+    return "\n".join([BEGIN, "", *lines, "", LEGEND, "", *tags, "", END])
 
 
 def updated(text: str, block: str) -> str:

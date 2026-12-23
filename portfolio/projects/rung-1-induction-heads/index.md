@@ -49,7 +49,7 @@ Before the fix the pre-registered run verdict was PARTIAL (seed 0 PARTIAL) and t
 
 **Links**:
 - [RESULTS](../../RESULTS.md) — per-rung numbers; [LEDGER](../../LEDGER.md) — the audits
-- [research-plan](../../../07_capstone/research-plan.md) — where this rung sits in the experiment ladder
+- [capstone plan](../../../07_capstone/README.md) — where this rung sits in the experiment ladder
 - [induction-heads](../../../04_nlp_and_transformers/notes/induction-heads.md) — my full fixed-vs-fresh writeup
 
 **Next Steps**:

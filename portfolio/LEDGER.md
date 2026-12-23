@@ -18,6 +18,7 @@ Every audit that caught a real problem in this repository, newest first. The res
 
 | Date | Audit |
 |------|-------|
+| 2026-12-22 | [ADR-0048 run record: with the sign fixed, the name movers' direct effect is compensated downstream, on seeds not used before](#2026-12-22--adr-0048-run-record-with-the-sign-fixed-the-name-movers-direct-effect-is-compensated-downstream-on-seeds-not-used-before) |
 | 2026-12-21 | [ADR-0045 run record: the 64-feature SAE preserves the model's behaviour and beats a PCA of the same size](#2026-12-21--adr-0045-run-record-the-64-feature-sae-preserves-the-models-behaviour-and-beats-a-pca-of-the-same-size) |
 | 2026-12-21 | [ADR-0047 run record: the joint capstone model memorizes modular addition](#2026-12-21--adr-0047-run-record-the-joint-capstone-model-memorizes-modular-addition) |
 | 2026-12-21 | [ADR-0046 run record: the pre-registered self-repair statistic has the wrong sign for a negative direct effect](#2026-12-21--adr-0046-run-record-the-pre-registered-self-repair-statistic-has-the-wrong-sign-for-a-negative-direct-effect) |
@@ -65,6 +66,26 @@ tagged release contradicting itself in links, status and rules, and a fifteenth 
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-22 — ADR-0048 run record: with the sign fixed, the name movers' direct effect is compensated downstream, on seeds not used before
+
+<!-- manifest: results/gpt2_selfrepair_adr0048.json -->
+
+Run from a clean tree of `cf5ce10`, seeds 3 to 5, 15 heads, about ten minutes on CPU. It was run
+twice: the first run, from a tree with unrelated uncommitted edits, gave the same numbers to the
+last digit and was discarded because its manifest said `git_dirty: true`.
+
+- **Verdict PASS.** g(name movers) = 0.86 against the ≥ 0.5 required; the margin over the 12 control
+  heads is 1.48 against the 0.25 required; the rule also held on each seed alone.
+- **Why a new ADR and new seeds.** ADR-0046's defect was a sign convention. Recomputing the corrected
+  statistic on its own manifest gives 0.85, but the sign had been chosen after reading those
+  numbers, so that figure is not a verdict. ADR-0048 fixed the statistic first and measured seeds
+  3 to 5.
+- **What it shows and does not.** Compensation exists on this task: the full-network effect of the
+  three heads is a small fraction of their direct effect, and L9H6's has the opposite sign. Where
+  the compensation comes from is ADR-0042's question, not this one.
+- **What was not changed:** ADR-0046's manifest and its FAIL, which stay as the record of the
+  defective rule.
 
 ## 2026-12-21 — ADR-0045 run record: the 64-feature SAE preserves the model's behaviour and beats a PCA of the same size
 

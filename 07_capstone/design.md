@@ -104,6 +104,6 @@ does not move with 10x the steps. The design's one unverified prediction —
 that a longer budget would let both tasks develop — is falsified.
 
 ## Links
-- [[07_capstone/research-plan|Capstone research plan]] — the ladder and the rung map
+- [[07_capstone/README|Capstone research plan]] — the ladder and the rung map
 - [[portfolio/LEDGER|Honesty Ledger]] — the audit trail every number here answers to
 - [[06_production_ai/notes/results-manifests-and-provenance|Results manifests and provenance]] — the manifest system this pipeline writes into

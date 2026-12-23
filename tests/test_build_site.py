@@ -169,7 +169,7 @@ def test_site_ships_a_readable_accessible_roadmap_svg(site: Path) -> None:
     ]
     assert backgrounds == ["#ffffff"], "roadmap needs an explicit light card background"
     text = svg_path.read_text(encoding="utf-8")
-    assert "v3.6.0" in text
+    assert "v3.7.0" in text
     assert "#1b1f24" in text and "#57606a" in text
 
 
@@ -233,7 +233,7 @@ def test_home_page_has_schema_jsonld_with_version_and_author(site: Path) -> None
     assert "WebPage" in types and "SoftwareSourceCode" in types
     software = types["SoftwareSourceCode"]
     assert software["author"]["url"] == "https://github.com/AlessioBrillo"
-    assert software["version"] == "3.6.0"
+    assert software["version"] == "3.7.0"
     assert software["codeRepository"] == REPO_URL
     assert "identifier" not in software  # no DOI until Zenodo mints one
     adr = (site / "docs/adr/0040-gpt2-attribution-patching.html").read_text(
@@ -312,10 +312,10 @@ def test_page_description_falls_back_to_a_word_boundary_never_mid_word() -> None
 def test_repo_doi_reads_citation_cff_and_footer_links_it(tmp_path: Path) -> None:
     assert repo_doi(tmp_path) == ""
     (tmp_path / "CITATION.cff").write_text(
-        "version: 3.6.0\ndoi: 10.5281/zenodo.1234567\n", encoding="utf-8"
+        "version: 3.7.0\ndoi: 10.5281/zenodo.1234567\n", encoding="utf-8"
     )
     assert repo_doi(tmp_path) == "10.5281/zenodo.1234567"
-    footer = _footer_html("", "3.6.0", "10.5281/zenodo.1234567")
+    footer = _footer_html("", "3.7.0", "10.5281/zenodo.1234567")
     assert 'href="https://doi.org/10.5281/zenodo.1234567">DOI</a>' in footer
 
 
@@ -340,7 +340,7 @@ def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path)
         assert 'id="content"' in text, rel
         assert 'aria-label="Primary"' in text, rel
         assert 'aria-label="For readers"' in text, rel
-        assert "v3.6.0" in text and "MIT License" in text, rel
+        assert "v3.7.0" in text and "MIT License" in text, rel
         assert "Written and maintained by" in text, rel
         assert f'href="{GITHUB_PROFILE_URL}">Alessio Brillo</a>' in text, rel
         assert "{{VERSION}}" not in text, rel
