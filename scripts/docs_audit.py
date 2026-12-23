@@ -75,10 +75,9 @@ RUNG_MANIFESTS = {
 }
 
 REQUIRED_MANIFESTS: dict[str, list[str]] = {
-    "README.md": list(RUNG_MANIFESTS.values()),
-    "07_capstone/writeup.md": list(RUNG_MANIFESTS.values()),
+    "README.md": [RUNG_MANIFESTS["rung2"], RUNG_MANIFESTS["rung4"], RUNG_MANIFESTS["rung5"]],
+    "portfolio/RESULTS.md": list(RUNG_MANIFESTS.values()),
     "07_capstone/README.md": [RUNG_MANIFESTS["rung2"], RUNG_MANIFESTS["rung3"]],
-    "portfolio/README.md": [RUNG_MANIFESTS["rung2"]],
     "portfolio/model-card.md": [
         RUNG_MANIFESTS["rung2"],
         RUNG_MANIFESTS["rung4"],
@@ -93,6 +92,25 @@ REQUIRED_MANIFESTS: dict[str, list[str]] = {
 # ---------------------------------------------------------------------------
 # (file, the sentence, what replaced it, the date of the measurement)
 STALE_CLAIMS: list[tuple[str, str, str, str]] = [
+    *(
+        (rel, sentence, why, "2026-12-23")
+        for rel, sentence, why in (
+            ("portfolio/paper/main.tex", "keeping only the top 20 drops accuracy to chance",
+             "the key frequencies alone are nearly enough (results/grokking_key_frequencies.json)"),
+            ("portfolio/essay/grokking-dense-attractor.md", "~0.009 accuracy",
+             "the key frequencies alone are nearly enough (results/grokking_key_frequencies.json)"),
+            ("CONTEXT.md", "energy* number < P/2",
+             "the rule is a quarter of the frequencies (src/experiments/exp2_grokking.py)"),
+            ("portfolio/paper/main.tex", "NO-MOVE",
+             "the retune probes were 500 steps from scratch with every task at chance"),
+            ("07_capstone/execution-log.md", "so the plateau is structural",
+             "0.5034 is the ceiling of the task"),
+            ("portfolio/projects/README.md", "ablation stages did not reproduce",
+             "Wang et al. report a 5% drop too; the 30% threshold was wrong"),
+            ("README.md", "PCA of the same size",
+             "the PCA had 13 to 16 components against 64 features"),
+        )
+    ),
     *(
         (
             rel,
@@ -1007,7 +1025,7 @@ def check_required_manifests() -> list[str]:
 # "nine", and no checker noticed because each number was untagged prose.
 AUDIT_COUNT_DOCS = (
     "README.md",
-    "07_capstone/writeup.md",
+    "docs/for-researchers.md",
     "07_capstone/checklist.md",
 )
 AUDIT_HEADER_RE = re.compile(

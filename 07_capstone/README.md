@@ -76,7 +76,7 @@ The original plan (ladder, timeline, flagship fallback, decision log) is `07_cap
 ├── notes/          ← verdicts and design notes (the dated micro-phase sessions are at tag v3.5.0)
 ├── design.md       ← the joint-training pipeline and its honest limits
 ├── checklist.md    ← the phase gate and open items
-├── writeup.md      ← architectural decisions and final report
+├── writeup.md      ← what the capstone taught
 └── execution-log.md ← what was actually run, with dates
 ```
 
@@ -112,7 +112,7 @@ the writeup.
 - [x] Decoder-only transformer from scratch (`src/models/decoder_only_transformer.py`)
 - [x] RMSNorm, RoPE, causal MHA, autoregressive generation
 - [x] Hook points at every sublayer (27 cache entries per forward pass)
-- [x] Tests: 10 passing (shape, gradient, causal mask, generation, cache)
+- [x] Tests for shape, gradient, causal mask, generation and cache
 - [x] Pipeline runs end-to-end for at least one experiment (Rungs 1, 3, 4, 5 — see [[portfolio/RESULTS]])
   <!-- manifest: results/exp3_superposition.json -->
 - [x] Grokking reproduction with progress measures and Fourier analysis (GPU, 3 seeds, both protocols)

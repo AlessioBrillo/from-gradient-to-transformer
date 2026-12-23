@@ -184,7 +184,6 @@ uv run python -m src.results verify
 - Issues: GitHub Issues (AlessioBrillo/from-gradient-to-transformer)
 
 ## See also
-- [[07_capstone/notes/grokking-verdict-p113|Grokking Verdict P=113]] — the verdict this protocol exists to re-derive on GPU; currently under audit.
+- [[portfolio/projects/rung-2-grokking/index|Rung 2]] — the result this protocol re-derived on GPU
 - [MP-90 W&B and GPU-Watch Close](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/capstone-notes/mp-90-wandb-gpu-close.md) — the record of this run's Colab watch expiring without producing a manifest.
-- [[07_capstone/notes/positive-control-protocol|Positive-Control Protocol]] — the Nanda-faithful P=59 run that must precede any protocol ablation.
 - [[04_nlp_and_transformers/notes/training-dynamics-and-grokking|Training Dynamics and Grokking]] — the theory behind the generalization epoch this run measures.

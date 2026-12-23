@@ -111,10 +111,10 @@ class TestTheAuditFires:
         text = original.decode("utf-8")
         # The Rung 2 section cites results/grokking_nanda_p113.json, whose
         # final validation accuracy is 0.9999 to four decimals.
-        assert "| **0.9999 ± 0.0002** |" in text
+        assert "| 0.9999 ± 0.0002 |" in text
         try:
             target.write_bytes(
-                text.replace("| **0.9999 ± 0.0002** |", "| **0.9989 ± 0.0002** |", 1).encode(
+                text.replace("| 0.9999 ± 0.0002 |", "| 0.9989 ± 0.0002 |", 1).encode(
                     "utf-8"
                 )
             )
@@ -240,8 +240,7 @@ class TestTheRung3TableIsManifestBacked:
     def _rung3_section(self) -> str:
         page = REPO_ROOT / "portfolio" / "projects" / "rung-3-superposition" / "index.md"
         text = page.read_text(encoding="utf-8")
-        start = text.index("## Rung 3")
-        return text[start : text.index("## Rung 3, small case", start)]
+        return text[: text.index("## The pentagon")]
 
     def test_the_section_cites_the_sweep_manifest(self) -> None:
         assert (

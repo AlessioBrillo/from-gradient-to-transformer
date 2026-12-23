@@ -8,6 +8,6 @@ Five short pieces on how results in this repository went wrong, and how each was
 | [A test that encodes the bug](a-test-that-encodes-the-bug.md) | Write tests from the specification, not from the implementation |
 | [What a seed pins](what-a-seed-pins.md) | A seed is a claim about a specific object; pin the initialization and test it |
 | [Zero ablation, mean ablation, and the stage that passed anyway](zero-ablation-vs-mean-ablation.md) | Pre-register the follow-up, report the fix that did not help, and never repair provenance by hand |
-| [The sparse circuit was there all along](grokking-dense-attractor.md) | The original account of the grokking reversal, kept with its corrections |
+| [The sparse circuit was there all along](grokking-dense-attractor.md) | The longer account of the grokking reversal, with its own correction |
 
 Each links to the dated entry of the [Honesty Ledger](../LEDGER.md) that records the full account, including what the problem did *not* change.

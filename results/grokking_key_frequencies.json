@@ -1,0 +1,159 @@
+{
+  "experiment": "grokking_key_frequencies",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "args": {
+    "modulus": 113,
+    "train_fraction": 0.3,
+    "checkpoints": "results/remote/grokking-p113/output2/repo/checkpoints",
+    "protocols": [
+      "nanda",
+      "repo"
+    ]
+  },
+  "per_seed_metrics": [
+    {
+      "nanda_full": 1.0,
+      "nanda_n_key": 4.0,
+      "nanda_keep_key": 0.9982100906141627,
+      "nanda_drop_key": 0.010291978968564717,
+      "nanda_keep_top20": 1.0,
+      "nanda_drop_top1": 0.3857254726479472,
+      "repo_full": 1.0,
+      "repo_n_key": 9.0,
+      "repo_keep_key": 0.8299586083454525,
+      "repo_drop_key": 0.009397024275646046,
+      "repo_keep_top20": 0.8926054368497595,
+      "repo_drop_top1": 0.2725137039937353
+    },
+    {
+      "nanda_full": 0.9996643919901554,
+      "nanda_n_key": 6.0,
+      "nanda_keep_key": 1.0,
+      "nanda_drop_key": 0.009061416265801543,
+      "nanda_keep_top20": 0.9997762613267703,
+      "nanda_drop_top1": 0.16165119140843495,
+      "repo_full": 1.0,
+      "repo_n_key": 7.0,
+      "repo_keep_key": 0.987918111645598,
+      "repo_drop_key": 0.006824029533504867,
+      "repo_keep_top20": 0.9997762613267703,
+      "repo_drop_top1": 0.7041056046537644
+    },
+    {
+      "nanda_full": 1.0,
+      "nanda_n_key": 7.0,
+      "nanda_keep_key": 0.9819890368050117,
+      "nanda_drop_key": 0.020136480590670098,
+      "nanda_keep_top20": 1.0,
+      "nanda_drop_top1": 0.282134466942611,
+      "repo_full": 1.0,
+      "repo_n_key": 10.0,
+      "repo_keep_key": 0.7030987806242309,
+      "repo_drop_key": 0.005145989484282358,
+      "repo_keep_top20": 0.9938471864861841,
+      "repo_drop_top1": 0.7584741022485737
+    }
+  ],
+  "aggregate": {
+    "nanda_drop_top1": {
+      "mean": 0.27650371033299775,
+      "std": 0.09156454897411093,
+      "min": 0.16165119140843495,
+      "max": 0.3857254726479472,
+      "n": 3.0
+    },
+    "repo_keep_top20": {
+      "mean": 0.9620762948875713,
+      "std": 0.049182914170801714,
+      "min": 0.8926054368497595,
+      "max": 0.9997762613267703,
+      "n": 3.0
+    },
+    "nanda_keep_top20": {
+      "mean": 0.9999254204422567,
+      "std": 0.00010547142203625267,
+      "min": 0.9997762613267703,
+      "max": 1.0,
+      "n": 3.0
+    },
+    "repo_n_key": {
+      "mean": 8.666666666666666,
+      "std": 1.247219128924647,
+      "min": 7.0,
+      "max": 10.0,
+      "n": 3.0
+    },
+    "nanda_keep_key": {
+      "mean": 0.9933997091397249,
+      "std": 0.0081015852872557,
+      "min": 0.9819890368050117,
+      "max": 1.0,
+      "n": 3.0
+    },
+    "nanda_drop_key": {
+      "mean": 0.013163291941678784,
+      "std": 0.004956315236959403,
+      "min": 0.009061416265801543,
+      "max": 0.020136480590670098,
+      "n": 3.0
+    },
+    "nanda_n_key": {
+      "mean": 5.666666666666667,
+      "std": 1.247219128924647,
+      "min": 4.0,
+      "max": 7.0,
+      "n": 3.0
+    },
+    "repo_keep_key": {
+      "mean": 0.8403251668717604,
+      "std": 0.11650783087450757,
+      "min": 0.7030987806242309,
+      "max": 0.987918111645598,
+      "n": 3.0
+    },
+    "repo_drop_top1": {
+      "mean": 0.5783644702986911,
+      "std": 0.21740515452287956,
+      "min": 0.2725137039937353,
+      "max": 0.7584741022485737,
+      "n": 3.0
+    },
+    "repo_drop_key": {
+      "mean": 0.0071223477644777565,
+      "std": 0.0017482504634718343,
+      "min": 0.005145989484282358,
+      "max": 0.009397024275646046,
+      "n": 3.0
+    },
+    "repo_full": {
+      "mean": 1.0,
+      "std": 0.0,
+      "min": 1.0,
+      "max": 1.0,
+      "n": 3.0
+    },
+    "nanda_full": {
+      "mean": 0.9998881306633852,
+      "std": 0.00015820713305440517,
+      "min": 0.9996643919901554,
+      "max": 1.0,
+      "n": 3.0
+    }
+  },
+  "wall_clock_seconds": 111.81300000008196,
+  "git_sha": "698f6c0",
+  "git_dirty": false,
+  "device": "cpu",
+  "torch_version": "2.12.1+cpu",
+  "numpy_version": "2.5.0",
+  "python_version": "3.12.14",
+  "n_parameters": 225792,
+  "created_at": "2026-12-23T08:16:03+00:00",
+  "notes": "Descriptive: not pre-registered, held-out equations only, no training.",
+  "neuron_ablation": null,
+  "source_provenance": null
+}

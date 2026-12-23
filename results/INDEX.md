@@ -17,6 +17,8 @@ document that cites it.
 
 | Manifest | Cited by | Status | Notes |
 |---|---|---|---|
+| `results/copy_channels.json` | Rung 1 page, paper, LEDGER.md | active | Rung 1b, ADR-0051: which input of layer 2 carries the copy, 3 published models |
+| `results/grokking_key_frequencies.json` | Rung 2 page, paper, LEDGER.md | active | Rung 2: accuracy with and without the key frequencies, 6 models; descriptive |
 | `results/capstone_20k.json` | RESULTS.md, writeup.md | active | Capstone, 3 seeds x 20k steps |
 | `results/capstone_20k_energy.json` | RESULTS.md | active | Capstone energy re-analysis |
 | `results/exp1_induction_fixed_batches.json` | RESULTS.md | active | Rung 1 arm A |
@@ -106,17 +108,10 @@ document that cites it.
 
 The following manifests are orphans with respect to `RESULTS.md`,
 `paper/main.tex` and `writeup.md`, but are kept on purpose as evidence of the
-kill drill and the resume, cited from `00_meta/03_progress-log.md`:
+kill drill and the resume, listed in the process archive at tag `v3.5.0`:
 
-- `results/probe_capstone_fixcheck.json` (progress-log:333)
-- `results/probe_capstone_resume.json` (progress-log:335)
-
-The P=59 positive control (`results/grokking_p59_repo_energy.json`) is cited by
-the paper (near `\S\ref{sec:content-task}`). The manifest
-`results/phase_diagram_positive_control.json` is cited only by
-`07_capstone/writeup.md:72`; if a citation check ignores the writeup, this
-manifest is an orphan too and must be added to the appropriate current-facing
-document.
+- `results/probe_capstone_fixcheck.json`
+- `results/probe_capstone_resume.json`
 
 ## content_verdict.json
 

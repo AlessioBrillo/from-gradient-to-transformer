@@ -20,23 +20,14 @@ Only runs that actually happened are recorded here.
 | **2026-10-17** | **Post-audit energy re-analysis of the 3×20k checkpoints** (`scripts/capstone_energy_from_checkpoints.py`, no retraining) | **Fourier regime DENSE under the energy criterion**: k_energy_90 = 49.0 ± 0.0 of 56, energy_sparse = 0/3 seeds, frac_energy_top5 = 0.185 ± 0.013 — the capstone's joint solution is not a sparse Fourier circuit. | `results/capstone_20k_energy.json` (re-analysis of results/capstone_20k.json checkpoints, git tree dirty at analysis time) |
 | **2026-12-21** | **Memorize or never fit (ADR-0047)**: modular accuracy at the 20 committed checkpoints of each seed | **PASS: the model memorizes.** Training accuracy 1.00 from step 2000, held-out 0.15 to 0.21 at 20000 (`results/capstone_memorization.json`) | [Ledger](../portfolio/LEDGER.md) |
 | 2026-09-07 | Shakedown, seed 0, 2,000 steps, joint modular + induction | Induction accuracy 0.5041; modular accuracy 0.0047 (chance) | [mp-88-shakedown-verdict](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/capstone-notes/mp-88-shakedown-verdict.md), `results/probe_capstone_shakedown.json` |
-| 2026-09 | Retune A/B, 500 steps per arm (control, vocab offset, curriculum reweight) | Neither arm moves modular accuracy off chance | [mp-89-retune-verdict](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/capstone-notes/mp-89-retune-verdict.md), `results/probe_capstone_ab_*.json` |
-| 2026-10-03 | SAE smoke check on the induction checkpoint | L0 about 250/512, max activation about 8.1; not an induction-circuit test | `scripts/verify_sae_induction.py`, [RESULTS](../portfolio/RESULTS.md) |
+| 2026-09 | Retune probes, 500 steps per arm from scratch (control, vocab offset, curriculum reweight) | Uninformative: both tasks were still at chance in every arm. Reading corrected on 2026-12-23 | `results/probe_capstone_ab_*.json` |
+| 2026-10-03 | SAE smoke check on the induction checkpoint | L0 about 250/512, max activation about 8.1; not an induction-circuit test | a script removed after v3.7.0, [RESULTS](../portfolio/RESULTS.md) |
 
-**Reading the 2026-10-14 run honestly.** The headline is the *stability* of the
-induction plateau: 0.5034 at 20k steps vs 0.5041 at 2k steps — a 10x budget moves
-the induction accuracy by 0.0007, so the plateau is structural (capacity or
-interference), not a training-budget artifact. Modular is above chance (0.17 vs
-1/113 = 0.0088) but nowhere near the solo-run 1.0: the shared model learns a
-partial modular solution and a stuck induction solution. Two caveats on the
-measurements: exp6 records the **L1-mass** k_99 only (the P=113 reversal showed
-that reader calls sparse embeddings dense, so the capstone's Fourier density was
-*not* established by this run). The post-audit energy metric has since been
-added to exp6 and the 20k checkpoints re-analysed 2026-10-17: the joint solution
-is **dense under the energy criterion** (k_energy_90 = 49/56, sparse on 0/3
-seeds, see `results/capstone_20k_energy.json`), so the caveat is resolved, not
-pending. The individual task mechanisms were not ablated here, only the end
-accuracies.
+**Reading the 2026-10-14 run.** Induction accuracy 0.5034 is the ceiling of the task, not a plateau: only
+the second half of each sequence can be predicted. This page called it "structural" and the solution
+"stuck" until 2026-12-23. Modular addition is memorized (ADR-0047): held-out accuracy is above chance and far from the
+solo run. The embedding is dense under the energy criterion (49 of 56 frequencies, 0 of 3 seeds sparse,
+`results/capstone_20k_energy.json`).
 
 The SAE smoke check used a local `sae_model.pt` (d_model=32, 512 features) that
 `exp5_sae_dashboard.py` does not write, and was observed on the author's machine only, so it is

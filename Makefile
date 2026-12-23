@@ -12,7 +12,9 @@
 	reproduce-induction-content-derisk reproduce-induction-content-derisk-fixed \
 	reproduce-induction-content-derisk-standard content-verdict \
 	remote-dry-induction-content remote-run-induction-content remote-dry-pythia-ablation remote-run-pythia-ablation \
-	reproduce-sae-sweep markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs
+	reproduce-sae-sweep reproduce-copy-channels reproduce-key-frequencies reproduce-grokking-progress \
+	reproduce-sae-fidelity reproduce-sae-features reproduce-selfrepair reproduce-capstone-memorization \
+	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs
 
 # --- Shell ---
 # Recipes are POSIX (the CI mirror). On Windows, GNU Make would default to cmd.exe, so use
@@ -207,8 +209,8 @@ content-verdict:
 	@echo "=== The content task's verdict (the seven pre-registered criteria) ==="
 	uv run python -m src.experiments.content_verdict --exp1 results/induction_content.json --exp4 results/exp4_content.json --output results/content_verdict.json
 
-# --- Capstone retune A/B (frozen 500-step arms, seed 0, probe manifests) ---
-# Control, vocab-offset (Arm A) and reweight (Arm B); score: modular accuracy off chance.
+# --- Capstone retune probes (500 steps from scratch, seed 0) ---
+# Too short to say anything: every task is at chance in every arm (Honesty Ledger, 2026-12-23).
 reproduce-retune: reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight
 	@echo "Done. See results/probe_capstone_ab_*.json"
 
@@ -251,6 +253,29 @@ reproduce-sae-sweep:
 reproduce-sae:
 	@echo "=== Rung 5: SAE feature dashboard ==="
 	uv run python -m src.experiments.exp5_sae_dashboard
+
+# --- Follow-up measurements (ADR-0044 to ADR-0051) ---
+# The ones that read checkpoints need the downloaded runs under results/remote/.
+reproduce-copy-channels:
+	uv run python -m src.experiments.exp13_copy_channels
+
+reproduce-key-frequencies:
+	uv run python -m src.experiments.exp2_frequency
+
+reproduce-grokking-progress:
+	uv run python -m src.experiments.exp2_progress
+
+reproduce-sae-fidelity:
+	uv run python -m src.experiments.exp5_fidelity
+
+reproduce-sae-features:
+	uv run python -m src.experiments.exp5_features
+
+reproduce-selfrepair:
+	uv run --extra real python -m src.experiments.exp12_selfrepair --adr0048
+
+reproduce-capstone-memorization:
+	uv run python -m src.experiments.exp6_memorization
 
 # --- Multi-seed runs ---
 # Must reproduce the exact configs behind the committed manifests, not blanket `--quick`.
@@ -370,6 +395,10 @@ remote-run-pythia-ablation:
 remote-run-capstone:
 	@echo "=== Capstone: 3 seeds x 20k steps (GPU) ==="
 	uv run --extra remote python scripts/kaggle_run.py --notebook notebooks/kaggle_capstone_20k.ipynb --branch $(GPU_BRANCH) --user $(GPU_USER) --poll --download
+
+remote-run-capstone-decay:
+	@echo "=== Capstone: weight decay or interference (ADR-0050, GPU) ==="
+	uv run --extra remote python scripts/kaggle_run.py --notebook notebooks/kaggle_capstone_decay.ipynb --branch $(GPU_BRANCH) --user $(GPU_USER) --poll --download
 
 remote-pin:
 	@echo "=== Validating and installing remote-run manifests (fail-closed) ==="

@@ -1,3 +1,5 @@
+% Every table and every number below is read from a run record in results/; the `% manifest:` lines
+% name it. `make verify-claims` and `make docs-audit` check the tags; prose is checked by people.
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb}
@@ -6,13 +8,13 @@
 \usepackage{booktabs}
 \usepackage[numbers]{natbib}
 
-\title{From Gradient to Transformer to Circuit: \\
-  \large Reverse-Engineering a Micro-Transformer}
+\title{How Interpretability Measurements Go Wrong: \\
+  \large Notes from Reverse-Engineering Small Transformers}
 \author{Alessio Brillo}
-\date{Version 3.7.0 --- 22 December 2026\\
+\date{Version 3.8.0 --- December 2026\\
   \small\url{https://github.com/AlessioBrillo/from-gradient-to-transformer}}
 \hypersetup{
-  pdftitle={From Gradient to Transformer to Circuit: Reverse-Engineering a Micro-Transformer},
+  pdftitle={How Interpretability Measurements Go Wrong: Notes from Reverse-Engineering Small Transformers},
   pdfauthor={Alessio Brillo},
   pdfsubject={Mechanistic interpretability research report}
 }
@@ -21,973 +23,249 @@
 \maketitle
 
 \begin{abstract}
-I build a decoder-only transformer from scratch, then reverse-engineer the
-algorithms it learns: grokking modular addition with Fourier decomposition,
-prefix-copying heads (the induction-head candidates), causal circuit verification via activation and path
-patching, and sparse dictionary learning of residual-stream features. The same
-instruments are then run on pretrained GPT-2 small under pre-registered criteria:
-they match the reference implementation, the ablation stages do not reproduce, and
-one-hop path patching does. Attribution patching
-agrees with exact patching on its heads (rank correlation $0.96$), and a
-head found in Pythia-70m at step~1000 is causally used by the in-context gain.
-This document reports what reproduced, what did not, and why -- see the Honesty
-Ledger in \texttt{portfolio/LEDGER.md} for the canonical, continuously
-updated version of this record.
+I train small transformers from scratch, reverse-engineer them with hand-written tools, and run the same
+tools on GPT-2 small and Pythia-70m. The phenomena largely replicate: a sparse Fourier circuit for modular
+addition, a phase transition in superposition, the formation of an induction head, self-repair of name
+movers. The recurring finding is about the measurements. A sparsity metric reported a sparse circuit as
+dense; a head detector watched the wrong position for months while its own test passed; a rule for
+confirming circuits recognised one mechanism where three existed; removal experiments called important
+heads unimportant. I describe each failure, the check that exposed it, and what the measurement says once
+repaired. Pre-registered rules that failed are reported as failures.
 \end{abstract}
 
-\tableofcontents
-
 \section{Introduction}
-\label{sec:intro}
 
-Mechanistic interpretability (MI) aims to reverse-engineer the algorithms
-implemented by trained neural networks. The dominant approach -- studying
-large language models post-hoc with tools like TransformerLens and
-SAELens -- has produced remarkable insights but carries an unavoidable
-gap: we observe what the model \emph{does}, not how it \emph{learned to do
-it}. This paper takes a complementary approach: train small, fully
-instrumented transformers from scratch on algorithmic tasks where the
-ground-truth algorithm is known, then trace the learning dynamics and
-final circuits with full causal access.
+Mechanistic interpretability asks which algorithm a trained network runs. The answer always passes through
+an instrument: a metric on weights, a detector on attention, an intervention on activations. When the
+instrument is wrong the result still looks like a fact about the model.
 
-The experimental arc spans seven rungs and a capstone (Rung~6 as first planned,
-automated circuit discovery, was descoped and replaced by attribution patching):
-\begin{enumerate}
-  \item[Rung~1.] \textbf{Prefix-copying heads} -- the first stage of the canonical in-context learning
-    circuit (\citep{olsson2022induction}), trained on repeated-token sequences. The
-    detector fixed in 2026-10 shows the trained heads copy at a fixed offset, so they are
-    not induction heads. Rung~1b removes the positional shortcut with a content-based
-    task (ADR-0033), and Rung~1c follows the same question during Pythia-70m training
-    (ADR-0037, ADR-0039).
-  \item[Rung~2.] \textbf{Grokking modular addition} -- delayed generalization on
-    $a+b \bmod P$ with Fourier reverse-engineering (\citep{nanda2023progress}).
-  \item[Rung~3.] \textbf{Toy models of superposition} -- geometric phase transition
-    in a ReLU autoencoder (\citep{elhage2022superposition}).
-  \item[Rung~4.] \textbf{Circuit verification} -- activation patching and path
-    patching for causal circuit discovery (\citep{wang2023interpretability};
-    \citep{zhang2024best}).
-  \item[Rung~5.] \textbf{Sparse autoencoders} -- feature extraction on synthetic and
-    real residual-stream activations (\citep{bricken2023monosemanticity};
-    \citep{cunningham2024sparse}).
-  \item[Rung~6.] \textbf{Attribution patching} -- a one-pass first-order estimate of
-    every head's causal effect, checked against exact activation patching on GPT-2
-    small and pre-registered (ADR-0040) (Section~\ref{sec:atp}).
-  \item[Capstone.] \textbf{Capstone} -- a joint modular-addition + induction
-    transformer with full instrumentation (Fourier, K-composition,
-    patching, SAE).
-  \item[Rung~7.] \textbf{GPT-2 small} -- the same instruments on a pretrained
-    124M-parameter model, pre-registered (Section~\ref{sec:gpt2}).
-\end{enumerate}
+This report collects the cases where that happened to me. The models are small enough to retrain, and the
+right answer is often known, so an instrument can be caught in the act. Three habits did most of the
+catching: running a metric on an input whose answer is known; writing tests from the definition of the
+thing measured, not from the code; and fixing the rule for success in a committed document before the
+experiment exists.
 
-Every quantitative claim in this paper is backed by a manifest file in
-\texttt{results/} containing per-seed metrics, aggregate statistics, git
-SHA, environment, and wall-clock time. Two checks enforce this in CI.
-\texttt{verify-claims} fails if a manifest tag points to a missing or untracked file.
-\texttt{docs-audit} fails if a table or sentence beside a tag contradicts the
-manifest, or if a retracted sentence returns. Neither parses free prose, so a number
-written without a tag is caught by review, not by the build.
+Every number comes from a committed record that holds the seeds, the arguments, the commit and the
+per-seed values. Unless stated, results are over three seeds, and $\pm$ is the standard deviation.
 
-\section{Related Work}
-\label{sec:related}
-
-\textbf{The circuits worldview.} \citet{olsson2022induction} introduced
-induction heads as the mechanism of in-context learning, launching the
-transformer circuits thread (Anthropic). \citet{wang2023interpretability}
-demonstrated full circuit recovery for indirect object identification in
-GPT-2 small using activation patching.
-
-\textbf{Grokking and mechanistic progress measures.} \citet{power2022grokking}
-discovered delayed generalization on modular arithmetic. \citet{nanda2023progress}
-introduced Fourier progress measures and showed the model learns a
-discrete Fourier transform algorithm. \citet{varma2023dense} and
-\citet{lyu2024dense} characterized the dense attractor under joint training.
-
-\textbf{Circuit discovery methods.} Activation patching (\citep{wang2023interpretability})
-and path patching (\citep{zhang2024best}) provide causal
-interventions. ACDC (\citep{conmy2023acdc}) automates circuit discovery; not
-reproduced here. Attribution patching \citep{kramar2024atp} approximates activation
-patching with one backward pass; Section~\ref{sec:atp} checks it against the exact measure.
-
-\textbf{Superposition and sparse autoencoders.} \citet{elhage2022superposition}
-showed features can be superposed in a bottleneck. \citet{bricken2023monosemanticity}
-and \citet{cunningham2024sparse} applied SAEs to language model
-activations.
-
-\section{Grokking Modular Addition}
+\section{A metric that called a sparse circuit dense}
 \label{sec:grokking}
-% manifest: results/exp2_grokking.json
-
-\subsection{Setup}
-We train a 1-layer decoder-only transformer (
-$d_\text{model}=128$, $d_\text{mlp}=512$, $n_\text{heads}=4$; the Nanda et
-al. configuration of \citep{nanda2023progress}) on
-$a+b \bmod 113$ with a 30\% train / 70\% validation split by equation
-(holding out random $(a,b)$ pairs, not target classes). Weight decay
-$1.0$ is critical for grokking (\citep{power2022grokking}). Three seeds
-(0, 1, 2) trained to 5000 epochs with checkpointing every 500 epochs.
-
-\subsection{The Grokking Curve}
-All three seeds reach \textbf{validation accuracy 1.0} (perfect
-generalization), at generalization epochs (val acc $>0.9$) of 1048, 1250,
-and 1326 (mean $1208 \pm 117$). Train loss drops smoothly; val loss
-exhibits the classic grokking delay -- staying near the memorization
-plateau until the circuit forms, then collapsing.
-
-\subsection{Fourier Reverse-Engineering}
-The learned embedding matrix decomposes into the discrete Fourier basis. The
-decisive metric is \emph{energy-based} sparsity: the number of Fourier
-frequencies carrying 90\% of the embedding energy ($k_{\mathrm{energy},90}$),
-over the $2\lfloor P/2 \rfloor = 56$ available frequencies. An earlier
-L1-mass reading of the same embeddings reported $k_{99} = 111/113$ and a
-``dense'' verdict; that metric is dominated by noise spread across all bins
-and misclassifies a clean sparse embedding as dense -- demonstrated by a
-pinned unit test (\texttt{tests/test\_grokking.py::TestFourierEnergySparsity})
-and, decisively, by re-reading the embeddings both ways (Section~\ref{sec:verdict-reversal}).
-
-\subsection{The GPU Re-Run and the Verdict Reversal}
-\label{sec:verdict-reversal}
 % manifest: results/grokking_nanda_p113.json
 % manifest: results/grokking_repo_p113_energy.json
+% manifest: results/grokking_key_frequencies.json
 
-The audit's requested re-run was executed on a GPU (Kaggle, free tier) in two
-configurations, three seeds each. Job A uses the Nanda-faithful protocol
-(full-batch, 40{,}000 steps); job B re-runs the repository's original protocol
-(batch 512, 5{,}000 epochs) with the energy metric added -- the same
-configuration that produced the 2026-08 CPU run whose dense reading was under
-audit.
+A one-layer transformer trained on $a+b \bmod 113$ first memorizes the training pairs and much later
+generalizes \citep{power2022grokking}. \citet{nanda2023progress} showed that it does so with a few Fourier
+frequencies. I trained the same model under their protocol and under a second one with layer normalization,
+smaller batches and a decaying learning rate.
 
-\begin{center}
-\begin{tabular}{lcc}
- & Job A (Nanda protocol) & Job B (repo protocol) \\
-Final val accuracy & $0.9999 \pm 0.0002$ & $1.0000 \pm 0.0000$ \\
-Generalization epoch & $5919 \pm 547$ & $759 \pm 140$ \\
-$k_{\mathrm{energy},90}$ (of 56) & $\mathbf{5.7 \pm 1.2}$ & $\mathbf{8.7 \pm 1.2}$ \\
-Energy in top-5 frequencies & $0.875 \pm 0.038$ & $0.764 \pm 0.074$ \\
-Sparse (energy criterion) & \textbf{3/3 seeds} & \textbf{3/3 seeds} \\
-L1-mass $k_{99}$ (same embeddings) & 109--110/113 & 110/113 \\
-\end{tabular}
-\end{center}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\textwidth]{../figures/exp2_grokking_curve.png}
+\caption{Validation accuracy rises long after training accuracy saturates.}
+\end{figure}
 
-\textbf{Verdict: REPRODUCED.} The model implements the sparse Fourier circuit
-Nanda et al.\ describe -- a handful of key frequencies -- in both protocols,
-on all three seeds. The 2026-08-11 NO-GROK negative was an artifact of the
-measurement, not a property of the model: on the very embeddings the CPU run
-produced, the L1-mass metric reads 109--110 of 113 frequencies while the
-energy metric reads 5.7--8.7 of 56 as load-bearing. The historical pipeline
-(split fix, checkpoint machinery, multi-seed manifests, frequency ablation)
-was correct throughout; only the reading was wrong.
+\paragraph{The failure.} My first measure of sparsity counted the frequencies needed to hold $99\%$ of the
+total \emph{magnitude} of the embedding's spectrum. It read about 110 of 113, and I published a negative
+result. Noise is spread over every bin, so a sum of magnitudes is dominated by it: a clean five-frequency
+signal with $1\%$ noise also reads as dense.
 
-\subsection{Causal Confirmation via Frequency Ablation}
-Ablating all but the top $k$ frequencies: keeping 111/113 frequencies
-preserves 1.0 accuracy; keeping only the top 20 drops accuracy to chance
-(1/113). Conversely, ablating the top 20 frequencies from the full set
-destroys performance. Under the energy reading these results re-interpret
-directly: the few frequencies that carry the energy are the computation, and
-the L1-mass spectrum around them is noise. The causal evidence gathered under
-the dense reading stands unchanged; its meaning is now precise.
-
-\section{Induction Heads}
-\label{sec:induction}
-% manifest: results/exp1_induction_fixed_batches.json
-% manifest: results/exp1_induction_fresh_batches.json
-% manifest: results/exp1_induction_heads.json
-
-\subsection{Task Design Correction}
-The repeated-token generator's prefix must contain no repeated tokens --
-else ``the previous occurrence of the current token'' is ambiguous (birthday
-problem: $V=32$, prefix=32 gave $>99\%$ collision probability). Fixed
-$V=2048$ (standard) / $V=256$ (quick) $\approx 20\text{--}23\%$
-collision. This bug made the task ill-posed for the repository's entire
-history prior to 2026-08-02.
-
-\subsection{Fixed vs. Fresh Batches}
-A matched 800-epoch comparison (identical config, only
-\texttt{--fresh-batches} toggled) revealed a second, independent effect:
+\paragraph{The repair.} Counting $90\%$ of the \emph{energy}, with the conjugate pair $k$ and $113-k$
+folded into one of 56 frequencies, gives the opposite answer on the same weights.
 
 \begin{center}
 \begin{tabular}{lcc}
 \toprule
- & Fixed (reused) & Fresh (resampled) \\
+ & Nanda protocol & Second protocol \\
 \midrule
-Final val accuracy & \textbf{0.45\%} $\pm$ 0.03\% (below chance) & \textbf{53.53\%} $\pm$ 0.03\% \\
-Final val loss & 24.31 (climbing) & 3.65 (flat, tracks train) \\
-Peak previous-token mass (the old ``diag+1'') & 0.217 $\pm$ 0.010 & 0.201 $\pm$ 0.012 \\
-Induction heads detected & \emph{retracted} & \emph{retracted} \\
+Validation accuracy & $0.9999 \pm 0.0002$ & $1.0000 \pm 0.0000$ \\
+Frequencies holding 90\% of the energy (of 56) & $5.7 \pm 1.2$ & $8.7 \pm 1.2$ \\
+Accuracy with only those frequencies & $0.982$--$1.000$ & $0.703$--$0.988$ \\
+Accuracy without them & $0.009$--$0.020$ & $0.005$--$0.009$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The fixed dataset produces catastrophic overfitting: train loss collapses
-to near-zero while val loss climbs and val accuracy decays \emph{below}
-random chance. Fresh batches yield stable, substantial generalization
-(53.5\%) without a train/val gap. The head counts are retracted for the
-reason given above: they were produced by a detector that measured the
-previous-token offset, so they are statements about the detector rather
-than about the model. The corrected detector reports the induction mass on
-the copy offset together with the previous-token mass as a control.
+The last two rows give the range over seeds; chance is $0.009$. The key frequencies are necessary in all
+six models. They are nearly sufficient under the first protocol and less so under the second, where the
+weaker frequencies still contribute.
 
-\subsection{The Detector Measured the Wrong Offset}
-An audit on 2026-10-19 found that every ``$0 / N$ induction heads'' number
-reported above was a statement about the detector rather than about the
-model. On the repeated-token task the copy offset is $q-(L-1)$, where $L$
-is the prefix length: at a second-copy query $q$, the current token has
-its previous occurrence at $q-L$, and the token to copy sits one position
-later. The detector instead measured the mass on $q-1$ --- the
-\emph{previous token} --- and called it ``diag+1''; a head with that
-pattern is a different circuit and does not copy the repeated token. A
-second detector, in the circuit-patching rung, measured the strict upper
-triangle of a causal softmax, which is identically zero and could never
-fire on any model. The defect survived a year of audits because the
-planted tests planted the same wrong pattern, so the tests passed the
-bug.
+\paragraph{A second failure, in the text.} Until this version the report said that keeping the 20 strongest
+frequencies reduced accuracy to chance. A figure in the same repository showed the contrary. The sentence had been
+written for the negative result and was reinterpreted, not re-measured, when the result was reversed. No
+automatic check reads that kind of sentence.
 
-The corrected detector lives in one shared module used by all three rungs,
-measures the copy offset over the collision-free queries only, and
-confirms a head only when the K-composition mechanism agrees with the
-mass. One further caveat is stated explicitly because it bounds what any
-such measurement can claim: on a perfectly periodic task the previous
-occurrence of the current token is always at $q-L$, so copying by content
-and copying by a fixed offset are the same function on-distribution, and
-only an off-distribution dissociation probe (a second half that is a
-permuted copy of the prefix) can tell the two apart.
+% manifest: results/grokking_progress_p113.json
+\paragraph{A rule that failed.} I also asked, with a rule fixed in advance, whether the loss restricted to
+the key frequencies falls before the validation loss does. It did not, on any seed. The rule compared each
+curve with its own starting value, which favours the curve that starts high, so it is weak evidence about
+the phases that \citet{nanda2023progress} describe.
 
-\subsection{Standard Scale: A Head Forms, and It Copies by Position}
+\section{A detector that watched the wrong position}
+\label{sec:detector}
 % manifest: results/induction_standard.json
-% manifest: results/induction_standard_emergence.json
 % manifest: results/exp4_standard.json
-The corrected detector was then run on a GPU (Kaggle T4) at the canonical
-standard scale ($V=2048$, $\text{seq\_len}=64$, $d_\text{model}=64$, 2 layers,
-4 heads, fresh batches, 3000 epochs $=384$k optimizer steps per seed), three
-seeds:
 
-\begin{center}
-\begin{tabular}{lcc}
-\toprule
- & Emergence run (early stop) & Full budget \\
-\midrule
-Confirmed heads (per seed) & 3, 3, 4 & 3, 3, 3 \\
-\quad in the first layer & 3, 3, 4 & 3, 3, 3 \\
-\quad above the first layer (mechanism) & 0 & 0 \\
-Peak induction mass (copy offset) & $0.949 \pm 0.019$ & $0.808 \pm 0.070$ \\
-Previous-token mass (control) & $0.027 \pm 0.008$ & $0.047 \pm 0.025$ \\
-K-composition score & $0.066 \pm 0.016$ & $0.083 \pm 0.034$ \\
-Final validation accuracy & $0.5082$ & $0.5082$ \\
-Dissociation probe: content mass & $0.030$ & $0.031$ \\
-Dissociation probe: period mass & $0.948$ & $0.809$ \\
-\bottomrule
-\end{tabular}
-\end{center}
+An induction head completes $[A][B]\ldots[A]\to[B]$ by attending to the token after the previous $A$
+\citep{olsson2022induction}. My detector measured attention to the token before the current one, a different
+head. It reported zero heads in every model. Its unit test planted a head with the detector's own offset, so
+the test passed.
 
-Three things follow. First, the retracted ``$0/8$'' really was a detector
-artifact: at standard scale the model forms a copy head within 50 epochs
-(the emergence run stops at epoch 100 after two consecutive confirmations),
-with a copy-offset mass of $0.95$ against a $0.3$ threshold, while the
-previous-token control stays at $0.03$--$0.05$. Second, the head is not the
-two-step circuit: every confirmed head sits in the first layer, where the
-detector can only confirm it on the mass, and the K-composition between
-layers is $0.07$--$0.08$, far below the $0.4$ confirmation bar. Third, and
-decisively, the copy is \emph{positional}: on the permuted batch the model's
-mass sits on the fixed-offset target ($0.81$) and not on the
-previous-occurrence target ($0.03$), on 3/3 seeds in both runs.
-These numbers were measured twice: on 2026-10-20, and again on 2026-11-17 after a fix that makes a
-run's seed pin the model's initial weights. The qualitative result did not move; the first
-measurement is kept in the repository as \texttt{*\_pre\_seedfix.json}.
+With the correct position, a two-layer attention-only model trained on sequences whose second half repeats
+the first has three copying heads per seed, all in the first layer, with mass $0.808 \pm 0.070$ on the copy
+source. They are causally used: zeroing a head removes $0.590 \pm 0.141$ of the logit difference, and
+path patching \citep{goldowskydill2023path} assigns $0.705 \pm 0.041$ to its direct path.
 
-The mechanism is therefore a single-head \emph{prefix-copying} circuit, and
-the reason is the task, not the model: on a perfectly periodic sequence the
-previous occurrence of the current token is always at $q-L$, so the two
-hypotheses coincide in-distribution and the model takes the cheaper one.
-The $0.508$ accuracy plateau is the same one the joint capstone run
-measured ($0.5034$): copying the periodic continuation is exactly right on
-the second half of the sequence and unpredictable on the first.
+They are still not induction heads. In a sequence that repeats with a fixed period, ``the token after the
+previous occurrence'' is always the same number of positions back, so matching by content and counting
+positions are the same function. A batch whose second half is a \emph{permuted} copy separates them: the mass
+follows the position ($0.809$) and not the content ($0.031$).
 
-\subsection{The Task That Can Answer It (Pre-Registered, Run 2026-11-09)}
-\label{sec:content-task}
-The result above is a statement about a task that does not contain the
-question. A task that does is specified and frozen before its run: a key of
-$36$ distinct tokens, four verbatim copy blocks of five, with the source
-windows \emph{and} the block positions resampled per sequence, so the
-distance between a token and its previous occurrence changes from block to
-block. Every token appears at most twice, so the task is well posed, and
-the copy queries are derived from the tokens alone rather than from the
-generator. The best \emph{single fixed offset} explains $17.6\%$ of the
-copy queries on that data, while a content-matching head can reach $100\%$
---- a gap that is a property of the data, measured before the run.
-
-The verdict is pre-registered as seven criteria (content mass, content mass
-above the best fixed offset, copy accuracy, accuracy on the
-non-modal-distance group, the margin over the fixed-offset baseline, the
-ablation drop and the path-patching effect), computed from the manifests by
-a tested module rather than written by hand, on three seeds at the same budget
-as the periodic run, with a negative reported as a negative. The run
-completed on 2026-11-09 (GPU, $3$ seeds $\times$ $3000$ epochs) and was executed again on
-2026-11-17 after the seeding fix; the second run is the record. Because the
-cascade that measures criterion 7 was executed \emph{after} the training run,
-at a different commit, the module publishes \textbf{two} verdicts and never
-merges them: the \emph{pre-registered} one (the training run alone, in which
-criterion 7 is \texttt{NOT MEASURED}) and the \emph{causal addendum} (the same
-run plus the cascade, with the commit difference declared in the artifact).
-
-\begin{center}
-\begin{tabular}{lccc}
-\toprule
- & Seed 0 & Seeds 1--2 & Run \\
-\midrule
-Pre-registered verdict & NEGATIVE & NEGATIVE & \textbf{NEGATIVE} \\
-Causal addendum & NEGATIVE & NEGATIVE & \textbf{NEGATIVE} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\paragraph{What the run actually shows.} The mechanism report --- the
-\emph{secondary} report the pre-registration asks for, which describes the
-circuit instead of deciding the verdict --- is where the informative numbers
-are. On \emph{all three seeds} the model copies by content: copy accuracy
-$0.9968$, $0.9997$, $0.9995$ (non-modal $0.9962$, $0.9996$, $0.9995$) against a best-fixed-offset
-baseline of $0.1646$, $0.1550$, $0.1584$, with the logit attribution favouring the content
-answer on $98.3$--$99.7\%$ of the queries. What differs between seeds is the
-\emph{shape of the circuit}: on one seed a single head carries the copy (the
-largest single-head ablation drop is $0.9469$), on the other two a
-distributed group does (group ablation $0.9938$ and $0.9940$ against a
-largest single-head drop of $0.8903$ and $0.0275$), and on that last
-seed one head has a content mass of $0.8629$ yet removing it alone costs
-only $0.0275$. The per-head rule confirms no head on any seed: the
-largest K-composition score is $0.1311$, against a bar of $0.40$.
-
-\paragraph{The first run said something different, and why that matters.} The
-2026-11-09 run, made before the seeding fix, reported a single head carrying
-the copy on all three seeds and a confirmed head on one seed of three
-(pre-registered verdict \textsc{partial}). The behaviour is the same in the
-re-run and the \emph{causal structure} is not, so the earlier description of
-``the circuit on this task'' was a description of one initialization. The
-honest reading is a statement about the \emph{instrument and the seed
-dependence}: the behaviour is content-based, the circuit that implements it is
-not stable across seeds, and the frozen per-head rule certifies none of them.
-This paper does not claim a content-based induction head. The open question
-is what the distributed groups compute; the candidate explanation --- a
-two-stage circuit in which the first layer writes \emph{where} the previous
-occurrence is and the second reads \emph{what} follows it --- is not tested
-here, and the K-composition measure cannot see it, because it assumes that the
-first layer's argmax \emph{is} the previous occurrence, which on this task it
-need not be.
-
-The audit of that instrument, on 2026-10-22, found that the run as written
-could not have produced a verdict: the cell that evaluated the criteria read
-the path-patching metric --- which the circuit-patching rung measures, not
-the training one --- out of the wrong manifest, and raised a \texttt{KeyError}
-on the first seed, after the GPU session had been spent. The criteria now
-live in a tested module that joins the two manifests per seed and reports a
-missing measurement as missing: a run whose manifest does not carry the
-measurement gets the status \emph{incomplete} and no verdict at all, because
-``the model has no content-based induction head'' and ``this manifest never
-measured one'' are different claims. The same audit amended the protocol
-before the run --- the vocabulary drops from $2048$ to $256$ (the periodic
-task's vocabulary answered a collision constraint that this task does not
-have, since its key is sampled without replacement), the separate emergence
-run is removed because its only unique output, the confirmation epoch, is
-already recorded by the full-budget run, and the causal intervention now uses a
-\emph{minimal pair} --- the same sequence with the source token changed ---
-rather than a second, unrelated sequence. A \emph{secondary} mechanism report
-accompanies the verdict and never replaces it: it measures the copy at the
-level of the circuit (the aggregate attention mass on the content key, the
-ablation of the whole candidate group next to the single-head ablations, and
-the first-order logit attribution of every head to the content-versus-position
-contrast), because a copy distributed over several heads falls below the
-per-head screen in each of them. If the seven criteria are not met, this
-paper will not claim an induction head, whatever that report says.
-
-% manifest: results/induction_content_derisk_standard.json
+\section{A rule that knew only one mechanism}
+\label{sec:channels}
 % manifest: results/induction_content.json
-% manifest: results/exp4_content.json
-The standard-geometry CPU de-risk of 2026-10-25 was run at pilot geometry ---
-$600$ epochs on $2048$ training samples, against the pre-registered full
-run's $3000$ epochs on $8192$ samples --- so its numbers are a shape-check, not
-the verdict, and it read differently from the full run: a group ablation of
-$0.9956$ with a largest single-head drop of $0.0986$, i.e. a \emph{distributed}
-circuit where the first full run measured a \emph{single} head; the re-run after the seeding fix agrees with
-the pilot on two seeds of three. The verdict did not
-depend on it, but it is why the pre-registration asked for a circuit-level
-report at all.
+% manifest: results/copy_channels.json
+% manifest: results/induction_content_pre_seedfix.json
 
-\subsection{Deviations from Pre-Registration}
-The pre-registration (issue \#200, ADR-0033) fixes the seven criteria and
-their thresholds; it does not specify the reduction across the three seeds.
-The run-level reading applied here is the one the pre-registration's own
-decision table defines: a seed is \textsc{positive} when all seven criteria
-are met, \textsc{partial} when a head is confirmed but they are not all met,
-and \textsc{negative} otherwise; the run is positive when a majority of the
-seeds are, partial when any seed is partial, and negative otherwise. On the
-first run's pre-registered instrument that gave \textsc{partial} (seed 0 partial, seeds
-1--2 negative), and with the causal addendum joined \textsc{negative}, because one
-positive seed in three is not a majority; on the re-run both readings are \textsc{negative}. Both readings are
-published, and the reduction is stated here rather than chosen after the
-fact. Criterion 7 (the exp4 causal ablation) was measured \textbf{after} the
-original GPU run, on the existing $3000$-epoch checkpoints, and is therefore
-reported as a dated addendum rather than folded into the pre-registered
-verdict. The positive control $P=59$ was re-measured on 2026-10-19 with the
-post-audit energy metric and reads MIXED (2 of 3 seeds sparse). None of these
-deviations change a headline claim: this paper claims a prefix-copying head
-and a content-based copy whose circuit is not stable across seeds, and it explicitly makes no
-phase-diagram boundary claim.
-% manifest: results/grokking_p59_repo_energy.json
+To remove the shortcut I built a task in which the distance to the previous occurrence changes within every
+sequence. The best single offset explains $16\%$ of the answers; the models reach $0.997$ to $1.000$. They copy
+by content. Yet the pre-registered rule, which asks for one head with enough attention on the right position
+\emph{and} enough composition with an earlier layer, confirmed no head on any seed. On two seeds hardly any
+attention fell on the right position at all.
 
-\subsection{Multi-Seed Quick-Scale Manifest}
-Three seeds at quick scale ($V=256$, $\text{seq\_len}=16$,
-$d_\text{model}=24$, 2 layers, 4 heads, 150 epochs, fresh batches):
-val accuracy $0.0047 \pm 0.0012$, peak previous-token mass
-$0.177 \pm 0.006$. The head count for this manifest is retracted (see
-above); the standard-scale run with the corrected detector is the
-outstanding measurement.
-
-\subsection{Causal Ablation Validity}
-The 2026-08-01 audit fixed two critical bugs in the ablation
-implementation: (1) hooking \texttt{W\_O} output (already mixed across
-heads) instead of masking before \texttt{W\_O}; (2) measuring
-\texttt{top1 - top2} (confidence) instead of \texttt{logits[answer] -
-logits[counterfactual]} (correctness). Both fixes carry falsification
-tests: ablating all heads must reproduce the no-attention baseline
-exactly; self-patching must be a no-op.
-
-\section{Toy Models of Superposition}
-\label{sec:superposition}
-% manifest: results/exp3_superposition.json
-% manifest: results/exp3_superposition_sweep.json
-
-\subsection{Root Cause of Prior Non-Reproduction}
-The 2026-07-26 and 2026-08-01 audits observed flat, near-zero ``feature
-recovery'' at all sparsities. The root cause, found 2026-08-02: the
-dataset pre-embedded sparse features into $n_\text{dimensions}$ space with
-a random ground-truth matrix \emph{before} the model saw them. The
-autoencoder was expanding an already-compressed vector -- no bottleneck,
-no interference, nothing for superposition to trade off against.
-
-\subsection{Canonical Architecture (Elhage et al., 2022)}
-Rewritten to the correct setup (\citep{elhage2022superposition}): sparse features directly in
-$\mathbb{R}^{n_\text{features}}$ (standard basis), encoder compresses
-$n_\text{features} \to n_\text{dimensions}$ with tied weights
-($\text{decoder.weight} = \text{encoder.weight}^\top$), decoder adds
-learned bias $b$ before ReLU. The bias lets the model shift small
-cross-feature interference below the ReLU floor -- this is how
-superposition pays for itself.
-
-\subsection{Phase Transition Reproduced}
-$n_\text{features}=20$, $n_\text{dimensions}=5$, three seeds at
-sparsity $0.01$:
-\begin{itemize}
-  \item Features represented ($\|W_i\| > 0.5$): $20.00 \pm 0.00$ (range
-    20--20 / 20).
-  \item Mean dimensionality per feature: $0.249 \pm 0.000$ (expected
-    $\approx 1/n_\text{dimensions} \times n_\text{avg}$).
-  \item Mean absolute correlation: $0.349 \pm 0.002$.
-\end{itemize}
-
-Sparsity sweep (three seeds): features represented rises from
-$10.00 \pm 0.00$ of 20 at sparsity 0.5 to $20.00 \pm 0.00$ by sparsity
-0.05, holding at 20/20 through sparsity 0.005. Below that the model
-degrades gradually rather than at a cliff: $18.00 \pm 0.82$ of 20 at
-sparsity 0.002 and $16.33 \pm 0.94$ at sparsity 0.001. The extreme-sparsity
-limit is real (a 2000- vs 600-epoch drill refuted under-training), but its
-exact value moves with the seed, so it is quoted as a mean $\pm$ spread
-rather than a single count.
-
-\subsection{Geometric Verification: Pentagon Check}
-5 features $\to$ 2 dimensions, three seeds. At sparsity $\le 0.1$ all five features are
-represented and the directions sit on a regular pentagon on every seed: the smallest gap averages
-$71.1$--$71.4^\circ$ and the largest $72.4$--$73.1^\circ$ against an ideal of $72^\circ$. In the
-dense regime they do not ($3$ of $5$ represented at sparsity $0.5$; a pentagon on one seed of three
-at $0.2$). The equiangular geometry is the sparse-phase attractor.
-% manifest: results/exp3_pentagon.json
-
-\section{Circuit Verification via Activation and Path Patching}
-\label{sec:patching}
-% manifest: results/exp4_circuit_patching.json
-
-\subsection{Intervention Validity Fixes}
-The 2026-08-01 audit fixed two bugs: (1) patch site was the MLP input
-(a normalized copy of \texttt{resid\_mid}) -- the residual skip two
-lines later re-reads the unpatched block input, so the patch never
-reached the residual stream; (2) metric was \texttt{top1 - top2}
-(confidence) instead of \texttt{logits[answer] - logits[counterfactual]}
-(correctness). Path patching was added (isolates a single head's direct
-effect on logits via \texttt{W\_O}'s per-head column blocks).
-
-\subsection{Quick Multi-Seed Results}
-Three seeds ($V=64$, $\text{seq\_len}=12$, $d_\text{model}=32$, 2 layers,
-2 heads, 500 epochs): val accuracy $0.446 \pm 0.039$, mean activation
-patching recovery $0.203 \pm 0.005$ (10 layer/position combos; re-measured after the seeding fix).
-The head count for this manifest is \emph{retracted}: this rung's
-detector measured the strict upper triangle of a causal softmax, which is
-identically zero, so it could not fire on any model (see
-Sec.~\ref{sec:induction}). Head ablation and path patching were therefore
-skipped -- path patching's implementation was validated only by unit tests
-(self-patch is zero, runs and returns expected keys).
-
-\subsection{The Cascade, Run End to End}
-The circuit rung now analyses the \emph{same} checkpoint the induction rung
-trained (\texttt{--from-checkpoint}) instead of training a second, differently
-shaped model under the same claim. On the standard-scale checkpoint (epoch
-3000), three seeds:
+The rule assumed the mechanism. To test for others I replaced the first layer's output by its batch mean in
+one input of the second layer at a time: the query (Q), key (K) or value (V).
 
 \begin{center}
-\begin{tabular}{lc}
+\begin{tabular}{lcccccc}
 \toprule
-Intervention & Effect on the answer-minus-counterfactual logit difference \\
+Seed & Intact & K only & K and V only & Without Q & Without K & Without V \\
 \midrule
-Head ablation (zero the confirmed head) & $0.5895 \pm 0.1405$ \\
-Path patching (the head's \emph{direct} effect on the logits) & $0.7052 \pm 0.0411$ \\
-Activation patching (per layer/position recovery) & $0.0834 \pm 0.0002$ \\
+0 & 0.997 & 0.002 & 0.964 & 0.964 & 0.100 & 0.002 \\
+1 & 1.000 & 0.005 & 1.000 & 1.000 & 0.067 & 0.005 \\
+2 & 1.000 & 0.951 & 0.946 & 0.948 & 0.077 & 1.000 \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-This is the first end-to-end path-patching result in this work: the head
-the corrected detector finds is also the head that carries the task's
-answer --- path patching isolates its direct contribution to the logits with
-every other head, every MLP and the head's own indirect effects kept clean.
-What the interventions do not settle is the \emph{mechanism} of the copy: the
-dissociation probe says the head copies from a fixed offset rather than from
-the previous occurrence of the same token, and the K-composition between
-layers is $0.08$, so this is a single-head circuit on a periodic task, not
-the two-step induction circuit. The first measurement (2026-10-20) was $0.4445 \pm 0.0425$ and
-$0.8215 \pm 0.1255$; after the seeding fix the ablation effect rose and the path-patching
-effect fell, each by more than the earlier standard deviation, so these two numbers carry a wide,
-seed-dependent error bar even though the finding is stable.
+On seeds 0 and 1 the first layer writes each key token \emph{together with its successor} into later
+positions, and the second layer matches and reads that copy. I call this a relay. The head never needs to
+look at the original position. On seed 2 the key alone is enough, which is the composition of the textbook
+induction head.
 
-\subsection{Interpretation}
-Activation patching finds a real, small, consistent recovery signal
-($\sim 0.20$) even without a detected induction head -- some circuit
-sensitivity exists at these (layer, position) combinations, just not
-concentrated enough in one head to cross the detection threshold.
+The composition score in my rule had the wrong name. It checks whether, from the query, a first-layer head looks
+at the previous occurrence and a second-layer head at the position after it, which is composition through
+the \emph{query}. It reads $0.71$ on an earlier model that works that way and $0.13$ on seed 2, against a bar
+of $0.40$.
 
-\section{Sparse Autoencoder Feature Dashboard}
-\label{sec:sae}
-% manifest: results/exp5_sae_dashboard.json
-
-\subsection{Synthetic Baseline}
-$d_\text{model}=64$, 8$\times$ dictionary (512 features), 300 epochs,
-seed 42: FVE $97.5\%$, L0 $96.6$ ($18.9\%$ of dictionary active), dead
-rate $7.6\%$ (fixed $10^{-4}$ threshold). Reproduces exactly.
-
-\subsection{Real Activations: Before and After a Confirmed Head}
-% manifest: results/exp5_real_activations.json
-The first real-activation run harvested from a 2000-step shakedown checkpoint
-(no confirmed head): FVE \textbf{99.97\%}, L0 \textbf{136.25 / 256}
-(53.2\% active), 0\% dead features, reconstruction MSE $0.125$ --- it
-reconstructed better than the synthetic baseline but far less sparsely.
-
-Re-run on the standard-scale checkpoint with the confirmed head (50{,}000
-residual-stream samples, $d_\text{model}=64$, 8$\times$ dictionary, 1000
-epochs), the picture inverts: L0 \textbf{19.01 / 512} (\textbf{3.7\% active}),
-FVE \textbf{99.998\%}, reconstruction MSE $0.0005$ --- and \textbf{65.6\%} of
-the features never fire.
-
-\textbf{Read honestly, in both directions.} The old ``dense reconstruction''
-was a statement about an undertrained model with no circuit, not about the
-SAE: once the model has a circuit to write into its residual stream, the
-activations are sparse. What the new run leaves unresolved is the other
-half: with an 8$\times$ dictionary, two features in three never fire, i.e.
-the dictionary is far larger than this residual stream needs. The sparsity
-gap is closed. A pre-registered size sweep (ADR-0036)
-then trained 64, 128 and 256 features on the same activations: the share of
-features that never fire is 18.8\%, 30.5\% and 53.9\% against 65.6\% at 512,
-so the 64-feature dictionary meets the frozen criteria and the other two do
-not. Those figures are SAE seed 42; seeds 43 and 44 (ADR-0038) give the same
-verdicts. On the checkpoints of two other models of the same training run
-(ADR-0041) the 64-feature dictionary has $1.6\%$ dead features on one and $32.8\%$ on the other, so
-without resampling the size that works depends on the model. Resampling dead features
-\citep{bricken2023monosemanticity}, pre-registered in ADR-0043, removes that dependence at 64
-features: the model that failed has $12.5\%$, $7.8\%$ and $6.2\%$ dead features on three SAE seeds,
-and the other two still pass. This says nothing about interpretability.
-% manifest: results/exp5_sae_n64_m1_r200.json
-% manifest: results/exp5_sae_n64_s43_m1_r200.json
-% manifest: results/exp5_sae_n64_s44_m1_r200.json
-% manifest: results/exp5_sae_n64_m1.json
-% manifest: results/exp5_sae_n64_m2.json
-% manifest: results/exp5_sae_n64.json
-% manifest: results/exp5_sae_n128.json
-% manifest: results/exp5_sae_n256.json
-% manifest: results/exp5_sae_n64_s43.json
-% manifest: results/exp5_sae_n64_s44.json
-% manifest: results/exp5_sae_n128_s43.json
-% manifest: results/exp5_sae_n128_s44.json
-% manifest: results/exp5_sae_n256_s43.json
-% manifest: results/exp5_sae_n256_s44.json
-
-\section{Capstone: Joint Training and Reverse-Engineering}
-\label{sec:capstone}
-% manifest: results/probe_capstone_shakedown.json
-% manifest: results/probe_capstone_ab_control.json
-% manifest: results/probe_capstone_ab_offset.json
-% manifest: results/probe_capstone_ab_reweight.json
-
-\subsection{Shakedown: Joint Training Dissociation}
-1 seed, 2000 steps, $d_\text{model}=256$, 4 layers, 8 heads, $P=113$,
-$V_\text{ind}=2048$, $\text{seq\_len}=128$: induction reaches
-\textbf{0.5041 accuracy} while modular stays at \textbf{0.0047} (chance).
-Fourier $k_{99} = 98.1$ (dense). Max K-composition $0.394$ (\texttt{\_vacuous}
--- no induction batches in the mixed val loader). The dense attractor
-under joint training \emph{is} the contribution: the model finds the
-induction solution while modular addition remains unsolved.
-
-\subsection{Retune A/B: Falsifying Interference and Schedule}
-Two 500-step arms from the shakedown checkpoint:
-\begin{itemize}
-  \item \textbf{Arm A (vocab offset)}: dedicated modular ID range
-    $[2048, 2161)$ disjoint from induction $[0, 2048)$ -- modular acc
-    $0.0060$, induction acc $0.0005$, $k_{99}=98.6$, max K-comp $0.173$.
-  \item \textbf{Arm B (curriculum reweight)}: modular weight $5\times$,
-    induction weight $0.5\times$ -- modular acc $0.0065$, induction acc
-    $0.0005$, $k_{99}=98.1$, max K-comp $0.305$.
-  \item \textbf{Control (frozen)}: modular acc $0.0062$, induction acc
-    $0.0005$, $k_{99}=98.2$, max K-comp $0.369$.
-\end{itemize}
-\textbf{NO-MOVE:} Neither intervention moves modular accuracy off chance.
-The dense attractor is stable under both vocabulary separation and
-curriculum reweighting -- it is not an interference artifact or schedule
-artifact. The joint-training dense solution is the finding.
-
-\subsection{K-Composition Vacuous Flag}
-The mixed validation loader (RoundRobin) does not guarantee induction
-batches; K-composition returns \texttt{\_vacuous: true} when no induction
-signal is seen, preventing vacuous zeros from being plotted as
-measurements. Final K-composition on a pure induction loader remains a
-pending validation.
-
-\section{Solution Regime: Dense vs. Sparse Fourier Circuit}
-\label{sec:phase-diagram}
-% manifest: results/grokking_nanda_p113.json
-% manifest: results/grokking_repo_p113_energy.json
-
-The 2026-10-08 audit removed an earlier phase-diagram draft: its cells came
-from 100- and 2000-epoch smoke runs in which the models had not generalized
-(validation accuracy at most 0.06\% at $P=29$), so the reported
-``dense'' labels measured under-training rather than a solution regime. The
-audit also falsified the L1-mass $k_{99}$ classifier behind the $P=113$
-NO-GROK verdict. The protocol was re-run on a GPU with the post-audit energy
-metric: both the Nanda-faithful protocol (40{,}000 steps) and the historical
-repo protocol (5{,}000 epochs) produced the sparse Fourier circuit
-($k_{\mathrm{energy},90}$ = 5.7 $\pm$ 1.2 and 8.7 $\pm$ 1.2 of 56, sparse on
-3/3 seeds each) on all three seeds. No phase-diagram boundary claim is made
-in this version; the systematic sweep (issue \#168) was descoped on 2026-11-20
-because the GPU quota it needs (one to two weeks) buys one open question
-and no closed rung depends on it. Its
-interpretation was clarified before the first cell runs: a cell is
-\emph{sparse} only when every seed is sparse (3/3, the bar the $P=113$
-positive control clears), \emph{mixed} when 1 or 2 of 3 are (a boundary
-cell, reported as such), and \emph{dense} when none are. The per-seed
-counts accompany every cell. The same taxonomy applied to the $P=59$
-positive control, re-measured 2026-10-19, reads \emph{mixed} (2 of 3
-seeds sparse: $k_{\mathrm{energy},90}$ = 5, 8 and 7 of 29), which is why
-that probe is a footnote here rather than a second headline.
-
-\subsection{Capstone Joint Training Dissociation}
-The capstone shakedown (2000 steps, $d_\text{model}=256$, 4L, 8H, $P=113$)
-confirms the dissociation under joint training:
-
-\begin{center}
-\begin{tabular}{lcc}
-\toprule
-Task & Accuracy & $k_{99}/P$ \\
-\midrule
-Induction & 0.5041 & dense \\
-Modular & 0.0047 (chance) & dense \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-Induction learns; modular does not. Retune A/B arms (vocab offset,
-curriculum reweight) both yield NO-MOVE: modular stays at chance. The
-dense attractor under joint training is robust to both vocabulary
-separation and curriculum reweighting.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\textwidth]{../figures/joint_dissociation.png}
-\caption{Joint dissociation (capstone shakedown). Modular stays at chance;
-induction learns. Both Fourier dense under the energy criterion:
-$k_{\mathrm{energy},90}=49/56$, sparse on 0/3 seeds.}
-\label{fig:joint-dissociation}
-% manifest: results/probe_capstone_shakedown.json
-% manifest: results/capstone_20k_energy.json
-\end{figure}
-
-\subsection{Capstone 3$\times$20k run}
-\label{sec:capstone-20k}
-% manifest: results/capstone_20k.json
-
-The capstone joint-training model (d\_model=256, 4 layers, 8 heads,
-GPU, 3 seeds $\times$ 20,000 steps, configs/capstone.yaml) shows the
-dissociation persists at full budget: induction accuracy
-0.5034 $\pm$ 0.0002 --- the same plateau as the 2k-step shakedown
-(0.5041), so structural, not a budget artifact --- and modular accuracy
-0.1699 $\pm$ 0.0286, above chance (1/113 $\approx$ 0.0088) but far from
-the solo-run 1.0. Its Fourier density is measured with the post-audit energy
-criterion: $k_{\mathrm{energy},90}=49/56$ (of 56), energy\_sparse on 0/3
-seeds -- the joint solution is \textbf{dense}, not a sparse Fourier circuit.
-% manifest: results/capstone_20k_energy.json
-
-\section{The Instrumentation on a Pretrained Model: GPT-2 Small}
-\label{sec:gpt2}
-
-% manifest: results/gpt2_small_stage1.json
-% manifest: results/gpt2_small_stage2.json
-% manifest: results/gpt2_small_stage3.json
-% manifest: results/gpt2_small_stage4.json
-% manifest: results/gpt2_small_stage5.json
-% manifest: results/gpt2_small_stage6.json
-% manifest: results/gpt2_small_stage7.json
-% manifest: results/gpt2_small_stage8.json
-
-Every model above has at most $4.3$ million parameters and is trained here on a
-synthetic task. A method that only meets such models has not been shown to be a
-method, so the last rung runs the same hand-written instruments (the hook cache,
-the shared attention-mass detector, head ablation) on GPT-2 small
-(124\,million parameters, 12 layers of 12 heads), loaded into a pure-PyTorch
-implementation. The five stages, their thresholds and their reference
-\citep{wang2023interpretability} were frozen in a pre-registration
-(ADR-0034) before any code touched the weights. Stage~1 was amended once, before
-any run, because an absolute tolerance of $10^{-3}$ lies below float32
-resolution on GPT-2's very large residual activations; no threshold changed after a
-number was seen.
-
-\paragraph{What passed.} The implementation equals the Hugging Face reference
-(scale-normalised error about $10^{-6}$, threshold $10^{-5}$). On repeated random
-tokens the shared detector, written for a four-head toy model, ranks the two
-induction heads the literature reports (layer~5 head~5 and layer~6 head~9)
-\emph{first and second of 144} on all three seeds, with attention mass
-$0.9291 \pm 0.0006$ and $0.9180 \pm 0.0015$ on the induction key
-(threshold $0.3$). Three more heads score above $0.8$ without being in the
-reference set. On indirect-object prompts the model prefers the indirect object by
-a mean logit difference of $2.7535 \pm 0.1134$, positive on
-$99\%$ of prompts (threshold: $2.0$ and $90\%$).
-
-\paragraph{What failed.} Zero-ablating the two induction heads left the
-in-context gain unchanged ($12.8604 \pm 0.0237$ against $12.9398 \pm 0.0346$
-ablated; the criterion asked for a $10\%$ fall), while ablating the ten
-highest-scoring heads removed $0.7723 \pm 0.0089$ of it:
-the behaviour is carried redundantly. Zero-ablating the three reference name
-movers cut the logit difference by $0.0168 \pm 0.0192$, against a
-$95$th percentile of $0.1847 \pm 0.0157$ for twenty random triples of
-heads, so by the frozen rule the name movers do not stand out. Backup name movers
-and the off-distribution nature of zero ablation (the reference used mean ablation)
-are two known candidate explanations; neither was separated here, and the
-pre-registration said in advance that this stage is weaker evidence than the
-parity gate.
-
-\paragraph{Follow-up: mean ablation and path patching.} A second pre-registration
-(ADR-0035) replaced zero ablation by mean ablation, the method of the reference,
-and added one-hop path patching. Mean-ablating the two induction heads lowered the
-in-context gain by $0.0078 \pm 0.0003$ against a $95$th percentile of $0.0055$
-for twenty random pairs (criterion: $10\%$ and above the control), so stage~6
-failed. Mean-ablating the three name movers lowered the logit difference by
-$0.1279 \pm 0.0134$ against a $95$th percentile of $0.2206 \pm 0.0120$ for random
-triples (criterion: $30\%$), so stage~7 failed. Path patching passed (stage~8):
-the three name movers have the largest direct effects on the answer, layer~9 head~9
-first ($0.6819 \pm 0.0411$), layer~9 head~6 second ($0.2337 \pm 0.0151$) and
-layer~10 head~0 third ($0.1821 \pm 0.0098$), on every seed, and the two heads the
-reference reports as opposing the correct name have negative effects
-($-0.3949$ and $-0.1731$). A head can matter directly and still not show in an
-ablation if other heads take over; backup heads are one reading, but this run did
-not test for them.
-
-\paragraph{What it establishes.} The hand-written instruments work on a real
-pretrained model and agree with the literature on \emph{which heads attend like
-induction heads} and, by direct effect, on \emph{which heads write the name}. The
-ablation claims about the indirect-object circuit did not reproduce under zero or
-mean ablation, and the repository does not claim that circuit.
-
-\section{Attribution Patching on GPT-2 Small}
-\label{sec:atp}
-
-% manifest: results/gpt2_atp.json
-
-Finding the heads that matter for a behaviour by patching them one at a time costs one
-forward pass per head. Attribution patching estimates all of them from one backward pass,
-as the first-order change $(z_\text{corrupt}-z_\text{clean})\cdot\partial\mathrm{LD}/\partial z$
-of the logit difference when a head's output $z$ is patched from a corrupted run
-\citep{kramar2024atp}. The question, frozen in ADR-0040 before the code existed, is
-whether this estimate ranks the 144 heads of GPT-2 small as exact patching does, on the
-indirect-object task with the ABC corruption (three seeds of 100 prompts). The pass rule was a
-mean Spearman correlation of at least $0.6$ and at least two of the three name movers in the
-estimate's top ten.
-
-\paragraph{Result.} The rule passes. The rank correlation between the estimate and exact
-patching is $0.964 \pm 0.009$ over the 144 heads, and $9.3$ of the ten heads with the largest
-fall are shared by the two lists. Layer~9 head~9 is at rank $4$ under the estimate and $6$
-under exact patching, and layer~10 head~0 at $6.7$ and $8.3$. Layer~9 head~6, the third name
-mover, is at rank $142$ of $144$ under both, so the one name mover the estimate misses is one
-that exact patching also puts last. The estimate took $11.5$ seconds per seed against $543$
-seconds for exact patching, $2.3\%$ of the cost, on CPU.
-
-Its effect has the opposite sign to the other two: patching it raises the logit difference,
-by $0.27$ exactly and $0.23$ estimated (Figure~\ref{fig:atp}).
-% manifest: results/gpt2_atp_heads.json
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.7\textwidth]{../figures/exp10_gpt2_atp.png}
-\caption{Attribution estimate against exact activation patching, one point per head of
-GPT-2 small (mean of three seeds). The line is equality.}
-\label{fig:atp}
-\end{figure}
-
-\paragraph{What it does not say.} This is not ACDC: there are no edges, no iterative pruning
-and no threshold sweep, so no circuit is recovered. One model, one task and one corruption; a
-linear estimate that agrees here has not been shown to agree where attention saturates. Layer~9
-head~6 is second by one-hop direct effect in the previous section and last here.
-
-\paragraph{Where the difference goes.} A second pre-registered question (ADR-0042) followed
-the change of L9H6's output straight to the logits, through the whole network, and through one
-later head at a time. The direct path alone lowers the logit difference by $0.642$, the whole
-network raises it by $0.267$, and the negative and backup name movers of
-\citet{wang2023interpretability} account for $0.928$ of the $0.909$ between them (PASS). Summed over all 24
-later heads the single edges give $1.216$ and the remaining paths push back by $0.307$, so the
-edges do not add exactly.
-% manifest: results/gpt2_l9h6_paths.json
-
-\section{Induction in a Trained Language Model: Pythia-70m}
-\label{sec:pythia}
+This test was itself pre-registered and \textbf{failed}. I had predicted that every model would be a relay or
+a \emph{pointer} that composes through the query, because one of three earlier models was. Seed 2 is
+neither, so its description came after the data. Three circuits have appeared in six models that behave
+alike; how often each occurs is unknown.
 
 % manifest: results/pythia_formation.json
 % manifest: results/pythia_ablation.json
+\paragraph{In a model trained on text.} In Pythia-70m the detector finds nothing at step 512 and a head with
+mass $0.951$ at step 1000, together with the jump in in-context gain. Mean-ablating that head removes $61\%$ of
+the gain at step 1000 and $13\%$ at the end of training, more than random heads in both cases. This is one
+training run.
 
-The toy models of the earlier sections leave one question that a pretrained
-model can answer: when, during training, does a head that continues repeated
-sequences appear, and is it used? Two pre-registrations (ADR-0037, ADR-0039)
-fixed the criteria before the code existed. The model is Pythia-70m (deduped),
-twenty of its public checkpoints from step~0 to step~143000, one training run;
-the seeds vary the evaluation sequences, not the training. Weight commits are
-recorded in the manifests.
+\section{Removing a head to see whether it matters}
+\label{sec:gpt2}
+% manifest: results/gpt2_small_stage2.json
+% manifest: results/gpt2_small_stage5.json
+% manifest: results/gpt2_small_stage7.json
+% manifest: results/gpt2_small_stage8.json
+% manifest: results/gpt2_selfrepair_adr0048.json
+% manifest: results/gpt2_l9h6_paths.json
+% manifest: results/gpt2_atp.json
 
-\paragraph{Formation.} A head above the induction threshold first appears at
-step~1000 (layer~3 head~6), together with the jump in in-context gain, and the
-same layer holds the best head at the last checkpoint (layer~3 head~1). Its
-attention mass on the periodic key is $0.9509 \pm 0.0004$ at step~1000 and
-$0.8433 \pm 0.0085$ at step~143000; its mass on the content-matched key is
-$0.9240 \pm 0.0001$ and $0.8271 \pm 0.0098$. Both pre-registered verdicts
-(formation, and a content match at varying distances) pass.
+\citet{wang2023interpretability} found the circuit that GPT-2 small uses to complete ``When Mary and John went
+to the store, John gave a drink to''. Three \emph{name movers} write the answer. My implementation matches the
+reference one to about $10^{-6}$, and the detector of Section~\ref{sec:detector} ranks the two known induction
+heads first and second of 144.
 
-\paragraph{Causal test.} Mean-ablating the detected head lowers the in-context
-gain from $9.5522 \pm 0.0235$ to $3.6819 \pm 0.0080$ at step~1000, a fall of
-$0.6145 \pm 0.0002$, against a $95$th percentile of $0.0114$ for twenty random
-single heads. At step~143000 the fall is $0.1262 \pm 0.0036$ against $0.0806$.
-Both checkpoints pass the frozen rule (a fall of at least $10\%$ that exceeds the
-control). The much smaller fall at the end of training is consistent with other
-heads taking over the job, which this run did not test.
+\paragraph{The failure.} I required that removing the three name movers lower the logit difference by at least
+$30\%$. It fell by $1.7\%$ with zero ablation and $12.8\%$ with mean ablation, less than some random triples of
+heads. Both rules failed, and for a month I described the circuit as not reproduced. The source says
+otherwise: after the same removal its authors measure a drop of only $5\%$, because backup heads take over. The
+threshold was wrong, and reading the paper closely would have shown it.
 
-\paragraph{What it does not say.} One training run: another run could form its
-head elsewhere or later. The measures are attention patterns and a behavioural
-loss for formation, and one ablation for use; no path was patched.
+\paragraph{The repair.} Following only the direct path from each head to the logits ranks the three name movers
+first, second and third of 144. The gap between the two measurements is self-repair
+\citep{mcgrath2023hydra}: $86\%$ of their direct effect is hidden by what later heads do, which is not so for
+twelve unnamed heads. My first test of this failed because its statistic had the wrong sign for heads whose
+removal lowers the score; the corrected rule was fixed first and passed on seeds not used before.
 
-\section{Limitations}
-\label{sec:limitations}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{../figures/exp11_gpt2_l9h6.png}
+\caption{Effect of patching each name mover through its direct path, through named later heads, and through the
+whole network. For L9H6 the sign changes.}
+\end{figure}
+
+One head makes the point alone. Patching L9H6 through its direct path lowers the logit difference by $0.642$;
+patching it in the whole network \emph{raises} it by $0.267$. Both are correct answers to different questions.
+
+\paragraph{A cheap estimate that works here.} Attribution patching \citep{kramar2024atp} estimates the effect
+of every head from one backward pass. Its ranking agrees with exact patching (rank correlation
+$0.964 \pm 0.009$) at $2.3\%$ of the cost. It inherits the same blindness: L9H6 is near the bottom of both.
+
+\section{Two supporting results}
+% manifest: results/exp3_superposition.json
+% manifest: results/exp3_superposition_sweep.json
+% manifest: results/exp5_real_activations.json
+% manifest: results/exp5_sae_n64_m1.json
+% manifest: results/sae_fidelity.json
+
+\paragraph{Superposition.} An autoencoder with 20 features and 5 dimensions \citep{elhage2022superposition}
+keeps 10 features when they are active half of the time and all 20 when they are rare. An earlier version
+found nothing, because the data had already been compressed before the model saw it.
+
+\paragraph{Sparse autoencoders.} On the 64-dimensional stream of the copying model, $66\%$ of a 512-feature
+dictionary \citep{bricken2023monosemanticity,cunningham2024sparse} never fires. A 64-feature one passed my
+rule on three training seeds of the dictionary, and I called it robust; on a second source model it failed.
+The seeds I had varied were not the ones that mattered. With dead features restarted it passes on three
+source models, and the model loses almost nothing when it reads the reconstruction. A dictionary no wider
+than the stream is no evidence of superposition.
+
+\section{Two tasks at once}
+\label{sec:capstone}
+% manifest: results/capstone_20k.json
+% manifest: results/capstone_memorization.json
+
+A four-layer model trained jointly on modular addition and copying learns to copy as well as the task allows
+and memorizes addition: accuracy is $1.00$ on training equations and $0.170 \pm 0.029$ on new ones after
+20000 steps. Earlier versions of this report called the copying accuracy, $0.503$, a plateau. It is the
+ceiling, since only the second half of each sequence can be predicted. They also said that two short probes
+had ruled out interference and scheduling. Those probes ran for 500 steps from scratch, with both tasks at
+chance in every arm, and ruled out nothing.
+%CAPSTONE-DECAY%
+
+\section{What I would tell someone starting}
 
 \begin{itemize}
-  \item \textbf{Micro-scale models:} findings may not transfer to larger
-    (7B+) models. The capstone model is 4.3M parameters.
-  \item \textbf{Algorithmic tasks:} modular addition and repeated tokens
-    are cleaner than natural language; circuits found here may not be
-    representative of circuits in language models.
-  \item \textbf{No content-based induction head confirmed:} at standard scale
-    the model forms a \emph{prefix-copying} head -- it copies from a fixed
-    offset, not from the previous occurrence of the same token. The
-    standard-scale run with the corrected detector ($d_\text{model}=64$,
-    3000 epochs, three seeds) is reported above. The task it was trained
-    on is perfectly periodic, so a fixed offset and a content match are
-    the same function there; the variable-distance task that separates them
-    was run on 2026-11-09 and again on 2026-11-17 after the seeding fix (issue \#200). On it the copy \emph{is} content-based
-    on all three seeds, but the pre-registered per-head confirmation fires on no seed, so both
-    verdicts are NEGATIVE, and the circuit is one head on one seed and a distributed group on the
-    other two. The open question is what the distributed groups compute, not the
-    behaviour -- see Section~\ref{sec:content-task}.
-    % manifest: results/induction_standard.json
-    % manifest: results/induction_content.json
-    % manifest: results/exp4_content.json
-  \item \textbf{The head counts in this paper were retracted}
-    (2026-10-19): the detectors measured the previous-token offset, so
-    every ``$0 / N$'' figure was a statement about the detector. With the
-    corrected detector the same run finds a prefix-copying head, and the
-    dissociation probe says the copy follows the offset rather than the
-    content.
-    % manifest: results/induction_standard_emergence.json
-  \item \textbf{Grokking sparse circuit reproduced:} Rung 2 reached val
-    accuracy 0.9999 $\pm$ 0.0002 with $k_{\mathrm{energy},90}$ = 5.7 $\pm$
-    1.2 of 56 frequencies (sparse, 3/3 seeds) on both the Nanda-faithful and
-    the historical protocol (GPU, 2026-10-14). The earlier NO-GROK label was
-    an L1-mass metric artifact, retracted after the 2026-10-08 audit.
-    % manifest: results/grokking_nanda_p113.json
-  \item \textbf{SAE on real activations is sparse but over-complete:} on the
-    Rung 1 checkpoint the real-activation dictionary reaches L0 = 19.0/512
-    (3.7\% active) with FVE 99.998\%, but it is ~8$\times$ wider than the
-    64-dimensional residual stream it has to cover and 66\% of its features
-    are dead. A pre-registered sweep shows the dead share falling with
-    the dictionary: 18.8\% at 64 features, 30.5\% at 128, 53.9\% at 256, but only
-    on one source model: on two others the 64-feature dictionary has 32.8\% and
-    1.6\% dead (ADR-0041). Dead-feature resampling brings all three under the criterion at
-    64 features (ADR-0043).
-    % manifest: results/exp5_real_activations.json
-  \item \textbf{Path patching is validated end to end:} on Rung 1's own
-    checkpoint the head-ablation effect is 0.5895 $\pm$ 0.1405 and the
-    path-patching effect is 0.7052 $\pm$ 0.0411. What that validates is the
-    *method* on a real head; the head in question is a prefix-copying head,
-    so it is not yet an induction circuit.
-    % manifest: results/exp4_standard.json
-  \item \textbf{Single architecture family, limited seeds:} multi-seed
-    harness covers Rungs 1--4; Rung 5 synthetic is single-seed and the real-activation sweep has one SAE seed on two of its three source models; the
-    capstone ran 3 seeds $\times$ 20k steps.
-    % manifest: results/capstone_20k.json
-  \item \textbf{Attribution patching is validated on one task only:} on GPT-2
-    small and the indirect-object task it agrees with exact patching
-    (Spearman $0.964$), but it is a linear approximation with known failure
-    modes (\citep{kramar2024atp}), and it is not ACDC.
-    % manifest: results/gpt2_atp.json
-  \item \textbf{Activation patching caveats:} layernorm denominator
-    effects and subspace-projection illusions can mislead
-    (\citep{makelov2023subspace}).
-  \item \textbf{SAE interpretability is human-judged:} features can be
-    illusory (\citep{makelov2023subspace}).
+  \item \textbf{Feed the metric a known answer first.} Five planted frequencies and some noise would have
+    saved two months.
+  \item \textbf{Write the test from the definition.} A test derived from the code repeats its mistake.
+  \item \textbf{A rule for confirming a circuit is a hypothesis about circuits.} Intervene on every channel,
+    not only on the expected one.
+  \item \textbf{A null result from removal is weak.} Measure the direct path before calling a component
+    unimportant.
+  \item \textbf{Check the rule against published numbers before the run.} It costs a minute; two of my rules
+    would not have survived it.
+  \item \textbf{Vary the seed that matters.} Repeating the cheap one hides the variance.
+  \item \textbf{Re-measure when a conclusion flips.} Reinterpreting old sentences keeps the old error.
 \end{itemize}
 
-\section{Conclusion}
-\label{sec:conclusion}
+\section{Limitations}
 
-This work demonstrates a complete micro-scale MI pipeline: from-scratch
-training, full instrumentation, causal circuit verification, and honest
-negative reporting. The primary flagship, Rung 2 grokking modular addition,
-is \textbf{reproduced} (val accuracy 0.9999 $\pm$ 0.0002, sparse Fourier
-circuit with $k_{\mathrm{energy},90}$ = 5.7 $\pm$ 1.2 of 56, GPU, 3 seeds,
-both protocols, 2026-10-14). The 2026-08-11 NO-GROK label was an L1-mass
-metric artifact, retracted after the 2026-10-08 audit.
-% manifest: results/grokking_nanda_p113.json
-
-Rung 1 is the rung this work does \emph{not} close, and it says so. With
-the detector fixed (2026-10-19) and the standard-scale run in hand
-(2026-10-20), the model forms a head that copies by a \emph{fixed offset},
-not by content: on a perfectly periodic task the two hypotheses are the
-same function, and the dissociation probe separates them in favour of the
-offset. The variable-distance task that contains the question was
-pre-registered (ADR-0033) and run on 2026-11-09, and again on 2026-11-17 after the seeding fix. On it the copy is
-content-based on all three seeds while the pre-registered per-head
-confirmation fires on none: both verdicts are NEGATIVE, the circuit is a single head on one seed
-and a distributed group on the other two, and the question the run leaves open is what the
-distributed groups compute. The Rung 4 and Rung 5 results in this paper are measured on the
-prefix-copying head, and are reported as a validation of the \emph{method}
-rather than of an induction circuit.
-% manifest: results/induction_standard.json
-% manifest: results/induction_content.json
-% manifest: results/exp4_content.json
-% manifest: results/exp4_standard.json
-
-The capstone 3$\times$20k run reveals a dissociation under joint training
-that persists at full budget: induction accuracy 0.5034 $\pm$ 0.0002,
-modular accuracy 0.1699 $\pm$ 0.0286 (above chance, far from the solo-run
-1.0). The honest negatives are contributions: NO-MOVE falsifies two
-explanations of the joint-training dissociation at this scale; the P=59
-positive control, re-measured with the energy metric on 2026-10-19, comes
-back \textbf{MIXED} (2 of 3 seeds sparse), which is a boundary cell and is
-reported as one.
-% manifest: results/capstone_20k.json
-% manifest: results/grokking_p59_repo_energy.json
+The trained models are tiny and their tasks synthetic. GPT-2 results cover one model, one task and one
+corruption, and Pythia results one training run. Three seeds describe spread, not a distribution. Activation
+patching can mislead through normalization and subspace effects
+\citep{zhang2024best,makelov2023subspace}. Why weight decay favours the generalizing circuit is studied by
+\citet{varma2023efficiency}, not here. The work is by one person, with a coding agent writing much of the code
+and prose, and no one outside has reproduced it.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

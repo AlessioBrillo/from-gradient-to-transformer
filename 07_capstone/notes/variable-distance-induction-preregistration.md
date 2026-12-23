@@ -617,10 +617,6 @@ causal verdict. The de-risk is a one-seed pilot and its run status is
 
 - [[portfolio/RESULTS]] — the authority on what is true; the Rung 1 section
   is where the verdict will be recorded.
-- [[07_capstone/notes/positive-control-protocol]] — the same discipline
-  (a negative that cannot be produced by a positive control is a negative
-  about the harness, not about the phenomenon): here, the content oracle and
-  the fixed-offset oracle are the two controls.
 - [[docs/adr/0032-induction-detector-and-the-positional-shortcut]] — the
   audit that found the detector bug and the shortcut.
 - [[docs/adr/0033-content-based-induction-task]] — the design decision.

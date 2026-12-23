@@ -63,18 +63,14 @@ distinguish a clean sparse embedding from noise.
 
 ## Causal Confirmation: Frequency Ablation
 
-Ablating all but the top k frequencies confirms that the few energy-carrying frequencies are the
-computation:
+> **Corrected 2026-12-23.** This section said that keeping the top 20 frequencies drops accuracy to chance.
+> That was written for the retracted "dense" verdict and contradicts the published figure.
 
-- **Keep all 113 frequencies** → 1.0 accuracy (baseline)
-- **Keep top 111 frequencies** → 1.0 accuracy (preserved)
-- **Keep top 20 frequencies** → ~0.009 accuracy (chance level, 1/113)
-- **Remove top 20 frequencies** → accuracy destroyed
-- **Remove top 1 frequency** → accuracy drops measurably
+Keeping only the frequencies that hold 90% of the energy (4 to 7 of 56 on the Nanda protocol) leaves accuracy
+between 0.98 and 1.00. Removing them drops it to between 0.01 and 0.02, about chance. On the repository's own
+protocol the key frequencies are just as necessary and less sufficient (0.70 to 0.99).
 
-Under the energy reading these results re-interpret directly: the few frequencies that carry the
-energy are load-bearing; the L1-mass spectrum around them is noise. The causal evidence gathered
-under the dense reading stands unchanged — its meaning is now precise.
+<!-- manifest: results/grokking_key_frequencies.json -->
 
 ## The Metric Audit: What Went Wrong
 
@@ -86,7 +82,7 @@ in the 2026-10-14 re-run.
 
 The replacement metric — k_energy_90, the number of frequencies carrying 90% of the embedding
 energy over the 2⌊P/2⌋ available frequencies — classifies both runs as sparse (5.7–8.7 of 56,
-criterion k₉₉ < P/2 = 56.5).
+criterion: fewer than a quarter of the 56).
 
 This is a methodological contribution: any replication of grokking via Fourier analysis should
 report **energy-based sparsity alongside L1 mass**, and should treat an L1-only "dense" verdict
@@ -95,7 +91,7 @@ as suspect until re-read with the energy criterion.
 ## What This Means for Grokking
 
 The canonical grokking story (Nanda et al. 2023): delayed generalization coincides with formation
-of a sparse Fourier circuit (k₉₉ ≪ P/2). My results confirm that story *when measured with the
+of a sparse Fourier circuit (few frequencies). My results confirm that story *when measured with the
 right criterion*: perfect generalization and the sparse circuit co-occur.
 
 The decoupling claimed in the previous edition ("generalization without the sparse circuit")
@@ -110,9 +106,8 @@ Not everything in this line of work reversed:
   (issue #196): **2 of 3 seeds sparse — MIXED**, not the SPARSE label a majority rule
   produces (k_energy_90 = 5, 8 and 7 of 29; the classification convention is knife-edge
   at 0.241 vs 0.276). A footnote now, not a second headline.
-- **Capstone joint training:** at 3×20k steps, induction accuracy plateaus at 0.5034 ± 0.0002
-  while modular reaches 0.1699 ± 0.0286 — above chance but far from the solo-run 1.0. The
-  dissociation persists at full budget. That is an honest negative, and it stands.
+- **Capstone joint training:** the joint model memorizes addition (held-out accuracy 0.17) while the same task
+  alone groks. Its induction accuracy, 0.503, is the ceiling of that task.
 
 ## Reproducibility
 

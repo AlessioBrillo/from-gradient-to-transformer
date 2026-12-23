@@ -98,6 +98,17 @@ resampling rescued the dictionary that failed
 clean clone recorded a dirty run. **Changed:** the gate fails when the lock drifts, and `src/` passes
 `mypy --strict` as a blocking step.
 
+## 12. Everything was green, and the paper was wrong (2026-12-23)
+
+**Believed:** with every number checked against its record, the text could be trusted.
+**Happened:** reading the paper beside its own figure showed a sentence that said the opposite, kept from the
+verdict retracted in turn 4. The same reading found a threshold that the source itself would fail, a score
+that measured the wrong kind of composition, invented authors in the bibliography and invented results in a
+study note.
+**Changed:** each number is stated once and linked, the pages were cut to what a reader needs, and the claim of
+Rung 1b was tested by cutting one input at a time. It showed three circuits where the rule knew one
+<!-- manifest: results/copy_channels.json -->.
+
 ## What the journey shows
 
 Most of the turns are the same turn: a claim that passed its checks was wrong because the check

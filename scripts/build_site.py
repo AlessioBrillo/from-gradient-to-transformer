@@ -48,7 +48,7 @@ DESCRIPTIONS = {
         "interpretability: notes, exercises and proofs, published so you can follow it."
     ),
     "docs/journey.md": (
-        "Eleven turns that changed what this repository claims: what was believed, "
+        "Twelve turns that changed what this repository claims: what was believed, "
         "what the evidence showed, and what changed in the record."
     ),
     "docs/adr/README.md": (
@@ -113,7 +113,7 @@ DESCRIPTIONS = {
     ),
     "docs/adr/0045-sae-loss-recovered-and-pca-baseline.md": (
         "Asks whether the SAE reconstruction preserves the model's behaviour "
-        "and whether it beats a PCA of the same size."
+        "and whether it beats a PCA with as many active directions."
     ),
     "docs/adr/0046-gpt2-name-mover-self-repair.md": (
         "Asks whether the direct effect of the name movers is compensated "
@@ -123,9 +123,17 @@ DESCRIPTIONS = {
         "Asks whether the joint capstone model memorizes modular addition or "
         "never fits it, from its committed checkpoints."
     ),
+    "docs/adr/0050-capstone-weight-decay-or-interference.md": (
+        "Asks whether weight decay or the second task keeps the joint capstone model "
+        "from generalizing, with a two by two of training runs."
+    ),
+    "docs/adr/0051-content-copy-two-algorithms.md": (
+        "Asks which input of the second layer carries a content-based copy, by cutting "
+        "the query, the key and the value one at a time."
+    ),
     "portfolio/RESULTS.md": (
-        "Thesis: I build a decoder-only transformer from scratch, then reverse-engineer "
-        "what it learns; every public number traces to a committed manifest."
+        "Thesis: interpretability measurements go wrong in a few recurring ways, and small "
+        "models let you catch them. The status of every result."
     ),
     "portfolio/LEDGER.md": (
         "Every audit that caught a real problem in this repository, newest first, "
@@ -136,7 +144,7 @@ DESCRIPTIONS = {
         "detector, not the model: how a test encoded the bug."
     ),
     "portfolio/essay/grokking-dense-attractor.md": (
-        "The original account of the grokking reversal, kept with its corrections: "
+        "The longer account of the grokking reversal, with its own correction: "
         "the sparse Fourier circuit was there all along."
     ),
     "portfolio/essay/the-metric-that-called-a-circuit-dense.md": (
@@ -174,41 +182,29 @@ MANIFEST_TAG_RE = re.compile(r"<!--\s*manifest:\s*\S+\s*-->")
 TOC_WORD_THRESHOLD = 3000
 ATTR_RE = re.compile(r'(href|src)="([^"]+)"')
 TITLE_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
-RESULTS_TABLE_RE = re.compile(r"(<h2[^>]*>Results</h2>.*?)<table>(.*?)</table>", re.DOTALL)
+RESULTS_TABLE_RE = re.compile(r"(<h2[^>]*>Three results</h2>.*?)<table>(.*?)</table>", re.DOTALL)
 ROW_RE = re.compile(
     r"<tr>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*<td>(.*?)</td>\s*</tr>",
     re.DOTALL,
 )
 # Figure of each card on the home page, keyed by the rung label that opens the table row.
 CARD_FIGURES = {
-    "1 ": "exp4_attention_patterns.png",
-    "1c": "exp8_pythia_formation.png",
     "2 ": "exp2_grokking_curve.png",
-    "3 ": "exp3_phase_change.png",
-    "4 ": "exp4_patching_results.png",
-    "5 ": "exp5_sae_sweep.png",
-    "6 ": "exp10_gpt2_atp.png",
+    "7 ": "exp11_gpt2_l9h6.png",
 }
 #: Descriptive alt text for the home-page card figures.
 CARD_ALT = {
-    "1 ": "Attention patterns of the confirmed prefix-copying head on the Rung 1 checkpoint",
-    "1c": "Induction-head attention mass in Pythia-70m across training checkpoints",
     "2 ": (
         "Grokking curve on modular addition: validation accuracy jumps after "
         "training accuracy saturates"
     ),
-    "3 ": "Superposition phase change: features represented against feature sparsity",
-    "4 ": "Activation-patching and path-patching results on the Rung 1 checkpoint",
-    "5 ": "Sparse-autoencoder dictionary-size sweep across source models",
-    "6 ": "Attribution-patching estimate against exact patching effect for GPT-2 small heads",
+    "7 ": "Effect of patching each GPT-2 name mover: direct path, later heads, whole network",
 }
 # Rungs with no figure of their own get an honest text panel instead of a
 # borrowed or invented image. The panel carries the verdict, so the same
 # claim is not repeated twice in the card.
 CARD_STATUS = {
-    "1b": ("Verdict", "Both pre-registered verdicts NEGATIVE"),
-    "7 ": ("Status", "Instruments validated; ablation stages did not reproduce"),
-    "Ca": ("Status", "Joint model memorizes modular addition, does not generalize"),
+    "1b": ("Verdict", "Pre-registered rules FAIL; the copy is by content"),
 }
 PRIMARY_NAV = [
     ("Home", "index.html"),
@@ -814,8 +810,8 @@ def validate_site(out: Path) -> list[str]:
 
 def _sitemap_xml(published: set[Path], root: Path) -> str:
     urls = {f"{SITE_URL}{out_path(src).as_posix()}" for src in published}
-    if (root / "portfolio" / "explorer" / "index.html").exists():
-        urls.add(f"{SITE_URL}explorer/index.html")
+    for page in (root / "portfolio" / "explorer").glob("*.html"):
+        urls.add(f"{SITE_URL}explorer/{page.name}")
     entries = "\n".join(f"  <url><loc>{html.escape(url)}</loc></url>" for url in sorted(urls))
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -862,12 +858,9 @@ def build_site(out: Path, root: Path = Path(".")) -> None:
     explorer = root / "portfolio" / "explorer"
     if explorer.exists():
         shutil.copytree(explorer, out / "explorer", dirs_exist_ok=True)
-        explorer_index = out / "explorer" / "index.html"
-        if explorer_index.exists():
-            explorer_text = explorer_index.read_text(encoding="utf-8")
-            explorer_index.write_text(
-                explorer_text.replace("{{VERSION}}", _esc(version)), encoding="utf-8"
-            )
+        for page in (out / "explorer").glob("*.html"):
+            text = page.read_text(encoding="utf-8")
+            page.write_text(text.replace("{{VERSION}}", _esc(version)), encoding="utf-8")
     pdf = root / "portfolio" / "paper" / "main.pdf"
     if pdf.exists():
         shutil.copy(pdf, out / "paper.pdf")

@@ -18,7 +18,9 @@ Same prompts, same seeds, same thresholds as the first round, with two changes t
 - Mean-ablating the three name movers lowered the logit difference by 12.8%, below what random triples reach at their 95th percentile (22.1%). FAIL.
 - Path patching ranked the three name movers first, second and third by direct effect, on all three seeds, and the two heads the paper says oppose the correct name came out negative. PASS.
 
-The obvious excuse did not hold: the method change did not rescue the ablation stages. And the stage that passed says something the other two cannot: a head can write the answer directly and still be absent from an ablation result, because other heads take over when it is removed. That is a reading, not a result. Nothing here tested for backup heads.
+The obvious excuse did not hold: the method change did not rescue the ablation stages. And the stage that passed says something the other two cannot: a head can write the answer directly and still be absent from an ablation result, because other heads take over when it is removed. That was a reading when this was written. It was tested a month later: 86% of the name movers' direct effect is hidden by later heads ([Rung 7](../projects/rung-7-gpt2-small/index.md)).
+
+**The threshold was the real mistake (added 2026-12-23).** The rule asked for a fall of 30%. Wang et al. report a fall of 5% after removing every name mover, for this very reason. The stage could not have passed on a faithful replication, and one careful reading of the source would have shown it before the run.
 
 ## What nearly went wrong, twice
 
@@ -26,6 +28,7 @@ The run takes about an hour on a CPU and was killed for memory before it wrote a
 
 ## What to take from it
 
+- **Work your threshold on the source's own numbers first.** A rule the original result would fail tests nothing.
 - **Pre-register the follow-up too.** The second round had thresholds before it had data, so a failure could not be reinterpreted into a pass.
 - **Report the method change that did not help.** "We tried the better method and it did not rescue the result" is information.
 - **A passing stage and two failing ones are not a circuit.** Say which claim each supports and stop there.

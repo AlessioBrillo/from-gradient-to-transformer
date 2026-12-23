@@ -38,6 +38,7 @@ the smallest thing that would verify it. Create the note with `scripts/new_note.
 | Skill | Your task (without looking) | Done when |
 |---|---|---|
 | SVM and margin | Derive the dual of the hard-margin SVM and say what a support vector is; then solve XOR with a kernel you choose | your kernel SVM classifies the four XOR points, and the derivation is written |
+| Phase 4 gate: a circuit analysis | Take one trained model of Rung 1b and find which input of layer 2 carries the copy, with your own code | your table matches `results/copy_channels.json` for that seed |
 | Naive Bayes | Implement multinomial Naive Bayes with Laplace smoothing in NumPy | its predictions equal `sklearn.naive_bayes.MultinomialNB` on a random count matrix |
 | Scaling laws | State the Kaplan and Chinchilla compute-optimal allocations and derive the second from its loss form | the derivation is written, with one sentence on why the two disagree |
 | Reproducibility harness | Add a seeded experiment of your own that writes a manifest through `run_seeds` and `ResultsManifest` | `make verify-claims` passes with your tagged number |

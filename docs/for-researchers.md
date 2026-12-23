@@ -5,17 +5,17 @@ number.
 
 ## What is and is not established
 
-| Rung | Status | Read |
-|---|---|---|
-| 2 Grokking on modular addition | Reproduced on the Nanda et al. protocol and on this repository's own protocol, three seeds each, GPU | [Rung 2](../portfolio/projects/rung-2-grokking/index.md) |
-| 3 Superposition | Phase transition and pentagon geometry reproduced; three-seed sparsity sweep | [Rung 3](../portfolio/projects/rung-3-superposition/index.md) |
-| 4 Circuit patching | The ablation and path-patching cascade runs end to end on a real head. That head copies by position, so this validates the method, not an induction circuit | [Rung 4](../portfolio/projects/rung-4-circuit-patching/index.md) |
-| 1 Prefix copying | Heads form, but the dissociation probe shows a fixed-offset copy: the periodic task admits a positional shortcut | [Rung 1](../portfolio/projects/rung-1-induction-heads/index.md), [ADR-0032](adr/0032-induction-detector-and-the-positional-shortcut.md) |
-| 1b Content-based copying | Behaviour is content-based on three seeds of three, but the pre-registered per-head rule confirms no head on any seed and the circuit differs between seeds. Both verdicts are NEGATIVE (the first run said PARTIAL) | [ADR-0033](adr/0033-content-based-induction-task.md), [Honesty Ledger](../portfolio/LEDGER.md) |
-| 5 Sparse autoencoder | Reproduces on synthetic activations. On real activations the 512-feature dictionary is sparse but most features are dead; a 64-feature one passes the pre-registered rule on three SAE seeds of one source model, passes on a second and fails on a third; with dead-feature resampling it passes on all three (ADR-0036, ADR-0038, ADR-0041, ADR-0043) | [Rung 5](../portfolio/projects/rung-5-sae/index.md) |
-| 7 GPT-2 small | The hand-written instruments match the Hugging Face reference and rank the two induction heads of the literature first and second of 144. The ablation stages (zero or mean ablation of those heads and of the name movers) did not reproduce; one-hop path patching ranks the three name movers first to third by direct effect. Pre-registered in ADR-0034 and ADR-0035 | [Rung 7](../portfolio/projects/rung-7-gpt2-small/index.md), [ADR-0034](adr/0034-gpt2-small-real-model-test.md), [ADR-0035](adr/0035-gpt2-mean-ablation-and-direct-path-patching.md) |
-| 6 Attribution patching | On GPT-2 small and the indirect-object task, the first-order estimate of every head's effect has a rank correlation of 0.964 with exact activation patching over 144 heads and puts two of three name movers in its top 10 (pre-registered, ADR-0040). Not ACDC; one model and one task | [Rung 6](../portfolio/projects/rung-6-atp/index.md), [ADR-0040](adr/0040-gpt2-attribution-patching.md) |
-| 1c Pythia-70m formation | A head above the induction threshold first appears at step 1000, with the jump in in-context gain, and it matches at varying distances (pre-registered, ADR-0037). Mean-ablating the head removes 61% of the in-context gain at step 1000 and 13% at step 143000, both above random heads (ADR-0039); one training run | [Rung 1](../portfolio/projects/rung-1-induction-heads/index.md) |
+The status table is [RESULTS](../portfolio/RESULTS.md), generated from the run records. In short:
+
+- **Replicates the literature:** grokking with a sparse Fourier circuit (Rung 2), the superposition transition
+  and pentagon (Rung 3), formation and causal use of an induction head in Pythia-70m (Rung 1c), the direct
+  effects and the self-repair of GPT-2's name movers (Rung 7).
+- **New here, small scale:** three different circuits for one content-based copy, depending on the initial
+  weights (Rung 1b), and a head whose direct and total effects have opposite signs, with the heads that undo it
+  (Rung 6).
+- **Failed as pre-registered:** the per-head rule of the content task (ADR-0033) and the two-circuit account of
+  it (ADR-0051), the ablation thresholds on GPT-2 (ADR-0034, 0035), the first self-repair statistic
+  (ADR-0046) and the restricted-loss rule for grokking (ADR-0044).
 
 Not attempted: automated circuit discovery with edges and pruning (ACDC, descoped), a sparse autoencoder on
 GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patching only).
@@ -32,9 +32,10 @@ GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patc
   PARTIAL to NEGATIVE) and moved two Rung 4 numbers by more than their error
   bar; see the 2026-11-12 entry of the
   [Honesty Ledger](../portfolio/LEDGER.md) and its 2026-11-17 addendum.
-- **Open question on Rung 1b.** The copy is content-based on every seed, but the circuit is one head on
-  one seed and a distributed group on the other two, and no head passes the frozen per-head rule. What
-  the distributed groups compute is not known.
+- **Rung 1b.** The key-only reading of one seed came after the data. Six models are too few to say how often each
+  circuit appears.
+- **"K-composition score".** The metric of that name in the manifests measures composition through the query.
+  See the 2026-12-23 entry of the [Honesty Ledger](../portfolio/LEDGER.md).
 - **Phase diagram.** The protocol-ablation sweep (issue #168) was descoped on 2026-11-20
   and never produced a tracked manifest. No claim about it appears in the record.
 
@@ -65,6 +66,7 @@ make reproduce-grokking         # Rung 2, full scale; hours on CPU, use a GPU
 make reproduce-gpt2             # Rung 7, GPT-2 small; ~15 minutes on CPU, needs the `real` extra
 make reproduce-pythia           # Rung 1c, 20 Pythia-70m checkpoints; ~1 hour, mostly a 6 GB download
 make reproduce-pythia-ablation  # Rung 1c causal test, two checkpoints; minutes on a GPU
+make reproduce-copy-channels    # Rung 1b circuits, on downloaded checkpoints; under a minute
 ```
 
 The GPU rungs run on free Kaggle or Colab through one driver: see
@@ -98,7 +100,7 @@ matters is that they fail the build.
 A results document drifts. A number is copied once and the run is re-done; a sentence says
 "not yet tested" after the test ran; a verdict is written before the data exists. Reading the
 text again does not catch this, because the text is internally consistent. This repository
-went through sixteen audits that found exactly this, and each is in the
+went through seventeen audits that found exactly this, and each is in the
 [Honesty Ledger](../portfolio/LEDGER.md).
 
 ### 1. A manifest for every run
@@ -143,7 +145,7 @@ Add a `STALE_CLAIMS` entry the moment you fix a wrong sentence; that is the whol
 Before writing the experiment code, commit an ADR (`docs/adr/NNNN-*.md`) that fixes the
 configuration, the pass criteria and what a FAIL would mean. Then write the code, run it from a
 clean clone, and publish the verdict **even when it is negative**. Four of the eight GPT-2
-stages here failed and are reported as failures ([ADR-0034](adr/0034-gpt2-small-real-model-test.md),
+stages here failed and are reported as failures, although the thresholds turned out to be wrong ([ADR-0034](adr/0034-gpt2-small-real-model-test.md),
 [ADR-0035](adr/0035-gpt2-mean-ablation-and-direct-path-patching.md)). An ADR is never edited
 after its run: a correction is a new, dated ADR.
 
@@ -167,6 +169,9 @@ accumulate.
 - **Head names read as numbers.** `9.9` in a table is parsed as a float; write `L9H9`.
 - **A tag proves some evidence exists, not that it is the evidence for that number.** That is
   why part three compares the values.
+- **A number repeated in a dozen files.** State it once and link to it. A retracted reading survived two months
+  in three documents because each had its own copy.
+- **A rule the original result would fail.** Work your threshold on the source's published numbers first.
 - **A verdict written before the data.** Keep the ADR and the run in separate commits, ADR
   first.
 - **A seed that does not pin the model.** Two commands of one configuration disagreed because

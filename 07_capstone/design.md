@@ -26,13 +26,12 @@ measures wrong.
 
 | Task | Signal | Why joint |
 |------|--------|-----------|
-| Modular addition (P=113) | `(a+b) mod 113` at position 1 of a padded sequence | The grokking question: does the model build the sparse Fourier circuit? (See [[07_capstone/notes/grokking-verdict-p113\|the P=113 verdict]] — at solo scale, it does not: val 1.0 with a dense embedding.) |
+| Modular addition (P=113) | `(a+b) mod 113` at position 1 of a padded sequence | The grokking question: does the model build the sparse Fourier circuit? (Alone it does: [Rung 2](../portfolio/projects/rung-2-grokking/index.md).) |
 | Repeated-token induction | prefix-matching-and-copying over a 2048-token vocab | The circuit question: do induction heads form, and can they be verified causally? |
 
 **Why joint matters**: the 2026-09-07 shakedown (2k steps) showed the two tasks
 compete — induction took off (0.5041) while modular sat at chance (0.0047),
-and the 2026-09 retune A/B (vocab offset, curriculum reweight) could not move modular
-off chance. The 20k run is the first budget where both tasks have room to
+and two 500-step probes (vocab offset, curriculum reweight) were too short to say why. The 20k run is the first budget where both tasks have room to
 develop; whether the **dissociation** persists at scale is the question the
 run exists to answer, not an afterthought.
 
@@ -48,7 +47,7 @@ checkpoint-every boundary (1000 steps):
    `energy_sparse`) that the 2026-10-08 audit installed. A run reported
    with only the L1 metric would repeat the falsified classification.
 2. **K-composition** (`kcomp_every`): the two-step induction formation
-   signal (Nanda & Jacobsen), with the vacuous-flag guard — a head
+   signal (Elhage et al. 2021), with the vacuous-flag guard — a head
    attending to itself scores 1.0 without being an induction head, so the
    detector gates on that before reporting.
 3. **Per-task validation split**: modular and induction accuracy logged
@@ -75,14 +74,8 @@ checkpoint-every boundary (1000 steps):
 
 ## Honest limits
 
-- The sparse Fourier circuit **has** been observed at Rung 2 scale (P=113,
-  GPU, 3 seeds, both protocols, energy metric — see
-  [[07_capstone/notes/grokking-verdict-p113]]). The capstone joint run
-  (this design) records only the L1-mass k₉₉, so its Fourier density is not
-  established by this run — it needs the energy metric, a recorded follow-up.
-  The phase-gate note
-  ([[07_capstone/notes/capstone-gate-honest-negative|the honest negative]])
-  is written to stand either way.
+- Alone, modular addition groks with a sparse circuit ([Rung 2](../portfolio/projects/rung-2-grokking/index.md)).
+  The joint model's embedding is dense under the same energy criterion.
 - d_model=256/4L is small by grokking-paper standards; Nanda et al. used
   comparable models but different regularization. Deviations from the
   canonical recipe are documented per experiment rather than normalized
@@ -91,17 +84,10 @@ checkpoint-every boundary (1000 steps):
   the runtime's preinstalled stack, not the local lockfile — the difference
   is visible in the manifest, not hidden.
 
-## Update 2026-10-15: the run is in
+## What the run said
 
-The 3×20k run executed on a Kaggle T4 (`results/capstone_20k.json`; see the
-[execution log](execution-log.md) for the full reading). The dissociation it
-was built to test **persists at full budget**: induction accuracy 0.5034 ±
-0.0002 — the same plateau as the 2k-step shakedown (0.5041), so it is
-structural, not a budget artifact — and modular accuracy 0.1699 ± 0.0286,
-above chance but far from the solo-run 1.0. Two measurements follow: the
-joint model learns a *partial* modular solution, and the induction plateau
-does not move with 10x the steps. The design's one unverified prediction —
-that a longer budget would let both tasks develop — is falsified.
+The model learns to copy as well as the task allows (0.5034, where only the second half of a sequence can
+be predicted) and memorizes addition. See the [execution log](execution-log.md).
 
 ## Links
 - [[07_capstone/README|Capstone research plan]] — the ladder and the rung map
