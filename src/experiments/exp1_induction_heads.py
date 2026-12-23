@@ -48,7 +48,6 @@ from src.experiments.induction_detection import (
     COMPOSITION_THRESHOLD,
     INDUCTION_MASS_THRESHOLD,
     DetectionReport,
-    attention_patterns_for_inputs,
     collect_patterns_and_tokens,
     detect_from_loader,
     head_masses,
@@ -356,22 +355,6 @@ def analyze_copy_metrics(
 # ---------------------------------------------------------------------------
 # save/load/path helpers live in src/experiments/checkpointing.py (shared
 # with exp2); see its docstring for the RNG continuity contract.
-
-
-def _attention_patterns(
-    model: AttentionOnlyTransformer, x: torch.Tensor
-) -> Optional[list[torch.Tensor]]:
-    """Per-layer attention probabilities, for either model protocol in this repo.
-
-    Delegates to `src.experiments.induction_detection.attention_patterns_for_inputs`,
-    which owns the protocol dispatch (cache > record_attn > return_cache) and
-    the reason for that order: `AttentionOnlyTransformer` has *both* a
-    `blocks` attribute and a `record_attn` keyword, so an attribute check
-    alone picks the wrong branch for it — which silently returns no patterns
-    at all and then crashes `diagnose_induction_formation` on an empty list.
-    """
-    patterns = attention_patterns_for_inputs(model, x)
-    return patterns or None
 
 
 def compute_attention_entropy(

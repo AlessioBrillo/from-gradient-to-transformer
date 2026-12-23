@@ -139,6 +139,10 @@ DESCRIPTIONS = {
         "Every audit that caught a real problem in this repository, newest first, "
         "with what was wrong and what changed in the record."
     ),
+    "portfolio/essay/five-times-the-measurement-was-wrong.md": (
+        "Five false conclusions about small transformers. The model was fine each time; "
+        "the instrument was wrong, and the output looked like a finding."
+    ),
     "portfolio/essay/a-test-that-encodes-the-bug.md": (
         "A stable public number about induction heads was a statement about the "
         "detector, not the model: how a test encoded the bug."

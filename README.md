@@ -72,7 +72,7 @@ make reproduce-quick   # 20 to 30 minutes on CPU: a small version of the trained
 
 ## Where to go next
 
-- **Five minutes:** [the journey in one page](docs/journey.md), or the
+- **Five minutes:** [five times the measurement was wrong](portfolio/essay/five-times-the-measurement-was-wrong.md), or the
   [paper (PDF)](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf).
 - **To reuse the method or dispute a number:** [for researchers](docs/for-researchers.md).
 - **To learn the subject from linear algebra up:** [for learners](docs/for-learners.md), the notes,
