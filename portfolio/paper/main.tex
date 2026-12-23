@@ -217,6 +217,7 @@ $0.964 \pm 0.009$) at $2.3\%$ of the cost. It inherits the same blindness: L9H6 
 % manifest: results/exp5_real_activations.json
 % manifest: results/exp5_sae_n64_m1.json
 % manifest: results/sae_fidelity.json
+% manifest: results/sae_features.json
 
 \paragraph{Superposition.} An autoencoder with 20 features and 5 dimensions \citep{elhage2022superposition}
 keeps 10 features when they are active half of the time and all 20 when they are rare. An earlier version
@@ -227,7 +228,9 @@ dictionary \citep{bricken2023monosemanticity,cunningham2024sparse} never fires. 
 rule on three training seeds of the dictionary, and I called it robust; on a second source model it failed.
 The seeds I had varied were not the ones that mattered. With dead features restarted it passes on three
 source models, and the model loses almost nothing when it reads the reconstruction. A dictionary no wider
-than the stream is no evidence of superposition.
+than the stream is no evidence of superposition, and a faithful one need not be readable: at most $8\%$ of its
+features are explained by the current token or the position, fewer than of the principal components. That
+pre-registered test failed.
 
 \section{Two tasks at once}
 \label{sec:capstone}

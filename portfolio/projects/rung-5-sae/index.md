@@ -69,7 +69,7 @@ both verdicts **PASS**).
 | Source model | SAE, 64 features | PCA | PCA components |
 |---|---|---|---|
 | 0 | 0.997 | 0.535 | 15 |
-| 1 | 0.999 | 0.343 | 13 |
+| 1 | 0.995 | 0.343 | 13 |
 | 2 | 1.000 | 0.831 | 16 |
 
 <!-- manifest: results/sae_fidelity.json -->
@@ -77,6 +77,23 @@ both verdicts **PASS**).
 The PCA has as many components as the SAE has features *active at once*, not as many as the dictionary
 holds. Earlier pages called this "a PCA of the same size", which it is not: with all 64 components PCA
 would be exact. The test says a different few directions per input beat the same few for every input.
+
+## The features are not simple labels
+
+Does a feature stand for a token or a position, the two things one can read off an input here? A feature counts
+as explained when one of them accounts for half of its variance
+([ADR-0049](../../../docs/adr/0049-sae-feature-interpretation.md), both verdicts **FAIL**).
+
+| Source model | SAE features explained | PCA axes explained |
+|---|---|---|
+| 0 | 8.1% | 26.6% |
+| 1 | 3.1% | 20.3% |
+| 2 | 4.9% | 50.0% |
+
+<!-- manifest: results/sae_features.json -->
+
+So this dictionary is faithful and its features are not nameable this way, less than plain principal
+components. They may follow the copy itself, which these two labels cannot show.
 
 ## Limits
 

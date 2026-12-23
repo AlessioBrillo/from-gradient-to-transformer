@@ -17,7 +17,7 @@ The status table is [RESULTS](../portfolio/RESULTS.md), generated from the run r
   coincide; changing either one is enough (ADR-0050).
 - **Failed as pre-registered:** the per-head rule of the content task (ADR-0033) and the two-circuit account of
   it (ADR-0051), the ablation thresholds on GPT-2 (ADR-0034, 0035), the first self-repair statistic
-  (ADR-0046) and the restricted-loss rule for grokking (ADR-0044).
+  (ADR-0046), the restricted-loss rule for grokking (ADR-0044) and the naming test of dictionary features (ADR-0049).
 
 Not attempted: automated circuit discovery with edges and pruning (ACDC, descoped), a sparse autoencoder on
 GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patching only).

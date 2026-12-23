@@ -123,6 +123,10 @@ DESCRIPTIONS = {
         "Asks whether the joint capstone model memorizes modular addition or "
         "never fits it, from its committed checkpoints."
     ),
+    "docs/adr/0049-sae-feature-interpretation.md": (
+        "Asks whether the features of a sparse autoencoder stand for a token or a position, "
+        "and more often than principal components do."
+    ),
     "docs/adr/0050-capstone-weight-decay-or-interference.md": (
         "Asks whether weight decay or the second task keeps the joint capstone model "
         "from generalizing, with a two by two of training runs."

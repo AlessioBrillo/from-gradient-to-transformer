@@ -119,7 +119,9 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
             "**Faithful at 64 features, mostly dead at 512**",
             f"Loss recovered {m.span('sae_fidelity', 'sae_loss_recovered', '.3f')}; "
             f"{m.mean('exp5_real_activations', 'dead_rate', '.0%')} of 512 features never fire. "
-            "The dictionary that works is no wider than the stream",
+            "At most "
+            f"{m.stats('sae_features', 's_sae')['max']:.0%} of the features of the one that works "
+            "stand for a token or a position",
         ),
         (
             f"[6 Attribution patching]({projects}/rung-6-atp/index.md)",

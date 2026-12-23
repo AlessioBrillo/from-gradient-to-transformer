@@ -51,6 +51,7 @@ and the model was fine:
 <!-- manifest: results/exp3_superposition.json -->
 <!-- manifest: results/sae_fidelity.json -->
 <!-- manifest: results/exp5_real_activations.json -->
+<!-- manifest: results/sae_features.json -->
 <!-- manifest: results/gpt2_atp.json -->
 <!-- manifest: results/capstone_20k.json -->
 

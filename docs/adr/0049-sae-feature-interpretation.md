@@ -2,7 +2,7 @@
 adr: 0049
 title: Ask what the live SAE features encode, and whether they are more nameable than PCA axes
 date: 2026-12-22
-status: ACCEPTED, run pending
+status: ACCEPTED
 phase: 5
 tags: [type/ledger, phase/5]
 ---

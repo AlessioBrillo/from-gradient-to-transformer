@@ -28,7 +28,7 @@ The current status of every rung, and what to trust in what order. The history o
 | [2 Grokking](projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | 5.7 of 56 frequencies hold 90% of the energy; alone they give 99.3% accuracy, and without them 1.3% |
 | [3 Superposition](projects/rung-3-superposition/index.md) | How do features share dimensions as they become rarer? | **Reproduced** | 10 of 20 features kept when they are common, 20 of 20 when they are rare |
 | [4 Circuit patching](projects/rung-4-circuit-patching/index.md) | Do hand-written interventions agree on the head that matters? | **Yes, on Rung 1's head** | Path patching 0.71 [0.65–0.74] of the logit difference |
-| [5 Sparse autoencoder](projects/rung-5-sae/index.md) | Does a sparse dictionary describe a real residual stream? | **Faithful at 64 features, mostly dead at 512** | Loss recovered 0.999 [0.997–1.000]; 66% of 512 features never fire. The dictionary that works is no wider than the stream |
+| [5 Sparse autoencoder](projects/rung-5-sae/index.md) | Does a sparse dictionary describe a real residual stream? | **Faithful at 64 features, mostly dead at 512** | Loss recovered 0.997 [0.995–1.000]; 66% of 512 features never fire. At most 8% of the features of the one that works stand for a token or a position |
 | [6 Attribution patching](projects/rung-6-atp/index.md) | Does a one-pass estimate rank GPT-2's heads like exact patching? | **PASS** | Rank correlation 0.964 [0.952–0.971] at 2.3% of the cost |
 | [7 GPT-2 small](projects/rung-7-gpt2-small/index.md) | Do the instruments work on a real pretrained model? | **Yes; the 4 removal rules FAIL** | Removing the heads that matter barely shows, because later heads compensate: 86% of the name movers' direct effect is hidden |
 | [Capstone](../07_capstone/execution-log.md) | Can one transformer learn addition and copying together? | **Yes, with enough weight decay (PASS)** | New equations right: 99.5% with weight decay 1.0, 17% with 0.1, where it memorizes. Removing the second task also cures it |
@@ -52,6 +52,7 @@ The current status of every rung, and what to trust in what order. The history o
 <!-- manifest: results/exp3_superposition.json -->
 <!-- manifest: results/sae_fidelity.json -->
 <!-- manifest: results/exp5_real_activations.json -->
+<!-- manifest: results/sae_features.json -->
 <!-- manifest: results/gpt2_atp.json -->
 <!-- manifest: results/capstone_20k.json -->
 

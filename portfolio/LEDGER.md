@@ -31,6 +31,7 @@ Almost every entry below is one of six mistakes. The date is the entry where it 
 
 | Date | Audit |
 |------|-------|
+| 2026-12-23 | [ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded](#2026-12-23--adr-0049-run-record-most-dictionary-features-track-neither-the-token-nor-the-position-and-two-runs-were-not-seeded) |
 | 2026-12-23 | [ADR-0050 run record: with enough weight decay the capstone learns both tasks](#2026-12-23--adr-0050-run-record-with-enough-weight-decay-the-capstone-learns-both-tasks) |
 | 2026-12-23 | [ADR-0051 run record: the content copy uses a circuit the account did not contain](#2026-12-23--adr-0051-run-record-the-content-copy-uses-a-circuit-the-account-did-not-contain) |
 | 2026-12-23 | [The paper contradicted its own figure, and other sentences the checks could not read](#2026-12-23--the-paper-contradicted-its-own-figure-and-other-sentences-the-checks-could-not-read) |
@@ -82,6 +83,31 @@ tagged release contradicting itself in links, status and rules, and a fifteenth 
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-23 — ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded
+
+<!-- manifest: results/sae_features.json -->
+<!-- manifest: results/sae_fidelity.json -->
+<!-- manifest: results/sae_fidelity_pre_seedfix.json -->
+
+Both runs from commit `4cdbeca`, clean tree, CPU of a Kaggle machine; the source checkpoints were checked by
+hash first.
+
+- **ADR-0049: both verdicts FAIL.** At most 8% of the live features of any model are explained by the token or
+  the position, against the 50% required, and the principal components do better on all three models (20% to
+  50%). As the ADR says, this is not "uninterpretable": a feature that follows a relation between positions
+  scores low here by construction.
+- **A seeding bug, the same as on 2026-11-12.** The modules of ADR-0045 and ADR-0049 drew the dictionary's weights
+  before setting any seed, so "SAE seed 42" in their manifests was not true. The published ADR-0045 numbers were
+  affected. One shared function now seeds first, with a test that disturbs the random stream; no threshold
+  or rule changed.
+- **How it was found.** The first ADR-0049 run had 20 and 23 silent features on two models where ADR-0043 had
+  reported few dead ones. That run is discarded; its verdicts were also FAIL and FAIL.
+- **ADR-0045 re-run: both verdicts still PASS**, loss recovered 0.997, 0.995 and 1.000. The old manifest is kept as
+  `results/sae_fidelity_pre_seedfix.json`.
+- **What the discarded run suggests.** With other initial weights, about a third of the features fell silent even
+  with restarts, more than the 25% that ADR-0036 allows. ADR-0043 passed on every seed it tried; those seeds
+  may have been kind. This is an observation from a discarded run, not a verdict.
 
 ## 2026-12-23 — ADR-0050 run record: with enough weight decay the capstone learns both tasks
 
