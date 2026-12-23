@@ -16,25 +16,19 @@ Path patching isolates the causal contribution of a **specific computational pat
 
 ## How it works
 
-1. **Run clean + corrupted** forward passes, cache all activations
-2. For edge (source_node, dest_node):
-   - In the **corrupted run**, patch ONLY the activation at source_node back to clean
-   - In the **clean run**, corrupt the activation at dest_node
-   - Run forward with these combined interventions
-   - If model behavior matches clean → the edge was necessary
+To measure the edge from a **sender** head to a **receiver** (a later head's query, key or value, or the
+logits):
 
-More concretely, for an edge between attention heads:
-```python
-# Clean run: normal forward
-# Corrupted run: everything except the head output is corrupted
-# To test edge L0H1 → L1H2:
-#   Forward with clean input, but manually replace:
-#     - L0H1 output → corrupted L0H1 output (disable the source)
-#     - L1H2 → use clean L1H2's normal computation
-#   OR: corrupted forward, but replace:
-#     - L0H1 output → clean L0H1 output (enable source)
-#     - L1H2's Q/K/V inputs → keep everything else corrupted
-```
+1. Run the clean and the corrupted prompt and store every activation.
+2. Run the clean prompt with the sender's output taken from the corrupted run and **every other head frozen**
+   at its clean value. Record what the receiver would now read.
+3. Run the clean prompt once more, changing only that input of the receiver, and let everything after it
+   recompute.
+4. The change of the metric is the effect of that one edge.
+
+When the receiver is the logits, step 3 is just the final LayerNorm and the unembedding: replace the sender's
+contribution to the last residual vector. That is `run_path_patching_to_logits` in this repository, and the
+result is the head's **direct effect**.
 
 ## Why it matters for circuit discovery
 
@@ -53,7 +47,6 @@ Path patching is the most precise causal tool in circuit analysis — it isolate
 ## References
 - Wang et al., *Interpretability in the Wild: a Circuit for Indirect Object Identification in GPT-2 small* (ICLR 2023)
 - Goldowsky-Dill et al., *Localizing Model Behavior with Path Patching* (2023)
-- Nanda, *Patching vs. Patching* (blog post, 2023)
 
 ## Links
 

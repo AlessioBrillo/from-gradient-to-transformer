@@ -324,3 +324,13 @@ def test_a_checked_skill_covered_only_by_claude_files_is_flagged(vault: Path) ->
 
 def test_one_human_file_is_enough_for_a_checked_skill(vault: Path) -> None:
     assert _authorship_vault(vault, "claude", "co", strict=True) == []
+
+
+def test_a_state_field_that_disagrees_with_its_tag_is_flagged(vault: Path) -> None:
+    """A lost line break turned `state: consolidated` into `consolidatedskill: ...`."""
+    tags = "tags: [type/lesson, phase/1, state/review]\nstate: "
+    path = vault / "01_foundations" / "notes" / "a.md"
+    _note(path, "x", fm=tags + "review")
+    assert not any("does not match its state/ tag" in p for p in _run(vault))
+    _note(path, "x", fm=tags + "reviewskill: x")
+    assert any("does not match its state/ tag" in p for p in _run(vault))

@@ -8,10 +8,10 @@ created: 2026-10-11
 
 ## What it is
 
-A gradient-based approximation of activation patching (Syed et al., 2024). Where
+A gradient-based approximation of activation patching (Nanda 2023; Syed et al. 2023; AtP*, Kramár et al. 2024). Where
 activation patching *runs* a second forward pass for every patched site,
-attribution patching differentiates the target logit with respect to the
-corrupted activation and uses that gradient as the attribution — one backward
+attribution patching differentiates the metric with respect to each activation
+in the clean run and multiplies that gradient by `corrupted - clean` — one backward
 pass instead of N forward passes.
 
 ## Why it exists
@@ -29,13 +29,13 @@ Three interventions, increasing in cost and decreasing in approximation:
 | Method | What it perturbs | Cost | Where it lives here |
 |---|---|---|---|
 | Activation patching | residual-stream at a `(layer, position)` | `O(sites)` forwards | `src/experiments/exp4_circuit_patching.py::run_activation_patching` |
-| Path patching | a head→head edge through `W_O` | `O(edges)` forwards | `run_path_patching_to_logits` |
+| Path patching | the direct edge from a head to the logits, through `W_O` | `O(edges)` forwards | `run_path_patching_to_logits` |
 | **Attribution patching** | the gradient *at* the site | 1 backward | `src/experiments/exp10_gpt2_atp.py::atp_scores` (GPT-2 small) |
 
 Attribution patching's approximation is additive: it assumes the logit changes
 linearly in the activation delta. That assumption is defensible for small
-interventions and breaks when the patched quantity is far from its clean value —
-which is precisely the case when a circuit has not stabilised.
+interventions and breaks when the metric is curved between the clean and the corrupted value, for
+example where an attention softmax is saturated.
 
 ## Status in this repo
 

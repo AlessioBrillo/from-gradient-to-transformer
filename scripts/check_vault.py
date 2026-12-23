@@ -189,6 +189,11 @@ def check_schema(files: list[Path], problems: list[str]) -> None:
                     f"{rel}: index file should be `type/moc`, got `type/{kind}`."
                 )
 
+        # The `state:` field and the tag must agree: a lost line break once glued the next
+        # field to it ("consolidatedskill: ...") and nothing noticed.
+        if "state" in fm and f"state/{fm['state']}" not in tags:
+            problems.append(f"{rel}: `state: {fm['state']}` does not match its state/ tag.")
+
         states = [t for t in tags if t.startswith("state/")]
         if not states:
             problems.append(f"{rel}: no `state/<value>` tag.")

@@ -87,11 +87,10 @@ for how `generate()` drives this.
 ## Base frequency
 
 `base = 10000.0` by default. `inv_freq` spans
-`[1/base^(d_head-2)/d_head, 1]`, so low-frequency pairs rotate slowly (they
+`[base^(-(d_head-2)/d_head), 1]`, so low-frequency pairs rotate slowly (they
 carry coarse, long-range position) and high-frequency pairs rotate quickly
-(coarse position aliases, fine discrimination). For the short sequences in this
-repo (`seq_len` 16–128) the fast pairs dominate, which is why the induction
-detector's diagonal+1 pattern is position-specific.
+(they separate neighbours, and repeat over long ranges). For the short sequences in this repo (`seq_len` 16–128) the
+slowest pairs barely turn, so most of the positional signal comes from the fast ones.
 
 ## Links
 

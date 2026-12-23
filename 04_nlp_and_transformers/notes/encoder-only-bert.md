@@ -25,17 +25,13 @@ recorded here so the checkbox is not mistaken for content.
 |---|---|---|
 | Objective | Masked LM — fill in blanks | Next-token prediction |
 | Attention | Bidirectional | Causal (masked) |
-| Training signal | Every masked position at once | One position per step |
+| Training signal | Only the masked positions (about 15%) | Every position, in parallel, thanks to the causal mask |
 | Output use | Classification, NLI, embeddings | Generation + mechanistic analysis |
 | Positional encoding | Learned absolute embeddings | RoPE, parameter-free |
 
-The differences are not cosmetic. Bidirectional attention means a token's
-representation depends on tokens *after* it, so there is no "the model knew X
-when it predicted position i" decomposition to make — the whole premise of a
-progress measure like Nanda et al.'s (grokking's Fourier circuit) is absent. And
-a masked objective gives no generalization event to study: there is no
-memorisation plateau followed by a drop in validation loss, because the model is
-never trained to interpolate a held-out function the way modular addition is.
+Bidirectional attention lets every position see the answer's context on both sides, so "what does the model
+predict next" is not a question BERT is trained to answer. The interpretability tools carry over: hooks,
+patching and ablation work on an encoder too, since information still flows layer by layer.
 
 ## Why it is not needed here
 
@@ -50,17 +46,13 @@ what it learned.* Three properties of that thesis each rule BERT out:
    [[04_nlp_and_transformers/notes/qk-ov-circuits]] works because a 1-layer
    model on P=113 has a low-dimensional, structured embedding. Bidirectional
    attention over natural text has no equivalent closed form.
-3. **The circuit must be causal.** Every intervention in
-   `src/experiments/exp4_circuit_patching.py` — activation patching, path
-   patching, head ablation — is defined in terms of a directed information flow
-   that encoder attention does not have.
+3. **One architecture is enough.** The question here is about measurements, and a second architecture would
+   double the instruments to validate without changing it.
 
 ## Where it would matter
 
-If this work were extended toward applied NLP — fine-tuning, RAG, LoRA — an
-encoder would become relevant, because those are encoder-shaped problems. That
-extension is recorded as descoped in the Phase 5 checklist and in
-`00_meta/02_skill-tree.md`, not silently dropped.
+For classification, retrieval embeddings or token labelling, where the whole input is available at once. The
+descope is recorded in the Phase 5 checklist and in `00_meta/02_skill-tree.md`.
 
 ## Links
 

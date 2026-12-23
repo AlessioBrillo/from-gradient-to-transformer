@@ -6,27 +6,30 @@ MI-forward-link: "Grokking is the single most important training-dynamics phenom
 # Training Dynamics and Grokking — Notes
 
 ## Why Grokking Matters for MI
-Grokking (Power et al. 2022) is the phenomenon where a model memorizes the training data first (train loss → 0, val loss stays high) and then suddenly generalizes (val loss drops to near zero). This delayed generalization reveals three distinct phases:
+Grokking (Power et al. 2022) is the phenomenon where a model memorizes the training data first (train loss → 0, val loss stays high) and then suddenly generalizes (val loss drops to near zero). This delayed generalization hides three phases:
 
-1. **Memorization:** Model fits each training example using high-norm, low-weight features
-2. **Circuit Formation:** Weight decay penalizes the memorization features; the model discovers lower-norm, generalizing circuits
-3. **Cleanup:** Unnecessary features are pruned; only the generalizing circuit remains
+1. **Memorization:** the training equations are fitted by a high-norm lookup
+2. **Circuit formation:** the general circuit grows *while validation loss is still high*. Nothing shows in
+   the usual curves, which is why progress measures are needed
+3. **Cleanup:** weight decay removes the memorized part, and only now validation loss falls
 
 ## Key Ingredients for Grokking
 
-**Weight decay is the engine.** Without weight decay, the model stays in memorization phase forever. Weight decay creates constant pressure toward lower-norm solutions — and the generalizing circuit (Fourier decomposition for modular addition) has lower norm than memorization.
+**Weight decay is the engine.** Without it, grokking on this task is much slower or absent within ordinary budgets. Weight decay creates constant pressure toward lower-norm solutions — and the generalizing circuit (Fourier decomposition for modular addition) has lower norm than memorization.
 
 **AdamW vs Adam:** The decoupled weight decay in AdamW is critical because it applies weight decay *after* the adaptive gradient step, not as part of the L2 regularization. This means weight decay doesn't conflict with the adaptive learning rate.
 
-**Cosine LR schedule:** The cosine schedule (starting high, decaying to near 0) gives the model time to "settle" into the generalizing circuit during the low-LR phase. The high initial LR helps escape memorization local minima.
-
-**Embedding normalization:** Normalizing embedding weights to unit norm (per Nanda et al.) prevents the model from "cheating" by scaling up embedding magnitudes to avoid weight decay pressure.
+**What is not needed.** Nanda et al. use full-batch AdamW with a constant learning rate, no LayerNorm and no
+normalization of the embeddings. This repository's own protocol has a cosine schedule, LayerNorm and unit-norm
+embeddings, and also groks. An earlier version of this note called normalization "non-negotiable" and credited
+it to Nanda et al.; both were wrong.
 
 ## Progress Measures
-The canonical progress measures for grokking (Nanda et al. 2023):
-- **Fourier weight sparsity:** Fraction of Fourier frequencies needed to explain most embedding variance
-- **Embedding norm:** Tracks the memorization → circuit transition
-- **Attention entropy:** How focused attention patterns are (low entropy = circuit formed)
+- **Restricted loss:** keep only the key frequencies in the logits. It falls when the circuit works
+- **Excluded loss:** remove them. It rises when the model stops relying on memorization
+- **Sparsity of the Fourier spectrum** (Nanda et al. use the Gini coefficient; this repository counts the
+  frequencies holding 90% of the energy)
+- **Total weight norm:** falls sharply during cleanup
 
 ## The Three Phases in Detail
 
@@ -36,25 +39,22 @@ The canonical progress measures for grokking (Nanda et al. 2023):
 - The embedding norm is high: the model assigns large vectors to each input token individually
 - Fourier representation is dense: all frequencies have similar weight
 
-### Phase 2: Circuit Formation (The Phase Transition)
-- Val loss begins to decrease
-- Embedding norm drops sharply
-- Fourier frequencies become sparse: only a few frequencies carry significant weight
-- Attention patterns become focused (lower entropy)
+### Phase 2: Circuit formation
+- Validation loss is still high, so the curves look like memorization
+- Excluded loss rises, restricted loss begins to fall, a few frequencies grow
 
 ### Phase 3: Cleanup
-- Val accuracy reaches ceiling (~100%)
-- Embedding norm stabilizes
-- Fourier sparsity is maximal: minimal frequencies needed
-- Unnecessary circuit components are pruned
+- The weight norm falls and validation loss drops: this is the visible "grokking"
+- A handful of frequencies remains
+
+Whether this ordering can be shown with one simple rule is another matter: the rule tried here failed
+([ADR-0044](../../docs/adr/0044-grokking-restricted-excluded-loss.md)).
 
 ## Practical Takeaways for Reproducing Grokking
-1. Weight decay must be ≥ 1.0 (I've been using 1.0, which is correct)
-2. Embedding normalization is non-negotiable (I added this in the fix)
-3. Cosine schedule should have T_max = epochs (current implementation is correct)
-4. Small moduli (P < 30) may need more epochs than expected
-5. Multiple seeds (3-5) are essential because grokking timing is seed-sensitive
-6. Normalizing embeddings during training prevents the model from escaping weight decay pressure
+1. Use strong weight decay (1.0 here and in Nanda et al.) and expect the time to generalize to depend on it
+2. Count optimizer steps, not epochs: full batch and small batches differ by orders of magnitude
+3. Measure sparsity by energy, never by summed magnitude ([Rung 2](../../portfolio/projects/rung-2-grokking/index.md))
+4. Run several seeds: the generalization time varies widely
 
 ## Links
 

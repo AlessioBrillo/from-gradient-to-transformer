@@ -9,7 +9,7 @@ Operational subset of the [[00_meta/02_skill-tree|skill tree]]. Check an item on
 **This is the most important phase for the MI thesis.** Every skill here directly feeds the capstone. The goal is not just to *use* transformers, but to *read* them — decompose attention into QK/OV circuits, identify induction heads, perform causal interventions.
 
 ## Phase gate
-- [x] **Proof passed** → I can move to the capstone. (gate proof: [[04_nlp_and_transformers/proofs/circuit-analysis-complete]])
+- [~] **Gate proof to redo.** The old one listed SAE results that no run produced; its replacement was written by the assistant on 2026-12-23. (gate proof: [[04_nlp_and_transformers/proofs/circuit-analysis-complete]], task in [[00_meta/07_your-turn]])
 
 ## Core Transformer Architecture
 - [~] BPE tokenizer: implementation from scratch (note: [[04_nlp_and_transformers/notes/bpe-tokenizer]], code: `src/models/bpe_tokenizer.py`) — exercise: [[04_nlp_and_transformers/exercises/ex-04-bpe-from-scratch]]; proof: [[04_nlp_and_transformers/proofs/bpe-is-lossless-and-ordered]]

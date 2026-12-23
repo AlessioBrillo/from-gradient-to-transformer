@@ -1,6 +1,7 @@
 ---
 tags: [type/exercise, phase/1, state/consolidated]
-state: consolidatedskill: singular value decomposition
+state: consolidated
+skill: singular value decomposition
 created: 2026-06-19
 ---
 

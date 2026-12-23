@@ -10,7 +10,7 @@ tags: [type/lesson, phase/4, state/review]
 Key features:
 - **HookedTransformer**: wraps any HuggingFace model with hook points at every activation
 - **ActivationCache**: named access to `cache["blocks.0.attn.hook_q"]`, `cache["blocks.1.hook_resid_pre"]`
-- **Built-in patching**: `model.act_patch()` runs activation patching in ~10 lines
+- **Built-in patching**: the `transformer_lens.patching` module, for example `get_act_patch_resid_pre`, sweeps layers and positions
 - **Supported models**: GPT-2, Llama, Mistral, Pythia, Gemma, Qwen, etc.
 
 ```python
@@ -49,16 +49,16 @@ with model.generate("Hello") as tracer:
     model.transformer.h[8].output[0][:] = 0  # ablation
 ```
 
-## CircuitsVis (Anthropic)
+## CircuitsVis (open source, TransformerLens organisation)
 **Purpose**: Visualizing attention patterns as interactive HTML.
 
 - `attention_heads()`: attention pattern heatmaps
-- `circuit_diagram()`: full circuit visualization
+- `attention_patterns()`: one head at a time, next to the tokens
 - Exports as standalone HTML that includes all data
 
 ```python
-from circuitsvis.attention import attention_heads
-attention_heads(attn_probs, tokens)
+import circuitsvis as cv
+cv.attention.attention_patterns(tokens=str_tokens, attention=pattern)  # pattern: (heads, S, S)
 ```
 
 ## When to use what
@@ -73,8 +73,8 @@ attention_heads(attn_probs, tokens)
 ## References
 - Nanda & Bloom, *TransformerLens: A Library for Mechanistic Interpretability* (2022)
 - Bricken et al., *Towards Monosemanticity* (2023)
-- ndif.com — *nnsight documentation*
-- Anthropic, *circuitsvis: Visualization tools for mechanistic interpretability*
+- *nnsight documentation*, nnsight.net
+- *CircuitsVis*, github.com/TransformerLensOrg/CircuitsVis
 
 ## Links
 

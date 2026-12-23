@@ -40,12 +40,10 @@ model chose to represent feature `i` with — there is no separate "ground truth
 to compare it against, because the input basis already *is* the ground truth.
 
 **The two knobs that control the phase transition:**
-1. **Sparsity** — how often each feature is active. At high sparsity (features active
-   together often), packing two features into overlapping directions causes frequent,
-   costly interference, so the model prefers to drop rarely-important features entirely
-   (some columns of `W` collapse toward zero). At low sparsity, two features are almost
-   never both active, so interference is nearly free, and the model finds room to give
-   (nearly) every feature *some* direction, even a shared one.
+1. **How often each feature is active.** (The code calls this probability `sparsity`, so a *small* value means
+   *sparse* features.) When features are common, two that share a direction collide often, and the model does
+   better by dropping the less important ones: their columns of `W` shrink to zero. When features are rare,
+   two are almost never active together, sharing costs little, and nearly every feature gets a direction.
 2. **The decoder bias `b`.** Without it, any nonzero interference directly corrupts the
    reconstruction. With it, the model can shift the pre-ReLU baseline down so small
    cross-feature "leakage" gets clipped to zero instead of showing up in the output — this
@@ -66,6 +64,11 @@ every sparsity level, and a metric comparing encoder rows to an invented `W_gt` 
 uniform, near-total "failure" regardless. Full reconstruction of the bug (with numbers):
 [[05_llm_engineering/proofs/superposition-setup-validity]].
 
+## Checked on a known case
+
+Five features in two dimensions settle on a regular pentagon when they are rare, on three seeds
+([Rung 3](../../portfolio/projects/rung-3-superposition/index.md)).
+
 ## Links
 - [[02_classical_ml/notes/pca-and-dictionary-learning]]
 - [[05_llm_engineering/proofs/superposition-setup-validity]]
@@ -73,8 +76,5 @@ uniform, near-total "failure" regardless. Full reconstruction of the bug (with n
 - Code: `src/experiments/exp3_superposition.py`
 
 ## Open questions
-- #question Does the Gram matrix (`WᵀW`) actually show the antipodal-pair / pentagon
-  geometry Elhage et al. report at small `n`, `m`? Not yet independently checked against a
-  known low-dimensional case.
 - #question How does `importance_decay` (currently defaulted to `1.0`, uniform) change
   *which* features get dropped first, not just how many?

@@ -5,38 +5,42 @@ tags: [type/lesson, phase/4, state/review]
 # Scaling Laws — Kaplan & Chinchilla
 
 ## The core finding
-Transformer loss scales as a **power law** with compute, data, and parameters — independent of model shape (depth/width/heads). More of any resource helps, but there is an optimal allocation.
+Over the measured range, transformer loss falls as a **power law** in parameters, data and compute, and depends only weakly on the shape of the model. For a fixed compute budget there is an optimal split between a bigger model and more data.
 
 ## Kaplan et al. (2020) — OpenAI
-```python
-L(N, D) ≈ (N_c / N)^α_N + (D_c / D)^α_D + L_∞
 ```
-- α_N ≈ 0.076, α_D ≈ 0.103 (loss scales slower with params than data)
-- **Key result**: models are undertrained — we should train smaller models on more data
-- **Compute-optimal**: 10× more compute → 5.5× more params, 1.8× more data
-- **No overfitting**: even at extreme param/data ratios, test loss keeps improving
+L(N) ∝ N^(-0.076)      L(D) ∝ D^(-0.095)      L(C) ∝ C^(-0.050)
+```
+- **Key claim**: put most extra compute into a **bigger** model and stop well before convergence. Ten times the
+  compute goes to about 5.4× the parameters (N ∝ C^0.73) and 1.9× the data
 
 ## Chinchilla (2022) — DeepMind
 - Retested scaling laws on a larger sweep
-- **Key revision**: Kaplan's optimal was wrong by ~4× — models should be **much smaller** given compute budget
-- **Chinchilla optimal**: for compute budget C, optimal N* = C / (6 * D*), where D* ≈ 20 × N*
-- Chinchilla 70B outperforms GPT-3 175B at 1/6 the compute
+- **Key revision**: parameters and data should grow **together** (both ∝ √C). Large models of the time were
+  undertrained: too many parameters, too few tokens
+- **Rule of thumb**: with C ≈ 6ND and D ≈ 20N, N ≈ √(C / 120)
+- Chinchilla (70B, 1.4T tokens) beat Gopher (280B, 300B tokens) at about the same training compute. One
+  reason for the disagreement: Kaplan used a learning-rate schedule not matched to each run's length
 
 ## Practical implications
 
-| Budget | Kaplan optimal | Chinchilla optimal |
+The rule of thumb, computed:
+
+| Compute | Parameters | Tokens |
 |--------|---------------|-------------------|
-| 1e21 FLOP | 83B params / 190B tokens | 17B params / 940B tokens |
-| 1e22 FLOP | 480B params / 370B tokens | 130B params / 4.1T tokens |
-| 1e23 FLOP | 2.8T params / 720B tokens | 1.0T params / 18T tokens |
+| 1e21 FLOP | 2.9B | 58B |
+| 1e22 FLOP | 9.1B | 183B |
+| 1e23 FLOP | 29B | 577B |
+| 1e24 FLOP | 91B | 1.8T |
 
 ## Current best practice
-- **Llama 1**: trained on 1.0–1.4T tokens (under-Chinchilla by ~2×)
-- **Llama 3**: 8B on 15T tokens, 70B on 15T tokens (over-Chinchilla for 8B, close for 70B)
+- **Llama 1**: 7B on 1.0T tokens, 65B on 1.4T: past the Chinchilla ratio for the small model, near it for the large
+- **Llama 3**: 8B and 70B on 15T tokens, both far past it. Extra training compute buys a smaller model that is cheaper to run
 - **Training recipe**: weight decay ~0.1, AdamW, cosine LR, gradient clipping 1.0
 
 ## MI forward link
-Scaling laws have direct implications for mechanistic interpretability: as models scale, individual neurons become more monosemantic (Bricken et al., 2023). Larger models learn more structured features per unit of compute, which means circuit discovery scales *better* than linearly — the returns to interpretability effort increase with model size.
+The laws predict the loss, not the circuits. Whether features get easier to find as models grow is an open
+question; Bricken et al. found interpretable features by training dictionaries, not in single neurons.
 
 ## References
 - Kaplan et al., *Scaling Laws for Neural Language Models* (2020)

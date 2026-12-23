@@ -20,9 +20,9 @@ If patching a component reverts the output to corrupted → that component is ca
 Let f(x) be the model's output on input x. Let aᵢ(x) be the activation of component i on input x.
 
 The patching effect for component i is:
-$$Effect_i = \frac{metric(f(clean)) - metric(f(clean \ with \ a_i(patch)))}{metric(f(clean)) - metric(f(patch))}$$
+$$Effect_i = \frac{metric(f(clean)) - metric(f(clean \ with \ a_i(corrupted)))}{metric(f(clean)) - metric(f(corrupted))}$$
 
-An effect of 1.0 means: patching this component fully recovers the corrupted behavior (component is entirely responsible). An effect of 0.0 means: this component doesn't matter for the behavior.
+An effect of 1.0 means: patching this component moves the output all the way to the corrupted one. An effect of 0.0 means that patching it changes nothing, which is not the same as "does not matter": other components can compensate (see [Rung 7](../../portfolio/projects/rung-7-gpt2-small/index.md)).
 
 ## Variants
 
@@ -39,7 +39,7 @@ Use gradients to approximate the effect of patching without running multiple for
 
 ```python
 from transformer_lens import HookedTransformer
-import torch
+from transformer_lens import utils
 
 model = HookedTransformer.from_pretrained("gpt2-small")
 
@@ -51,7 +51,9 @@ clean_logits, clean_cache = model.run_with_cache(clean_tokens)
 corrupted_logits, corrupted_cache = model.run_with_cache(corrupted_tokens)
 
 # Patch a specific residual stream position
-def patch_hook(resid_post, hook, position=8):
+# The two prompts differ only at the second name, so that is the position to patch.
+position = (clean_tokens != corrupted_tokens).nonzero()[0, 1].item()
+def patch_hook(resid_post, hook):
     resid_post[:, position, :] = corrupted_cache[hook.name][:, position, :]
     return resid_post
 
@@ -63,8 +65,8 @@ patched_logits = model.run_with_hooks(
 ```
 
 ## Common Pitfalls
-1. **LayerNorm denominator effect:** Changing a large activation at one position affects the LayerNorm scaling at ALL positions. This can make patching seem important when it's actually a normalization artifact.
-2. **Subspace projection illusions:** Patching in the residual stream may only affect a small subspace that matters for the behavior, but the effect looks large if that subspace has high variance.
+1. **LayerNorm denominator effect:** LayerNorm divides each position by the norm of its own residual vector. Patching a large component changes that divisor, so everything else at the *same position* is rescaled too, and part of the measured effect is rescaling.
+2. **Subspace projection illusions:** Patching along a chosen subspace can activate a dormant pathway that the model does not normally use, so an effect does not prove that the subspace carries the feature (Makelov, Lange and Nanda 2023).
 3. **Linear approximation failure:** AtP can miss important components whose effect is non-linear.
 
 ## Honest Caveats (Document These)

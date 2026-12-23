@@ -52,8 +52,8 @@ makes the residual stream a clean communication channel: the sublayer only ever
 [[04_nlp_and_transformers/proofs/residual-stream-communication-channel]]).
 RMSNorm (`x / rms(x) * scale`, no mean-centring) is the modern standard.
 
-**`tie_weights`.** When true, `unembed.weight is embed.weight`. Halves the
-parameter count and is the standard choice for small models; it also means the
+**`tie_weights`.** When true, `unembed.weight is embed.weight`. Saves one
+`vocab × d_model` matrix, a large share of a small model; it also means the
 embedding matrix is directly interpretable through the vocabulary.
 
 **Causal masking** is applied inside every `Attention` (see
@@ -93,7 +93,7 @@ analysis in this repo:
 
 | Key | Meaning |
 |---|---|
-| `hook_embed` | post-embedding residual stream at position 0 |
+| `hook_embed` | token embeddings, before the first block, at every position |
 | `blocks.{i}.resid_pre`, `.resid_post` | residual stream in and out of block `i` |
 | `blocks.{i}.ln_attn` | the normalised input to block `i`'s attention |
 | `blocks.{i}.attn.{Q,K,V}` | per-head query/key/value **for the whole sequence** |

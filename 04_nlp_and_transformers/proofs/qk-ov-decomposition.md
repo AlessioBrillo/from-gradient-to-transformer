@@ -4,7 +4,7 @@ tags: [type/proof, phase/4, state/review]
 
 # Proof — QK/OV Circuit Decomposition
 
-I can decompose any attention head into two independent functions: the **QK circuit** (what to attend to) and the **OV circuit** (what to copy from attended positions). This is the central abstraction of mechanistic interpretability (Elhage et al., 2021).
+I can decompose any attention head into two functions with separate parameters: the **QK circuit** (what to attend to) and the **OV circuit** (what to copy from attended positions). This is the central abstraction of mechanistic interpretability (Elhage et al., 2021).
 
 ## From First Principles
 
@@ -33,11 +33,11 @@ $$
 The OV circuit is a **linear map**: $W_{OV} = W_O W_V$. It determines what information is copied from the attended position to the output.
 
 ### Why They Factor
-The key insight: the attention pattern is computed from Q and K *before* V is computed, yet V and the output projection W_O are applied *after*. This means:
+For a fixed attention pattern the output is linear in the values, and the pattern does not depend on $W_V$ or $W_O$. This means:
 - The QK circuit only affects WHERE the head attends
 - The OV circuit only affects WHAT is copied from attended positions
 
-They can be analyzed, trained, and ablated independently.
+They can be analyzed and ablated separately. They are trained together, by one loss.
 
 ## PyTorch Verification
 

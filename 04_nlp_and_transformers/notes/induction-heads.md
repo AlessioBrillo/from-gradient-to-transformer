@@ -12,14 +12,18 @@ An **induction head** is an attention head that performs the operation:
 That is, when it sees token A at a later position, it attends to the token *after* the previous occurrence of A, predicting that B will follow again.
 
 ## The Induction Head Mechanism
-An induction head requires two sub-mechanisms:
+The operation has two parts: **find** the position after the previous `[A]`, and **copy** its token. One head
+cannot do the first part by content, because the position after `[A]` holds `[B]` and says nothing about what came
+before it. An earlier head has to bring that information, and there is more than one way:
 
-1. **Prefix-matching:** A head that attends from the current token to the previous occurrence of the same token (often a previous-token head or a duplicate-token head)
-2. **Copying:** A head that copies the token after the matched position
+- **Through the key** (the textbook circuit, K-composition). A previous-token head in layer 1 writes into each
+  position which token came before it. The layer-2 head looks for "a position preceded by `[A]`".
+- **Through the query** (a pointer, Q-composition). A duplicate-token head in layer 1 finds the previous `[A]`
+  and brings back its position. The layer-2 head looks one step after it.
 
-In a 2-layer model:
-- Layer 1: previous-token head attends to the position just before each token
-- Layer 2: induction head uses the Layer 1 output to match prefixes and copy the correct continuation
+This repository's models also found a third, a *relay*, in which layer 1 copies both tokens to later positions
+and layer 2 reads the copy without ever looking at the original. See
+[Rung 1](../../portfolio/projects/rung-1-induction-heads/index.md).
 
 ## The Characteristic Attention Pattern
 An induction head attends from the current query position `q` to **the position
@@ -32,7 +36,7 @@ key(q) = q - L            <- the duplicate-token offset (Nanda's Step 1)
 key(q) = q - 1            <- the previous-token head — NOT induction
 ```
 
-The third line is the trap this repository fell into for a year: its detector
+The third line is the trap this repository fell into for months: its detector
 measured the mass on `q - 1` and called it "diag+1", so every "0 / N induction
 heads" number it published was a statement about the detector (see the Honesty
 Ledger's 2026-10-19 entry in `portfolio/RESULTS.md`). A previous-token head is
@@ -71,8 +75,8 @@ To causally verify an induction head:
 
 ## Why This Is the Most Robust MI Result
 Induction heads are the most reproduced result in MI because:
-- They emerge reliably in small (2-layer) models
-- The pattern is visually unmistakable
+- They emerge in small (2-layer) models and in every large one examined
+- The pattern is easy to recognise, when the model uses this circuit
 - Ablation produces clear, measurable effects
 - The mechanism is simple enough to fully understand
 
