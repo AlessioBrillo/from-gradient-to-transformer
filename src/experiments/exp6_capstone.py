@@ -359,7 +359,7 @@ def compute_k_composition_scores(
 ) -> dict[str, Any]:
     """Compute K-composition scores for induction head detection.
 
-    Real port of the exp1 detector (Nanda & Jacobsen 2023, Step 2):
+    Real port of the exp1 detector (`induction_detection.k_composition_scores`):
     collects per-layer ``attn_probs`` from the model cache on induction
     batches only (``task_id == 1``; modular batches carry no induction
     structure) and scores adjacent layer pairs with

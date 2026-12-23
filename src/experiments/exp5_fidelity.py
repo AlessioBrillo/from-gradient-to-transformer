@@ -17,11 +17,11 @@ import torch
 from torch.nn import functional
 from torch.utils.data import DataLoader, TensorDataset
 
+from src.data.loaders import batched_loader
 from src.experiments.exp5_sae_dashboard import (
     DEVICE,
     SparseAutoencoder,
     analyze_features,
-    batched_loader,
     harvest_activations_from_checkpoint,
     train_sae,
 )

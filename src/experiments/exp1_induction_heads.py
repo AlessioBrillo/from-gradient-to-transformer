@@ -821,7 +821,7 @@ def diagnose_induction_formation(
     task: str = TASK_PERIODIC,
 ) -> dict[str, Any]:
     """The "how far did the model get" instrument for the two-step path
-    (Nanda & Jacobsen 2023). Given collected per-layer attention patterns
+    (see `k_composition_scores`). Given collected per-layer attention patterns
     (list of (B, n_heads, S, S) tensors, one per layer), reports:
 
     - Step 1: per-head **duplicate-token** mass in the source layer — the
@@ -2245,7 +2245,7 @@ def main() -> None:
     )
     induction_heads = report.confirmed
 
-    # K-composition diagnostic (Nanda & Jacobsen): the "how far did the model
+    # K-composition diagnostic (see `k_composition_scores`): the "how far did the model
     # get" instrument — Step 1 (L0 duplicate-token head) and Step 2
     # (K-composition) are reported independently so a missing induction head
     # is measured, not just counted.
@@ -2255,7 +2255,7 @@ def main() -> None:
     if diagnosis["best_l0_head"] >= 0:
         step1 = max(diagnosis["step1_l0_duplicate_mass"])
         logger.info("-" * 60)
-        logger.info("How far did the model get? (Nanda & Jacobsen two-step path)")
+        logger.info("How far did the model get? (duplicate head, then the position after it)")
         logger.info(
             f"Step 1 — L0 duplicate-token head: max duplicate-offset mass {step1:.3f} "
             f"(peakedness {diagnosis['l0_peakedness']:.3f})"

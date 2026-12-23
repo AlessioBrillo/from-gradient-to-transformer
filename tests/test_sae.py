@@ -488,7 +488,7 @@ def test_batched_loader_draws_the_same_batches_as_a_shuffled_loader() -> None:
     """The faster loader must not change a recorded run: same batches, same RNG afterwards."""
     from torch.utils.data import DataLoader, TensorDataset
 
-    from src.experiments.exp5_sae_dashboard import batched_loader
+    from src.data.loaders import batched_loader
 
     data = TensorDataset(torch.randn(103, 4), torch.zeros(103, 1))
     seen = []
