@@ -48,7 +48,6 @@ from src.experiments.induction_detection import (
     COMPOSITION_THRESHOLD,
     INDUCTION_MASS_THRESHOLD,
     DetectionReport,
-    attention_patterns_for_inputs,
     collect_patterns_and_tokens,
     detect_from_loader,
     head_masses,
@@ -356,22 +355,6 @@ def analyze_copy_metrics(
 # ---------------------------------------------------------------------------
 # save/load/path helpers live in src/experiments/checkpointing.py (shared
 # with exp2); see its docstring for the RNG continuity contract.
-
-
-def _attention_patterns(
-    model: AttentionOnlyTransformer, x: torch.Tensor
-) -> Optional[list[torch.Tensor]]:
-    """Per-layer attention probabilities, for either model protocol in this repo.
-
-    Delegates to `src.experiments.induction_detection.attention_patterns_for_inputs`,
-    which owns the protocol dispatch (cache > record_attn > return_cache) and
-    the reason for that order: `AttentionOnlyTransformer` has *both* a
-    `blocks` attribute and a `record_attn` keyword, so an attribute check
-    alone picks the wrong branch for it — which silently returns no patterns
-    at all and then crashes `diagnose_induction_formation` on an empty list.
-    """
-    patterns = attention_patterns_for_inputs(model, x)
-    return patterns or None
 
 
 def compute_attention_entropy(
@@ -821,7 +804,7 @@ def diagnose_induction_formation(
     task: str = TASK_PERIODIC,
 ) -> dict[str, Any]:
     """The "how far did the model get" instrument for the two-step path
-    (Nanda & Jacobsen 2023). Given collected per-layer attention patterns
+    (see `k_composition_scores`). Given collected per-layer attention patterns
     (list of (B, n_heads, S, S) tensors, one per layer), reports:
 
     - Step 1: per-head **duplicate-token** mass in the source layer — the
@@ -2245,7 +2228,7 @@ def main() -> None:
     )
     induction_heads = report.confirmed
 
-    # K-composition diagnostic (Nanda & Jacobsen): the "how far did the model
+    # K-composition diagnostic (see `k_composition_scores`): the "how far did the model
     # get" instrument — Step 1 (L0 duplicate-token head) and Step 2
     # (K-composition) are reported independently so a missing induction head
     # is measured, not just counted.
@@ -2255,7 +2238,7 @@ def main() -> None:
     if diagnosis["best_l0_head"] >= 0:
         step1 = max(diagnosis["step1_l0_duplicate_mass"])
         logger.info("-" * 60)
-        logger.info("How far did the model get? (Nanda & Jacobsen two-step path)")
+        logger.info("How far did the model get? (duplicate head, then the position after it)")
         logger.info(
             f"Step 1 — L0 duplicate-token head: max duplicate-offset mass {step1:.3f} "
             f"(peakedness {diagnosis['l0_peakedness']:.3f})"

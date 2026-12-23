@@ -109,3 +109,19 @@ class TestExp4:
         _disturb_ambient_stream()
         again, _ = exp4._build_model(_TRANSFORMER_ARGS, seed=1)
         assert _digest(again) == expected
+
+
+class TestExp5Dictionaries:
+    def test_the_dictionary_does_not_depend_on_what_ran_before(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """ADR-0045 and ADR-0049 said "SAE seed 42" and drew the weights unseeded (2026-12-23)."""
+        from src.experiments import exp5_fidelity as exp5
+
+        monkeypatch.setattr(exp5, "harvest_activations_from_checkpoint",
+                            lambda *a, **k: torch.randn(300, 64))
+        digests = []
+        for ambient in (1, 2):
+            torch.manual_seed(ambient)
+            digests.append(_digest(exp5.train_dictionary(0, epochs=1, num_samples=300)[0]))
+        assert digests[0] == digests[1]

@@ -128,3 +128,19 @@ def test_vocab_offset_overflow_fails_loudly() -> None:
     # Model vocab here would be 32 + 7 + 10 = 49; offset 1e9 cannot fit.
     with pytest.raises(ValueError, match="[Oo]ffset"):
         make_mixed_dataloaders(cfg, seed=0)
+
+
+def test_a_zero_task_weight_trains_the_other_task_only(monkeypatch, tmp_path) -> None:
+    """ADR-0050's solo arms: with the induction loss off, the run finishes."""
+    import json
+    import sys
+
+    from src.experiments import exp6_capstone
+
+    path = tmp_path / "solo.json"
+    monkeypatch.setattr(sys, "argv", [
+        "exp6", "--quick", "--steps", "100", "--induction-weight", "0", "--weight-decay", "1.0",
+        "--manifest-path", str(path)])
+    exp6_capstone.main()
+    training = json.loads(path.read_text(encoding="utf-8"))["args"]["training"]
+    assert training["induction_weight"] == 0 and training["weight_decay"] == 1.0

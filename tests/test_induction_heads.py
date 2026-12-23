@@ -228,7 +228,7 @@ class TestPrefixAmbiguityWarning:
 
 class TestKComposition:
     """Falsification tests for the K-composition detector (Micro-Phase 11,
-    Nanda & Jacobsen 2023 Step 2). The detector must find a hand-constructed
+    a duplicate head read through the query). The detector must find a hand-constructed
     L0 duplicate-token head + L1 K-composition chain, and must return null
     on random patterns, self-attention, and wrong offsets."""
 

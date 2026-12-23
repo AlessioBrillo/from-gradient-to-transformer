@@ -1,6 +1,6 @@
 ---
 tags: [type/lesson, phase/2, state/consolidated]
-state: review
+state: consolidated
 created: 2026-07-05
 ---
 

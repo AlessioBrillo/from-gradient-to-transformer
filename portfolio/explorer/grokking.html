@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grokking: switch the frequencies off</title>
+<meta name="description" content="Switch the Fourier frequencies of a trained modular-addition transformer on and off, and see what its accuracy becomes.">
+<link rel="canonical" href="https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/grokking.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="From Gradient to Transformer to Circuit">
+<meta property="og:title" content="Grokking: switch the frequencies off">
+<meta property="og:description" content="Switch the Fourier frequencies of a trained modular-addition transformer on and off, and see what its accuracy becomes.">
+<meta property="og:url" content="https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/grokking.html">
+<meta property="og:image" content="https://alessiobrillo.github.io/from-gradient-to-transformer/portfolio/figures/og_card.png">
+<meta property="og:image:alt" content="From Gradient to Transformer to Circuit: research on small transformers, every number traced to a committed run manifest">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Grokking: switch the frequencies off">
+<meta name="twitter:description" content="Switch the Fourier frequencies of a trained modular-addition transformer on and off, and see what its accuracy becomes.">
+<meta name="twitter:image" content="https://alessiobrillo.github.io/from-gradient-to-transformer/portfolio/figures/og_card.png">
+<meta name="twitter:image:alt" content="From Gradient to Transformer to Circuit: research on small transformers, every number traced to a committed run manifest">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Grokking: switch the frequencies off", "description": "Switch the Fourier frequencies of a trained modular-addition transformer on and off, and see what its accuracy becomes.", "url": "https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/grokking.html", "isPartOf": {"@type": "WebSite", "name": "From Gradient to Transformer to Circuit", "url": "https://alessiobrillo.github.io/from-gradient-to-transformer/"}}]}</script>
+<style>
+:root { --bg:#fff; --fg:#1b1f24; --muted:#59636e; --line:#d1d9e0; --link:#0969da; --code:#f6f8fa; --heat:9,105,218; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --link:#4493f8; --code:#161b22; --heat:68,147,248; }
+}
+* { box-sizing:border-box; }
+body { background:var(--bg); color:var(--fg); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; margin:0; }
+a { color:var(--link); text-underline-offset:2px; }
+:focus-visible { outline:2px solid var(--link); outline-offset:2px; border-radius:3px; }
+.skip-link { position:absolute; left:-9999px; top:0; background:var(--bg); padding:8px 12px; }
+.skip-link:focus { left:8px; z-index:10; }
+.site-header { border-bottom:1px solid var(--line); padding:10px 16px; font-size:14px; }
+.site-header nav { max-width:960px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
+.site-header .nav-primary a { font-weight:500; }
+.site-header .nav-secondary { margin-top:6px; color:var(--muted); }
+.site-header nav a { white-space:nowrap; text-decoration:none; }
+.site-header nav a:hover { text-decoration:underline; }
+.site-header nav a[aria-current="page"] { color:var(--fg); font-weight:700;
+  text-decoration:underline; text-decoration-color:var(--link); text-decoration-thickness:2px; }
+main { max-width:860px; margin:0 auto; padding:28px 16px 64px; }
+h1 { line-height:1.25; margin:0 0 16px; font-size:2rem; }
+label { margin-right:16px; font-size:14px; white-space:nowrap; }
+select { font:inherit; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
+#bars { display:flex; align-items:flex-end; gap:2px; height:220px; border-bottom:1px solid var(--line); margin-top:16px; }
+#bars button { flex:1 1 0; min-width:0; height:100%; padding:0; border:0; background:none; display:flex; flex-direction:column;
+  justify-content:flex-end; align-items:center; font:12px system-ui,sans-serif; color:var(--fg); }
+#bars button:not(:disabled) { cursor:pointer; flex-grow:3; }
+#bars button:not(:disabled):hover { background:var(--code); }
+#bars i { display:block; width:100%; max-width:22px; min-height:1px; border-radius:4px 4px 0 0; background:var(--line); }
+#bars button[aria-pressed="true"] i { background:var(--link); }
+#bars button[aria-pressed="false"] i { background:none; border:1px dashed var(--muted); border-bottom:0; }
+.hero { font-size:3rem; font-weight:700; line-height:1.1; margin:16px 0 0; }
+.presets button { font:inherit; font-size:14px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer; }
+table { border-collapse:collapse; font-size:14px; } th, td { border:1px solid var(--line); padding:4px 10px; text-align:right; }
+#status, .note { color:var(--muted); font-size:14px; }
+.site-footer { border-top:1px solid var(--line); color:var(--muted); font-size:13px;
+  max-width:860px; margin:0 auto; padding:20px 16px 36px; }
+.site-footer p { margin:.35rem 0; }
+@media print { .site-header, .site-footer, .skip-link { display:none; } }
+</style></head><body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+<nav class="nav-primary" aria-label="Primary">
+<a href="../index.html">Home</a> <a href="../portfolio/RESULTS.html">Results</a>
+<a href="../portfolio/LEDGER.html">Ledger</a> <a href="../paper.pdf">Paper</a>
+<a href="../explorer/index.html" aria-current="page">Explorer</a>
+<a href="https://github.com/AlessioBrillo/from-gradient-to-transformer">GitHub</a>
+</nav>
+<nav class="nav-secondary" aria-label="For readers"><span class="nav-label">For readers:</span>
+<a href="../docs/for-researchers.html">For researchers</a>
+<a href="../docs/for-learners.html">For learners</a> <a href="../docs/journey.html">Journey</a>
+<a href="../portfolio/essay/index.html">Essays</a>
+<a href="../portfolio/projects/index.html">Rungs</a> <a href="../docs/adr/index.html">ADRs</a>
+<a href="../portfolio/model-card.html">Model card</a>
+</nav>
+</header>
+<main id="content">
+<h1>Grokking: switch the frequencies off</h1>
+<p>A small transformer learned to compute <strong>(a + b) mod 113</strong>. Nobody told it how. Inside, it writes
+each number as a few waves, and adds by turning angles. Each bar is one wave (a Fourier frequency); its height
+is the share of the number embedding it carries.</p>
+<p><strong>Click the tall bars</strong> to remove a wave from the trained model. The small ones are always removed
+here. The model is not retrained.</p>
+<p><label>Model <select id="model"></select></label></p>
+<p class="presets"><button type="button" data-set="all">Keep all key waves</button>
+<button type="button" data-set="one">Only the strongest</button>
+<button type="button" data-set="none">Remove them all</button></p>
+<p class="hero"><output id="acc" aria-live="polite">…</output></p>
+<p id="status">Loading…</p>
+<div id="bars" role="group" aria-label="Key frequencies, on or off"></div>
+<p class="note">Frequency 1 on the left, 56 on the right.</p>
+<h2>What to notice</h2>
+<ul>
+<li>A handful of waves out of 56 is nearly the whole algorithm.</li>
+<li>No single wave is enough. Each one leaves several answers looking right; together they leave one.</li>
+<li>This repository once published that no such circuit existed. The metric had added up the noise in the
+small bars: <a href="../portfolio/essay/the-metric-that-called-a-circuit-dense.html">what went wrong</a>.</li>
+</ul>
+<details><summary>Every combination as a table</summary><table><thead><tr><th>Waves kept</th><th>Accuracy</th></tr></thead><tbody id="rows"></tbody></table></details>
+<p class="note">Accuracy is on equations the model never saw in training; guessing gives 0.9%. Method and
+numbers: <a href="../portfolio/projects/rung-2-grokking/index.html">Rung 2</a>. Also here:
+<a href="index.html">the GPT-2 attention explorer</a>.</p>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let models = [], on = [];
+const pct = (x) => (100 * x).toFixed(1) + "%";
+const current = () => models[+$("model").value];
+const kept = (m, bits) => m.keys.filter((_, i) => bits >> i & 1).sort((a, b) => a - b).join(", ") || "none";
+function show() {
+  const m = current(), bits = on.reduce((b, v, i) => b | (v ? 1 << i : 0), 0);
+  $("acc").textContent = pct(m.subsets[bits]);
+  $("status").textContent = "of unseen equations right, with " + on.filter(Boolean).length + " of " +
+    m.keys.length + " key waves kept (" + kept(m, bits) + "). Untouched model: " + pct(m.full) +
+    ". Everything except the key waves: " + pct(m.others_only) + ".";
+  m.keys.forEach((k, i) => $("k" + k).setAttribute("aria-pressed", String(on[i])));
+}
+function build() {
+  const m = current(), top = Math.max(...m.energy);
+  on = m.keys.map(() => true);
+  $("bars").replaceChildren(...m.energy.map((e, j) => {
+    const k = j + 1, i = m.keys.indexOf(k), b = document.createElement("button"), bar = document.createElement("i");
+    b.type = "button"; b.id = "k" + k; b.disabled = i < 0;
+    b.title = "Frequency " + k + ": " + pct(e) + " of the energy";
+    bar.style.height = (90 * e / top) + "%";
+    if (i >= 0) {
+      b.setAttribute("aria-label", b.title);
+      b.append(String(k));
+      b.addEventListener("click", () => { on[i] = !on[i]; show(); });
+    } else b.setAttribute("aria-hidden", "true");
+    b.append(bar);
+    return b;
+  }));
+  $("rows").replaceChildren(...m.subsets.map((a, bits) => {
+    const r = document.createElement("tr");
+    [kept(m, bits), pct(a)].forEach((t) => { const c = document.createElement("td"); c.textContent = t; r.append(c); });
+    return r;
+  }));
+  show();
+}
+fetch("grokking.json").then((r) => r.json()).then((d) => {
+  models = d.models;
+  models.forEach((m, i) => $("model").add(new Option("seed " + m.seed + ", " + m.keys.length + " key waves", i)));
+  $("model").addEventListener("change", build);
+  document.querySelectorAll("[data-set]").forEach((b) => b.addEventListener("click", () => {
+    on = on.map((_, i) => b.dataset.set === "all" || (b.dataset.set === "one" && i === 0)); show();
+  }));
+  build();
+}).catch((e) => { $("status").textContent = "Could not load grokking.json (" + e + "). Open this page from the built site, not from a file."; });
+</script>
+</main>
+<footer class="site-footer">
+<p><strong>From Gradient to Transformer to Circuit</strong> · v{{VERSION}} · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/LICENSE">MIT License</a></p>
+<p><a href="https://github.com/AlessioBrillo/from-gradient-to-transformer">Source on GitHub</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/releases">Releases</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/CITATION.cff">Citation</a> · <a href="../portfolio/index.html">Portfolio index</a></p>
+<p>Written and maintained by <a href="https://github.com/AlessioBrillo">Alessio Brillo</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions">Discussions</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/issues">Issues</a></p>
+</footer>
+</body></html>

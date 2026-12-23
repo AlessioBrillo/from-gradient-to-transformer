@@ -64,7 +64,7 @@ The experiment already instruments these via `diagnose_induction_formation`:
 
 ## Expected Trajectory (Hypothesis)
 
-Based on Nanda & Jacobsen (2023) Figure 3:
+What I expected before the run (the source first named here does not exist, 2026-12-23):
 
 | Epoch Range | Phase | Expected Metrics |
 |-------------|-------|------------------|
@@ -150,5 +150,4 @@ This run unblocks:
 
 ## See also
 - [[04_nlp_and_transformers/notes/induction-heads|Induction Heads]] — the two-step (duplicate-token, then K-composition) emergence this 10k-epoch run tests against the 0.3 threshold
-- [[07_capstone/notes/grokking-verdict-p113|Grokking Verdict — P=113]] — the precedent for recording an emergence-boundary negative as a dated result rather than a failure
-- [[07_capstone/notes/positive-control-protocol|Positive-Control Protocol]] — the harness → protocol → phenomenon attribution ladder behind these falsification criteria
+- [[portfolio/projects/rung-2-grokking/index|Rung 2]] — a dated negative that a better metric later reversed

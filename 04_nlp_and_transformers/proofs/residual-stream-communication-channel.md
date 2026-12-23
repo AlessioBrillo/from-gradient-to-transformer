@@ -9,7 +9,7 @@ The residual stream is the central highway of a transformer. Every layer reads f
 ## The Architecture
 
 A transformer block computes:
-$$x_{out} = x_{in} + Attention(x_{in}) + MLP(x_{in})$$
+$$x_{mid} = x_{in} + Attention(Norm(x_{in})), \qquad x_{out} = x_{mid} + MLP(Norm(x_{mid}))$$
 
 Each layer:
 1. **Reads** from the residual stream ($x_{in}$)
@@ -22,7 +22,7 @@ $$x_{final} = x_{embed} + \sum_{l=0}^{L-1} (\Delta_{attn}^l + \Delta_{mlp}^l)$$
 ## Key Properties
 
 ### 1. Additive Updates
-The residual stream is a running sum of all layer contributions. Each layer adds its output to the stream — nothing is overwritten. This makes the stream a **direct sum decomposition** of the model's computation.
+The residual stream is a running sum of all layer contributions. Each layer adds its output to the stream — nothing is overwritten. So the final stream is a plain **sum of contributions**, one per component. (Not a direct sum in the algebraic sense: the contributions overlap.)
 
 ### 2. Shared Vector Space
 Every layer reads from and writes to the *same* $d_{model}$-dimensional space. This means:
@@ -37,7 +37,7 @@ $$\text{logits}_l = x_{resid}^l \cdot W_{unembed}$$
 This is the logit lens — a direct window into the model's step-by-step reasoning.
 
 ### 4. Low-Rank Updates
-Each attention head writes a rank-$d_{head}$ update to the residual stream (since it's the sum of $d_{head}$-dimensional vectors per head). This limits how much information a single head can contribute.
+Each attention head writes only into the column space of its $W_O$, which has dimension at most $d_{head}$. This limits how much information a single head can contribute.
 
 ## Code Verification
 

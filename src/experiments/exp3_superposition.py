@@ -50,6 +50,7 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 from tqdm import tqdm
 
+from src.data.loaders import batched_loader
 from src.experiments.runner import aggregate_metrics, parse_seeds, run_seeds
 from src.reproducibility import set_seed
 from src.results import ResultsManifest, count_parameters, resolve_manifest_path
@@ -420,7 +421,7 @@ def run_sweep_seed(seed: int, args: argparse.Namespace) -> list[dict[str, Any]]:
             importance_decay=args.importance_decay,
             seed=seed,
         )
-        loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True)
+        loader = batched_loader(dataset, args.batch_size)
         model = build_autoencoder(args.n_features, args.n_dimensions, seed)
         train_autoencoder(
             model=model,
@@ -481,7 +482,7 @@ def run_single_seed(seed: int, args: argparse.Namespace) -> dict[str, float]:
         importance_decay=args.importance_decay,
         seed=seed,
     )
-    loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True)
+    loader = batched_loader(dataset, args.batch_size)
     model = build_autoencoder(args.n_features, args.n_dimensions, seed)
     train_autoencoder(
         model=model,
@@ -517,7 +518,7 @@ def geometry_seed(seed: int, args: argparse.Namespace, plot: bool = False) -> di
             importance_decay=args.importance_decay,
             seed=seed,
         )
-        loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True)
+        loader = batched_loader(dataset, args.batch_size)
         model = build_autoencoder(5, 2, seed)
         train_autoencoder(
             model=model,

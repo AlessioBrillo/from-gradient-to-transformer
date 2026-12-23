@@ -11,12 +11,14 @@ import logging
 import time
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import torch
 from torch.nn import functional
 from torch.utils.data import DataLoader, TensorDataset
 
+from src.data.loaders import batched_loader
 from src.experiments.exp5_sae_dashboard import (
     DEVICE,
     SparseAutoencoder,
@@ -27,11 +29,13 @@ from src.experiments.exp5_sae_dashboard import (
 from src.experiments.induction_tasks import TaskSpec, task_datasets
 from src.models.attention_only_transformer import AttentionOnlyTransformer
 from src.models.pca import PCA
+from src.reproducibility import set_seed
 from src.results import ResultsManifest, count_parameters
 
 logger = logging.getLogger(__name__)
 
 MODEL_SEEDS = (0, 1, 2)
+SAE_SEED = 42
 CKPT = "results/remote/induction-standard-v2/output/repo/checkpoints/induction_standard"
 ARCH = {"vocab_size": 2048, "d_model": 64, "n_layers": 2, "n_heads": 4, "max_seq_len": 64}
 MIN_RECOVERED, MIN_PCA_WINS = 0.95, 2
@@ -69,18 +73,33 @@ def ce_with(model: AttentionOnlyTransformer, data: TensorDataset, replace: Repla
     return total / count
 
 
-def run_model(model_seed: int, epochs: int, num_samples: int) -> dict[str, float]:
-    ckpt = Path(CKPT) / f"exp1_checkpoint_seed{model_seed}.pt"
+def train_dictionary(
+    model_seed: int, epochs: int, num_samples: int
+) -> tuple[SparseAutoencoder, torch.Tensor, dict[str, Any]]:
+    """The ADR-0043 dictionary of one source model: (SAE, its activations, their analysis).
+
+    Seeded before anything is drawn, in the order of `exp5_sae_dashboard.run_single_seed`. Until
+    2026-12-23 the weights came from the ambient stream, so "SAE seed 42" was not true here
+    (Honesty Ledger).
+    """
+    set_seed(SAE_SEED)
     activations = harvest_activations_from_checkpoint(
-        ckpt, ARCH["vocab_size"], ARCH["max_seq_len"], ARCH["d_model"], ARCH["n_layers"],
-        ARCH["n_heads"], num_samples, 42, task="periodic", source_model_seed=model_seed,
+        Path(CKPT) / f"exp1_checkpoint_seed{model_seed}.pt",
+        ARCH["vocab_size"], ARCH["max_seq_len"], ARCH["d_model"], ARCH["n_layers"],
+        ARCH["n_heads"], num_samples, SAE_SEED, task="periodic", source_model_seed=model_seed,
         source_git_sha="191cde3", source_epochs=3000)
     dataset = TensorDataset(activations, torch.zeros(len(activations), 1))
     sae = SparseAutoencoder(d_model=ARCH["d_model"], n_features=64)
-    train_sae(sae, DataLoader(dataset, batch_size=256, shuffle=True), epochs=epochs, lr=1e-3,
-              l1_coeff=1e-3, seed=42, resample_dead_every=200)
+    train_sae(sae, batched_loader(dataset, 256), epochs=epochs, lr=1e-3,
+              l1_coeff=1e-3, seed=SAE_SEED, resample_dead_every=200)
     sae.eval()
-    k = max(1, round(analyze_features(sae, dataset)["l0_sparsity"]))
+    return sae, activations, analyze_features(sae, dataset)
+
+
+def run_model(model_seed: int, epochs: int, num_samples: int) -> dict[str, float]:
+    ckpt = Path(CKPT) / f"exp1_checkpoint_seed{model_seed}.pt"
+    sae, activations, analysis = train_dictionary(model_seed, epochs, num_samples)
+    k = max(1, round(analysis["l0_sparsity"]))
     pca = PCA(n_components=k).fit(activations.numpy())
 
     def via_sae(h: torch.Tensor) -> torch.Tensor:
@@ -105,7 +124,8 @@ def run_model(model_seed: int, epochs: int, num_samples: int) -> dict[str, float
         "ce_clean": clean, "ce_zero": zero, "ce_sae": ce_sae, "ce_pca": ce_pca,
         "sae_loss_recovered": loss_recovered(clean, zero, ce_sae),
         "pca_loss_recovered": loss_recovered(clean, zero, ce_pca),
-        "pca_components": float(k), "n_parameters": float(count_parameters(sae)),
+        "pca_components": float(k), "dead_rate": float(analysis["dead_rate"]),
+        "n_parameters": float(count_parameters(sae)),
     }
 
 

@@ -1,0 +1,116 @@
+{
+  "experiment": "sae_features",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "args": {
+    "adr": "0049",
+    "n_features": 64,
+    "resample_dead_every": 200,
+    "epochs": 1000
+  },
+  "per_seed_metrics": [
+    {
+      "live_sae": 62.0,
+      "explained_sae": 5.0,
+      "s_sae": 0.08064516129032258,
+      "live_pca": 64.0,
+      "explained_pca": 17.0,
+      "s_pca": 0.265625,
+      "dead_rate": 0.046875,
+      "n_parameters": 8320.0
+    },
+    {
+      "live_sae": 64.0,
+      "explained_sae": 2.0,
+      "s_sae": 0.03125,
+      "live_pca": 64.0,
+      "explained_pca": 13.0,
+      "s_pca": 0.203125,
+      "dead_rate": 0.140625,
+      "n_parameters": 8320.0
+    },
+    {
+      "live_sae": 61.0,
+      "explained_sae": 3.0,
+      "s_sae": 0.04918032786885246,
+      "live_pca": 64.0,
+      "explained_pca": 32.0,
+      "s_pca": 0.5,
+      "dead_rate": 0.046875,
+      "n_parameters": 8320.0
+    }
+  ],
+  "aggregate": {
+    "s_sae": {
+      "mean": 0.053691829719725005,
+      "std": 0.020416263556897726,
+      "min": 0.03125,
+      "max": 0.08064516129032258,
+      "n": 3.0
+    },
+    "live_pca": {
+      "mean": 64.0,
+      "std": 0.0,
+      "min": 64.0,
+      "max": 64.0,
+      "n": 3.0
+    },
+    "s_pca": {
+      "mean": 0.3229166666666667,
+      "std": 0.12779004319151352,
+      "min": 0.203125,
+      "max": 0.5,
+      "n": 3.0
+    },
+    "live_sae": {
+      "mean": 62.333333333333336,
+      "std": 1.247219128924647,
+      "min": 61.0,
+      "max": 64.0,
+      "n": 3.0
+    },
+    "explained_pca": {
+      "mean": 20.666666666666668,
+      "std": 8.178562764256865,
+      "min": 13.0,
+      "max": 32.0,
+      "n": 3.0
+    },
+    "explained_sae": {
+      "mean": 3.3333333333333335,
+      "std": 1.247219128924647,
+      "min": 2.0,
+      "max": 5.0,
+      "n": 3.0
+    },
+    "n_parameters": {
+      "mean": 8320.0,
+      "std": 0.0,
+      "min": 8320.0,
+      "max": 8320.0,
+      "n": 3.0
+    },
+    "dead_rate": {
+      "mean": 0.078125,
+      "std": 0.04419417382415922,
+      "min": 0.046875,
+      "max": 0.140625,
+      "n": 3.0
+    }
+  },
+  "wall_clock_seconds": 1314.181771019,
+  "git_sha": "4cdbeca",
+  "git_dirty": false,
+  "device": "cpu",
+  "torch_version": "2.11.0+cpu",
+  "numpy_version": "2.1.3",
+  "python_version": "3.13.18",
+  "n_parameters": 8320,
+  "created_at": "2026-12-23T21:21:47+00:00",
+  "notes": "ADR-0049 nameable FAIL; more than PCA FAIL",
+  "neuron_ablation": null,
+  "source_provenance": null
+}

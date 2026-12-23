@@ -16,15 +16,15 @@ Byte-Pair Encoding (Sennrich et al., 2016):
 4. Repeat until desired vocab size is reached (e.g., 32K, 50K)
 
 ```
-"h e l l o"  → "h" "e" "ll" "o"  → "h" "e" "ll" "o"  → "hell" "o"
-   initial        merge "ll"                merge "hell"
+"h e l l o"  → "h e ll o"  → "he ll o"  → "hell o"
+   start       merge l+l     merge h+e     merge he+ll
 ```
 
 ## Key design decisions
 - **Pre-tokenization**: split on whitespace/punctuation before BPE (GPT-2 pattern: `' ?\w+| ?\S+`)
-- **Bytes vs chars**: GPT-2 uses bytes (base 256), modern tokenizers use Unicode codepoints
+- **Bytes vs characters**: GPT-2 and most current tokenizers start from the 256 bytes, so no input is unknown. SentencePiece BPE starts from Unicode characters, with bytes as a fallback
 - **Vocab size**: GPT-2 = 50,257; Llama 3 = 128,000; larger vocab = fewer tokens per word but more parameters
-- **Special tokens**: [PAD], [UNK], [BOS], [EOS], [SEP], [CLS], [MASK]
+- **Special tokens**: added by hand, never merged. GPT-2 has one (`<|endoftext|>`); BERT has `[CLS]`, `[SEP]`, `[MASK]` and others
 
 ## MI forward link
 The tokenizer determines the "vocabulary of thought" for the model. Sparse autoencoders discover features in the residual stream that are more aligned with semantic concepts than with individual tokens — in effect, the SAE learns a *semantic tokenizer* on top of the BPE tokenizer.

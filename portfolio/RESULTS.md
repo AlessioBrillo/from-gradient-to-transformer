@@ -4,7 +4,7 @@ tags: [portfolio, results]
 
 # Results — Headline Findings
 
-> **Thesis**: I build a decoder-only transformer from scratch, then reverse-engineer the algorithms it learns — grokking modular addition with Fourier decomposition, induction heads, circuit verification via activation and path patching, and sparse autoencoder feature extraction.
+> **Thesis**: interpretability measurements go wrong in a few recurring ways, and models small enough to retrain let you catch them.
 >
 > **Reading note**: the table and "What to trust right now" are the status; the detail is on each [rung page](projects/README.md).
 
@@ -15,25 +15,23 @@ smoke tests (`make reproduce-quick`) and a full-scale mode (`make reproduce`).
 
 ## Summary
 
-The current status of every rung, and what to trust in what order. The audit trail
-that explains how each number came to be this one (sixteen audits, each with what
-was wrong and what changed) is the [Honesty Ledger](#honesty-ledger) below; the
-per-rung detail is on the rung pages linked at the end.
+The current status of every rung, and what to trust in what order. The history of corrections is the
+[Honesty Ledger](LEDGER.md), and the detail is on the rung pages.
 
 <!-- status:begin -->
 
 | Rung | Question | Verdict | Key result |
 |---|---|---|---|
-| [1 Prefix copying](projects/rung-1-induction-heads/index.md) | Do copying heads form in a 2-layer attention-only model? | **Yes, fixed-offset** | 3 heads per seed; copy-offset mass 0.81 [0.76–0.91], ablation effect 0.59 [0.46–0.79], path-patch effect 0.71 [0.65–0.74]. The copy follows the **fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize (0.46% against 53.5% validation accuracy with fresh batches) |
-| [1b Content-based copying](../docs/adr/0033-content-based-induction-task.md) | Does the copy become content-based when the positional shortcut is removed? | **Both pre-registered verdicts NEGATIVE** | Behaviour: yes (copy accuracy 0.9986 [0.9968–0.9997] against a 0.159 [0.155–0.165] fixed-offset baseline). The circuit differs between seeds and the pre-registered per-head rule confirms **no** head |
-| [1c Formation in Pythia-70m](projects/rung-1-induction-heads/index.md) ([ADR-0037](../docs/adr/0037-pythia-induction-formation.md)) | When does an induction head appear in training, and does it match by content? | **Both pre-registered verdicts pass** | Between steps 512 and 1000, and by content from the start. **Causally used**: mean-ablating that head removes 61% of the in-context gain at step 1000 and 13% at the end of training, above random heads (ADR-0039); one training run |
-| [2 Grokking ★](projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | Validation accuracy 0.9999 [0.9997–1.0000], embedding energy in 5.7 [4.0–7.0] of 56 frequencies; 3/3 seeds sparse. The restricted-loss progress measure (ADR-0044) did not meet its pre-registered rule |
-| [3 Superposition](projects/rung-3-superposition/index.md) | How do features pack into fewer dimensions as sparsity changes? | **Phase transition reproduced** | 10/20 features represented when features are dense, 20/20 when they are sparse |
-| [4 Circuit patching](projects/rung-4-circuit-patching/index.md) | Can a circuit be validated causally, end to end? | **Yes, end to end** | On Rung 1's own checkpoint: head ablation 0.5895 [0.4638–0.7856], path patching 0.7052 [0.6479–0.7421] |
-| [5 Sparse autoencoder](projects/rung-5-sae/index.md) | Can a dictionary recover features from a real residual stream? | **Partly: sparse, but most features dead** | 3.7% of 512 features active, 66% never fire. Pre-registered sweep (ADR-0036): a 64-feature dictionary passes (19% dead), 128 and 256 fail (30%, 54%), with the same verdicts on three SAE seeds. On two other source models (ADR-0041) 64 passes on one and fails on the other; dead-feature resampling (ADR-0043) passes on all three. Loss recovered 0.999 [0.997–1.000] against 0.57 [0.34–0.83] for a PCA of the same size (ADR-0045) |
-| [6 Attribution patching](projects/rung-6-atp/index.md) | Does a one-pass first-order estimate rank GPT-2's heads like exact patching? | **Yes** (pre-registered, ADR-0040) | Spearman 0.964 [0.952–0.971] over 144 heads, 2 of 3 name movers in its top 10, at 2.3% of the cost. Not ACDC: no edges, no pruning; one model, one task |
-| [7 GPT-2 small](projects/rung-7-gpt2-small/index.md) | Do the same instruments work on a real pretrained model? | **Instruments validated; ablation did not reproduce** | Match the Hugging Face reference; the two literature induction heads rank 1 and 2 of 144. Under zero or mean ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path patching ranks the three name movers first to third. A self-repair check (ADR-0046) failed as written because its statistic has the wrong sign; with the sign fixed and on unseen seeds (ADR-0048) it **passes**: the name movers' direct effect is 0.86 hidden by the full network, and unnamed heads do not behave that way |
-| [Capstone: joint training](../07_capstone/execution-log.md) | Does one decoder-only transformer learn both tasks at once? | **No: it memorizes modular addition and does not generalize** | After 20000 steps accuracy on the modular training equations is 1.00 and on held-out ones 0.17 [0.15–0.21]; induction accuracy is 0.5034 [0.5032–0.5036]. The same modular task alone groks (Rung 2); ADR-0047 |
+| [1 Copying, periodic task](projects/rung-1-induction-heads/index.md) | Which circuit copies a token when the distance is fixed? | **One that counts positions, not an induction head** | 3 heads per seed, causally used (ablation effect 0.59 [0.46–0.79]) |
+| [1b Copying, no shortcut](projects/rung-1-induction-heads/index.md) | Which circuit copies a token when the distance varies? | **Pre-registered rules FAIL; the copy is by content** | Copy accuracy 0.999 [0.997–1.000], a fixed offset would reach 0.16. Two seeds relay the token through layer 1, one composes through the key |
+| [1c Pythia-70m](projects/rung-1-induction-heads/index.md) | When does an induction head form in a model trained on text? | **PASS: by step 1000, and it is used** | Removing it costs 61% of the in-context gain at step 1000 and 13% at the end |
+| [2 Grokking](projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | 5.7 of 56 frequencies hold 90% of the energy; alone they give 99.3% accuracy, and without them 1.3% |
+| [3 Superposition](projects/rung-3-superposition/index.md) | How do features share dimensions as they become rarer? | **Reproduced** | 10 of 20 features kept when they are common, 20 of 20 when they are rare |
+| [4 Circuit patching](projects/rung-4-circuit-patching/index.md) | Do hand-written interventions agree on the head that matters? | **Yes, on Rung 1's head** | Path patching 0.71 [0.65–0.74] of the logit difference |
+| [5 Sparse autoencoder](projects/rung-5-sae/index.md) | Does a sparse dictionary describe a real residual stream? | **Faithful at 64 features, mostly dead at 512** | Loss recovered 0.997 [0.995–1.000]; 66% of 512 features never fire. At most 8% of the features of the one that works stand for a token or a position |
+| [6 Attribution patching](projects/rung-6-atp/index.md) | Does a one-pass estimate rank GPT-2's heads like exact patching? | **PASS** | Rank correlation 0.964 [0.952–0.971] at 2.3% of the cost |
+| [7 GPT-2 small](projects/rung-7-gpt2-small/index.md) | Do the instruments work on a real pretrained model? | **Yes; the 4 removal rules FAIL** | Removing the heads that matter barely shows, because later heads compensate: 86% of the name movers' direct effect is hidden |
+| [Capstone](../07_capstone/execution-log.md) | Can one transformer learn addition and copying together? | **Yes, with enough weight decay (PASS)** | New equations right: 99.5% with weight decay 1.0, 17% with 0.1, where it memorizes. Removing the second task also cures it |
 
 *Brackets are the minimum and maximum over the seeds in the manifest (three unless stated), not confidence intervals.*
 
@@ -41,39 +39,28 @@ per-rung detail is on the rung pages linked at the end.
 <!-- manifest: results/gpt2_selfrepair.json -->
 <!-- manifest: results/gpt2_selfrepair_adr0048.json -->
 <!-- manifest: results/capstone_memorization.json -->
+<!-- manifest: results/capstone_wd10_joint.json -->
+<!-- manifest: results/capstone_wd01_solo.json -->
+<!-- manifest: results/copy_channels.json -->
 <!-- manifest: results/induction_standard.json -->
 <!-- manifest: results/exp4_standard.json -->
-<!-- manifest: results/exp1_induction_fixed_batches.json -->
-<!-- manifest: results/exp1_induction_fresh_batches.json -->
 <!-- manifest: results/induction_content.json -->
-<!-- manifest: results/pythia_formation.json -->
 <!-- manifest: results/pythia_ablation.json -->
 <!-- manifest: results/grokking_nanda_p113.json -->
+<!-- manifest: results/grokking_key_frequencies.json -->
 <!-- manifest: results/exp3_superposition_sweep.json -->
 <!-- manifest: results/exp3_superposition.json -->
-<!-- manifest: results/exp5_real_activations.json -->
-<!-- manifest: results/exp5_sae_n64.json -->
-<!-- manifest: results/exp5_sae_n128.json -->
-<!-- manifest: results/exp5_sae_n256.json -->
 <!-- manifest: results/sae_fidelity.json -->
+<!-- manifest: results/exp5_real_activations.json -->
+<!-- manifest: results/sae_features.json -->
 <!-- manifest: results/gpt2_atp.json -->
-<!-- manifest: results/gpt2_small_stage2.json -->
 <!-- manifest: results/capstone_20k.json -->
 
 <!-- status:end -->
 
-Rung 6 as first planned (ACDC) was a simulated placeholder and was deleted on 2026-08-01.
-
-## Honesty Ledger
-
-The audit trail (sixteen audits, newest first, every retraction) is the [Honesty Ledger](LEDGER.md); it is a separate file so this page starts with results, not corrections.
-
----
-
 ## Detail per rung
 
-Every number above is expanded, with its caveats and every pre-registered stage, on the
-rung page:
+Each page gives the question, the answer, the mistake worth knowing and the limits:
 
 - [Rung 1](projects/rung-1-induction-heads/index.md)
 - [Rung 2](projects/rung-2-grokking/index.md)
@@ -82,4 +69,4 @@ rung page:
 - [Rung 5](projects/rung-5-sae/index.md)
 - [Rung 6](projects/rung-6-atp/index.md)
 - [Rung 7](projects/rung-7-gpt2-small/index.md)
-- Capstone: [execution log](../07_capstone/execution-log.md) and [writeup](../07_capstone/writeup.md)
+- Capstone: [execution log](../07_capstone/execution-log.md) and [what it taught](../07_capstone/writeup.md)

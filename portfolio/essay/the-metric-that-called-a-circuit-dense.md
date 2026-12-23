@@ -24,7 +24,7 @@ The mechanism had been sparse all along; the classifier was wrong. The training,
 
 ## What carried over, and what did not
 
-A control run on a smaller modulus had carried the same defect and was re-measured with the energy metric: two of three seeds sparse, a mixed verdict, not the clean label the first reading had given it. The frequency ablation and the generalization-epoch measurements were unaffected, since they never used the falsified classifier.
+A control run on a smaller modulus had carried the same defect and was re-measured with the energy metric: two of three seeds sparse, a mixed verdict, not the clean label the first reading had given it. The generalization epochs were unaffected. The frequency ablation was not: its text kept a claim from the wrong verdict (that the top 20 frequencies are not enough) until 2026-12-23, beside a figure that showed the opposite. When a conclusion flips, measure again what was explained by the old one.
 
 ## What to take from it
 

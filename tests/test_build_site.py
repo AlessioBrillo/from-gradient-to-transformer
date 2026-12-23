@@ -89,18 +89,18 @@ def test_no_published_page_links_to_a_markdown_file(site: Path) -> None:
         assert local_md == [], f"{page.relative_to(site)} links to {local_md[:3]}"
 
 
-def test_home_page_shows_every_rung_as_a_card_with_its_figure(site: Path) -> None:
+def test_home_page_shows_the_leading_results_as_cards(site: Path) -> None:
     import re
 
     page = (site / "index.html").read_text(encoding="utf-8")
     cards = re.search(r'<ul class="cards">(.*?)</ul>', page, re.DOTALL)
     assert cards is not None
-    assert cards.group(1).count("<li>") == 10  # one per row of the README's results table
+    assert cards.group(1).count("<li>") == 3  # one per row of the README's results table
     images = re.findall(r'<img src="([^"]+)"[^>]*>', cards.group(1))
     assert len(images) == len(CARD_FIGURES)
     assert all((site / src).is_file() for src in images)
     assert 'class="verdict"' in cards.group(1)
-    assert "Spearman 0.964" in cards.group(1)
+    assert "of 56 frequencies" in cards.group(1)
     for alt in CARD_ALT.values():
         assert f'alt="{alt}"' in cards.group(1)
     assert 'loading="lazy" decoding="async"' in cards.group(1)
@@ -110,8 +110,7 @@ def test_home_page_shows_every_rung_as_a_card_with_its_figure(site: Path) -> Non
 def test_readme_results_table_is_the_compact_four_column_summary() -> None:
     text = Path("README.md").read_text(encoding="utf-8")
     assert "| Rung | Question | Verdict | Key result |" in text
-    assert "| [1 Prefix copying]" in text
-    assert "portfolio/projects/README.md" in text
+    assert "| [2 Grokking]" in text
     assert "portfolio/RESULTS.md" in text
 
 
@@ -144,33 +143,9 @@ def test_cards_without_a_figure_use_a_text_status_panel(site: Path) -> None:
     cards = re.search(r'<ul class="cards">(.*?)</ul>', page, re.DOTALL)
     assert cards is not None
     assert cards.group(1).count("no-figure") == len(CARD_STATUS)
-    assert "Both pre-registered verdicts NEGATIVE" in cards.group(1)
-    assert "ablation stages did not reproduce" in cards.group(1)
+    assert "Pre-registered rules FAIL" in cards.group(1)
     assert 'class="no-figure" role="note"><span class="tag">' in cards.group(1)
     assert "aria-label" not in cards.group(1)
-
-
-def test_site_ships_a_readable_accessible_roadmap_svg(site: Path) -> None:
-    import xml.etree.ElementTree as ET
-
-    svg_path = site / "portfolio" / "figures" / "roadmap.svg"
-    assert svg_path.is_file()
-    home = (site / "index.html").read_text(encoding="utf-8")
-    assert 'src="portfolio/figures/roadmap.svg"' in home
-    root = ET.parse(svg_path).getroot()
-    ns = "{http://www.w3.org/2000/svg}"
-    assert root.find(f"{ns}title") is not None
-    assert root.find(f"{ns}desc") is not None
-    assert root.attrib.get("role") == "img"
-    backgrounds = [
-        rect.attrib.get("fill")
-        for rect in root.findall(f"{ns}rect")
-        if rect.attrib.get("width") == "1148"
-    ]
-    assert backgrounds == ["#ffffff"], "roadmap needs an explicit light card background"
-    text = svg_path.read_text(encoding="utf-8")
-    assert "v3.7.0" in text
-    assert "#1b1f24" in text and "#57606a" in text
 
 
 def test_site_ships_meta_favicon_sitemap_robots_and_404(site: Path) -> None:
@@ -194,6 +169,7 @@ def test_site_ships_meta_favicon_sitemap_robots_and_404(site: Path) -> None:
         "docs/adr/0040-gpt2-attribution-patching.html",
         "portfolio/projects/index.html",
         "explorer/index.html",
+        "explorer/grokking.html",
     ):
         assert f"<loc>{SITE_URL}{rel}</loc>" in sitemap, rel
     not_found = (site / "404.html").read_text(encoding="utf-8")
@@ -233,7 +209,7 @@ def test_home_page_has_schema_jsonld_with_version_and_author(site: Path) -> None
     assert "WebPage" in types and "SoftwareSourceCode" in types
     software = types["SoftwareSourceCode"]
     assert software["author"]["url"] == "https://github.com/AlessioBrillo"
-    assert software["version"] == "3.7.0"
+    assert software["version"] == "3.8.0"
     assert software["codeRepository"] == REPO_URL
     assert "identifier" not in software  # no DOI until Zenodo mints one
     adr = (site / "docs/adr/0040-gpt2-attribution-patching.html").read_text(
@@ -312,10 +288,10 @@ def test_page_description_falls_back_to_a_word_boundary_never_mid_word() -> None
 def test_repo_doi_reads_citation_cff_and_footer_links_it(tmp_path: Path) -> None:
     assert repo_doi(tmp_path) == ""
     (tmp_path / "CITATION.cff").write_text(
-        "version: 3.7.0\ndoi: 10.5281/zenodo.1234567\n", encoding="utf-8"
+        "version: 3.8.0\ndoi: 10.5281/zenodo.1234567\n", encoding="utf-8"
     )
     assert repo_doi(tmp_path) == "10.5281/zenodo.1234567"
-    footer = _footer_html("", "3.7.0", "10.5281/zenodo.1234567")
+    footer = _footer_html("", "3.8.0", "10.5281/zenodo.1234567")
     assert 'href="https://doi.org/10.5281/zenodo.1234567">DOI</a>' in footer
 
 
@@ -323,7 +299,7 @@ def test_ledger_index_links_match_its_audit_headings() -> None:
     import re
 
     text = Path("portfolio/LEDGER.md").read_text(encoding="utf-8")
-    headings = [h for h in re.findall(r"^## (.+)$", text, flags=re.M) if h != "Index of audits"]
+    headings = [h for h in re.findall(r"^## (.+)$", text, flags=re.M) if re.match(r"\d{4}-", h)]
     links = re.findall(
         r"^\| \d{4}-\d{2}-\d{2} \| \[[^\]]+\]\(#([^)]+)\) \|$", text, flags=re.M
     )
@@ -340,11 +316,11 @@ def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path)
         assert 'id="content"' in text, rel
         assert 'aria-label="Primary"' in text, rel
         assert 'aria-label="For readers"' in text, rel
-        assert "v3.7.0" in text and "MIT License" in text, rel
+        assert "v3.8.0" in text and "MIT License" in text, rel
         assert "Written and maintained by" in text, rel
         assert f'href="{GITHUB_PROFILE_URL}">Alessio Brillo</a>' in text, rel
         assert "{{VERSION}}" not in text, rel
-        if rel not in ("404.html", "explorer/index.html"):
+        if rel not in ("404.html", "explorer/index.html", "explorer/grokking.html"):
             assert 'aria-current="page"' in text, rel
     for rel, label in (
         ("index.html", "Home"),
@@ -371,12 +347,7 @@ def test_long_pages_have_a_toc_and_github_compatible_heading_ids(site: Path) -> 
     ledger = (site / "portfolio" / "LEDGER.html").read_text(encoding="utf-8")
     assert 'class="toc"' in ledger
     results = (site / "portfolio" / "RESULTS.html").read_text(encoding="utf-8")
-    assert 'id="honesty-ledger"' in results
-    rung7 = site / "portfolio" / "projects" / "rung-7-gpt2-small" / "index.html"
-    assert (
-        'id="rung-7--the-instrumentation-on-gpt-2-small-pre-registered-adr-0034-'
-        'instrument-validated-causal-stages-not-reproduced"' in rung7.read_text(encoding="utf-8")
-    )
+    assert 'id="summary"' in results
     assert github_slugify("Rung 7 — The Instrumentation (ADR-0034; ok)", "-") == (
         "rung-7--the-instrumentation-adr-0034-ok"
     )

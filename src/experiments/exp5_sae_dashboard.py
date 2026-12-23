@@ -35,6 +35,7 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 from tqdm import tqdm
 
+from src.data.loaders import batched_loader
 from src.experiments.checkpointing import validate_checkpoint_provenance
 from src.experiments.runner import (
     parse_seeds,
@@ -696,7 +697,7 @@ def run_single_seed(seed: int, args: argparse.Namespace) -> dict[str, float]:
         d_model = args.d_model
 
     dataset = TensorDataset(activations, true_features)
-    loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True)
+    loader = batched_loader(dataset, args.batch_size)
 
     sae = SparseAutoencoder(d_model=d_model, n_features=args.n_features)
     train_sae(
@@ -1025,7 +1026,7 @@ def main() -> None:
         )
 
     dataset = TensorDataset(activations, true_features)
-    loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True)
+    loader = batched_loader(dataset, args.batch_size)
 
     # Train SAE
     sae = SparseAutoencoder(

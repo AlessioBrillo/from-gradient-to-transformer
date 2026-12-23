@@ -16,8 +16,8 @@ n_dimensions -> n_features (an expansion, not a compression).
 import numpy as np
 import pytest
 import torch
-from torch.utils.data import DataLoader
 
+from src.data.loaders import batched_loader
 from src.experiments.exp3_superposition import (
     SparseFeatureDataset,
     ToyAutoencoder,
@@ -127,7 +127,7 @@ class TestFeatureGeometryFalsification:
         dataset = SparseFeatureDataset(
             n_features=n_features, sparsity=1.0, num_samples=2000, seed=0
         )
-        loader = DataLoader(dataset, batch_size=256, shuffle=True)
+        loader = batched_loader(dataset, 256)
         model = ToyAutoencoder(n_features=n_features, n_dimensions=n_dimensions)
         history = train_autoencoder(
             model, loader, dataset.importance, epochs=200, lr=1e-2, seed=0
@@ -145,7 +145,7 @@ class TestFeatureGeometryFalsification:
         dataset = SparseFeatureDataset(
             n_features=n_features, sparsity=0.5, num_samples=2000, seed=0
         )
-        loader = DataLoader(dataset, batch_size=256, shuffle=True)
+        loader = batched_loader(dataset, 256)
         model = ToyAutoencoder(n_features=n_features, n_dimensions=n_dimensions)
         train_autoencoder(model, loader, dataset.importance, epochs=300, lr=1e-2, seed=0)
         geometry = compute_feature_geometry(model, threshold=0.5)
@@ -163,7 +163,7 @@ class TestFeatureGeometryFalsification:
         dataset = SparseFeatureDataset(
             n_features=n_features, sparsity=0.01, num_samples=8000, seed=0
         )
-        loader = DataLoader(dataset, batch_size=256, shuffle=True)
+        loader = batched_loader(dataset, 256)
         model = ToyAutoencoder(n_features=n_features, n_dimensions=n_dimensions)
         train_autoencoder(model, loader, dataset.importance, epochs=500, lr=1e-2, seed=0)
         geometry = compute_feature_geometry(model, threshold=0.5)

@@ -1,6 +1,7 @@
 ---
 tags: [type/exercise, phase/1, state/consolidated]
-state: consolidatedskill: gradient + chain rule (backprop on MLP)
+state: consolidated
+skill: gradient + chain rule (backprop on MLP)
 created: 2026-06-19
 ---
 

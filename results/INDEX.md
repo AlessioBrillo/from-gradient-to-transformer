@@ -17,6 +17,11 @@ document that cites it.
 
 | Manifest | Cited by | Status | Notes |
 |---|---|---|---|
+| `results/copy_channels.json` | Rung 1 page, paper, LEDGER.md | active | Rung 1b, ADR-0051: which input of layer 2 carries the copy, 3 published models |
+| `results/grokking_key_frequencies.json` | Rung 2 page, paper, LEDGER.md | active | Rung 2: accuracy with and without the key frequencies, 6 models; descriptive |
+| `results/capstone_wd10_joint.json` | execution log, paper, LEDGER.md | active | Capstone, ADR-0050: both tasks, weight decay 1.0 |
+| `results/capstone_wd01_solo.json` | execution log, paper, LEDGER.md | active | Capstone, ADR-0050: addition only, weight decay 0.1 |
+| `results/capstone_wd10_solo.json` | execution log, paper, LEDGER.md | active | Capstone, ADR-0050: addition only, weight decay 1.0 (control) |
 | `results/capstone_20k.json` | RESULTS.md, writeup.md | active | Capstone, 3 seeds x 20k steps |
 | `results/capstone_20k_energy.json` | RESULTS.md | active | Capstone energy re-analysis |
 | `results/exp1_induction_fixed_batches.json` | RESULTS.md | active | Rung 1 arm A |
@@ -69,6 +74,8 @@ document that cites it.
 | `results/pythia_formation.json` | RESULTS.md, LEDGER.md | active | Rung 1c: induction-head formation across Pythia-70m checkpoints. ADR-0037 |
 | `results/grokking_nanda_p113.json` | paper, RESULTS.md | active | Rung 2 flagship |
 | `results/grokking_progress_p113.json` | LEDGER.md, Rung 2 page | active | Rung 2, ADR-0044: restricted and excluded loss, 3 seeds, CPU |
+| `results/sae_features.json` | Rung 5 page, paper, LEDGER.md | active | Rung 5, ADR-0049: share of features explained by token or position, against PCA |
+| `results/sae_fidelity_pre_seedfix.json` | LEDGER.md (as history) | history | Rung 5, ADR-0045, as measured with unseeded dictionary weights (before 2026-12-23) |
 | `results/sae_fidelity.json` | LEDGER.md, Rung 5 page | active | Rung 5, ADR-0045: loss recovered of the 64-feature SAE and a PCA baseline, 3 source models |
 | `results/capstone_memorization.json` | LEDGER.md, README.md | active | Capstone, ADR-0047: modular train and held-out accuracy at 20 checkpoints per seed |
 | `results/gpt2_selfrepair.json` | LEDGER.md, Rung 7 page | active | Rung 7, ADR-0046: total against direct effect of the name movers and 12 controls |
@@ -106,17 +113,10 @@ document that cites it.
 
 The following manifests are orphans with respect to `RESULTS.md`,
 `paper/main.tex` and `writeup.md`, but are kept on purpose as evidence of the
-kill drill and the resume, cited from `00_meta/03_progress-log.md`:
+kill drill and the resume, listed in the process archive at tag `v3.5.0`:
 
-- `results/probe_capstone_fixcheck.json` (progress-log:333)
-- `results/probe_capstone_resume.json` (progress-log:335)
-
-The P=59 positive control (`results/grokking_p59_repo_energy.json`) is cited by
-the paper (near `\S\ref{sec:content-task}`). The manifest
-`results/phase_diagram_positive_control.json` is cited only by
-`07_capstone/writeup.md:72`; if a citation check ignores the writeup, this
-manifest is an orphan too and must be added to the appropriate current-facing
-document.
+- `results/probe_capstone_fixcheck.json`
+- `results/probe_capstone_resume.json`
 
 ## content_verdict.json
 

@@ -109,7 +109,7 @@ logger = logging.getLogger(__name__)
 INDUCTION_MASS_THRESHOLD = 0.3
 
 # A head is only *confirmed* when the mechanism is there too: the layer-1
-# head must compose with a layer-0 head (Nanda & Jacobsen Step 2) at a score
+# head must compose with a layer-0 head (see `k_composition_scores` for what it measures) at a score
 # at least this high. Calibrated on planted constructions: a hand-built
 # two-step chain scores ~1.0, uniform attention scores ~1/S.
 COMPOSITION_THRESHOLD = 0.4
@@ -548,18 +548,20 @@ def layer_entropy(patterns: list[torch.Tensor]) -> list[float]:
 
 
 # ---------------------------------------------------------------------------
-# K-composition (Nanda & Jacobsen 2023, Step 2)
+# The "K-composition" score (it measures composition through the query)
 # ---------------------------------------------------------------------------
 def k_composition_scores(p0: torch.Tensor, p1: torch.Tensor) -> np.ndarray:
     """K-composition scores between a layer-0 head set and a layer-1 head set.
 
-    Nanda & Jacobsen (2023), "Attention as a Step Towards the Emergence of
-    the Induction Head", Step 2: in K-composition, the layer-1 head attends
-    from query position q to ``prev(q) + 1``, where ``prev(q)`` is the
-    position the layer-0 duplicate-token head attended to at q (the previous
-    occurrence of the current token) and +1 is the position holding the
-    token to copy. The induction head is the composition of Step 1 (L0
-    duplicate head) and Step 2 (L1 K-composition).
+    **The name is historical and wrong.** The score asks whether the layer-1
+    head attends from q to ``prev(q) + 1``, where ``prev(q)`` is the position
+    a layer-0 duplicate-token head attends to *at q*. Information that layer 0
+    leaves at q reaches layer 1 through its query, so this is the signature of
+    Q-composition (a "pointer"). A circuit that composes through the key, with
+    a previous-token head in layer 0, scores low: 0.13 on the model where
+    `exp13_copy_channels` finds it, against 0.71 on a pointer (Honesty Ledger,
+    2026-12-23). The key ``k_composition_score`` stays, because the manifests
+    carry it. The composition types are those of Elhage et al. (2021).
 
     Returns a (n_heads_0, n_heads_1) matrix: row h0's `prev` combined with
     column h1's attention.

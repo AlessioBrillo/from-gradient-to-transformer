@@ -14,10 +14,27 @@ Every audit that caught a real problem in this repository, newest first. The res
 <!-- manifest: results/exp1_induction_fixed_batches.json -->
 <!-- manifest: results/exp1_induction_fresh_batches.json -->
 
+## The mistakes, by kind
+
+Almost every entry below is one of six mistakes. The date is the entry where it was found.
+
+| Kind | Example here | The habit that catches it |
+|---|---|---|
+| The metric measures something else | L1 mass read a sparse circuit as dense (2026-10-14); `top1 − top2` measured confidence (2026-08-01) | Run the metric on an input whose answer you know |
+| The test shares the bug | A planted head with the detector's own wrong offset (2026-10-19) | Write the test from the definition |
+| The rule allows only one mechanism | A "K-composition" score that detects composition through the query (2026-12-23) | Cut each channel, not only the expected one |
+| The rule itself is miscalibrated | A sign error (2026-12-21); a fall of 30% asked where the source reports 5% (2026-12-23) | Work the rule on published numbers before the run |
+| The run is not the run you think | A seed that did not pin the weights (2026-11-12); a lock file that dirtied clones (2026-12-12) | Run one command twice, from a clean clone |
+| The words outlive the evidence | A retracted reading kept in the paper beside its own figure (2026-12-23); numbers with no record (2026-10-11) | Say each number once and link to it |
+
 ## Index of audits
 
 | Date | Audit |
 |------|-------|
+| 2026-12-23 | [ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded](#2026-12-23--adr-0049-run-record-most-dictionary-features-track-neither-the-token-nor-the-position-and-two-runs-were-not-seeded) |
+| 2026-12-23 | [ADR-0050 run record: with enough weight decay the capstone learns both tasks](#2026-12-23--adr-0050-run-record-with-enough-weight-decay-the-capstone-learns-both-tasks) |
+| 2026-12-23 | [ADR-0051 run record: the content copy uses a circuit the account did not contain](#2026-12-23--adr-0051-run-record-the-content-copy-uses-a-circuit-the-account-did-not-contain) |
+| 2026-12-23 | [The paper contradicted its own figure, and other sentences the checks could not read](#2026-12-23--the-paper-contradicted-its-own-figure-and-other-sentences-the-checks-could-not-read) |
 | 2026-12-22 | [ADR-0048 run record: with the sign fixed, the name movers' direct effect is compensated downstream, on seeds not used before](#2026-12-22--adr-0048-run-record-with-the-sign-fixed-the-name-movers-direct-effect-is-compensated-downstream-on-seeds-not-used-before) |
 | 2026-12-21 | [ADR-0045 run record: the 64-feature SAE preserves the model's behaviour and beats a PCA of the same size](#2026-12-21--adr-0045-run-record-the-64-feature-sae-preserves-the-models-behaviour-and-beats-a-pca-of-the-same-size) |
 | 2026-12-21 | [ADR-0047 run record: the joint capstone model memorizes modular addition](#2026-12-21--adr-0047-run-record-the-joint-capstone-model-memorizes-modular-addition) |
@@ -49,7 +66,7 @@ Every audit that caught a real problem in this repository, newest first. The res
 | 2026-08-01 | [Validity Pass: three causal claims were measuring the wrong thing](#2026-08-01--validity-pass-three-causal-claims-were-measuring-the-wrong-thing) |
 | 2026-07-26 | [Reproducibility Audit: Real Bug Found, Claims Reconciled to Evidence](#2026-07-26--reproducibility-audit-real-bug-found-claims-reconciled-to-evidence) |
 
-Sixteen audits have now caught real problems in this repository's causal claims and
+Seventeen audits have now caught real problems in this repository's causal claims and
 evidence base. They include claims that were wrong or unbacked, a claim that was
 **right and had been called wrong by its own metric** (2026-10-14), four
 content-task audits (2026-10-22, 2026-10-25, 2026-11-04 and 2026-11-11) that found the
@@ -62,10 +79,121 @@ that found the run seed does not pin the model's initial weights, so two
 commands of one configuration disagreed — and a thirteenth (2026-11-17) that found
 the repository's own documentation of itself (a model card, a skill tree) stating
 things its evidence did not — and a fourteenth (2026-12-06) that found the
-tagged release contradicting itself in links, status and rules, and a fifteenth (2026-12-11) that found the paper, the writeup and the model card behind the experiments, and a sixteenth (2026-12-12) that found a lock file that dirtied every clean clone and a published number with no manifest. All
+tagged release contradicting itself in links, status and rules, and a fifteenth (2026-12-11) that found the paper, the writeup and the model card behind the experiments, and a sixteenth (2026-12-12) that found a lock file that dirtied every clean clone and a published number with no manifest, and a seventeenth (2026-12-23) that found the paper contradicting its own figure and a bibliography with wrong authors. All
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-23 — ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded
+
+<!-- manifest: results/sae_features.json -->
+<!-- manifest: results/sae_fidelity.json -->
+<!-- manifest: results/sae_fidelity_pre_seedfix.json -->
+
+Both runs from commit `4cdbeca`, clean tree, CPU of a Kaggle machine; the source checkpoints were checked by
+hash first.
+
+- **ADR-0049: both verdicts FAIL.** At most 8% of the live features of any model are explained by the token or
+  the position, against the 50% required, and the principal components do better on all three models (20% to
+  50%). As the ADR says, this is not "uninterpretable": a feature that follows a relation between positions
+  scores low here by construction.
+- **A seeding bug, the same as on 2026-11-12.** The modules of ADR-0045 and ADR-0049 drew the dictionary's weights
+  before setting any seed, so "SAE seed 42" in their manifests was not true. The published ADR-0045 numbers were
+  affected. One shared function now seeds first, with a test that disturbs the random stream; no threshold
+  or rule changed.
+- **How it was found.** The first ADR-0049 run had 20 and 23 silent features on two models where ADR-0043 had
+  reported few dead ones. That run is discarded; its verdicts were also FAIL and FAIL.
+- **ADR-0045 re-run: both verdicts still PASS**, loss recovered 0.997, 0.995 and 1.000. The old manifest is kept as
+  `results/sae_fidelity_pre_seedfix.json`.
+- **What the discarded run suggests.** With other initial weights, about a third of the features fell silent even
+  with restarts, more than the 25% that ADR-0036 allows. ADR-0043 passed on every seed it tried; those seeds
+  may have been kind. This is an observation from a discarded run, not a verdict.
+
+## 2026-12-23 — ADR-0050 run record: with enough weight decay the capstone learns both tasks
+
+<!-- manifest: results/capstone_wd10_joint.json -->
+<!-- manifest: results/capstone_wd01_solo.json -->
+<!-- manifest: results/capstone_wd10_solo.json -->
+<!-- manifest: results/capstone_20k.json -->
+
+Three arms on a Kaggle GPU from commit `698f6c0`, clean tree, about ten and a half hours in all.
+
+| Arm | Weight decay | Held-out addition, seeds 0, 1, 2 |
+|---|---|---|
+| joint (published run) | 0.1 | 0.1478, 0.2103, 0.1517 |
+| joint | 1.0 | 0.9957, 0.9953, 0.9953 |
+| addition only | 0.1 | 0.9908, 0.9941, 0.9952 |
+| addition only (control) | 1.0 | 0.9992, 0.9996, 0.9996 |
+
+- **Both verdicts PASS, 3 of 3 seeds each.** Raising the weight decay is enough, and so is removing the second
+  task. The control generalizes, so the budget was long enough.
+- **What it means.** Neither cause acts alone: the published run failed because it had weak weight decay *and* a
+  second task. Joint, 1.0 also copies as well as the task allows (0.504).
+- **What I expected and did not get.** ADR-0050 argued that 0.1 decays too slowly to generalize within the run.
+  Addition alone generalizes at 0.1, so that argument is wrong as stated.
+- **What it does not show.** Why the second task gets in the way. Joint, 1.0 generalizes with 37 to 39 of 56
+  frequencies holding the energy, dense by the criterion of Rung 2. The two tasks share token ids, so
+  that embedding also serves the copying task and the reading is not comparable with Rung 2.
+- **What changes in the record.** "The joint model memorizes" was true of one configuration, not of joint
+  training.
+
+## 2026-12-23 — ADR-0051 run record: the content copy uses a circuit the account did not contain
+
+<!-- manifest: results/copy_channels.json -->
+
+Run from a clean clone of `698f6c0` on the three published checkpoints, CPU.
+
+- **Both verdicts FAIL.** The account allowed relays (key and value) and pointers (query). Seeds 0 and 1
+  are relays, as predicted. Seed 2 was predicted to be a pointer and is neither: with layer 1 kept in the
+  key alone accuracy is 0.951, and without it 0.077.
+- **What the numbers say, without a verdict.** Seed 2 composes through the key, which is how the
+  textbook induction head works.
+- **The "K-composition score" was misnamed.** It asks whether a layer-1 head attends, *from the query*, to
+  the previous occurrence while a layer-2 head attends to the next position. That is the signature of
+  composition through the query. On the older pointer model it reads 0.71, and on seed 2, which composes
+  through the key, 0.13. The rule of ADR-0033 could therefore confirm only a pointer. The metric keeps its
+  key in the manifests; its documentation is corrected.
+- **Where the wrong account came from.** It was developed, as declared, on three older checkpoints: one
+  pointer and two relays. Three models were too few to list the mechanisms.
+- **What does not change:** the verdicts of ADR-0033 stay NEGATIVE. The open question of Rung 1b, what
+  the "distributed groups" compute, now has a descriptive answer.
+
+## 2026-12-23 — The paper contradicted its own figure, and other sentences the checks could not read
+
+<!-- manifest: results/grokking_key_frequencies.json -->
+
+The seventeenth audit. Every automatic check was green. It read the prose against the figures, the code
+and the cited papers.
+
+1. **Frequency ablation, Rung 2.** The paper, an essay and the writeup said that keeping the top 20
+   frequencies drops accuracy to chance. The published figure shows about 1.0 from ten on. The sentence
+   dated from the "dense" verdict and had been reinterpreted instead of re-measured. Measured now on
+   all six checkpoints: the key frequencies alone give 0.98 to 1.00 on the Nanda protocol and 0.70 to
+   0.99 on this repository's; without them accuracy is about 0.02 at most.
+2. **The sparsity rule.** CONTEXT, the writeup and the essay gave it as "fewer than P/2". That is 56.5 of
+   56 frequencies and would pass everything, the dense capstone included. The code has always used a
+   quarter. No verdict changes.
+3. **The retune probes.** The paper said two arms resumed from a trained checkpoint and "falsified" two
+   explanations. They were 500 steps from scratch, one seed, with induction at chance in every arm. They
+   falsify nothing; the claim is withdrawn and ADR-0050 asks the question properly.
+4. **The induction "plateau" of the capstone.** 0.5034 was called structural and the solution "stuck". It
+   is the ceiling: only the second half of each sequence can be predicted.
+5. **GPT-2 ablations.** "Did not reproduce" was the wrong reading. Wang et al. report a 5% drop after
+   removing the name movers; ADR-0034 asked for 30%. The FAILs stand.
+6. **"A PCA of the same size", Rung 5.** It had 13 to 16 components against 64 features.
+7. **The bibliography.** Wrong authors for Wang et al. and for Zhang and Nanda, a wrong arXiv identifier,
+   wrong titles, path patching credited to the wrong paper, and two papers cited for a claim they do not
+   make. The code and two notes credited the composition score to a "Nanda and Jacobsen 2023" that arXiv does
+   not have; the reference is removed. `check-refs` tests that keys exist, not that entries are true.
+8. **The paper's date.** It carried version 3.7.0 without the results of ADR-0044 to ADR-0048.
+9. **A figure caption, Rung 3.** It said that rare features "each get one" dimension. They share.
+10. **A vault note** said that the QK and OV circuits of a head are trained independently. They are
+    analysed separately and trained together.
+11. **Front matter.** Three exercises or notes had a broken state field that the vault check accepted.
+
+**What changed besides the sentences:** most numbers are now stated in one place and linked from the
+others, because the same number in a dozen files is how a retracted reading survived. The vault check now
+rejects unknown states.
 
 ## 2026-12-22 — ADR-0048 run record: with the sign fixed, the name movers' direct effect is compensated downstream, on seeds not used before
 

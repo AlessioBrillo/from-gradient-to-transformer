@@ -1,7 +1,7 @@
 """The one rung-status table, generated from the manifests.
 
-README.md and portfolio/RESULTS.md carry the same table between
-``<!-- status:begin -->`` and ``<!-- status:end -->``. Verdicts are written
+portfolio/RESULTS.md carries it between ``<!-- status:begin -->`` and
+``<!-- status:end -->``, and README.md carries the three rows it leads with. Verdicts are written
 here; every measured number is read from a tracked manifest, so a re-run
 updates both documents with one command.
 
@@ -58,131 +58,108 @@ def expect(flag: bool, truth: bool, what: str) -> None:
 def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
     """(rung and link, question, verdict, key result), in publication order."""
     projects = "portfolio/projects"
-    ind, fixed, fresh = "induction_standard", "exp1_induction_fixed_batches", "induction_content"
-    sae = "exp5_real_activations"
-    content = fresh
+    ind, content, keys = "induction_standard", "induction_content", "grokking_key_frequencies"
     expect(m.stats("grokking_progress_p113", "seed_pass")["max"] == 0, True, "ADR-0044 verdict")
     expect(m.stats("gpt2_selfrepair", "adr0046_pass")["mean"] == 0, True, "ADR-0046 verdict")
     expect(m.stats("gpt2_selfrepair_adr0048", "adr0048_pass")["min"] == 1, True, "ADR-0048 verdict")
     expect(m.stats("capstone_memorization", "memorizes")["min"] == 1, True, "ADR-0047 verdict")
+    expect(m.stats("capstone_wd10_joint", "final_modular_acc")["min"] >= 0.9, True, "ADR-0050")
+    expect(m.stats("capstone_wd01_solo", "final_modular_acc")["min"] >= 0.9, True, "ADR-0050")
+    expect(m.stats("copy_channels", "account_pass")["max"] == 0, True, "ADR-0051 verdict")
     return [
         (
-            f"[1 Prefix copying]({projects}/rung-1-induction-heads/index.md)",
-            "Do copying heads form in a 2-layer attention-only model?",
-            "**Yes, fixed-offset**",
-            f"{m.mean(ind, 'total_induction_heads', '.0f')} heads per seed; copy-offset mass "
-            f"{m.span(ind, 'peak_offset_mass')}, ablation effect "
-            f"{m.span('exp4_standard', 'mean_ablation_effect')}, path-patch effect "
-            f"{m.span('exp4_standard', 'mean_path_patch_effect')}. The copy follows the "
-            "**fixed offset**: prefix-copying heads, not induction heads. Fixed batches memorize "
-            f"({m.mean(fixed, 'final_val_acc', '.2%')} against "
-            f"{m.mean('exp1_induction_fresh_batches', 'final_val_acc', '.1%')} validation "
-            "accuracy with fresh batches)",
+            f"[1 Copying, periodic task]({projects}/rung-1-induction-heads/index.md)",
+            "Which circuit copies a token when the distance is fixed?",
+            "**One that counts positions, not an induction head**",
+            f"{m.mean(ind, 'total_induction_heads', '.0f')} heads per seed, causally used "
+            f"(ablation effect {m.span('exp4_standard', 'mean_ablation_effect')})",
         ),
         (
-            "[1b Content-based copying](docs/adr/0033-content-based-induction-task.md)",
-            "Does the copy become content-based when the positional shortcut is removed?",
-            "**Both pre-registered verdicts NEGATIVE**",
-            f"Behaviour: yes (copy accuracy {m.span(content, 'copy_accuracy', '.4f')} "
-            f"against a {m.span(content, 'fixed_offset_baseline', '.3f')} fixed-offset "
-            "baseline). The circuit "
-            "differs between seeds and the pre-registered per-head rule confirms **no** head",
+            f"[1b Copying, no shortcut]({projects}/rung-1-induction-heads/index.md)",
+            "Which circuit copies a token when the distance varies?",
+            "**Pre-registered rules FAIL; the copy is by content**",
+            f"Copy accuracy {m.span(content, 'copy_accuracy', '.3f')}, a fixed offset would reach "
+            f"{m.mean(content, 'fixed_offset_baseline', '.2f')}. Two seeds relay the token through "
+            "layer 1, one composes through the key",
         ),
         (
-            f"[1c Formation in Pythia-70m]({projects}/rung-1-induction-heads/index.md) "
-            "([ADR-0037](docs/adr/0037-pythia-induction-formation.md))",
-            "When does an induction head appear in training, and does it match by content?",
-            "**Both pre-registered verdicts pass**",
-            f"Between steps 512 and {m.mean('pythia_formation', 'formation_step', '.0f')}, and by "
-            "content from the start. **Causally used**: mean-ablating that head removes "
+            f"[1c Pythia-70m]({projects}/rung-1-induction-heads/index.md)",
+            "When does an induction head form in a model trained on text?",
+            "**PASS: by step 1000, and it is used**",
+            "Removing it costs "
             f"{m.mean('pythia_ablation', 'step1000_fall_mean', '.0%')} of the in-context gain at "
-            f"step 1000 and {m.mean('pythia_ablation', 'step143000_fall_mean', '.0%')} at the end "
-            "of training, above random heads (ADR-0039); one training run",
+            f"step 1000 and {m.mean('pythia_ablation', 'step143000_fall_mean', '.0%')} at the end",
         ),
         (
-            f"[2 Grokking ★]({projects}/rung-2-grokking/index.md)",
+            f"[2 Grokking]({projects}/rung-2-grokking/index.md)",
             "Does the sparse Fourier circuit of Nanda et al. appear?",
             "**Reproduced**",
-            f"Validation accuracy {m.span('grokking_nanda_p113', 'final_val_acc', '.4f')}, "
-            f"embedding energy in {m.span('grokking_nanda_p113', 'k_energy_90', '.1f')} of 56 "
-            f"frequencies; {m.stats('grokking_nanda_p113', 'energy_sparse')['mean'] * 3:.0f}/3 "
-            "seeds sparse. The restricted-loss progress measure (ADR-0044) did not meet its "
-            "pre-registered rule",
+            f"{m.mean('grokking_nanda_p113', 'k_energy_90', '.1f')} of 56 frequencies hold 90% of "
+            f"the energy; alone they give {m.mean(keys, 'nanda_keep_key', '.1%')} accuracy, and "
+            f"without them {m.mean(keys, 'nanda_drop_key', '.1%')}",
         ),
         (
             f"[3 Superposition]({projects}/rung-3-superposition/index.md)",
-            "How do features pack into fewer dimensions as sparsity changes?",
-            "**Phase transition reproduced**",
-            f"{m.mean('exp3_superposition_sweep', 'sparsity_0_5_n_represented', '.0f')}/20 "
-            "features represented when features are dense, "
-            f"{m.mean('exp3_superposition', 'n_represented', '.0f')}/20 when they are sparse",
+            "How do features share dimensions as they become rarer?",
+            "**Reproduced**",
+            f"{m.mean('exp3_superposition_sweep', 'sparsity_0_5_n_represented', '.0f')} of 20 "
+            "features kept when they are common, "
+            f"{m.mean('exp3_superposition', 'n_represented', '.0f')} of 20 when they are rare",
         ),
         (
             f"[4 Circuit patching]({projects}/rung-4-circuit-patching/index.md)",
-            "Can a circuit be validated causally, end to end?",
-            "**Yes, end to end**",
-            "On Rung 1's own checkpoint: head ablation "
-            f"{m.span('exp4_standard', 'mean_ablation_effect', '.4f')}, path patching "
-            f"{m.span('exp4_standard', 'mean_path_patch_effect', '.4f')}",
+            "Do hand-written interventions agree on the head that matters?",
+            "**Yes, on Rung 1's head**",
+            f"Path patching {m.span('exp4_standard', 'mean_path_patch_effect')} of the logit "
+            "difference",
         ),
         (
             f"[5 Sparse autoencoder]({projects}/rung-5-sae/index.md)",
-            "Can a dictionary recover features from a real residual stream?",
-            "**Partly: sparse, but most features dead**",
-            f"{m.stats(sae, 'l0_sparsity')['mean'] / 512:.1%} of 512 features active, "
-            f"{m.mean(sae, 'dead_rate', '.0%')} never fire. Pre-registered sweep (ADR-0036): a "
-            f"64-feature dictionary passes ({m.mean('exp5_sae_n64', 'dead_rate', '.0%')} dead), "
-            f"128 and 256 fail ({m.mean('exp5_sae_n128', 'dead_rate', '.0%')}, "
-            f"{m.mean('exp5_sae_n256', 'dead_rate', '.0%')}), with the same verdicts on three SAE "
-            "seeds. On two other source models "
-            "(ADR-0041) 64 passes on one and fails on the other; dead-feature resampling "
-            "(ADR-0043) passes on all three. Loss recovered "
-            f"{m.span('sae_fidelity', 'sae_loss_recovered', '.3f')} against "
-            f"{m.span('sae_fidelity', 'pca_loss_recovered', '.2f')} for a PCA of the same size "
-            "(ADR-0045)",
+            "Does a sparse dictionary describe a real residual stream?",
+            "**Faithful at 64 features, mostly dead at 512**",
+            f"Loss recovered {m.span('sae_fidelity', 'sae_loss_recovered', '.3f')}; "
+            f"{m.mean('exp5_real_activations', 'dead_rate', '.0%')} of 512 features never fire. "
+            "At most "
+            f"{m.stats('sae_features', 's_sae')['max']:.0%} of the features of the one that works "
+            "stand for a token or a position",
         ),
         (
             f"[6 Attribution patching]({projects}/rung-6-atp/index.md)",
-            "Does a one-pass first-order estimate rank GPT-2's heads like exact patching?",
-            "**Yes** (pre-registered, ADR-0040)",
-            f"Spearman {m.span('gpt2_atp', 'spearman', '.3f')} over 144 heads, "
-            f"{m.mean('gpt2_atp', 'name_movers_in_atp_top10', '.0f')} of 3 name movers in its "
-            f"top 10, at {m.mean('gpt2_atp', 'cost_ratio', '.1%')} of the cost. Not ACDC: no "
-            "edges, no pruning; one model, one task",
+            "Does a one-pass estimate rank GPT-2's heads like exact patching?",
+            "**PASS**",
+            f"Rank correlation {m.span('gpt2_atp', 'spearman', '.3f')} at "
+            f"{m.mean('gpt2_atp', 'cost_ratio', '.1%')} of the cost",
         ),
         (
             f"[7 GPT-2 small]({projects}/rung-7-gpt2-small/index.md)",
-            "Do the same instruments work on a real pretrained model?",
-            "**Instruments validated; ablation did not reproduce**",
-            "Match the Hugging Face reference; the two literature induction heads rank "
-            f"{m.mean('gpt2_small_stage2', 'rank_5_5', '.0f')} and "
-            f"{m.mean('gpt2_small_stage2', 'rank_6_9', '.0f')} of 144. Under zero or mean "
-            "ablation, 4 of 8 pre-registered stages failed (ADR-0034, ADR-0035). One-hop path "
-            "patching ranks the three name movers first to third. A self-repair check "
-            "(ADR-0046) failed as written because its statistic has the wrong sign; with the "
-            "sign fixed and on unseen seeds (ADR-0048) it **passes**: the name movers' direct "
-            f"effect is {m.mean('gpt2_selfrepair_adr0048', 'f_name_movers', '.2f')} "
-            "hidden by the full network, and unnamed heads do not behave that way",
+            "Do the instruments work on a real pretrained model?",
+            "**Yes; the 4 removal rules FAIL**",
+            "Removing the heads that matter barely shows, because later heads compensate: "
+            f"{m.mean('gpt2_selfrepair_adr0048', 'f_name_movers', '.0%')} of the name movers' "
+            "direct effect is hidden",
         ),
         (
-            "[Capstone: joint training](07_capstone/execution-log.md)",
-            "Does one decoder-only transformer learn both tasks at once?",
-            "**No: it memorizes modular addition and does not generalize**",
-            f"After {m.mean('capstone_20k', 'total_steps', '.0f')} steps accuracy on the "
-            f"modular training equations is "
-            f"{m.mean('capstone_memorization', 'train_acc_final', '.2f')} and on held-out "
-            f"ones {m.span('capstone_20k', 'final_modular_acc')}; induction accuracy is "
-            f"{m.span('capstone_20k', 'final_induction_acc', '.4f')}. The same modular task "
-            "alone groks (Rung 2); ADR-0047",
+            "[Capstone](07_capstone/execution-log.md)",
+            "Can one transformer learn addition and copying together?",
+            "**Yes, with enough weight decay (PASS)**",
+            "New equations right: "
+            f"{m.mean('capstone_wd10_joint', 'final_modular_acc', '.1%')} with weight decay 1.0, "
+            f"{m.mean('capstone_20k', 'final_modular_acc', '.0%')} with 0.1, where it memorizes. "
+            "Removing the second task also cures it",
         ),
     ]
+
+
+#: The rows the README leads with; the rest is one click away.
+LEAD = ("[1b ", "[2 ", "[7 ")
 
 
 def render(prefix: str, root: Path = REPO_ROOT) -> str:
     """The block between the markers for a document `prefix` away from the root."""
     m = Manifests(root)
     lines = ["| Rung | Question | Verdict | Key result |", "|---|---|---|---|"]
-    for cells in rows(m):
+    chosen = rows(m) if prefix else [r for r in rows(m) if r[0].startswith(LEAD)]
+    for cells in chosen:
         line = "| " + " | ".join(cells) + " |"
         if prefix:
             line = line.replace("](portfolio/", "](")

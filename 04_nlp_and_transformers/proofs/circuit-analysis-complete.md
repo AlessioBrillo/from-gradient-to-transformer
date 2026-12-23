@@ -1,85 +1,47 @@
 ---
 tags: [type/proof, phase/4, state/review]
+authorship: claude
 ---
 
-# Gate Proof: Complete Circuit Analysis Pipeline
+# Gate proof: a circuit analysis, end to end
+
+> **Rewritten 2026-12-23 by the AI assistant, during an audit.** The earlier text presented an SAE step with
+> three numbered "latents" and their meanings. No run in this repository produced them. It also called a
+> function that does not exist (`model.act_patch`) and named the previous-token head L4H11 of GPT-2 small as
+> an induction head. The old text is at tag `v3.7.0`. The proof below uses only things that were run; whether
+> it still stands as the owner's gate proof is for the owner to decide, by redoing it.
 
 ## Claim
-I can take a trained transformer, identify specific circuits (induction heads, QK/OV decomposition), causally validate them with activation/path patching, and use tooling (TransformerLens, SAELens) to scale the analysis.
 
-## Proof: Induction Head Circuit — End to End
+Starting from a trained model that copies repeated tokens, I can say which circuit does it and show it by
+intervention.
 
-### Step 1: Load and probe
-```python
-from transformer_lens import HookedTransformer
-model = HookedTransformer.from_pretrained("gpt2-small")
+## The steps, on this repository's own model
+
+1. **Fix the behaviour.** On the variable-distance task the model answers above 99% of the copy queries, and the
+   best fixed offset would answer about 16%. So it matches content.
+2. **Look at attention, and do not stop there.** On two seeds of three, almost no attention falls on the token
+   to copy. A pattern alone would have said "no circuit".
+3. **List the ways the circuit could work.** A layer-2 head can use layer 1 through its query, key or value
+   ([[04_nlp_and_transformers/notes/qk-ov-circuits]]).
+4. **Cut one input at a time.** Replace layer 1's output by its mean in one input only, and measure the copy
+   accuracy.
+5. **Read the result.** Two seeds need the key and the value and nothing else (a relay). One needs only the
+   key.
+6. **Check the instrument.** With nothing replaced, the split computation equals the model's own logits.
+7. **Say what failed.** The rule written before the run allowed relays and pointers; the third circuit was
+   neither, so the test is recorded as failed.
+
+```bash
+make reproduce-copy-channels
 ```
 
-### Step 2: Run with cache
-```python
-tokens = model.to_tokens("The cat sat on the [COMPANY] mat")
-logits, cache = model.run_with_cache(tokens)
-```
-
-### Step 3: Detect induction heads
-Compute the attention mass per head on the **copy offset** — the key holding
-the token after the previous occurrence of the current token (`q-(L-1)` on
-this repo's repeated-token task; `q-1` is the *previous-token* head and is a
-different circuit). Heads where that mass exceeds the threshold are
-candidates, and a candidate counts as confirmed only when its layer is
-composed with an earlier layer (K-composition).
-In GPT-2 small: L4H11, L5H5, L5H8, L6H9 are known induction heads.
-
-### Step 4: QK/OV decomposition
-For each induction head, decompose into the QK circuit (which tokens it attends to) and OV circuit (what it copies to the output).
-- QK: `W_QK = W_Q @ W_K.T` — shows the similarity structure that drives attention
-- OV: `W_OV = W_V @ W_O` — shows the embedding-space transformation
-
-### Step 5: Activation patching
-```python
-model.act_patch(
-    tokens, corrupted_tokens,
-    activation_name="blocks.4.hook_q",
-    patch_type="mlp",
-)
-```
-Measure logit difference recovery. Confirms causal role of each head.
-
-### Step 6: Path patching (if needed)
-For a suspected edge L4H11 → L6H9, isolate the path:
-- Run corrupted forward with L4H11 output replaced by clean (enables source)
-- All other activations remain corrupted
-- Measure how much L6H9's effect is restored
-
-### Step 7: SAE feature analysis
-```python
-from sae_lens import SAE
-sae = SAE.from_pretrained("gpt2-small-res-jb", "blocks.4.hook_resid_pre")
-features = sae.encode(cache["blocks.4.hook_resid_pre"])
-```
-Which features activate on the repeated token? Which features are causally necessary for induction?
-
-### Step 8: Document the circuit
-
-```
-Circuit: Induction Head (GPT-2 small)
-├── L4H7: Previous token head (QK attends to pos-1)
-├── L4H11: Induction head (QK attends to one-before-previous, OV copies)
-├── L5H5: Induction head (same pattern)
-├── L5H8: Induction head (same pattern)
-└── L6H9: Induction head (same pattern)
-
-Features (SAE Latent):
-- Latent 1247: "token is repeated" detector
-- Latent 8912: "copy from position -1" copier
-- Latent 3301: "completes the repeated pattern" predictor
-```
+The numbers are on the [Rung 1 page](../../portfolio/projects/rung-1-induction-heads/index.md).
 
 ## What I learned
-- Induction heads are the simplest complete circuit in transformers — they involve exactly one attention mechanism per layer
-- QK/OV decomposition is the lens; activation patching is the hammer; together they let you read any circuit
-- SAEs on real activations reveal feature-level structure that head-level analysis misses (multiple features per head)
-- TransformerLens makes the analysis 10× faster than building hooks from scratch
+
+- An attention pattern suggests a hypothesis; an intervention tests it.
+- "The" circuit for a behaviour may be one of several, chosen by the initial weights.
 
 ## References
 - Olsson et al., *In-context Learning and Induction Heads* (2022)

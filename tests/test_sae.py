@@ -482,3 +482,21 @@ class TestDeadFeatureResampling:
 
     def test_training_with_resampling_is_off_by_default(self) -> None:
         assert build_parser().parse_args([]).resample_dead_every == 0
+
+
+def test_batched_loader_draws_the_same_batches_as_a_shuffled_loader() -> None:
+    """The faster loader must not change a recorded run: same batches, same RNG afterwards."""
+    from torch.utils.data import DataLoader, TensorDataset
+
+    from src.data.loaders import batched_loader
+
+    data = TensorDataset(torch.randn(103, 4), torch.zeros(103, 1))
+    seen = []
+    for make in (lambda: DataLoader(data, batch_size=10, shuffle=True),
+                 lambda: batched_loader(data, 10)):
+        torch.manual_seed(7)
+        loader = make()
+        seen.append(([x for _ in range(3) for x, _ in loader], torch.get_rng_state()))
+    assert len(seen[0][0]) == len(seen[1][0]) == 33
+    assert all(torch.equal(a, b) for a, b in zip(seen[0][0], seen[1][0]))
+    assert torch.equal(seen[0][1], seen[1][1])

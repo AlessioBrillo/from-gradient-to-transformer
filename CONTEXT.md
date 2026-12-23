@@ -6,10 +6,9 @@ not synonyms.
 
 ## What this repo is
 
-An Obsidian learning vault bolted to a working mechanistic-interpretability
-research codebase. The thesis: train a small decoder-only transformer from
-scratch, then reverse-engineer what it actually learned, with **every public
-number traced to a committed run manifest**.
+A mechanistic-interpretability research codebase with a learning vault beside it. The thesis:
+**interpretability measurements go wrong in a few recurring ways, and small models let you catch them**.
+Every public number traces to a committed run manifest.
 
 ## Vocabulary
 
@@ -22,14 +21,15 @@ number traced to a committed run manifest**.
 | **verify-claims** | `python -m src.results verify`. Enforces: tag resolves, manifest seeded, aggregate non-empty, figures exist and are tracked, every manifest is cited. It does **not** parse prose numbers; `scripts/docs_audit.py` checks the sentences around the tags against a pinned list of retracted claims. |
 | **Quick / Standard scale** | `--quick` is a smoke config (minutes, CPU). `--standard` is the canonical config recorded in the Makefile — the single source of truth for "standard scale". |
 | **Grokking (REPRODUCED)** | A run reaching val accuracy ~1.0 with a **sparse** Fourier embedding (the Nanda et al. circuit). The Rung 2 verdict since 2026-10-14, measured by the energy metric. The 2026-08-11 NO-GROK label was an L1-metric artifact — retracted; see the Honesty Ledger. |
-| **energy_sparse** | The post-audit sparsity criterion: whether the frequencies holding 90% of the embedding *energy* number < P/2. Replaces the L1-mass k99, which misclassifies noisy sparse embeddings as dense (audit 2026-10-08; reversal 2026-10-14). |
+| **energy_sparse** | The sparsity criterion: 90% of the embedding *energy* sits in fewer than a quarter of the folded frequencies (fewer than 14 of 56 at P = 113). It replaces the L1-mass k99, which calls noisy sparse embeddings dense. Until 2026-12-23 this file gave the rule as "< P/2", which would pass everything. |
 | **Induction head** | An attention head attending from the current query `q` to the token **after the previous occurrence of the current token** — on this repo's `prefix + prefix` task, the key `q-(L-1)`. Detected by the shared detector (`src/experiments/induction_detection.py`): induction mass ≥ 0.3 **and** a K-composition score ≥ 0.4 with an earlier layer. The previous "diag+1" detector measured `q-1` (the previous token) and the "0/8" counts it produced were retracted on 2026-10-19 — see the Honesty Ledger. |
 | **Prefix-copying head** | What the standard-scale run actually found (2026-10-20): 3 heads per seed with a copy-offset mass of 0.81, all in the first layer, K-composition 0.08 — and the dissociation probe puts the copy on the **fixed offset**, not on the previous occurrence of the same token. On a perfectly periodic task the two are the same function in-distribution; only the probe (a second half that is a permuted copy of the prefix) can tell them apart, and it says the copy is positional. |
-| **Variable-distance task** | The content-based task of ADR-0033: a key of distinct tokens, verbatim copy blocks whose source windows and positions are resampled per sequence, so the distance between a token and its previous occurrence changes from block to block. The best single fixed offset explains 0.155–0.165 of its copy queries (measured on the run), so a fixed-offset head cannot solve it and the content hypothesis is testable. `src/experiments/induction_tasks.py`. Run on GPU 2026-11-09 and again 2026-11-17 after the seeding fix: the copy is content-based on 3/3 seeds (0.9968–0.9997 against the fixed-offset baseline), the per-head confirmation fires on 0/3 seeds (it fired on 1/3 before the fix), and the circuit is one head on one seed and a distributed group on the others. |
+| **Variable-distance task** | The content-based task of ADR-0033: a key of distinct tokens, verbatim copy blocks whose source windows and positions are resampled per sequence, so the distance between a token and its previous occurrence changes from block to block. The best single fixed offset explains 0.155–0.165 of its copy queries (measured on the run), so a fixed-offset head cannot solve it and the content hypothesis is testable. `src/experiments/induction_tasks.py`. Run on GPU 2026-11-09 and again 2026-11-17 after the seeding fix: the copy is content-based on 3/3 seeds (0.9968–0.9997 against the fixed-offset baseline), the per-head confirmation fires on 0/3 seeds (it fired on 1/3 before the fix), and the circuit differs between seeds (see **Relay**). |
 | **Two verdicts** | The content task publishes **two** verdicts, never one: the **pre-registered** one (the training run alone — criterion 7 was not part of it) and the **causal addendum** (the same run plus the cascade that measures criterion 7, executed later, at another commit, and declared as such in the artifact's provenance). `src/experiments/content_verdict.py`, schema `content-verdict/2`. |
 | **Copy query** | A position `q` where "copy the token that followed the previous occurrence" is the right answer: `tokens[q+1] == tokens[prev(q)+1]`. Derived from the tokens alone, so the detector never has to trust the generator. |
 | **Superposition** | More features than dimensions, represented as non-orthogonal directions. Rung 3 reproduces its phase transition (10/20 features represented when dense, 20/20 when sparse). |
-| **k₉₀ / k₉₉** | Number of Fourier frequencies needed to hold 90% / 99% of embedding energy. The sparsity criterion is the energy one (`k₉₀ < P/2`, see **energy_sparse**); `k₉₉` is the retracted L1-mass variant and is kept only to explain the 2026-10-14 reversal. |
+| **k₉₀ / k₉₉** | Number of Fourier frequencies needed to hold 90% / 99% of the embedding energy. `k_99_percent` in old manifests is the retracted L1-mass variant. |
+| **Relay** | A copy circuit (Rung 1b, ADR-0051): layer 1 writes a token and its successor into later positions, layer 2 matches (key) and reads (value) that copy. Found on two of three published seeds. |
 | **P** | Modulus of the modular-addition task (P=113 is the flagship scale). |
 
 The manifests behind the terms above: **Induction head** and **Prefix-copying
@@ -44,14 +44,15 @@ Status is not repeated here: the generated table in `portfolio/RESULTS.md` is th
 | Rung | Module |
 |---|---|
 | 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` |
+| 1b Copy circuits | `src/experiments/exp13_copy_channels.py`, verdict in `content_verdict.py` |
 | 1c Formation in Pythia-70m | `src/experiments/exp8_pythia_formation.py`, ablation in `exp9_pythia_ablation.py` |
-| 2 Grokking (flagship) | `src/experiments/exp2_grokking.py` |
+| 2 Grokking (flagship) | `src/experiments/exp2_grokking.py`, `exp2_frequency.py`, `exp2_progress.py` |
 | 3 Superposition | `src/experiments/exp3_superposition.py` |
 | 4 Circuit patching | `src/experiments/exp4_circuit_patching.py` |
-| 5 SAE dashboard | `src/experiments/exp5_sae_dashboard.py` |
+| 5 Sparse autoencoder | `src/experiments/exp5_sae_dashboard.py`, `exp5_fidelity.py`, `exp5_features.py` |
 | 6 Attribution patching | `src/experiments/exp10_gpt2_atp.py`, `exp11_gpt2_l9h6.py` |
-| 7 GPT-2 small | `src/experiments/exp7_gpt2_small.py`, model in `src/models/gpt2.py` |
-| Capstone | `src/experiments/exp6_capstone.py` |
+| 7 GPT-2 small | `src/experiments/exp7_gpt2_small.py`, `exp12_selfrepair.py`, model in `src/models/gpt2.py` |
+| Capstone | `src/experiments/exp6_capstone.py`, `exp6_memorization.py` |
 
 Shared model: `src/models/decoder_only_transformer.py` (RMSNorm + RoPE + causal
 multi-head attention + KV cache), used by `exp6` (capstone). Rung 1 uses
