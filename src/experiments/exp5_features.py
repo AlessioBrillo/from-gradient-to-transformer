@@ -14,16 +14,10 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.data import DataLoader
 
-from src.data.loaders import batched_loader
-from src.experiments.exp5_fidelity import ARCH, CKPT, MODEL_SEEDS
-from src.experiments.exp5_sae_dashboard import (
-    DEVICE,
-    SparseAutoencoder,
-    harvest_activations_from_checkpoint,
-    train_sae,
-)
+from src.experiments.exp5_fidelity import ARCH, CKPT, MODEL_SEEDS, train_dictionary
+from src.experiments.exp5_sae_dashboard import DEVICE
 from src.experiments.induction_tasks import TaskSpec, task_datasets
 from src.models.attention_only_transformer import AttentionOnlyTransformer
 from src.models.pca import PCA
@@ -97,15 +91,7 @@ def held_out(
 
 def run_model(model_seed: int, epochs: int, num_samples: int) -> dict[str, float]:
     ckpt = Path(CKPT) / f"exp1_checkpoint_seed{model_seed}.pt"
-    train_acts = harvest_activations_from_checkpoint(
-        ckpt, ARCH["vocab_size"], ARCH["max_seq_len"], ARCH["d_model"], ARCH["n_layers"],
-        ARCH["n_heads"], num_samples, 42, task="periodic", source_model_seed=model_seed,
-        source_git_sha="191cde3", source_epochs=3000)
-    dataset = TensorDataset(train_acts, torch.zeros(len(train_acts), 1))
-    sae = SparseAutoencoder(d_model=ARCH["d_model"], n_features=64)
-    train_sae(sae, batched_loader(dataset, 256), epochs=epochs, lr=1e-3,
-              l1_coeff=1e-3, seed=42, resample_dead_every=200)
-    sae.eval()
+    sae, train_acts, analysis = train_dictionary(model_seed, epochs, num_samples)
     pca = PCA(n_components=64).fit(train_acts.numpy())
     model = AttentionOnlyTransformer(**ARCH)
     raw = torch.load(ckpt, map_location=DEVICE)
@@ -120,6 +106,7 @@ def run_model(model_seed: int, epochs: int, num_samples: int) -> dict[str, float
     return {
         "live_sae": float(l_sae), "explained_sae": float(e_sae), "s_sae": e_sae / max(l_sae, 1),
         "live_pca": float(l_pca), "explained_pca": float(e_pca), "s_pca": e_pca / max(l_pca, 1),
+        "dead_rate": float(analysis["dead_rate"]),
         "n_parameters": float(count_parameters(sae)),
     }
 
