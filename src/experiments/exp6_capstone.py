@@ -599,13 +599,6 @@ def train_single_seed(
     step = start_step
     pbar = tqdm(total=train_cfg["steps"], initial=start_step, desc=f"Seed {seed}")
 
-    metrics_log: dict[str, list[float]] = {
-        "modular_loss": [],
-        "induction_loss": [],
-        "modular_acc": [],
-        "induction_acc": [],
-    }
-
     mod_weight = train_cfg.get("modular_weight", 1.0)
     ind_weight = train_cfg.get("induction_weight", 1.0)
 
@@ -627,12 +620,12 @@ def train_single_seed(
                 # x shape: [batch, seq_len-1], y shape: [batch, seq_len-1]
                 # mod_target shape: [batch] - the actual (a+b)%P target
                 # We only care about the prediction at position 1 (after seeing a, b)
-                loss = F.cross_entropy(logits[:, 1, :], mod_target.to(DEVICE))
-                loss = loss * mod_weight
+                raw_loss = F.cross_entropy(logits[:, 1, :], mod_target.to(DEVICE))
+                loss = raw_loss * mod_weight
             else:
                 # Induction: standard language modeling loss on all positions
-                loss = F.cross_entropy(logits.view(-1, logits.size(-1)), y.view(-1))
-                loss = loss * ind_weight
+                raw_loss = F.cross_entropy(logits.view(-1, logits.size(-1)), y.view(-1))
+                loss = raw_loss * ind_weight
 
             loss.backward()
             torch.nn.utils.clip_grad_norm_(
@@ -644,13 +637,6 @@ def train_single_seed(
             step += 1
             pbar.update(1)
 
-            # Logging
-            if step % 100 == 0:
-                if task_id == 0:
-                    metrics_log["modular_loss"].append(loss.item() / mod_weight)
-                else:
-                    metrics_log["induction_loss"].append(loss.item() / ind_weight)
-
             # W&B per-step metrics logging
             if wandb_run and log_wandb_metrics:
                 metrics_to_log = {
@@ -658,9 +644,9 @@ def train_single_seed(
                     f"seed_{seed}/lr": scheduler.get_last_lr()[0],
                 }
                 if task_id == 0:
-                    metrics_to_log[f"seed_{seed}/modular_loss"] = loss.item() / mod_weight
+                    metrics_to_log[f"seed_{seed}/modular_loss"] = raw_loss.item()
                 else:
-                    metrics_to_log[f"seed_{seed}/induction_loss"] = loss.item() / ind_weight
+                    metrics_to_log[f"seed_{seed}/induction_loss"] = raw_loss.item()
                 log_wandb_metrics(wandb_run, metrics_to_log, step=step)
 
             # Instrumentation checkpoints
@@ -977,6 +963,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Curriculum override for induction loss scaling (retune Arm B).",
     )
     parser.add_argument(
+        "--weight-decay", type=float, default=None,
+        help="AdamW weight decay override (ADR-0050; default: config value).",
+    )
+    parser.add_argument(
         "--manifest-path",
         type=str,
         default=None,
@@ -1058,6 +1048,9 @@ def main() -> None:
 
     if args.induction_weight is not None:
         cfg["training"]["induction_weight"] = args.induction_weight
+
+    if args.weight_decay is not None:
+        cfg["training"]["weight_decay"] = args.weight_decay
 
     # W&B setup
     wandb_run = None

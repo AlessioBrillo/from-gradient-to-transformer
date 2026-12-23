@@ -32,7 +32,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from torch import nn
-from torch.utils.data import DataLoader, TensorDataset
+from torch.utils.data import BatchSampler, DataLoader, RandomSampler, TensorDataset
 from tqdm import tqdm
 
 from src.experiments.checkpointing import validate_checkpoint_provenance
@@ -225,6 +225,13 @@ def resample_dead_features(
             if moment in state:
                 state[moment][index] = 0.0
     return len(dead)
+
+
+def batched_loader(dataset: TensorDataset, batch_size: int) -> DataLoader[Any]:
+    """The batches of ``DataLoader(dataset, batch_size, shuffle=True)``, bit for bit, but fetched
+    by one tensor index each instead of one Python call per sample."""
+    sampler = BatchSampler(RandomSampler(dataset), batch_size, drop_last=False)
+    return DataLoader(dataset, sampler=sampler, batch_size=None)
 
 
 def train_sae(
@@ -696,7 +703,7 @@ def run_single_seed(seed: int, args: argparse.Namespace) -> dict[str, float]:
         d_model = args.d_model
 
     dataset = TensorDataset(activations, true_features)
-    loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True)
+    loader = batched_loader(dataset, args.batch_size)
 
     sae = SparseAutoencoder(d_model=d_model, n_features=args.n_features)
     train_sae(
@@ -1025,7 +1032,7 @@ def main() -> None:
         )
 
     dataset = TensorDataset(activations, true_features)
-    loader = DataLoader(dataset, batch_size=args.batch_size, shuffle=True)
+    loader = batched_loader(dataset, args.batch_size)
 
     # Train SAE
     sae = SparseAutoencoder(

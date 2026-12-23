@@ -20,6 +20,7 @@ from src.experiments.exp5_fidelity import ARCH, CKPT, MODEL_SEEDS
 from src.experiments.exp5_sae_dashboard import (
     DEVICE,
     SparseAutoencoder,
+    batched_loader,
     harvest_activations_from_checkpoint,
     train_sae,
 )
@@ -102,7 +103,7 @@ def run_model(model_seed: int, epochs: int, num_samples: int) -> dict[str, float
         source_git_sha="191cde3", source_epochs=3000)
     dataset = TensorDataset(train_acts, torch.zeros(len(train_acts), 1))
     sae = SparseAutoencoder(d_model=ARCH["d_model"], n_features=64)
-    train_sae(sae, DataLoader(dataset, batch_size=256, shuffle=True), epochs=epochs, lr=1e-3,
+    train_sae(sae, batched_loader(dataset, 256), epochs=epochs, lr=1e-3,
               l1_coeff=1e-3, seed=42, resample_dead_every=200)
     sae.eval()
     pca = PCA(n_components=64).fit(train_acts.numpy())
