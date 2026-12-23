@@ -99,9 +99,9 @@ present. See `tests/test_zip_manifests.py`.
 |-----|----------|-----------------|--------|
 | Grokking audit | `kaggle_grokking_p113.ipynb` | Does the Nanda-faithful protocol grok (job A)? Does the energy metric re-judge NO-GROK (job B)? | ~1–1.5h |
 | Induction cascade | `kaggle_induction_standard.ipynb` | Does a head emerge at large scale, then standard (issue #169)? With a confirmed head: exp4 ablation + path patching, exp5 real-activation SAE | ~2–3h |
-| Capstone | `kaggle_capstone_20k.ipynb` | The planned 3×20k-step joint run with full instrumentation (issue #170) | ~30–40 min + resume |
+| Capstone | `kaggle_capstone_20k.ipynb` | The planned 3×20k-step joint run with full instrumentation (issue #170) | ~3.5 h (12501 s recorded for 3 seeds) + resume |
 | Content induction | `kaggle_induction_content.ipynb` | Does a **content-based** induction head form when the fixed-offset shortcut is removed (issue #200)? Full-budget run (it records `confirmed_epoch`), then the exp4/exp5 cascade on the same checkpoint, with the checkpoint's epoch/commit/seed checked. Writes per-seed recovery manifests and the verdict artifact. The 2026-10-25 addendum removed the separate emergence run; the 2026-11-01 addendum made the distributed circuit a secondary finding | ~3-4h |
-| Capstone decay | `kaggle_capstone_decay.ipynb` | Is it weight decay or the second task that keeps the capstone from generalizing (ADR-0050)? Three arms, no checkpoints | about three capstone runs |
+| Capstone decay | `kaggle_capstone_decay.ipynb` | Is it weight decay or the second task that keeps the capstone from generalizing (ADR-0050)? Three arms, no checkpoints | ~10.5 h in one session: run one arm per session if the limit is 9 h |
 | Pythia ablation | `kaggle_pythia_ablation.ipynb` | Is the induction head found in Pythia-70m causally used (ADR-0039)? Two checkpoints, mean and zero ablation, 20 random-head controls | a few minutes |
 
 Kaggle free: ~30 GPU-hours/week, ~9h sessions. Colab free: T4, variable
