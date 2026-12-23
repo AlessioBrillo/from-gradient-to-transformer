@@ -18,19 +18,10 @@ Mechanistic interpretability research codebase with an Obsidian study vault besi
 - Rung pages stay short: question, answer, the mistake worth knowing, limits, how to reproduce. History goes in the Ledger.
 
 ## Layout
-- `00_meta/` — home, roadmap, skill-tree, conventions, glossary, progress-log, obsidian-setup
-- `01..06_*/notes/ exercises/ proofs/` — phase content (each has `_MOC.md` + `checklist.md`)
-- `07_capstone/` — capstone: train + reverse-engineer a decoder-only transformer
-- `src/` — shared research code (experiments, reproducibility, manifests, models)
-- `tests/` — unit tests (pytest) including per-experiment smoke tests
-- `figures/` — programmatically generated figures (scratch; gitignored)
-- `portfolio/figures/` — the curated, tracked figure set (a build product: `make figures`)
-- `portfolio/` — RESULTS.md (status), LEDGER.md (Honesty Ledger), mini-paper (LaTeX), model card
-- `checklists/` — reproducibility checklist, datasets
-- Process history (micro-phase roadmaps, ledger ADRs 0001–0030) lives in `archive/process/` at tag `v3.5.0`, not in the tree. Not current; do not derive status from it.
 - `CONTEXT.md` — domain map, vocabulary, rung→module map. **Read it first.**
-- `scripts/new_note.sh` — create notes from templates
-- `templates/` — note.md, exercise.md, proof.md, project.md, paper-note.md
+- `docs/STATUS.md` — last gate result, open debts. Update it there, not here.
+- `figures/` is scratch (gitignored); `portfolio/figures/` is the tracked set (a build product: `make figures`).
+- Process history (micro-phase roadmaps, ledger ADRs 0001–0030) lives in `archive/process/` at tag `v3.5.0`, not in the tree. Not current; do not derive status from it.
 
 ## Available commands
 
@@ -48,8 +39,6 @@ make reproduce              # regenerate all figures and tables
 make reproduce-grokking     # Rung 2: grokking modular addition (FLAGSHIP)
 make reproduce-induction    # Rung 1: induction heads
 make reproduce-sae          # Rung 5: SAE feature dashboard
-make reproduce-copy-channels     # Rung 1b circuits, from downloaded checkpoints
-make reproduce-key-frequencies  # Rung 2: with and without the key frequencies
 make figures                # rebuild portfolio/figures/ from the manifests
 make verify-claims          # every public number traces to a tracked manifest
 make vault-check            # note link/orphan + tag-schema gate
@@ -112,8 +101,6 @@ GitHub Actions is not the gate. The single source of truth is `.woodpecker/ci.ym
   slower): `lint vault-check typecheck check-refs docs-audit`, `src.results verify`,
   pytest in 6 chunks with `--cov-append` (floor 73), then `make paper-check` in the texlive image.
 - **In the gate:** `lint vault-check typecheck test-cov check-refs docs-audit`, `src.results verify`, `paper-check`, `markdown-lint`, and `commitlint` on HEAD. `ci-local` ships no git history, so commitlint skips there and the commit-msg hook (`make hooks` installs it) enforces messages. GitHub Actions runs an informational `Record checks (mirror)` workflow (`.github/workflows/record-checks.yml`) and deploys Pages (`pages.yml`); neither is the gate.
-- **Status:** first green run recorded 2026-10-16 (lint, vault-check, test-cov 393 passed,
-  verify-claims=0); latest 2026-12-21 (v3.6 workstreams A and C, the gate's steps run separately because `ci-local` ran out of memory): 847 passed, 1 skipped, coverage 74.25%, paper, markdown-lint and commitlint green. `typecheck` is `mypy --strict` over `src/` and is blocking; `uv run` of it is blocked on this
-  host by an Application Control policy — they run in CI. If a step fails for an environment
+- `typecheck` is `mypy --strict` over `src/` and is blocking. If a step fails for an environment
   reason (image, network, missing tool), fix `.woodpecker/ci.yml`, not the code.
 - Done / merge-ready means this gate is green on the final tree. See `~/.agents/CI.md`.
