@@ -13,7 +13,9 @@ Where the work stands. The scientific status of every rung is in
 
 ## Open
 
-- Runs in progress: ADR-0049 (SAE features, CPU) and ADR-0050 (capstone decay, Kaggle).
+- ADR-0050 (capstone decay) is running on Kaggle.
+- ADR-0049 (SAE features) is still pending. A third attempt was stopped on 2026-12-23 at 34% of the first model,
+  because the host was out of memory. On an idle machine, from a clean tree: `make reproduce-sae-features`.
 - Authorship: 51 exercises and proofs have no label (`python scripts/authorship_table.py`), and the Phase 4
   gate proof has to be redone by the owner ([your turn](../00_meta/07_your-turn.md)).
 - Technical review of the notes covered Phase 4 and the grokking note only.
