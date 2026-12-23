@@ -2,7 +2,7 @@
 adr: 0050
 title: Ask whether weight decay or the second task keeps the capstone from generalizing
 date: 2026-12-23
-status: ACCEPTED, run pending
+status: ACCEPTED
 phase: 7
 tags: [type/ledger, phase/7]
 ---

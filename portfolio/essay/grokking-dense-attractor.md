@@ -106,8 +106,8 @@ Not everything in this line of work reversed:
   (issue #196): **2 of 3 seeds sparse — MIXED**, not the SPARSE label a majority rule
   produces (k_energy_90 = 5, 8 and 7 of 29; the classification convention is knife-edge
   at 0.241 vs 0.276). A footnote now, not a second headline.
-- **Capstone joint training:** the joint model memorizes addition (held-out accuracy 0.17) while the same task
-  alone groks. Its induction accuracy, 0.503, is the ceiling of that task.
+- **Capstone joint training:** with weight decay 0.1 the joint model memorizes addition (held-out accuracy 0.17).
+  With 1.0 it learns both tasks (ADR-0050, 2026-12-23). Its induction accuracy, 0.503, is the ceiling of that task.
 
 ## Reproducibility
 

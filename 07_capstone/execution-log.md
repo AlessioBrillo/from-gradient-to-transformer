@@ -19,13 +19,14 @@ Only runs that actually happened are recorded here.
 | **2026-10-14** | **The planned 3-seed, 20,000-step capstone run (`configs/capstone.yaml`), on a Kaggle T4** | **The dissociation persists at full budget**: induction accuracy 0.5034 ± 0.0002, modular accuracy 0.1699 ± 0.0286 (vs 1.0 solo at P=113); Fourier k_99 = 97.4/113 (L1 reading), max K-comp 0.136 ± 0.027 | `results/capstone_20k.json` (git_sha 8243ec5, clean tree, device cuda, torch 2.11.0+cu128) |
 | **2026-10-17** | **Post-audit energy re-analysis of the 3×20k checkpoints** (`scripts/capstone_energy_from_checkpoints.py`, no retraining) | **Fourier regime DENSE under the energy criterion**: k_energy_90 = 49.0 ± 0.0 of 56, energy_sparse = 0/3 seeds, frac_energy_top5 = 0.185 ± 0.013 — the capstone's joint solution is not a sparse Fourier circuit. | `results/capstone_20k_energy.json` (re-analysis of results/capstone_20k.json checkpoints, git tree dirty at analysis time) |
 | **2026-12-21** | **Memorize or never fit (ADR-0047)**: modular accuracy at the 20 committed checkpoints of each seed | **PASS: the model memorizes.** Training accuracy 1.00 from step 2000, held-out 0.15 to 0.21 at 20000 (`results/capstone_memorization.json`) | [Ledger](../portfolio/LEDGER.md) |
+| **2026-12-23** | **Weight decay or interference (ADR-0050)**: three arms, 3 seeds × 20,000 steps, Kaggle GPU | **Both verdicts PASS.** With weight decay 1.0 the joint model learns both tasks: held-out addition 0.995, copying at its ceiling. Addition alone also generalizes at 0.1 | `results/capstone_wd10_joint.json`, `results/capstone_wd01_solo.json`, `results/capstone_wd10_solo.json` |
 | 2026-09-07 | Shakedown, seed 0, 2,000 steps, joint modular + induction | Induction accuracy 0.5041; modular accuracy 0.0047 (chance) | [mp-88-shakedown-verdict](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/capstone-notes/mp-88-shakedown-verdict.md), `results/probe_capstone_shakedown.json` |
 | 2026-09 | Retune probes, 500 steps per arm from scratch (control, vocab offset, curriculum reweight) | Uninformative: both tasks were still at chance in every arm. Reading corrected on 2026-12-23 | `results/probe_capstone_ab_*.json` |
 | 2026-10-03 | SAE smoke check on the induction checkpoint | L0 about 250/512, max activation about 8.1; not an induction-circuit test | a script removed after v3.7.0, [RESULTS](../portfolio/RESULTS.md) |
 
 **Reading the 2026-10-14 run.** Induction accuracy 0.5034 is the ceiling of the task, not a plateau: only
 the second half of each sequence can be predicted. This page called it "structural" and the solution
-"stuck" until 2026-12-23. Modular addition is memorized (ADR-0047): held-out accuracy is above chance and far from the
+"stuck" until 2026-12-23. In that run modular addition is memorized (ADR-0047): held-out accuracy is above chance and far from the
 solo run. The embedding is dense under the energy criterion (49 of 56 frequencies, 0 of 3 seeds sparse,
 `results/capstone_20k_energy.json`).
 

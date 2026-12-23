@@ -63,6 +63,8 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
     expect(m.stats("gpt2_selfrepair", "adr0046_pass")["mean"] == 0, True, "ADR-0046 verdict")
     expect(m.stats("gpt2_selfrepair_adr0048", "adr0048_pass")["min"] == 1, True, "ADR-0048 verdict")
     expect(m.stats("capstone_memorization", "memorizes")["min"] == 1, True, "ADR-0047 verdict")
+    expect(m.stats("capstone_wd10_joint", "final_modular_acc")["min"] >= 0.9, True, "ADR-0050")
+    expect(m.stats("capstone_wd01_solo", "final_modular_acc")["min"] >= 0.9, True, "ADR-0050")
     expect(m.stats("copy_channels", "account_pass")["max"] == 0, True, "ADR-0051 verdict")
     return [
         (
@@ -137,9 +139,11 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
         (
             "[Capstone](07_capstone/execution-log.md)",
             "Can one transformer learn addition and copying together?",
-            "**It copies, and memorizes addition**",
-            f"Addition: {m.mean('capstone_memorization', 'train_acc_final', '.0%')} on training "
-            f"equations, {m.mean('capstone_20k', 'final_modular_acc', '.0%')} on new ones",
+            "**Yes, with enough weight decay (PASS)**",
+            "New equations right: "
+            f"{m.mean('capstone_wd10_joint', 'final_modular_acc', '.1%')} with weight decay 1.0, "
+            f"{m.mean('capstone_20k', 'final_modular_acc', '.0%')} with 0.1, where it memorizes. "
+            "Removing the second task also cures it",
         ),
     ]
 

@@ -19,6 +19,9 @@ document that cites it.
 |---|---|---|---|
 | `results/copy_channels.json` | Rung 1 page, paper, LEDGER.md | active | Rung 1b, ADR-0051: which input of layer 2 carries the copy, 3 published models |
 | `results/grokking_key_frequencies.json` | Rung 2 page, paper, LEDGER.md | active | Rung 2: accuracy with and without the key frequencies, 6 models; descriptive |
+| `results/capstone_wd10_joint.json` | execution log, paper, LEDGER.md | active | Capstone, ADR-0050: both tasks, weight decay 1.0 |
+| `results/capstone_wd01_solo.json` | execution log, paper, LEDGER.md | active | Capstone, ADR-0050: addition only, weight decay 0.1 |
+| `results/capstone_wd10_solo.json` | execution log, paper, LEDGER.md | active | Capstone, ADR-0050: addition only, weight decay 1.0 (control) |
 | `results/capstone_20k.json` | RESULTS.md, writeup.md | active | Capstone, 3 seeds x 20k steps |
 | `results/capstone_20k_energy.json` | RESULTS.md | active | Capstone energy re-analysis |
 | `results/exp1_induction_fixed_batches.json` | RESULTS.md | active | Rung 1 arm A |

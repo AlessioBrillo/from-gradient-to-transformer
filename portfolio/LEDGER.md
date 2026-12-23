@@ -31,6 +31,7 @@ Almost every entry below is one of six mistakes. The date is the entry where it 
 
 | Date | Audit |
 |------|-------|
+| 2026-12-23 | [ADR-0050 run record: with enough weight decay the capstone learns both tasks](#2026-12-23--adr-0050-run-record-with-enough-weight-decay-the-capstone-learns-both-tasks) |
 | 2026-12-23 | [ADR-0051 run record: the content copy uses a circuit the account did not contain](#2026-12-23--adr-0051-run-record-the-content-copy-uses-a-circuit-the-account-did-not-contain) |
 | 2026-12-23 | [The paper contradicted its own figure, and other sentences the checks could not read](#2026-12-23--the-paper-contradicted-its-own-figure-and-other-sentences-the-checks-could-not-read) |
 | 2026-12-22 | [ADR-0048 run record: with the sign fixed, the name movers' direct effect is compensated downstream, on seeds not used before](#2026-12-22--adr-0048-run-record-with-the-sign-fixed-the-name-movers-direct-effect-is-compensated-downstream-on-seeds-not-used-before) |
@@ -81,6 +82,34 @@ tagged release contradicting itself in links, status and rules, and a fifteenth 
 entries stay here — the point of this file is to make it easy to
 see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-23 — ADR-0050 run record: with enough weight decay the capstone learns both tasks
+
+<!-- manifest: results/capstone_wd10_joint.json -->
+<!-- manifest: results/capstone_wd01_solo.json -->
+<!-- manifest: results/capstone_wd10_solo.json -->
+<!-- manifest: results/capstone_20k.json -->
+
+Three arms on a Kaggle GPU from commit `698f6c0`, clean tree, about ten and a half hours in all.
+
+| Arm | Weight decay | Held-out addition, seeds 0, 1, 2 |
+|---|---|---|
+| joint (published run) | 0.1 | 0.1478, 0.2103, 0.1517 |
+| joint | 1.0 | 0.9957, 0.9953, 0.9953 |
+| addition only | 0.1 | 0.9908, 0.9941, 0.9952 |
+| addition only (control) | 1.0 | 0.9992, 0.9996, 0.9996 |
+
+- **Both verdicts PASS, 3 of 3 seeds each.** Raising the weight decay is enough, and so is removing the second
+  task. The control generalizes, so the budget was long enough.
+- **What it means.** Neither cause acts alone: the published run failed because it had weak weight decay *and* a
+  second task. Joint, 1.0 also copies as well as the task allows (0.504).
+- **What I expected and did not get.** ADR-0050 argued that 0.1 decays too slowly to generalize within the run.
+  Addition alone generalizes at 0.1, so that argument is wrong as stated.
+- **What it does not show.** Why the second task gets in the way. Joint, 1.0 generalizes with 37 to 39 of 56
+  frequencies holding the energy, dense by the criterion of Rung 2. The two tasks share token ids, so
+  that embedding also serves the copying task and the reading is not comparable with Rung 2.
+- **What changes in the record.** "The joint model memorizes" was true of one configuration, not of joint
+  training.
 
 ## 2026-12-23 — ADR-0051 run record: the content copy uses a circuit the account did not contain
 

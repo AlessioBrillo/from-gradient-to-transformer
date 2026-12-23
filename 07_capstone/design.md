@@ -87,7 +87,8 @@ checkpoint-every boundary (1000 steps):
 ## What the run said
 
 The model learns to copy as well as the task allows (0.5034, where only the second half of a sequence can
-be predicted) and memorizes addition. See the [execution log](execution-log.md).
+be predicted) and, at the configured weight decay of 0.1, memorizes addition. At 1.0 it learns both tasks
+(ADR-0050). See the [execution log](execution-log.md).
 
 ## Links
 - [[07_capstone/README|Capstone research plan]] — the ladder and the rung map

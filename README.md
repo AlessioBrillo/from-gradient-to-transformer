@@ -38,6 +38,8 @@ and the model was fine:
 <!-- manifest: results/gpt2_selfrepair.json -->
 <!-- manifest: results/gpt2_selfrepair_adr0048.json -->
 <!-- manifest: results/capstone_memorization.json -->
+<!-- manifest: results/capstone_wd10_joint.json -->
+<!-- manifest: results/capstone_wd01_solo.json -->
 <!-- manifest: results/copy_channels.json -->
 <!-- manifest: results/induction_standard.json -->
 <!-- manifest: results/exp4_standard.json -->

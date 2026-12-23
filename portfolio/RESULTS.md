@@ -31,7 +31,7 @@ The current status of every rung, and what to trust in what order. The history o
 | [5 Sparse autoencoder](projects/rung-5-sae/index.md) | Does a sparse dictionary describe a real residual stream? | **Faithful at 64 features, mostly dead at 512** | Loss recovered 0.999 [0.997–1.000]; 66% of 512 features never fire. The dictionary that works is no wider than the stream |
 | [6 Attribution patching](projects/rung-6-atp/index.md) | Does a one-pass estimate rank GPT-2's heads like exact patching? | **PASS** | Rank correlation 0.964 [0.952–0.971] at 2.3% of the cost |
 | [7 GPT-2 small](projects/rung-7-gpt2-small/index.md) | Do the instruments work on a real pretrained model? | **Yes; the 4 removal rules FAIL** | Removing the heads that matter barely shows, because later heads compensate: 86% of the name movers' direct effect is hidden |
-| [Capstone](../07_capstone/execution-log.md) | Can one transformer learn addition and copying together? | **It copies, and memorizes addition** | Addition: 100% on training equations, 17% on new ones |
+| [Capstone](../07_capstone/execution-log.md) | Can one transformer learn addition and copying together? | **Yes, with enough weight decay (PASS)** | New equations right: 99.5% with weight decay 1.0, 17% with 0.1, where it memorizes. Removing the second task also cures it |
 
 *Brackets are the minimum and maximum over the seeds in the manifest (three unless stated), not confidence intervals.*
 
@@ -39,6 +39,8 @@ The current status of every rung, and what to trust in what order. The history o
 <!-- manifest: results/gpt2_selfrepair.json -->
 <!-- manifest: results/gpt2_selfrepair_adr0048.json -->
 <!-- manifest: results/capstone_memorization.json -->
+<!-- manifest: results/capstone_wd10_joint.json -->
+<!-- manifest: results/capstone_wd01_solo.json -->
 <!-- manifest: results/copy_channels.json -->
 <!-- manifest: results/induction_standard.json -->
 <!-- manifest: results/exp4_standard.json -->

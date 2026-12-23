@@ -2,7 +2,7 @@
 adr: 0051
 title: Ask which input of the second layer carries the content-based copy
 date: 2026-12-23
-status: ACCEPTED, run pending
+status: ACCEPTED
 phase: 7
 tags: [type/ledger, phase/7]
 ---

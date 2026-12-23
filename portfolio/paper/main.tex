@@ -235,12 +235,20 @@ than the stream is no evidence of superposition.
 % manifest: results/capstone_memorization.json
 
 A four-layer model trained jointly on modular addition and copying learns to copy as well as the task allows
-and memorizes addition: accuracy is $1.00$ on training equations and $0.170 \pm 0.029$ on new ones after
+and, at first, memorized addition: accuracy was $1.00$ on training equations and $0.170 \pm 0.029$ on new ones after
 20000 steps. Earlier versions of this report called the copying accuracy, $0.503$, a plateau. It is the
 ceiling, since only the second half of each sequence can be predicted. They also said that two short probes
 had ruled out interference and scheduling. Those probes ran for 500 steps from scratch, with both tasks at
 chance in every arm, and ruled out nothing.
-%CAPSTONE-DECAY%
+
+% manifest: results/capstone_wd10_joint.json
+% manifest: results/capstone_wd01_solo.json
+% manifest: results/capstone_wd10_solo.json
+\paragraph{Why it memorized.} That run used weight decay $0.1$ and two tasks. A pre-registered two by two separates
+them. With weight decay $1.0$ the joint model reaches $0.995$ on new equations and still copies at the ceiling.
+With the second task removed and weight decay left at $0.1$ it reaches $0.993$. Either change is enough, on every
+seed, so neither cause acts alone. I had argued that $0.1$ was simply too slow for the budget; addition alone shows
+that it is not. What the second task does to delay generalization is open.
 
 \section{What I would tell someone starting}
 

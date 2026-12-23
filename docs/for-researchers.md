@@ -13,6 +13,8 @@ The status table is [RESULTS](../portfolio/RESULTS.md), generated from the run r
 - **New here, small scale:** three different circuits for one content-based copy, depending on the initial
   weights (Rung 1b), and a head whose direct and total effects have opposite signs, with the heads that undo it
   (Rung 6).
+- **Settled by a two by two:** the joint capstone memorizes addition only when weak weight decay and a second task
+  coincide; changing either one is enough (ADR-0050).
 - **Failed as pre-registered:** the per-head rule of the content task (ADR-0033) and the two-circuit account of
   it (ADR-0051), the ablation thresholds on GPT-2 (ADR-0034, 0035), the first self-repair statistic
   (ADR-0046) and the restricted-loss rule for grokking (ADR-0044).
