@@ -143,6 +143,14 @@ DESCRIPTIONS = {
         "Asks whether the joint model that learned modular addition uses a few frequencies, "
         "by removing them instead of counting their energy."
     ),
+    "docs/adr/0054-selfrepair-sources.md": (
+        "Splits the hidden part of the name movers' effect in GPT-2 small, with no remainder, "
+        "into later heads, later MLPs and the final LayerNorm."
+    ),
+    "docs/adr/0055-sae-features-and-the-copied-token.md": (
+        "Asks whether the features of a sparse autoencoder follow the token the model is about "
+        "to copy, the label an earlier test left out."
+    ),
     "portfolio/RESULTS.md": (
         "Thesis: interpretability measurements go wrong in a few recurring ways, and small "
         "models let you catch them. The status of every result."
