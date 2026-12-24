@@ -77,6 +77,9 @@ make reproduce-quick   # 20 to 30 minutes on CPU: a small version of the trained
 
 - **Five minutes:** [five times the measurement was wrong](portfolio/essay/five-times-the-measurement-was-wrong.md), or the
   [paper (PDF)](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf).
+- **To see the mistakes happen:** [Break the instrument](notebooks/break_the_instrument.ipynb), a notebook that runs in
+  [Colab](https://colab.research.google.com/github/AlessioBrillo/from-gradient-to-transformer/blob/main/notebooks/break_the_instrument.ipynb)
+  in a couple of minutes.
 - **To reuse the method or dispute a number:** [for researchers](docs/for-researchers.md).
 - **To learn the subject from linear algebra up:** [for learners](docs/for-learners.md), the notes,
   exercises and proofs in [`vault/`](vault/00_meta/00_home.md).

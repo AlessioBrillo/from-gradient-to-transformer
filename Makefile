@@ -102,10 +102,10 @@ reproduce-quick:
 	uv run python -m src.experiments.exp6_capstone --quick
 	@echo "Done."
 
-# The capstone teaching artifact trains its own tiny joint model on CPU; CI executes it.
+# The public notebook runs on a CPU without training; CI executes it.
 reproduce-notebook:
-	@echo "=== Executing the capstone teaching artifact ==="
-	uv run python -m pytest tests/test_teaching_artifact.py -v
+	@echo "=== Executing notebooks/break_the_instrument.ipynb ==="
+	uv run python -m pytest tests/test_break_the_instrument.py -v
 
 # Rung 7 (ADR-0034): five pre-registered stages on GPT-2 small. Needs the `real` extra and a
 # one-time weight download; CPU, about 15 minutes.

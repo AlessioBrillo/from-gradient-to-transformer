@@ -508,18 +508,22 @@ def check_referenced_manifests_exist() -> list[str]:
 
 
 
-def _one_line(text: str) -> str:
+def _one_line(path: Path) -> str:
+    """The text of a document without its line breaks; for a notebook, the text of its cells."""
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".ipynb":
+        text = "\n".join("".join(cell["source"]) for cell in json.loads(text)["cells"])
     return " ".join(text.split())
 
 
 def check_stale_claims() -> list[str]:
     """No public document repeats a retracted statement."""
     listed = subprocess.run(
-        ["git", "ls-files", "*.md", "*.tex"],
+        ["git", "ls-files", "*.md", "*.tex", "*.ipynb"],
         cwd=REPO_ROOT, capture_output=True, text=True, check=False,
     ).stdout.splitlines()
     texts = {
-        rel: _one_line((REPO_ROOT / rel).read_text(encoding="utf-8"))
+        rel: _one_line(REPO_ROOT / rel)
         for rel in listed
         if not rel.startswith(RECORDS) and (REPO_ROOT / rel).exists()
     }

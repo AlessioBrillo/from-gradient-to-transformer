@@ -21,8 +21,8 @@ The capstone question (roadmap, Phase 7 gate): *"How does your transformer imple
   - Evidence: [Rung 2](../../portfolio/projects/rung-2-grokking/index.md)
 - [x] **Causal ablations that confirm the mechanism**: frequency ablation (`src/experiments/exp2_frequency.py`) and neuron-vs-Fourier ablation (`neuron_ablation.py`, removed after tag `v3.8.0`)
   - Evidence: [Rung 2](../../portfolio/projects/rung-2-grokking/index.md)
-- [x] **Teachable artifact** — `notebooks/capstone_teaching_artifact_v23.ipynb` trains its own tiny joint model and runs the full loop **in CI** (`make reproduce-notebook`), so a notebook that CI never executes can never rot again
-  - Evidence: `tests/test_teaching_artifact.py`
+- [x] **Teachable artifact** — `notebooks/break_the_instrument.ipynb`, executed by CI (`make reproduce-notebook`). It replaced a notebook that also ran in CI and still stated two retracted conclusions
+  - Evidence: `tests/test_break_the_instrument.py`
 - [x] **Honesty ledger maintained** — all entries kept visible: [[portfolio/LEDGER|Honesty Ledger]]
 
 ## Still open (tracked in GitHub Issues, not checklist items)

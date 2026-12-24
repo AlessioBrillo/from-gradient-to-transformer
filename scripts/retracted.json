@@ -339,5 +339,15 @@
   "sentence": "so the size that works depends on the model (ADR-0041) - The source",
   "retracted": "2026-12-12",
   "because": "ADR-0043: with dead-feature resampling 64 features pass on all three source models"
+ },
+ {
+  "sentence": "No induction head is confirmed anywhere in this repo",
+  "retracted": "2026-12-24",
+  "because": "copying heads form on every seed (results/induction_standard.json) and an induction head in Pythia-70m (results/pythia_formation.json); the teaching notebook still said this"
+ },
+ {
+  "sentence": "The Rung 2 grokking verdict is under audit",
+  "retracted": "2026-12-24",
+  "because": "the audit ended on 2026-10-14: the sparse circuit is there (results/grokking_nanda_p113.json)"
  }
 ]
