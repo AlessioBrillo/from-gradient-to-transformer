@@ -135,6 +135,10 @@ DESCRIPTIONS = {
         "Asks which input of the second layer carries a content-based copy, by cutting "
         "the query, the key and the value one at a time."
     ),
+    "docs/adr/0052-circuit-census.md": (
+        "Trains many copies of one small model and counts how often each circuit carries "
+        "the same content-based copy."
+    ),
     "portfolio/RESULTS.md": (
         "Thesis: interpretability measurements go wrong in a few recurring ways, and small "
         "models let you catch them. The status of every result."

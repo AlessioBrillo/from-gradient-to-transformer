@@ -24,6 +24,7 @@
 | [0049](0049-sae-feature-interpretation.md) | Rung 5: what do the live SAE features encode, and are they more nameable than PCA axes? |
 | [0050](0050-capstone-weight-decay-or-interference.md) | Capstone: is it weight decay or the second task that prevents generalization? |
 | [0051](0051-content-copy-two-algorithms.md) | Rung 1b: which input of the second layer carries the content-based copy? |
+| [0052](0052-circuit-census.md) | Rung 1b: how often does each circuit carry the content-based copy? |
 
 Numbers 0011-0022 and 0026 were never written (see ADR-0031). All ledgers up to 0030 are
 historical and closed, and were moved to the process archive on 2026-11-16; read them as a
