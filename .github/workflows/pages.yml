@@ -14,7 +14,6 @@ on:
       - 'README.md'
       - 'portfolio/**'
       - 'docs/for-*.md'
-      - 'docs/journey.md'
       - 'docs/adr/*.md'
       - 'CITATION.cff'
       - 'scripts/build_site.py'

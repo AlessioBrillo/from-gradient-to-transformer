@@ -193,7 +193,7 @@ def default_variable_geometry(seq_len: int) -> tuple[int, int, int]:
     """The variable task's ``(key_len, copy_blocks, copy_block_len)``.
 
     The standard geometry (seq_len 64) is the one
-    [[vault/07_capstone/notes/variable-distance-induction-preregistration]]
+    [[docs/adr/0033-variable-distance-preregistration]]
     froze: a key of 36 distinct tokens and four blocks of five. Any other
     sequence length gets a geometry that fits, with one filler token per
     gap, so the layout stays well posed.

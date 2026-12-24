@@ -10,9 +10,9 @@ has the status of every rung and the [Honesty Ledger](LEDGER.md) every correctio
 | Artifact | Link |
 |----------|------|
 | Headline results | [RESULTS](RESULTS.md) |
-| Research plan | [capstone plan](../vault/07_capstone/README.md) |
+| Capstone | [two tasks in one transformer](projects/capstone/index.md) |
 | Mini-paper | LaTeX source at [`paper/main.tex`](paper/main.tex); PDF compiled and shipped on the [live site](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf) (`make paper` compiles locally when a TeX toolchain is present) |
-| Model card | [model-card](model-card.md) |
+| Models | [sizes and training data](projects/README.md#the-models) |
 | Interactive pages | [grokking frequencies](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/grokking.html), [GPT-2 attention heads](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html) |
 | Code (experiments) | `src/experiments/` |
 | Code (capstone model) | `src/models/decoder_only_transformer.py`; see [_MOC](../vault/07_capstone/_MOC.md) |

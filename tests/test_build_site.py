@@ -12,6 +12,7 @@ from scripts.build_site import (
     DESCRIPTIONS,
     GITHUB_PROFILE_URL,
     OG_IMAGE_URL,
+    REDIRECTS,
     REPO_URL,
     SITE_URL,
     _footer_html,
@@ -24,6 +25,12 @@ from scripts.build_site import (
     rewrite_href,
     validate_site,
 )
+
+
+def _pages(site: Path) -> list[Path]:
+    """The real pages: a redirect stub has no header, description or heading."""
+    pages = sorted(site.rglob("*.html"))
+    return [p for p in pages if 'http-equiv="refresh"' not in p.read_text(encoding="utf-8")]
 
 
 def test_out_path_maps_markdown_to_html() -> None:
@@ -164,7 +171,7 @@ def test_site_ships_meta_favicon_sitemap_robots_and_404(site: Path) -> None:
     for rel in (
         "index.html",
         "portfolio/RESULTS.html",
-        "docs/journey.html",
+        "docs/adr/index.html",
         "docs/adr/index.html",
         "docs/adr/0040-gpt2-attribution-patching.html",
         "portfolio/projects/index.html",
@@ -242,7 +249,7 @@ def test_adr_and_rung_index_pages_are_published(site: Path) -> None:
 def test_every_generated_page_has_one_visible_h1_and_a_real_title(site: Path) -> None:
     import re
 
-    for page in sorted(site.rglob("*.html")):
+    for page in _pages(site):
         text = page.read_text(encoding="utf-8")
         rel = page.relative_to(site).as_posix()
         assert len(re.findall(r"<h1(?:\s[^>]*)?>.*?</h1>", text, re.DOTALL)) == 1, rel
@@ -254,7 +261,7 @@ def test_meta_descriptions_all_avoid_mid_paragraph_cuts(site: Path) -> None:
     import html
     import re
 
-    for page in sorted(site.rglob("*.html")):
+    for page in _pages(site):
         text = page.read_text(encoding="utf-8")
         match = re.search(r'<meta name="description" content="([^"]+)"', text)
         assert match is not None, page
@@ -309,7 +316,7 @@ def test_ledger_index_links_match_its_audit_headings() -> None:
 def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path) -> None:
     import re
 
-    for page in sorted(site.rglob("*.html")):
+    for page in _pages(site):
         text = page.read_text(encoding="utf-8")
         rel = page.relative_to(site).as_posix()
         assert 'class="skip-link" href="#content"' in text, rel
@@ -328,12 +335,10 @@ def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path)
         ("portfolio/LEDGER.html", "Ledger"),
         ("docs/for-researchers.html", "For researchers"),
         ("docs/for-learners.html", "For learners"),
-        ("docs/journey.html", "Journey"),
         ("portfolio/projects/index.html", "Rungs"),
         ("portfolio/projects/rung-2-grokking/index.html", "Rungs"),
         ("docs/adr/index.html", "ADRs"),
         ("docs/adr/0040-gpt2-attribution-patching.html", "ADRs"),
-        ("portfolio/model-card.html", "Model card"),
     ):
         text = (site / rel).read_text(encoding="utf-8")
         assert re.search(rf'<a href="[^"]*" aria-current="page">{label}</a>', text), rel
@@ -369,3 +374,11 @@ def test_validate_site_reports_a_broken_link_and_a_missing_anchor(tmp_path: Path
     assert any("broken href missing.html" in p for p in problems)
     assert any("missing anchor #nope" in p for p in problems)
     assert any("broken src missing.png" in p for p in problems)
+
+
+def test_the_address_of_a_merged_page_leads_to_its_new_page(site: Path) -> None:
+    for old, new in REDIRECTS.items():
+        text = (site / old).read_text(encoding="utf-8")
+        target = text.split("url=", 1)[1].split('"', 1)[0]
+        assert ((site / old).parent / target).resolve() == (site / new).resolve()
+        assert (site / new).is_file()

@@ -22,7 +22,7 @@ One term, one line, **linked** to the notes that use it. Keep only your own defi
 - **Scaling Laws** — empirical relationships between model size, data size, compute, and performance. → [[vault/04_nlp_and_transformers/_MOC]]
 
 ## Mechanistic Interpretability (Core)
-- **Mechanistic Interpretability (MI)** — reverse-engineering the algorithms a trained neural network has learned, akin to decompiling a binary into source code. → [[vault/04_nlp_and_transformers/_MOC]], [[vault/07_capstone/README]]
+- **Mechanistic Interpretability (MI)** — reverse-engineering the algorithms a trained neural network has learned, akin to decompiling a binary into source code. → [[vault/04_nlp_and_transformers/_MOC]], [[vault/07_capstone/_MOC]]
 - **Residual stream** — the central communication channel of a transformer; each layer reads from and writes to this shared vector space. → [[vault/04_nlp_and_transformers/_MOC]]
 - **QK circuit** — the attention head's query-key computation: which previous tokens to attend to. → [[vault/04_nlp_and_transformers/_MOC]]
 - **OV circuit** — the attention head's output-value computation: what information to copy from the attended token. → [[vault/04_nlp_and_transformers/_MOC]]
@@ -30,21 +30,21 @@ One term, one line, **linked** to the notes that use it. Keep only your own defi
 - **Logit lens** — technique to project the residual stream's final state into vocabulary space via the unembedding matrix, revealing what the model "thinks" at each layer. → [[vault/04_nlp_and_transformers/_MOC]]
 
 ## Mechanistic Interpretability (Advanced)
-- **Grokking** — delayed generalization phenomenon where a model suddenly generalizes long after memorizing the training data, often accompanied by a phase transition in loss. → [[vault/07_capstone/README]]
+- **Grokking** — delayed generalization phenomenon where a model suddenly generalizes long after memorizing the training data, often accompanied by a phase transition in loss. → [[vault/07_capstone/_MOC]]
 - **Superposition** — the phenomenon where a neural network represents more features than it has neurons by packing them into overlapping, nearly orthogonal directions. → [[vault/04_nlp_and_transformers/_MOC]]
-- **Sparse Autoencoder (SAE)** — a dictionary-learning method that decomposes model activations into interpretable, monosemantic features by enforcing sparsity. → [[vault/07_capstone/README]]
-- **Feature dashboard** — a browsable interface showing an SAE's learned features: top-activating examples, logit effects, and activation distributions. → [[vault/07_capstone/README]]
+- **Sparse Autoencoder (SAE)** — a dictionary-learning method that decomposes model activations into interpretable, monosemantic features by enforcing sparsity. → [[vault/07_capstone/_MOC]]
+- **Feature dashboard** — a browsable interface showing an SAE's learned features: top-activating examples, logit effects, and activation distributions. → [[vault/07_capstone/_MOC]]
 - **Activation patching** — a causal intervention: replace an activation at a specific position/layer with a counterfactual value and measure the change in output. → [[vault/04_nlp_and_transformers/_MOC]]
 - **Path patching** — activation patching along specific edges or paths in the computational graph, isolating the contribution of a specific circuit. → [[vault/04_nlp_and_transformers/_MOC]]
 - **Attribution patching (AtP)** — a gradient-based linear approximation to activation patching, requiring only 2 forward + 1 backward passes. → [[vault/04_nlp_and_transformers/_MOC]]
-- **ACDC** — Automated Circuit DisCovery: systematic ablation to find minimal subgraphs responsible for a behavior. → [[vault/07_capstone/README]]
+- **ACDC** — Automated Circuit DisCovery: systematic ablation to find minimal subgraphs responsible for a behavior. → [[vault/07_capstone/_MOC]]
 - **Causal scrubbing** — a principled method to evaluate interpretability hypotheses via behavior-preserving resample ablations. → [[vault/04_nlp_and_transformers/_MOC]]
 
 ## Tools
 - **TransformerLens** — the de facto standard MI library for GPT-style models (HookedTransformer, hook points, caching, patching). → [[vault/04_nlp_and_transformers/_MOC]]
-- **SAELens** — library for training/loading sparse autoencoders on transformer activations. → [[vault/07_capstone/README]]
+- **SAELens** — library for training/loading sparse autoencoders on transformer activations. → [[vault/07_capstone/_MOC]]
 - **nnsight** — PyTorch-compatible intervention graphs with remote execution for large models. → [[vault/04_nlp_and_transformers/_MOC]]
-- **Neuronpedia** — web platform for browsing SAE features. → [[vault/07_capstone/README]]
+- **Neuronpedia** — web platform for browsing SAE features. → [[vault/07_capstone/_MOC]]
 
 ## Production / Infra
 - **RAG** — Retrieval-Augmented Generation. → [[vault/05_llm_engineering/_MOC]]

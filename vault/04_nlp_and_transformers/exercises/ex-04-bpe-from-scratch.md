@@ -56,7 +56,7 @@ The pattern now ends with `|\s+(?!\S)|\s+`, so whitespace no word chunk claims b
 its own chunk. `TestLosslessness` fails on the old code and passes on the new.
 
 No experiment in this repository uses the tokenizer (every task trains on integer
-token ids; see [[portfolio/model-card]]), so no published number is affected. The
+token ids; see [[portfolio/projects/README]]), so no published number is affected. The
 lesson is about the tests: a round-trip test is only as strong as the inputs it tries.
 
 ## Linked skill

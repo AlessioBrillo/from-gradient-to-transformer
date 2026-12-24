@@ -43,4 +43,4 @@ Index and links for this phase. Detailed topics/resources/exercises: see [[vault
 ## Links
 - ⬅️ [[vault/03_deep_learning/_MOC|Phase 3 · Deep Learning]]
 - ➡️ [[vault/05_llm_engineering/_MOC|Phase 5 · LLM Engineering (Model Instrumentation)]]
-- 🔬 [[vault/07_capstone/README|Capstone: Apply all MI skills]]
+- 🔬 [[vault/07_capstone/_MOC|Capstone: Apply all MI skills]]

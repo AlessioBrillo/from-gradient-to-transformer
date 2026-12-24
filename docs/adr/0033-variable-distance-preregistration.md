@@ -625,6 +625,6 @@ text is left as written; no threshold, criterion or verdict depends on the citat
 - [[docs/adr/0032-induction-detector-and-the-positional-shortcut]] — the
   audit that found the detector bug and the shortcut.
 - [[docs/adr/0033-content-based-induction-task]] — the design decision.
-- [[vault/07_capstone/README]] — the ladder this rung belongs to.
+- [[vault/07_capstone/_MOC]] — the ladder this rung belongs to.
 - [[vault/04_nlp_and_transformers/notes/induction-heads]] — the mechanism's
   background.

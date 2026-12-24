@@ -30,4 +30,4 @@ Index and links for this phase. Detailed topics/resources/exercises: see [[vault
 ## Links
 - ⬅️ [[vault/02_classical_ml/_MOC|Phase 2 · Classical ML]]
 - ➡️ [[vault/04_nlp_and_transformers/_MOC|Phase 4 · NLP & Transformers]]
-- 🔬 [[vault/07_capstone/README|MI Connection: Grokking dynamics in capstone]]
+- 🔬 [[vault/07_capstone/_MOC|MI Connection: Grokking dynamics in capstone]]

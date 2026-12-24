@@ -193,4 +193,4 @@ credible path to an actual detected head, not yet demonstrated here.
 - [[vault/04_nlp_and_transformers/notes/qk-ov-circuits]]
 - [[vault/04_nlp_and_transformers/notes/activation-patching]]
 - [[vault/06_production_ai/exercises/ex-03-induction-task-design]]
-- [[vault/07_capstone/README]]
+- [[vault/07_capstone/_MOC]]

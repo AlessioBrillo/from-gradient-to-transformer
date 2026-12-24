@@ -31,4 +31,4 @@ Index and links for this phase. Detailed topics/resources/exercises: see [[vault
 ## Links
 - ⬅️ [[vault/04_nlp_and_transformers/_MOC|Phase 4 · NLP & Transformers]]
 - ➡️ [[vault/06_production_ai/_MOC|Phase 6 · Production AI (Research Infra)]]
-- 🔬 [[vault/07_capstone/README|Capstone: Apply instrumentation skills]]
+- 🔬 [[vault/07_capstone/_MOC|Capstone: Apply instrumentation skills]]

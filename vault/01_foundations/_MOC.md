@@ -86,11 +86,11 @@ These connections bridge Phase 1 foundations to mechanistic interpretability con
 | Norms and distances | Measuring activation magnitudes, feature separation in attention space |
 | Cross-entropy / KL divergence | The loss landscape that drives [grokking dynamics](../03_deep_learning/_MOC.md) and circuit formation |
 | Gradient chain rule | [Attribution patching (AtP)](../04_nlp_and_transformers/_MOC.md) uses gradients to approximate causal effects |
-| PCA / dimensionality reduction | Conceptual ancestor of [sparse autoencoders](../07_capstone/README.md) |
-| Bias-variance decomposition | Maps to memorization vs. generalization in [grokking](../07_capstone/README.md) |
+| PCA / dimensionality reduction | Conceptual ancestor of [sparse autoencoders](../07_capstone/_MOC.md) |
+| Bias-variance decomposition | Maps to memorization vs. generalization in [grokking](../07_capstone/_MOC.md) |
 | Convex optimization | Understanding loss landscapes, optimization dynamics in [training](../03_deep_learning/_MOC.md) |
 
 ## Links
 - ⬅️ [[vault/00_meta/00_home|Home]]
 - 🔬 [[vault/04_nlp_and_transformers/_MOC|Phase 4 — Where MI concepts are studied in depth]]
-- 🔬 [[vault/07_capstone/README|Capstone — Apply everything to train + reverse-engineer]]
+- 🔬 [[vault/07_capstone/_MOC|Capstone — Apply everything to train + reverse-engineer]]

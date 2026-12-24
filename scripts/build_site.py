@@ -47,10 +47,6 @@ DESCRIPTIONS = {
         "A seven-phase study path from gradient descent to mechanistic "
         "interpretability: notes, exercises and proofs, published so you can follow it."
     ),
-    "docs/journey.md": (
-        "Twelve turns that changed what this repository claims: what was believed, "
-        "what the evidence showed, and what changed in the record."
-    ),
     "docs/adr/README.md": (
         "Index of the architecture decisions and pre-registrations behind each "
         "rung, with the historical process ledgers linked to the archive."
@@ -66,6 +62,10 @@ DESCRIPTIONS = {
     "docs/adr/0033-content-based-induction-task.md": (
         "Why the induction claim needs a task without the fixed-offset shortcut, "
         "and the content-based task that removes it."
+    ),
+    "docs/adr/0033-variable-distance-preregistration.md": (
+        "The frozen task, thresholds and decision rule of the variable-distance copying test, with "
+        "its dated amendments."
     ),
     "docs/adr/0034-gpt2-small-real-model-test.md": (
         "Pre-registers the test of the hand-written instrumentation on GPT-2 small, "
@@ -167,10 +167,6 @@ DESCRIPTIONS = {
         "A stable public number about induction heads was a statement about the "
         "detector, not the model: how a test encoded the bug."
     ),
-    "portfolio/essay/grokking-dense-attractor.md": (
-        "The longer account of the grokking reversal, with its own correction: "
-        "the sparse Fourier circuit was there all along."
-    ),
     "portfolio/essay/the-metric-that-called-a-circuit-dense.md": (
         "A metric called a sparse Fourier circuit dense: the accuracy was real, the "
         "verdict was the metric's, and a known-answer test showed why."
@@ -179,24 +175,27 @@ DESCRIPTIONS = {
         "A run reports seed = 1; this essay asks what that pins, and why it took a "
         "fix to pin the model's starting weights too."
     ),
-    "portfolio/essay/zero-ablation-vs-mean-ablation.md": (
-        "Why two failed GPT-2 small causal stages were re-asked with mean ablation, "
-        "and what the pre-registered follow-up showed."
-    ),
 }
 PUBLISHED_GLOBS = [
     "README.md",
     "portfolio/README.md",
     "portfolio/RESULTS.md",
     "portfolio/LEDGER.md",
-    "portfolio/model-card.md",
     "portfolio/projects/README.md",
     "portfolio/projects/*/index.md",
     "portfolio/essay/*.md",
     "docs/for-*.md",
-    "docs/journey.md",
     "docs/adr/*.md",
 ]
+#: Pages merged into others: the old address keeps working.
+REDIRECTS = {
+    "docs/journey.html": "portfolio/LEDGER.html",
+    "portfolio/model-card.html": "portfolio/projects/index.html",
+    "portfolio/essay/grokking-dense-attractor.html":
+        "portfolio/essay/the-metric-that-called-a-circuit-dense.html",
+    "portfolio/essay/zero-ablation-vs-mean-ablation.html":
+        "portfolio/projects/rung-7-gpt2-small/index.html",
+}
 FRONT_MATTER_RE = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 # The same manifest tag syntax checked by scripts/docs_audit.py. The tags stay in
 # the markdown sources (the record checks read them there) but are removed from
@@ -241,11 +240,9 @@ PRIMARY_NAV = [
 READER_NAV = [
     ("For researchers", "docs/for-researchers.html"),
     ("For learners", "docs/for-learners.html"),
-    ("Journey", "docs/journey.html"),
     ("Essays", "portfolio/essay/index.html"),
     ("Rungs", "portfolio/projects/index.html"),
     ("ADRs", "docs/adr/index.html"),
-    ("Model card", "portfolio/model-card.html"),
 ]
 
 PAGE = Template(
@@ -894,6 +891,18 @@ def build_site(out: Path, root: Path = Path(".")) -> None:
         f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8"
     )
     (out / "404.html").write_text(_not_found_page(version), encoding="utf-8")
+    for old, new in REDIRECTS.items():
+        if not (out / new).exists():  # a partial tree, as in the tests
+            continue
+        target = os.path.relpath(new, Path(old).parent).replace("\\", "/")
+        (out / old).parent.mkdir(parents=True, exist_ok=True)
+        (out / old).write_text(
+            f'<!doctype html><html lang="en"><meta charset="utf-8"><title>Moved</title>'
+            f'<link rel="canonical" href="{SITE_URL}{new}">'
+            f'<meta http-equiv="refresh" content="0; url={target}">'
+            f'<p>This page moved to <a href="{target}">{target}</a>.</p></html>',
+            encoding="utf-8",
+        )
     problems = validate_site(out)
     if problems:
         raise ValueError("site validation failed:\n" + "\n".join(f"  - {p}" for p in problems))

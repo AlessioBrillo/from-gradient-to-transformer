@@ -58,6 +58,6 @@ Whether this ordering can be shown with one simple rule is another matter: the r
 
 ## Links
 
-- [[vault/07_capstone/README]] — the capstone grokking experiment that reproduces this phenomenon
+- [[vault/07_capstone/_MOC]] — the capstone grokking experiment that reproduces this phenomenon
 - [[vault/02_classical_ml/notes/bias-variance-and-evaluation]] — generalisation metrics that diagnose memorisation vs generalisation
 - [[vault/00_meta/01_roadmap]] — where grokking fits in the broader curriculum arc

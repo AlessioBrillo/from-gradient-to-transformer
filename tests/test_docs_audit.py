@@ -21,7 +21,7 @@ from pathlib import Path
 
 from scripts.docs_audit import (
     REQUIRED_MANIFESTS,
-    STALE_CLAIMS,
+    RETRACTED,
     _is_gitignored,
     broken_tables,
     check_numbers_against_manifests,
@@ -66,15 +66,16 @@ class TestTheAuditFires:
         tree dirty makes every manifest written afterwards claim
         `git_dirty: true` for a tree nobody changed.
         """
-        target = REPO_ROOT / STALE_CLAIMS[0][0]
+        target = REPO_ROOT / "docs/for-learners.md"
         original = target.read_bytes()
         text = original.decode("utf-8")
-        sentence = STALE_CLAIMS[0][1]
+        sentence = str(RETRACTED[0]["sentence"])
         assert sentence not in text  # the tree is clean
         try:
-            target.write_bytes((text + "\n" + sentence + "\n").encode("utf-8"))
+            wrapped = sentence.replace(" ", "\n", 1)  # a line break does not hide it
+            target.write_bytes((text + "\n" + wrapped + "\n").encode("utf-8"))
             problems = check_stale_claims()
-            assert any(STALE_CLAIMS[0][1] in p for p in problems)
+            assert any(sentence in p for p in problems)
         finally:
             target.write_bytes(original)
         assert check_stale_claims() == []
@@ -179,13 +180,15 @@ class TestTheAuditFires:
 
 
 class TestTheAuditListIsSane:
-    def test_every_entry_names_a_file_that_exists(self) -> None:
-        for rel, _sentence, _replacement, _when in STALE_CLAIMS:
-            assert (REPO_ROOT / rel).is_file(), rel
+    def test_every_entry_is_complete_and_names_files_that_exist(self) -> None:
+        for entry in RETRACTED:
+            assert entry["sentence"] and entry["because"] and entry["retracted"]
+            for rel in (*entry.get("only", ()), *entry.get("except", ())):
+                assert (REPO_ROOT / rel).is_file(), rel
 
     def test_every_entry_is_a_distinct_claim(self) -> None:
-        keys = [(rel, sentence) for rel, sentence, _r, _w in STALE_CLAIMS]
-        assert len(set(keys)) == len(keys)
+        sentences = [entry["sentence"] for entry in RETRACTED]
+        assert len(set(sentences)) == len(sentences)
 
     def test_every_required_document_exists(self) -> None:
         for rel in REQUIRED_MANIFESTS:

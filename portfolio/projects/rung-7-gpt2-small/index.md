@@ -44,6 +44,14 @@ verdicts stay FAIL: a threshold is not moved after the run.
 The induction heads are redundant in the same way: at least five heads attend to the copy position almost
 as strongly, and removing the top ten takes away 77% of the gain. That comparison had no rule.
 
+**Changing the method did not help.** The easy excuse for stages 3 and 5 was zero ablation, which pushes a head outside its
+usual range. Stages 6 and 7 asked again with mean ablation, under rules fixed first, and failed too. For the name movers the
+fall was smaller than random triples of heads reach at their 95th percentile (22.1%).
+
+**One run was thrown away for its provenance.** It had been made in a container without a checkout, so its record said
+`git_dirty: true`. Editing that field would have left the numbers right and the evidence false. The run was repeated from a
+clean clone and agreed to every digit shown.
+
 ## Is the work really taken over?
 
 Yes. [ADR-0048](../../../docs/adr/0048-selfrepair-corrected-statistic.md) compares each head's direct effect

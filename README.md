@@ -14,7 +14,7 @@ and the model was fine:
 | "No Fourier circuit" | The metric added up noise | [An input whose answer is known](portfolio/essay/the-metric-that-called-a-circuit-dense.md) |
 | "No copying heads, ever" | The detector watched the wrong position, and its test planted the same mistake | [Tests written from the definition](portfolio/essay/a-test-that-encodes-the-bug.md) |
 | "No circuit behind the copy" | The rule knew one mechanism; the models used others | [Cutting one input at a time](portfolio/projects/rung-1-induction-heads/index.md) |
-| "These GPT-2 heads do not matter" | Later heads cover for the ones you remove | [Following the direct path](portfolio/essay/zero-ablation-vs-mean-ablation.md) |
+| "These GPT-2 heads do not matter" | Later heads cover for the ones you remove | [Following the direct path](portfolio/projects/rung-7-gpt2-small/index.md) |
 | "Same seed, same model" | The weights were drawn before the seed was set | [Running one command twice](portfolio/essay/what-a-seed-pins.md) |
 
 ![Validation accuracy on modular addition jumps long after training accuracy saturates](portfolio/figures/exp2_grokking_curve.png)

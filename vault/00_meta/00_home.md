@@ -33,7 +33,7 @@ The process documents of 2026-08 to 2026-10 (the micro-phase roadmaps, the ledge
 - [[vault/04_nlp_and_transformers/_MOC|Phase 4 · NLP & Transformers]]
 - [[vault/05_llm_engineering/_MOC|Phase 5 · LLM Engineering]]
 - [[vault/06_production_ai/_MOC|Phase 6 · Production AI]]
-- [[vault/07_capstone/README|Phase 7 · Capstone: train + reverse-engineer]]
+- [[vault/07_capstone/_MOC|Phase 7 · Capstone: train + reverse-engineer]]
 
 ## How to Use the Graph
 

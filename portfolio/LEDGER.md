@@ -27,6 +27,23 @@ Almost every entry below is one of six mistakes. The date is the entry where it 
 | The run is not the run you think | A seed that did not pin the weights (2026-11-12); a lock file that dirtied clones (2026-12-12) | Run one command twice, from a clean clone |
 | The words outlive the evidence | A retracted reading kept in the paper beside its own figure (2026-12-23); numbers with no record (2026-10-11) | Say each number once and link to it |
 
+## The turns that changed the claims
+
+| When | Believed | Found |
+|---|---|---|
+| 2026-08-01 | Head ablation and patching backed the causal claims | They never intervened on what they named |
+| 2026-10-11 | A passing check meant every number was backed | The best finding had no run record |
+| 2026-10-14 | The grokking model was dense | The metric added up noise; the circuit is sparse |
+| 2026-10-19 | No head copies, at any scale | The detector read another head, and its test agreed |
+| 2026-10-20 | The head that then appeared was an induction head | It copies by fixed position |
+| 2026-11-17 | A seed fixes the model | The weights were drawn before the seed was set |
+| 2026-12-11 | The 64-feature dictionary is robust | Not on another source model, until dead features are restarted |
+| 2026-12-22 | The name movers did not matter | Later components hide 86% of their direct effect |
+| 2026-12-23 | Checked numbers make the text right | The paper contradicted its own figure |
+| 2026-12-23 | Copying by content is one circuit, or two | Three circuits in six models |
+
+Most rows are the same event: a claim passed its checks because no check looked at the thing claimed.
+
 ## Index of audits
 
 | Date | Audit |
@@ -1309,7 +1326,7 @@ that fits this machine's CPU budget. What it found:
   **Smoke check (2026-10-03)**: `scripts/verify_sae_induction.py` on a local SAE saw max
   activation ~8.1 and L0 ~250/512 (~49% active). This is not evidence of induction features;
   it is consistent with the dense-reconstruction reading above. See
-  [execution log](../vault/07_capstone/execution-log.md).
+  [execution log](projects/capstone/index.md).
 - **Also this pass**: fixed a CI/local dev mismatch where `python-version: '3.11'` was
   pinned in `.github/workflows/python-ci.yml` while `uv.lock` and `[tool.mypy]` both target
   3.12 — the same class of silent mismatch that hid mypy crashing on numpy's stubs for an
