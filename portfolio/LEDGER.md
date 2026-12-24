@@ -40,7 +40,7 @@ Almost every entry below is one of six mistakes. The date is the entry where it 
 | 2026-12-11 | The 64-feature dictionary is robust | Not on another source model, until dead features are restarted |
 | 2026-12-22 | The name movers did not matter | Later components hide 86% of their direct effect |
 | 2026-12-23 | Checked numbers make the text right | The paper contradicted its own figure |
-| 2026-12-23 | Copying by content is one circuit, or two | Three circuits in six models |
+| 2026-12-24 | Copying by content is one circuit, or two | Thirty models, two families, and circuits that move while the behaviour stays |
 
 Most rows are the same event: a claim passed its checks because no check looked at the thing claimed.
 
@@ -48,6 +48,7 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 | Date | Audit |
 |------|-------|
+| 2026-12-24 | [ADR-0052 run record: no single circuit copies, and a third of the models change circuit while they train](#2026-12-24--adr-0052-run-record-no-single-circuit-copies-and-a-third-of-the-models-change-circuit-while-they-train) |
 | 2026-12-24 | [ADR-0055 run record: the dictionary features follow the token about to be copied](#2026-12-24--adr-0055-run-record-the-dictionary-features-follow-the-token-about-to-be-copied) |
 | 2026-12-24 | [ADR-0054 run record: later attention heads hide the name movers' effect, not the LayerNorm or the MLPs](#2026-12-24--adr-0054-run-record-later-attention-heads-hide-the-name-movers-effect-not-the-layernorm-or-the-mlps) |
 | 2026-12-23 | [ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded](#2026-12-23--adr-0049-run-record-most-dictionary-features-track-neither-the-token-nor-the-position-and-two-runs-were-not-seeded) |
@@ -87,6 +88,38 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 All entries stay here: the point of this file is to make it easy to see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-24 — ADR-0052 run record: no single circuit copies, and a third of the models change circuit while they train
+
+<!-- manifest: results/circuit_census.json -->
+
+Thirty models trained together on a Kaggle T4 at commit `c366a4f` (8.3 hours; the speed probe projected 15.7 hours for sixty,
+so the rule of the ADR chose thirty). Labels measured on a CPU from a clean clone of `a8582b3`. All thirty copy.
+
+| Smallest set of inputs that is enough | Models | Share, 95% interval |
+|---|---|---|
+| Key and value (a relay) | 17 | 57% [39–73] |
+| Query, key and value | 5 | 17% [7–34] |
+| Query (a pointer) | 4 | 13% [5–30] |
+| Key | 2 | 7% [2–21] |
+| Query and value | 1 | 3% [1–17] |
+| Query and key | 1 | 3% [1–17] |
+
+- **All three verdicts PASS.** Every model gets a single label; the most common one is below 90% of the models; the rule of
+  ADR-0033 confirms a head in 6 of 30, 20% [10–37].
+- **The first verdict proves little, and I should have seen it.** A model that copies can always do it with all three inputs, so
+  `QKV` is available to nearly every model and `none` to nearly no one: the rule could hardly fail. `QKV` says that no smaller
+  set is enough, not how the model works. Labels that do say something cover 25 of 30, 83%, below the 90% asked.
+- **The rule of ADR-0033 fires only where the query matters.** It confirms the four pointers and two mixed models, and none
+  of the 17 relays.
+- **Not looked for, so descriptive: two families.** With layer 1 kept in query and key but not in the value, accuracy is at
+  most 0.02 in 22 models and at least 0.88 in 8. Nothing is in between.
+- **Not looked for, so descriptive: circuits move.** Eleven models end with another label than they had at epoch 250, when all of
+  them already copied. In all eleven the query enters. Both observations need a rule fixed first, on new models.
+- **Robustness.** Replacing layer 1's output by that of another sequence, instead of the mean, gives the same label in 25 of 30.
+  With a threshold of 0.8 or 0.95 in place of 0.9 the relay counts 18 and 17.
+- **What a seed is here.** Each model has its own initial weights and its own data. The census says that circuits differ between
+  seeds, not which of the two decides.
 
 ## 2026-12-24 — ADR-0055 run record: the dictionary features follow the token about to be copied
 

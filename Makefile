@@ -324,6 +324,7 @@ figures:
 	uv run python -m src.experiments.exp5_sae_dashboard --quick
 	# The three figures drawn only from tracked manifests are written straight into the curated set.
 	uv run python scripts/plot_sae_sweep.py
+	uv run python scripts/plot_circuit_census.py
 	uv run python scripts/plot_pythia_formation.py
 	uv run python scripts/plot_gpt2_atp.py
 	@echo "Experiment figures regenerated in figures/; the three manifest plots in portfolio/figures/."
@@ -343,12 +344,12 @@ paper:
 paper-check:
 	@echo "=== paper-check: compiling portfolio/paper/main.tex (fails hard) ==="
 	@if command -v latexmk >/dev/null 2>&1; then \
-		cd portfolio/paper && latexmk -pdf -lualatex -interaction=nonstopmode -halt-on-error main.tex; \
+		cd portfolio/paper && latexmk -pdf -lualatex -interaction=nonstopmode -halt-on-error main.tex workshop.tex; \
 	else \
 		echo "No LaTeX toolchain found — paper-check requires latexmk + LuaLaTeX." >&2; \
 		exit 1; \
 	fi
-	@test -f portfolio/paper/main.pdf || { echo "main.pdf not produced — paper-check failed." >&2; exit 1; }
+	@test -f portfolio/paper/main.pdf && test -f portfolio/paper/workshop.pdf || { echo "a PDF was not produced — paper-check failed." >&2; exit 1; }
 	@grep -q '\\cite' portfolio/paper/main.tex || { echo "main.tex has no cite commands: the bibliography is empty." >&2; exit 1; }
 	@echo "paper-check: main.pdf compiled."
 

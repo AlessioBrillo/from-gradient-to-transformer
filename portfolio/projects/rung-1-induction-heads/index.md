@@ -40,7 +40,7 @@ memorizes and validates at 0.46%, with fresh ones at 53.5%, close to the most th
 ![Training curves and copy-offset mass of the small configuration](../../figures/exp1_training_bump.png)
 <!-- manifest: results/exp1_induction_heads.json -->
 
-## Without the shortcut, three circuits for one behaviour
+## Without the shortcut, many circuits for one behaviour
 
 [ADR-0033](../../../docs/adr/0033-content-based-induction-task.md) removes the shortcut: the repeat
 distance changes inside every sequence. The model then copies by content on every seed, yet the
@@ -68,7 +68,7 @@ layer 1's output from one input of layer 2 at a time (Q, K, V: query, key, value
 
 **ADR-0051 failed on both verdicts.** I had expected relays and *pointers* (composition through the
 query), because one of three older models was a pointer. Seed 2 was neither, so the key-only reading
-came after the numbers and is descriptive. Six models gave three circuits.
+came after the numbers and is descriptive. Six models could not say how common each circuit is.
 
 The rule failed for a reason found on the same day. Its "K-composition score" checks whether, at the query, a
 layer-1 head looks at the previous occurrence and a layer-2 head at the position after it. That is the
@@ -77,6 +77,32 @@ seed 2, which does compose through the key, against a bar of 0.40. The name was 
 looked for one circuit and called it another.
 
 <!-- manifest: results/induction_content_pre_seedfix.json -->
+
+### Thirty models
+
+[ADR-0052](../../../docs/adr/0052-circuit-census.md) trained thirty more and labelled each without a list of mechanisms: the
+label is the smallest set of layer 2's inputs that is enough for copying. All thirty copy.
+
+| Enough | Models | Share, 95% interval | Old rule finds a head |
+|---|---|---|---|
+| Key and value: a relay | 17 | 57% [39–73] | 0 |
+| All three | 5 | 17% [7–34] | 1 |
+| Query: a pointer | 4 | 13% [5–30] | 4 |
+| Key | 2 | 7% [2–21] | 0 |
+| Query and value | 1 | 3% [1–17] | 0 |
+| Query and key | 1 | 3% [1–17] | 1 |
+
+<!-- manifest: results/circuit_census.json -->
+
+![Left: copy accuracy of each model when layer 1 reaches layer 2 through some inputs only. Right: its label while it trains](../../figures/exp14_circuit_census.png)
+
+- **No single circuit (PASS), and a rule written for one misses most (PASS):** it finds a head in 20% of models that all copy.
+- **The third verdict passed too easily.** Every model got a single label, but "all three" is nearly always available and
+  explains nothing. The labels that do explain cover 83%.
+- **Two families** (above and below the line). In 22 models nothing works without the value; in 8 the value is not needed.
+  Seen in the data, not predicted.
+- **Circuits move while the behaviour stays.** Eleven models change label after epoch 250, when they already copy, and in all
+  eleven the query enters. Also not predicted: it needs its own test.
 
 ## In a model trained on text
 
@@ -92,9 +118,10 @@ times ([ADR-0039](../../../docs/adr/0039-pythia-induction-head-ablation.md)). On
 
 ## Limits
 
-Small models on synthetic tasks; whole-layer mean ablation, not single heads; too few models to say how
-often each circuit appears. Every "0 of N heads" published before 2026-10-19 is retracted: the detector
+Small models on synthetic tasks; whole-layer ablation, not single heads; one architecture and one
+setting, so the shares belong to this case. A seed changes both the initial weights and the data. Every "0 of N heads" published before 2026-10-19 is retracted: the detector
 read the previous token. That and the seeding bug are in the [Honesty Ledger](../../LEDGER.md).
 
-**Reproduce:** `make reproduce-induction`, `make reproduce-copy-channels`, `make reproduce-pythia`.
+**Reproduce:** `make reproduce-induction`, `make reproduce-copy-channels`, `make measure-circuit-census` (after its GPU
+notebook), `make reproduce-pythia`.
 Background: [induction heads](../../../vault/04_nlp_and_transformers/notes/induction-heads.md).

@@ -23,7 +23,7 @@ The current status of every rung, and what to trust in what order. The history o
 | Rung | Question | Verdict | Key result |
 |---|---|---|---|
 | [1 Copying, periodic task](projects/rung-1-induction-heads/index.md) | Which circuit copies a token when the distance is fixed? | **One that counts positions, not an induction head** | 3 heads per seed, causally used (ablation effect 0.59 [0.46–0.79]) |
-| [1b Copying, no shortcut](projects/rung-1-induction-heads/index.md) | Which circuit copies a token when the distance varies? | **Pre-registered rules FAIL; the copy is by content** | Copy accuracy 0.999 [0.997–1.000], a fixed offset would reach 0.16. Two seeds relay the token through layer 1, one composes through the key |
+| [1b Copying, no shortcut](projects/rung-1-induction-heads/index.md) | Which circuit copies a token when the distance varies? | **No single one (PASS)** | Of 30 models that all copy, 57% relay the token through layer 1 and the rest do it otherwise; a rule written for one circuit finds it in 20% |
 | [1c Pythia-70m](projects/rung-1-induction-heads/index.md) | When does an induction head form in a model trained on text? | **PASS: by step 1000, and it is used** | Removing it costs 61% of the in-context gain at step 1000 and 13% at the end |
 | [2 Grokking](projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | 5.7 of 56 frequencies hold 90% of the energy; alone they give 99.3% accuracy, and without them 1.3% |
 | [3 Superposition](projects/rung-3-superposition/index.md) | How do features share dimensions as they become rarer? | **Reproduced** | 10 of 20 features kept when they are common, 20 of 20 when they are rare |
@@ -42,10 +42,9 @@ The current status of every rung, and what to trust in what order. The history o
 <!-- manifest: results/capstone_wd10_joint.json -->
 <!-- manifest: results/capstone_wd01_solo.json -->
 <!-- manifest: results/sae_copied_token.json -->
-<!-- manifest: results/copy_channels.json -->
+<!-- manifest: results/circuit_census.json -->
 <!-- manifest: results/induction_standard.json -->
 <!-- manifest: results/exp4_standard.json -->
-<!-- manifest: results/induction_content.json -->
 <!-- manifest: results/pythia_ablation.json -->
 <!-- manifest: results/grokking_nanda_p113.json -->
 <!-- manifest: results/grokking_key_frequencies.json -->

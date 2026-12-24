@@ -10,8 +10,8 @@ The status table is [RESULTS](../portfolio/RESULTS.md), generated from the run r
 - **Replicates the literature:** grokking with a sparse Fourier circuit (Rung 2), the superposition transition
   and pentagon (Rung 3), formation and causal use of an induction head in Pythia-70m (Rung 1c), the direct
   effects and the self-repair of GPT-2's name movers (Rung 7).
-- **New here, small scale:** three different circuits for one content-based copy, depending on the initial
-  weights (Rung 1b), and a head whose direct and total effects have opposite signs, with the heads that undo it
+- **New here, small scale:** thirty small models that copy equally well with different circuits, in shares with
+  intervals, and a third of them changing circuit while they train (Rung 1b, ADR-0052); a head whose direct and total effects have opposite signs, with the heads that undo it
   (Rung 6).
 - **Settled by a two by two:** the joint capstone memorizes addition only when weak weight decay and a second task
   coincide; changing either one is enough (ADR-0050).
@@ -34,8 +34,8 @@ GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patc
   PARTIAL to NEGATIVE) and moved two Rung 4 numbers by more than their error
   bar; see the 2026-11-12 entry of the
   [Honesty Ledger](../portfolio/LEDGER.md) and its 2026-11-17 addendum.
-- **Rung 1b.** The key-only reading of one seed came after the data. Six models are too few to say how often each
-  circuit appears.
+- **Rung 1b.** The two families of circuits and their change during training were seen in the census, not predicted. They
+  need a rule fixed first and new models.
 - **"K-composition score".** The metric of that name in the manifests measures composition through the query.
   See the 2026-12-23 entry of the [Honesty Ledger](../portfolio/LEDGER.md).
 - **Phase diagram.** The protocol-ablation sweep (issue #168) was descoped on 2026-11-20

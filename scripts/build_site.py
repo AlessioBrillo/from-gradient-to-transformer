@@ -227,7 +227,7 @@ CARD_ALT = {
 # borrowed or invented image. The panel carries the verdict, so the same
 # claim is not repeated twice in the card.
 CARD_STATUS = {
-    "1b": ("Verdict", "Pre-registered rules FAIL; the copy is by content"),
+    "1b": ("Verdict", "No single circuit: 30 models, two families"),
 }
 PRIMARY_NAV = [
     ("Home", "index.html"),

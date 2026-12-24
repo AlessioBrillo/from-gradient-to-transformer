@@ -31,7 +31,7 @@ tools on GPT-2 small and Pythia-70m. The phenomena largely replicate: a sparse F
 addition, a phase transition in superposition, the formation of an induction head, self-repair of name
 movers. The recurring finding is about the measurements. A sparsity metric reported a sparse circuit as
 dense; a head detector watched the wrong position for months while its own test passed; a rule for
-confirming circuits recognised one mechanism where three existed; removal experiments called important
+confirming circuits knew one mechanism and missed most of thirty models that all did the task; removal experiments called important
 heads unimportant. I describe each failure, the check that exposed it, and what the measurement says once
 repaired. Pre-registered rules that failed are reported as failures.
 \end{abstract}
@@ -93,7 +93,7 @@ The last two rows give the range over seeds; chance is $0.009$. The key frequenc
 six models. They are nearly sufficient under the first protocol and less so under the second, where the
 weaker frequencies still contribute.
 
-\paragraph{A second failure, in the text.} Until this version the report said that keeping the 20 strongest
+\paragraph{A second failure, in the text.} Until version 3.8.0 the report said that keeping the 20 strongest
 frequencies reduced accuracy to chance. A figure in the same repository showed the contrary. The sentence had been
 written for the negative result and was reinterpreted, not re-measured, when the result was reversed. No
 automatic check reads that kind of sentence.
@@ -163,8 +163,29 @@ of $0.40$.
 
 This test was itself pre-registered and \textbf{failed}. I had predicted that every model would be a relay or
 a \emph{pointer} that composes through the query, because one of three earlier models was. Seed 2 is
-neither, so its description came after the data. Three circuits have appeared in six models that behave
-alike; how often each occurs is unknown.
+neither, so its description came after the data.
+
+% manifest: results/circuit_census.json
+\paragraph{Thirty models.} Six models cannot say how common each circuit is, so I trained thirty more, each with its own
+initial weights and data, and labelled them without a list of mechanisms. The label is the smallest set of the second
+layer's inputs through which the first layer's output is enough for an accuracy of $0.9$. All thirty models copy. The relay (K
+and V) is the most common label, $17$ models or $\measured{57}{circuit_census:label_KV:mean:pct}\%$ (Wilson $95\%$ interval $39$--$73\%$); $5$ need all three inputs, $4$ only
+the query, $2$ only the key, and two mixed cases occur once each. The verdicts were fixed first. No single circuit accounts
+for the behaviour (pass). The old rule confirms a head in $\measured{20}{circuit_census:old_rule_confirms:mean:pct}\%$ of the models ($10$--$37\%$), and in none of the
+relays (pass). A third verdict, that every model gets a single label, passed but proves little: a model that copies can nearly
+always do so with all three inputs, so the rule could hardly fail.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.72\textwidth]{../figures/exp14_circuit_census.png}
+\caption{Thirty models that all copy, one per row. Left: accuracy when the first layer reaches the second only through the
+inputs named below. Right: the smallest sufficient set at five points of training.}
+\label{fig:census}
+\end{figure}
+
+Two patterns in Figure~\ref{fig:census} were not predicted and are descriptive. The models fall into two families: in $22$ of them
+copying fails without the value, with accuracy at most $0.02$, and in the other $8$ the value is not needed. And circuits move while the behaviour stays:
+$11$ models end with another label than at epoch $250$, when they already copied, and in all $11$ the query enters.
 
 % manifest: results/pythia_formation.json
 % manifest: results/pythia_ablation.json
@@ -201,7 +222,7 @@ first, second and third of 144. The gap between the two measurements is self-rep
 twelve unnamed heads. The compensation comes from attention: later heads account for
 $\measured{88}{gpt2_repair_sources:c_H:mean:pct}\%$ of the direct effect, the scale of the final LayerNorm for
 $\measured{2}{gpt2_repair_sources:c_S:mean:pct}\%$ and later MLPs for $\measured{-3}{gpt2_repair_sources:c_M:mean:pct}\%$, an
-exact split measured under a rule fixed first. My first test of this failed because its statistic had the wrong sign for heads whose
+exact split measured under a rule fixed first. My first test of self-repair failed because its statistic had the wrong sign for heads whose
 removal lowers the score; the corrected rule was fixed first and passed on seeds not used before.
 
 \begin{figure}[htbp]
@@ -296,7 +317,7 @@ at which input of the second layer carries the copy. The three compositions are 
 structurally distinct circuits from one behaviour and find that they transfer to each other: discovery samples from many
 valid descriptions of one computation. \citet{meloux2025statistical} show that small changes of data or settings change the
 circuit that is found, and \citet{bali2026stability} that attention heads differ across retrained models. The claim here is
-narrower. The method and the data are fixed, the comparison is between models and not between descriptions of one, and the
+narrower. The method and the task are fixed, the comparison is between models and not between descriptions of one, and the
 labels exclude each other by intervention: cutting the query destroys a pointer and leaves a relay almost untouched.
 
 \paragraph{Self-repair.} \citet{wang2023interpretability} described backup heads, \citet{mcgrath2023hydra} named the

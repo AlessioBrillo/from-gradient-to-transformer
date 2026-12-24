@@ -5,7 +5,7 @@ status table is in [RESULTS](../RESULTS.md); the corrections are in the [Honesty
 
 **Start with these three.**
 
-- [Rung 1: copying heads](rung-1-induction-heads/index.md), three circuits for one behaviour
+- [Rung 1: copying heads](rung-1-induction-heads/index.md), one behaviour, many circuits
 - [Rung 2: grokking](rung-2-grokking/index.md), a sparse circuit that a metric called dense
 - [Rung 7: GPT-2 small](rung-7-gpt2-small/index.md), why removing a head is a poor test
 

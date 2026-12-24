@@ -1,0 +1,132 @@
+% A short version for a workshop: the census only. Numbers are checked by `python -m src.paper_numbers`.
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage[numbers]{natbib}
+
+\title{One Behaviour, Many Circuits: \\
+  \large What a Rule Written for One Mechanism Misses}
+\author{Alessio Brillo}
+\date{Draft, December 2026\\
+  \small\url{https://github.com/AlessioBrillo/from-gradient-to-transformer}}
+\hypersetup{
+  pdftitle={One Behaviour, Many Circuits: What a Rule Written for One Mechanism Misses},
+  pdfauthor={Alessio Brillo},
+  pdfsubject={Mechanistic interpretability workshop draft}
+}
+\newcommand{\measured}[2]{#1}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A circuit found in one trained model is often described as how the architecture does the task. I train thirty small
+attention-only transformers that differ only in their random seed, on a copying task that cannot be solved by position. All
+learn it almost perfectly. Cutting each input of the second layer shows that they do not do it in the same way: the most
+common circuit appears in \measured{57}{circuit_census:label_KV:mean:pct}\% of them. A confirmation rule written with one mechanism in mind finds
+a head in \measured{20}{circuit_census:old_rule_confirms:mean:pct}\%, although the behaviour is the same in all. The rules were fixed before the experiment. Two further patterns
+were not predicted: the circuits fall into two families, and eleven models change circuit during training while they keep
+copying.
+\end{abstract}
+
+\section{Question}
+
+An induction head completes $[A][B]\ldots[A]\to[B]$ \citep{olsson2022induction}. A head in the second layer has to combine with one in
+the first, and can do so through its query, its key or its value \citep{elhage2021framework}. If one asks ``is there an
+induction head in this model?'' with a rule that expects one of these, what does a negative answer mean?
+
+I met the question by accident. A pre-registered rule asked for a head with at least $0.3$ of its attention on the token after the
+previous occurrence, and for a pattern of the two layers that turned out to detect composition through the query. It
+confirmed no head in three models that copied with accuracy above $0.99$. Cutting one input at a time gave two explanations for
+them and a third for an older model. Six models cannot say how common each one is.
+
+\section{Method}
+% manifest: results/circuit_census.json
+% manifest: results/induction_content.json
+
+\paragraph{Task and models.} A sequence of 64 tokens holds a key of 36 distinct tokens and four copied blocks of five, at positions and from
+sources that change in every sequence. The best single distance explains \measured{16}{induction_content:fixed_offset_baseline:mean:pct}\% of the copied tokens. The models have two
+layers of four heads, width 64 and no MLP, and are trained for 3000 epochs of 128 batches on fresh sequences. Thirty seeds, never used
+before, set the initial weights and the data. The number thirty came from a rule about speed, not about results.
+
+\paragraph{Label.} The output of the first layer is replaced by its average over the batch in every place where the second layer
+uses it, except in a chosen set of its inputs: query (Q), key (K), value (V). The label is the smallest set that keeps an accuracy of $0.9$ on
+the copied tokens. It does not presuppose a mechanism. On six known models the procedure had to give the labels established
+earlier, and it did.
+
+\paragraph{Verdicts, fixed first.} (1) At least $90\%$ of the models get a single label. (2) The upper $95\%$ bound of the share of the most common
+label is below $90\%$. (3) The upper bound of the share of models with a head confirmed by the old rule is below $50\%$. An earlier draft
+of (2) would have failed four times out of five for lack of data even if true; the power was computed before the run.
+
+\section{Results}
+
+All thirty models copy, with accuracy of at least $\measured{0.99}{circuit_census:copy_accuracy:min}$.
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Smallest sufficient set & Models & Share (95\% interval) & Old rule confirms \\
+\midrule
+K and V (relay) & 17 & 57\% (39--73) & 0 \\
+Q, K and V & 5 & 17\% (7--34) & 1 \\
+Q (pointer) & 4 & 13\% (5--30) & 4 \\
+K & 2 & 7\% (2--21) & 0 \\
+Q and V & 1 & 3\% (1--17) & 0 \\
+Q and K & 1 & 3\% (1--17) & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In a \emph{relay} the first layer writes each key token with its successor into later positions, and the second matches and reads
+that copy, so no head looks at the original place. In a \emph{pointer} the first layer finds the place and the second goes there.
+
+\textbf{Verdicts (2) and (3) pass.} There is no single circuit, and the old rule finds a head in \measured{20}{circuit_census:old_rule_confirms:mean:pct}\% of the models (interval 10--37\%), never
+in a relay. \textbf{Verdict (1) passes but was badly chosen:} a model that copies can nearly always do so when all three inputs are
+kept, so a missing label was almost impossible. ``All three'' says only that nothing smaller is enough. The labels that say more
+cover 25 of 30 models.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{../figures/exp14_circuit_census.png}
+\caption{One row per model. Left: copy accuracy when the first layer reaches the second only through the inputs named below. Right: the
+smallest sufficient set at five points of training; bold marks models whose set changed.}
+\label{fig:census}
+\end{figure}
+
+\paragraph{Not predicted, descriptive.} Figure~\ref{fig:census} shows two families. In 22 models accuracy without the value is at most $0.02$; in 8 it
+is at least $0.88$; none lies between. It also shows circuits that move. All models copy before epoch 250, yet eleven have
+another label at the end, and in all eleven the query enters. A circuit read at one checkpoint is then a snapshot. Both
+patterns need a rule fixed in advance and new models.
+
+\paragraph{Robustness.} Using another sequence's activation instead of the average keeps the label in 25 of 30 models. With a threshold of
+$0.8$ or $0.95$ there are 18 or 17 relays.
+
+\section{Related work}
+
+\citet{zhong2023clock} found different algorithms for modular addition after small changes of settings or initialization; here only the
+seed changes. \citet{singh2024induction} describe several additive induction heads and how they form. \citet{bali2026stability} measure how much
+attention heads differ across retrained language models. \citet{makou2026many} warn that structurally different circuits can implement one mechanism, and
+\citet{meloux2025statistical} that the discovered circuit depends on data and settings. The comparison here is between models under one fixed
+procedure, and the labels are separated by intervention: removing the query's input destroys a pointer and leaves a relay.
+Whether a relay and a pointer are ``the same mechanism'' at a more abstract level is a matter of the level chosen; a rule that inspects
+attention is not at that level.
+
+\section{Limitations}
+
+One small architecture, one synthetic task and one set of hyperparameters: the shares belong to this case. The ablation covers the
+whole first layer, not single heads. A seed changes both weights and data, so I cannot say which decides the circuit. The label
+names inputs that are sufficient, not everything the model does. The work is by one person, with a coding agent writing much of the code and
+prose, and nobody outside has reproduced it.
+
+\section{What to take from it}
+
+``No circuit found'' is a statement about the rule until the rule has been shown to see the alternatives. Report a circuit with the number of
+retrained models in which it was found, and with the point of training at which it was read.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

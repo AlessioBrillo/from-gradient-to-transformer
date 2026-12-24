@@ -58,7 +58,8 @@ def expect(flag: bool, truth: bool, what: str) -> None:
 def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
     """(rung and link, question, verdict, key result), in publication order."""
     projects = "portfolio/projects"
-    ind, content, keys = "induction_standard", "induction_content", "grokking_key_frequencies"
+    ind, keys = "induction_standard", "grokking_key_frequencies"
+    census = "circuit_census"
     expect(m.stats("grokking_progress_p113", "seed_pass")["max"] == 0, True, "ADR-0044 verdict")
     expect(m.stats("gpt2_selfrepair", "adr0046_pass")["mean"] == 0, True, "ADR-0046 verdict")
     expect(m.stats("gpt2_selfrepair_adr0048", "adr0048_pass")["min"] == 1, True, "ADR-0048 verdict")
@@ -66,7 +67,8 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
     expect(m.stats("capstone_wd10_joint", "final_modular_acc")["min"] >= 0.9, True, "ADR-0050")
     expect(m.stats("capstone_wd01_solo", "final_modular_acc")["min"] >= 0.9, True, "ADR-0050")
     expect(m.stats("sae_copied_token", "adr0055_pass")["min"] == 1, True, "ADR-0055 verdict")
-    expect(m.stats("copy_channels", "account_pass")["max"] == 0, True, "ADR-0051 verdict")
+    expect(m.stats(census, "no_single_circuit_pass")["min"] == 1, True, "ADR-0052 verdict")
+    expect(m.stats(census, "copies")["min"] == 1, True, "ADR-0052: every model copies")
     return [
         (
             f"[1 Copying, periodic task]({projects}/rung-1-induction-heads/index.md)",
@@ -78,10 +80,11 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
         (
             f"[1b Copying, no shortcut]({projects}/rung-1-induction-heads/index.md)",
             "Which circuit copies a token when the distance varies?",
-            "**Pre-registered rules FAIL; the copy is by content**",
-            f"Copy accuracy {m.span(content, 'copy_accuracy', '.3f')}, a fixed offset would reach "
-            f"{m.mean(content, 'fixed_offset_baseline', '.2f')}. Two seeds relay the token through "
-            "layer 1, one composes through the key",
+            "**No single one (PASS)**",
+            f"Of 30 models that all copy, {m.mean(census, 'label_KV', '.0%')} relay the token "
+            "through layer 1 and the rest do it otherwise; a rule written for one circuit "
+            "finds it in "
+            f"{m.mean(census, 'old_rule_confirms', '.0%')}",
         ),
         (
             f"[1c Pythia-70m]({projects}/rung-1-induction-heads/index.md)",

@@ -150,7 +150,7 @@ def test_cards_without_a_figure_use_a_text_status_panel(site: Path) -> None:
     cards = re.search(r'<ul class="cards">(.*?)</ul>', page, re.DOTALL)
     assert cards is not None
     assert cards.group(1).count("no-figure") == len(CARD_STATUS)
-    assert "Pre-registered rules FAIL" in cards.group(1)
+    assert CARD_STATUS["1b"][1] in cards.group(1)
     assert 'class="no-figure" role="note"><span class="tag">' in cards.group(1)
     assert "aria-label" not in cards.group(1)
 
