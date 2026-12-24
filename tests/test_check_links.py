@@ -69,6 +69,11 @@ class TestResolveIsPlatformIndependent:
         assert m is not None
         assert not check_links._resolve(m.group(1).strip(), known)
 
+    def test_a_right_name_in_the_wrong_folder_is_broken(self) -> None:
+        known = {"05_llm_engineering/proofs/real", "real"}
+        assert check_links._resolve("real", known)
+        assert not check_links._resolve("04_nlp_and_transformers/proofs/real", known)
+
 
 class TestOnlyResultsRemoteIsSkipped:
     """`results/remote/` is gitignored staging full of whole downloaded copies of the repository,

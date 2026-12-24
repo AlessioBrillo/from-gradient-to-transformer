@@ -59,7 +59,7 @@ This is the core of the Elhage et al. QK/OV decomposition —
 see [[04_nlp_and_transformers/_MOC|Transformer Circuits]].
 
 ## Code reference
-- [[../../../src/models/linear_model.py|src/models/linear_model.py]] — `LogisticRegression` class
+- [[src/models/linear_model.py|src/models/linear_model.py]] — `LogisticRegression` class
 
 ## Links
 - [[02_classical_ml/notes/linear-regression|Linear Regression]]

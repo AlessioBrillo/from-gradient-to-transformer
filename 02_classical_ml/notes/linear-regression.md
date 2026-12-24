@@ -51,7 +51,7 @@ Ridge = L2 penalty, Lasso = L1 penalty (sparsity). Lasso connects directly to th
 | Regularization (Ridge) | Weight decay in transformers (critical for grokking) |
 
 ## Code reference
-- [[../../../src/models/linear_model.py|src/models/linear_model.py]] — `LinearRegression` class with SVD + SGD solvers
+- [[src/models/linear_model.py|src/models/linear_model.py]] — `LinearRegression` class with SVD + SGD solvers
 
 ## Links
 - [[02_classical_ml/notes/logistic-regression|Logistic Regression]]

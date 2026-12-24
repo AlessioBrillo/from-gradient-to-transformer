@@ -73,6 +73,7 @@ def _collect(root: Path) -> tuple[list[Path], set[str]]:
             continue
         rel = path.relative_to(root)
         known.add(rel.with_suffix("").as_posix())
+        known.add(rel.as_posix())
         known.add(path.stem)
         if path.suffix == ".md":
             md_files.append(path)
@@ -80,10 +81,9 @@ def _collect(root: Path) -> tuple[list[Path], set[str]]:
 
 
 def _resolve(target: str, known: set[str]) -> bool:
-    if target in known:
-        return True
-    # Obsidian resolves a bare stem anywhere in the vault.
-    return Path(target).stem in known
+    # A bare name resolves anywhere, as in Obsidian. A path must be right: matching its last part
+    # alone hid five wrong folders until 2026-12-24.
+    return target in known
 
 
 def main(argv: list[str] | None = None) -> int:

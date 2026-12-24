@@ -65,7 +65,7 @@ breaks.
 
 - [[04_nlp_and_transformers/notes/activation-patching]] — the exact intervention this approximates
 - [[04_nlp_and_transformers/notes/path-patching]] — the head-level edge version
-- [[04_nlp_and_transformers/proofs/intervention-validity]] — what makes any of these interventions mean anything
+- [[05_llm_engineering/proofs/intervention-validity]] — what makes any of these interventions mean anything
 - [[05_llm_engineering/proofs/intervention-validity]] — the Phase 5 companion proof
 - [[portfolio/RESULTS]] — Rung 6, and the ACDC descope
 
