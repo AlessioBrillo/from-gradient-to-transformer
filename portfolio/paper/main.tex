@@ -19,6 +19,9 @@
   pdfsubject={Mechanistic interpretability research report}
 }
 
+% A measured number carries its record, metric and statistic; only the number is printed, checked by `python -m src.paper_numbers`.
+\newcommand{\measured}[2]{#1}
+
 \begin{document}
 \maketitle
 
@@ -78,10 +81,10 @@ folded into one of 56 frequencies, gives the opposite answer on the same weights
 \toprule
  & Nanda protocol & Second protocol \\
 \midrule
-Validation accuracy & $0.9999 \pm 0.0002$ & $1.0000 \pm 0.0000$ \\
-Frequencies holding 90\% of the energy (of 56) & $5.7 \pm 1.2$ & $8.7 \pm 1.2$ \\
-Accuracy with only those frequencies & $0.982$--$1.000$ & $0.703$--$0.988$ \\
-Accuracy without them & $0.009$--$0.020$ & $0.005$--$0.009$ \\
+Validation accuracy & $\measured{0.9999}{grokking_nanda_p113:final_val_acc:mean} \pm \measured{0.0002}{grokking_nanda_p113:final_val_acc:std}$ & $\measured{1.0000}{grokking_repo_p113_energy:final_val_acc:mean} \pm \measured{0.0000}{grokking_repo_p113_energy:final_val_acc:std}$ \\
+Frequencies holding 90\% of the energy (of 56) & $\measured{5.7}{grokking_nanda_p113:k_energy_90:mean} \pm \measured{1.2}{grokking_nanda_p113:k_energy_90:std}$ & $\measured{8.7}{grokking_repo_p113_energy:k_energy_90:mean} \pm \measured{1.2}{grokking_repo_p113_energy:k_energy_90:std}$ \\
+Accuracy with only those frequencies & $\measured{0.982}{grokking_key_frequencies:nanda_keep_key:min}$--$\measured{1.000}{grokking_key_frequencies:nanda_keep_key:max}$ & $\measured{0.703}{grokking_key_frequencies:repo_keep_key:min}$--$\measured{0.988}{grokking_key_frequencies:repo_keep_key:max}$ \\
+Accuracy without them & $\measured{0.009}{grokking_key_frequencies:nanda_drop_key:min}$--$\measured{0.020}{grokking_key_frequencies:nanda_drop_key:max}$ & $\measured{0.005}{grokking_key_frequencies:repo_drop_key:min}$--$\measured{0.009}{grokking_key_frequencies:repo_drop_key:max}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -112,14 +115,14 @@ head. It reported zero heads in every model. Its unit test planted a head with t
 the test passed.
 
 With the correct position, a two-layer attention-only model trained on sequences whose second half repeats
-the first has three copying heads per seed, all in the first layer, with mass $0.808 \pm 0.070$ on the copy
-source. They are causally used: zeroing a head removes $0.590 \pm 0.141$ of the logit difference, and
-path patching \citep{goldowskydill2023path} assigns $0.705 \pm 0.041$ to its direct path.
+the first has three copying heads per seed, all in the first layer, with mass $\measured{0.808}{induction_standard:peak_offset_mass:mean} \pm \measured{0.070}{induction_standard:peak_offset_mass:std}$ on the copy
+source. They are causally used: zeroing a head removes $\measured{0.590}{exp4_standard:mean_ablation_effect:mean} \pm \measured{0.140}{exp4_standard:mean_ablation_effect:std}$ of the logit difference, and
+path patching \citep{goldowskydill2023path} assigns $\measured{0.705}{exp4_standard:mean_path_patch_effect:mean} \pm \measured{0.041}{exp4_standard:mean_path_patch_effect:std}$ to its direct path.
 
 They are still not induction heads. In a sequence that repeats with a fixed period, ``the token after the
 previous occurrence'' is always the same number of positions back, so matching by content and counting
 positions are the same function. A batch whose second half is a \emph{permuted} copy separates them: the mass
-follows the position ($0.809$) and not the content ($0.031$).
+follows the position ($\measured{0.809}{induction_standard:probe_period_mass:mean}$) and not the content ($\measured{0.031}{induction_standard:probe_content_mass:mean}$).
 
 \section{A rule that knew only one mechanism}
 \label{sec:channels}
@@ -128,7 +131,7 @@ follows the position ($0.809$) and not the content ($0.031$).
 % manifest: results/induction_content_pre_seedfix.json
 
 To remove the shortcut I built a task in which the distance to the previous occurrence changes within every
-sequence. The best single offset explains $16\%$ of the answers; the models reach $0.997$ to $1.000$. They copy
+sequence. The best single offset explains $\measured{16}{induction_content:fixed_offset_baseline:mean:pct}\%$ of the answers; the models reach $\measured{0.997}{induction_content:copy_accuracy:min}$ to $\measured{1.000}{induction_content:copy_accuracy:max}$. They copy
 by content. Yet the pre-registered rule, which asks for one head with enough attention on the right position
 \emph{and} enough composition with an earlier layer, confirmed no head on any seed. On two seeds hardly any
 attention fell on the right position at all.
@@ -141,9 +144,9 @@ one input of the second layer at a time: the query (Q), key (K) or value (V).
 \toprule
 Seed & Intact & K only & K and V only & Without Q & Without K & Without V \\
 \midrule
-0 & 0.997 & 0.002 & 0.964 & 0.964 & 0.100 & 0.002 \\
-1 & 1.000 & 0.005 & 1.000 & 1.000 & 0.067 & 0.005 \\
-2 & 1.000 & 0.951 & 0.946 & 0.948 & 0.077 & 1.000 \\
+0 & \measured{0.997}{copy_channels:copy_accuracy:seed0} & \measured{0.002}{copy_channels:keep_K:seed0} & \measured{0.964}{copy_channels:keep_KV:seed0} & \measured{0.964}{copy_channels:drop_Q:seed0} & \measured{0.100}{copy_channels:drop_K:seed0} & \measured{0.002}{copy_channels:drop_V:seed0} \\
+1 & \measured{1.000}{copy_channels:copy_accuracy:seed1} & \measured{0.005}{copy_channels:keep_K:seed1} & \measured{1.000}{copy_channels:keep_KV:seed1} & \measured{1.000}{copy_channels:drop_Q:seed1} & \measured{0.067}{copy_channels:drop_K:seed1} & \measured{0.005}{copy_channels:drop_V:seed1} \\
+2 & \measured{1.000}{copy_channels:copy_accuracy:seed2} & \measured{0.951}{copy_channels:keep_K:seed2} & \measured{0.946}{copy_channels:keep_KV:seed2} & \measured{0.948}{copy_channels:drop_Q:seed2} & \measured{0.077}{copy_channels:drop_K:seed2} & \measured{1.000}{copy_channels:drop_V:seed2} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -155,7 +158,7 @@ induction head.
 
 The composition score in my rule had the wrong name. It checks whether, from the query, a first-layer head looks
 at the previous occurrence and a second-layer head at the position after it, which is composition through
-the \emph{query}. It reads $0.71$ on an earlier model that works that way and $0.13$ on seed 2, against a bar
+the \emph{query}. It reads $\measured{0.71}{induction_content_pre_seedfix:k_composition_score:max}$ on an earlier model that works that way and $\measured{0.13}{induction_content:k_composition_score:seed2}$ on seed 2, against a bar
 of $0.40$.
 
 This test was itself pre-registered and \textbf{failed}. I had predicted that every model would be a relay or
@@ -166,8 +169,8 @@ alike; how often each occurs is unknown.
 % manifest: results/pythia_formation.json
 % manifest: results/pythia_ablation.json
 \paragraph{In a model trained on text.} In Pythia-70m the detector finds nothing at step 512 and a head with
-mass $0.951$ at step 1000, together with the jump in in-context gain. Mean-ablating that head removes $61\%$ of
-the gain at step 1000 and $13\%$ at the end of training, more than random heads in both cases. This is one
+mass $\measured{0.951}{pythia_formation:step1000_periodic_mass:mean}$ at step 1000, together with the jump in in-context gain. Mean-ablating that head removes $\measured{61}{pythia_ablation:step1000_fall_mean:mean:pct}\%$ of
+the gain at step 1000 and $\measured{13}{pythia_ablation:step143000_fall_mean:mean:pct}\%$ at the end of training, more than random heads in both cases. This is one
 training run.
 
 \section{Removing a head to see whether it matters}
@@ -186,14 +189,14 @@ reference one to about $10^{-6}$, and the detector of Section~\ref{sec:detector}
 heads first and second of 144.
 
 \paragraph{The failure.} I required that removing the three name movers lower the logit difference by at least
-$30\%$. It fell by $1.7\%$ with zero ablation and $12.8\%$ with mean ablation, less than some random triples of
+$30\%$. It fell by $\measured{1.7}{gpt2_small_stage5:name_mover_drop:mean:pct}\%$ with zero ablation and $\measured{12.8}{gpt2_small_stage7:name_mover_drop:mean:pct}\%$ with mean ablation, less than some random triples of
 heads. Both rules failed, and for a month I described the circuit as not reproduced. The source says
 otherwise: after the same removal its authors measure a drop of only $5\%$, because backup heads take over. The
 threshold was wrong, and reading the paper closely would have shown it.
 
 \paragraph{The repair.} Following only the direct path from each head to the logits ranks the three name movers
 first, second and third of 144. The gap between the two measurements is self-repair
-\citep{mcgrath2023hydra}: $86\%$ of their direct effect is hidden by what later heads do, which is not so for
+\citep{mcgrath2023hydra}: $\measured{86}{gpt2_selfrepair_adr0048:f_name_movers:mean:pct}\%$ of their direct effect is hidden by what later heads do, which is not so for
 twelve unnamed heads. My first test of this failed because its statistic had the wrong sign for heads whose
 removal lowers the score; the corrected rule was fixed first and passed on seeds not used before.
 
@@ -204,12 +207,12 @@ removal lowers the score; the corrected rule was fixed first and passed on seeds
 whole network. For L9H6 the sign changes.}
 \end{figure}
 
-One head makes the point alone. Patching L9H6 through its direct path lowers the logit difference by $0.642$;
-patching it in the whole network \emph{raises} it by $0.267$. Both are correct answers to different questions.
+One head makes the point alone. Patching L9H6 through its direct path lowers the logit difference by $\measured{0.642}{gpt2_l9h6_paths:L9H6_direct:mean:neg}$;
+patching it in the whole network \emph{raises} it by $\measured{0.267}{gpt2_l9h6_paths:L9H6_total:mean}$. Both are correct answers to different questions.
 
 \paragraph{A cheap estimate that works here.} Attribution patching \citep{kramar2024atp} estimates the effect
 of every head from one backward pass. Its ranking agrees with exact patching (rank correlation
-$0.964 \pm 0.009$) at $2.3\%$ of the cost. It inherits the same blindness: L9H6 is near the bottom of both.
+$\measured{0.964}{gpt2_atp:spearman:mean} \pm \measured{0.009}{gpt2_atp:spearman:std}$) at $\measured{2.3}{gpt2_atp:cost_ratio:mean:pct}\%$ of the cost. It inherits the same blindness: L9H6 is near the bottom of both.
 
 \section{Two supporting results}
 % manifest: results/exp3_superposition.json
@@ -223,12 +226,12 @@ $0.964 \pm 0.009$) at $2.3\%$ of the cost. It inherits the same blindness: L9H6 
 keeps 10 features when they are active half of the time and all 20 when they are rare. An earlier version
 found nothing, because the data had already been compressed before the model saw it.
 
-\paragraph{Sparse autoencoders.} On the 64-dimensional stream of the copying model, $66\%$ of a 512-feature
+\paragraph{Sparse autoencoders.} On the 64-dimensional stream of the copying model, $\measured{66}{exp5_real_activations:dead_rate:mean:pct}\%$ of a 512-feature
 dictionary \citep{bricken2023monosemanticity,cunningham2024sparse} never fires. A 64-feature one passed my
 rule on three training seeds of the dictionary, and I called it robust; on a second source model it failed.
 The seeds I had varied were not the ones that mattered. With dead features restarted it passes on three
 source models, and the model loses almost nothing when it reads the reconstruction. A dictionary no wider
-than the stream is no evidence of superposition, and a faithful one need not be readable: at most $8\%$ of its
+than the stream is no evidence of superposition, and a faithful one need not be readable: at most $\measured{8}{sae_features:s_sae:max:pct}\%$ of its
 features are explained by the current token or the position, fewer than of the principal components. That
 pre-registered test failed.
 
@@ -238,8 +241,8 @@ pre-registered test failed.
 % manifest: results/capstone_memorization.json
 
 A four-layer model trained jointly on modular addition and copying learns to copy as well as the task allows
-and, at first, memorized addition: accuracy was $1.00$ on training equations and $0.170 \pm 0.029$ on new ones after
-20000 steps. Earlier versions of this report called the copying accuracy, $0.503$, a plateau. It is the
+and, at first, memorized addition: accuracy was $\measured{1.00}{capstone_memorization:train_acc_final:min}$ on training equations and $\measured{0.170}{capstone_20k:final_modular_acc:mean} \pm \measured{0.029}{capstone_20k:final_modular_acc:std}$ on new ones after
+20000 steps. Earlier versions of this report called the copying accuracy, $\measured{0.503}{capstone_20k:final_induction_acc:mean}$, a plateau. It is the
 ceiling, since only the second half of each sequence can be predicted. They also said that two short probes
 had ruled out interference and scheduling. Those probes ran for 500 steps from scratch, with both tasks at
 chance in every arm, and ruled out nothing.
@@ -248,13 +251,13 @@ chance in every arm, and ruled out nothing.
 % manifest: results/capstone_wd01_solo.json
 % manifest: results/capstone_wd10_solo.json
 \paragraph{Why it memorized.} That run used weight decay $0.1$ and two tasks. A pre-registered two by two separates
-them. With weight decay $1.0$ the joint model reaches $0.995$ on new equations and still copies at the ceiling.
-With the second task removed and weight decay left at $0.1$ it reaches $0.993$. Either change is enough, on every
+them. With weight decay $1.0$ the joint model reaches $\measured{0.995}{capstone_wd10_joint:final_modular_acc:mean}$ on new equations and still copies at the ceiling.
+With the second task removed and weight decay left at $0.1$ it reaches $\measured{0.993}{capstone_wd01_solo:final_modular_acc:mean}$. Either change is enough, on every
 seed, so neither cause acts alone. I had argued that $0.1$ was simply too slow for the budget; addition alone shows
 that it is not. What the second task does to delay generalization is open.
 
 The generalizing joint model is not sparse by the criterion of Section~\ref{sec:grokking}: $90\%$ of the energy of its
-number embeddings sits in 37 to 39 of the 56 frequencies. The two readings are not comparable as they stand, because
+number embeddings sits in \measured{37}{capstone_wd10_joint:final_k_energy_90:min} to \measured{39}{capstone_wd10_joint:final_k_energy_90:max} of the 56 frequencies. The two readings are not comparable as they stand, because
 the tasks share token ids and that embedding also serves the copying task. Whether a few frequencies still carry the
 addition has not been tested.
 

@@ -14,7 +14,7 @@ effect is the fall of `logit(answer) − logit(counterfactual)`.
 
 | Intervention | Effect |
 |---|---|
-| Remove the head (zero ablation) | 0.590 ± 0.141 |
+| Remove the head (zero ablation) | 0.590 ± 0.140 |
 | Replace only its direct path to the logits (path patching) | 0.705 ± 0.041 |
 | Replace the residual stream at one layer and position (mean recovery) | 0.083 ± 0.000 |
 

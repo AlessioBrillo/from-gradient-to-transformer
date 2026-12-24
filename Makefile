@@ -299,6 +299,7 @@ check-refs:
 docs-audit:
 	uv run python scripts/docs_audit.py
 	uv run python -m src.status_table --check
+	uv run python -m src.paper_numbers
 
 # --- Vault gate: link degree, tag schema and frontmatter across 01..07 ---
 vault-check:

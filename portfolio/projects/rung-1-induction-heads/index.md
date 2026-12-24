@@ -26,7 +26,7 @@ probe that permutes the second half shows that they follow the fixed offset, not
 | Attention mass on the copy source | 0.808 ± 0.070 |
 | Mass on the previous token (control) | 0.047 ± 0.025 |
 | Probe: mass by position, by content | 0.809, 0.031 |
-| Head ablation, path patching (logit difference) | 0.590 ± 0.141, 0.705 ± 0.041 |
+| Head ablation, path patching (logit difference) | 0.590 ± 0.140, 0.705 ± 0.041 |
 
 <!-- manifest: results/induction_standard.json -->
 <!-- manifest: results/exp4_standard.json -->
