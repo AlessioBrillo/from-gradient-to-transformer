@@ -139,6 +139,10 @@ DESCRIPTIONS = {
         "Trains many copies of one small model and counts how often each circuit carries "
         "the same content-based copy."
     ),
+    "docs/adr/0053-capstone-causal-frequencies.md": (
+        "Asks whether the joint model that learned modular addition uses a few frequencies, "
+        "by removing them instead of counting their energy."
+    ),
     "portfolio/RESULTS.md": (
         "Thesis: interpretability measurements go wrong in a few recurring ways, and small "
         "models let you catch them. The status of every result."
