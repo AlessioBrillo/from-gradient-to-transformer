@@ -183,7 +183,7 @@ class TestInductionData:
 class TestPrefixDuplicateProbability:
     """Tests for the birthday-problem collision estimate (Micro-Phase 8, the
     Evidence Pass) — see prefix_duplicate_probability() and
-    06_production_ai/exercises/ex-03-induction-task-design.md."""
+    vault/06_production_ai/exercises/ex-03-induction-task-design.md."""
 
     def test_zero_for_trivially_short_prefix(self) -> None:
         assert prefix_duplicate_probability(vocab_size=100, prefix_len=1) == 0.0

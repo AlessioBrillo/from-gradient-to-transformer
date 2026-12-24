@@ -33,7 +33,7 @@ The **variable-distance** task added here removes the shortcut:
 
 The task is specified in `docs/adr/0033-content-based-induction-task.md`
 and pre-registered in
-`07_capstone/notes/variable-distance-induction-preregistration.md`.
+`vault/07_capstone/notes/variable-distance-induction-preregistration.md`.
 
 Vocabulary
 ----------

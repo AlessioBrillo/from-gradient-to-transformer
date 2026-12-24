@@ -10,7 +10,7 @@ Built 2026-08-02 (Micro-Phase 8, the Evidence Pass) because
 `checklists/reproducibility-checklist.md` claimed
 "[x] Results reported as mean ± std over ≥3 seeds" while no experiment in
 `src/` had ever run more than one seed. See
-06_production_ai/notes/multi-seed-experiment-design.md.
+vault/06_production_ai/notes/multi-seed-experiment-design.md.
 
 Optional W&B integration added 2026-09-01 for experiment tracking.
 """

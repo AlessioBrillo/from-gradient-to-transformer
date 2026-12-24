@@ -8,7 +8,7 @@ criterion 7 (``mean_path_patch_effect``) lives in the **exp4** manifest, not
 in the exp1 one, so the cell raised ``KeyError`` on the first seed — after
 the GPU session had already been spent, and before the manifests were
 zipped. The criteria were frozen in
-`07_capstone/notes/variable-distance-induction-preregistration.md`; this
+`vault/07_capstone/notes/variable-distance-induction-preregistration.md`; this
 module is the single place where they live in code, so they cannot drift
 from the pre-registration and so the verdict can be tested.
 

@@ -139,7 +139,7 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
             "direct effect is hidden",
         ),
         (
-            "[Capstone](07_capstone/execution-log.md)",
+            "[Capstone](vault/07_capstone/execution-log.md)",
             "Can one transformer learn addition and copying together?",
             "**Yes, with enough weight decay (PASS)**",
             "New equations right: "
@@ -164,7 +164,7 @@ def render(prefix: str, root: Path = REPO_ROOT) -> str:
         if prefix:
             line = line.replace("](portfolio/", "](")
             line = line.replace("](docs/", f"]({prefix}docs/")
-            line = line.replace("](07_capstone/", f"]({prefix}07_capstone/")
+            line = line.replace("](vault/07_capstone/", f"]({prefix}vault/07_capstone/")
         lines.append(line)
     tags = [f"<!-- manifest: results/{name}.json -->" for name in m.used]
     # Blank lines keep markdown-lint happy around the table.

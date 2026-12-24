@@ -77,14 +77,14 @@ RUNG_MANIFESTS = {
 REQUIRED_MANIFESTS: dict[str, list[str]] = {
     "README.md": [RUNG_MANIFESTS["rung2"], RUNG_MANIFESTS["rung4"], RUNG_MANIFESTS["rung5"]],
     "portfolio/RESULTS.md": list(RUNG_MANIFESTS.values()),
-    "07_capstone/README.md": [RUNG_MANIFESTS["rung2"], RUNG_MANIFESTS["rung3"]],
+    "vault/07_capstone/README.md": [RUNG_MANIFESTS["rung2"], RUNG_MANIFESTS["rung3"]],
     "portfolio/model-card.md": [
         RUNG_MANIFESTS["rung2"],
         RUNG_MANIFESTS["rung4"],
         RUNG_MANIFESTS["rung5"],
     ],
     "portfolio/paper/main.tex": list(RUNG_MANIFESTS.values()),
-    "00_meta/02_skill-tree.md": [RUNG_MANIFESTS["rung2"], RUNG_MANIFESTS["rung3"]],
+    "vault/00_meta/02_skill-tree.md": [RUNG_MANIFESTS["rung2"], RUNG_MANIFESTS["rung3"]],
 }
 
 # ---------------------------------------------------------------------------
@@ -103,7 +103,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
              "the rule is a quarter of the frequencies (src/experiments/exp2_grokking.py)"),
             ("portfolio/paper/main.tex", "NO-MOVE",
              "the retune probes were 500 steps from scratch with every task at chance"),
-            ("07_capstone/execution-log.md", "so the plateau is structural",
+            ("vault/07_capstone/execution-log.md", "so the plateau is structural",
              "0.5034 is the ceiling of the task"),
             ("portfolio/projects/README.md", "ablation stages did not reproduce",
              "Wang et al. report a 5% drop too; the 30% threshold was wrong"),
@@ -129,37 +129,37 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-12-11",
     ),
     (
-        "07_capstone/README.md",
+        "vault/07_capstone/README.md",
         "Revisit only with a real ACDC or attribution-patching",
         "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
         "2026-12-12",
     ),
     (
-        "07_capstone/_MOC.md",
+        "vault/07_capstone/_MOC.md",
         "revisit only with a real ACDC/attribution-patching",
         "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
         "2026-12-12",
     ),
     (
-        "04_nlp_and_transformers/notes/attribution-patching.md",
+        "vault/04_nlp_and_transformers/notes/attribution-patching.md",
         "Not implemented, and the checklist item is aspirational",
         "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
         "2026-12-12",
     ),
     (
-        "00_meta/02_skill-tree.md",
+        "vault/00_meta/02_skill-tree.md",
         "ACDC, AtP, attribution patching. Descoped",
         "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
         "2026-12-12",
     ),
     (
-        "00_meta/02_skill-tree.md",
+        "vault/00_meta/02_skill-tree.md",
         "is genuinely not implemented",
         "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
         "2026-12-12",
     ),
     (
-        "07_capstone/writeup.md",
+        "vault/07_capstone/writeup.md",
         "approximation and is **not implemented**",
         "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)",
         "2026-12-12",
@@ -216,14 +216,14 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-11-20",
     ),
     (
-        "07_capstone/writeup.md",
+        "vault/07_capstone/writeup.md",
         "path patching unit-tested only",
         "the end-to-end path-patching result on Rung 1's own checkpoint "
         "(effect 0.8215, results/exp4_standard.json)",
         "2026-10-20",
     ),
     (
-        "07_capstone/writeup.md",
+        "vault/07_capstone/writeup.md",
         "No induction head has ever been confirmed here",
         "a prefix-copying head was confirmed at standard scale on "
         "2026-10-20 (results/induction_standard.json); the honest wording "
@@ -231,7 +231,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-10-20",
     ),
     (
-        "07_capstone/writeup.md",
+        "vault/07_capstone/writeup.md",
         "real activations are dense",
         "the real-activation SAE is sparse (L0 3.0%, FVE 99.998%) — its "
         "dictionary is 8x oversized and 78% of its features are dead, "
@@ -239,7 +239,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-10-20",
     ),
     (
-        "07_capstone/writeup.md",
+        "vault/07_capstone/writeup.md",
         "Six audits have caught real bugs",
         "ten audits have caught real bugs (they include a negative verdict "
         "its own metric had manufactured, the content-task experiment that "
@@ -310,34 +310,34 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-10-20",
     ),
     (
-        "00_meta/02_skill-tree.md",
+        "vault/00_meta/02_skill-tree.md",
         "not yet reproduced",
         "Rung 2 is reproduced (val accuracy 0.9999, sparse circuit, 3/3 "
         "seeds, results/grokking_nanda_p113.json)",
         "2026-10-20",
     ),
     (
-        "00_meta/02_skill-tree.md",
+        "vault/00_meta/02_skill-tree.md",
         "path patching is still validated only by unit tests",
         "the end-to-end path-patching result on Rung 1's own checkpoint "
         "(effect 0.8215, results/exp4_standard.json)",
         "2026-10-20",
     ),
     (
-        "00_meta/02_skill-tree.md",
+        "vault/00_meta/02_skill-tree.md",
         "no prose yet",
         "the mini-paper is written from the manifests "
         "(portfolio/paper/main.tex)",
         "2026-10-20",
     ),
     (
-        "07_capstone/README.md",
+        "vault/07_capstone/README.md",
         "Rung 2 still pending",
         "Rung 2 is reproduced (results/grokking_nanda_p113.json)",
         "2026-10-20",
     ),
     (
-        "07_capstone/README.md",
+        "vault/07_capstone/README.md",
         "Every manifest committed in this repository reports",
         "the GPU manifests (results/grokking_nanda_p113.json, "
         "results/induction_standard.json, results/capstone_20k.json) report "
@@ -345,7 +345,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-10-20",
     ),
     (
-        "07_capstone/checklist.md",
+        "vault/07_capstone/checklist.md",
         "GPU run in flight",
         "issue #169 is closed: the run happened on 2026-10-20 "
         "(results/induction_standard.json)",
@@ -404,7 +404,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-11-16",
     ),
     (
-        "00_meta/00_home.md",
+        "vault/00_meta/00_home.md",
         "223 tests green",
         "a dated release note from 2026-09-17 that the vault home presented "
         "as current; the gate's test count is whatever `make test-cov` "
@@ -419,7 +419,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-11-19",
     ),
     (
-        "07_capstone/_MOC.md",
+        "vault/07_capstone/_MOC.md",
         "confirms a head on 1/3 seeds → verdict PARTIAL",
         "both content-task verdicts are NEGATIVE after the seeding fix "
         "(results/induction_content.json)",
@@ -479,7 +479,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         "2026-11-19",
     ),
     (
-        "07_capstone/execution-log.md",
+        "vault/07_capstone/execution-log.md",
         "It is the only open item that can",
         "issue #200 is closed; the run finished NEGATIVE",
         "2026-11-19",
@@ -507,7 +507,7 @@ STALE_CLAIMS: list[tuple[str, str, str, str]] = [
         for rel in (
             "portfolio/RESULTS.md",
             "portfolio/projects/rung-3-superposition/index.md",
-            "07_capstone/writeup.md",
+            "vault/07_capstone/writeup.md",
             "portfolio/paper/main.tex",
         )
     ),
@@ -548,9 +548,9 @@ def _tags(text: str) -> list[str]:
 CURRENT_FACING = (
     "README.md",
     "CONTEXT.md",
-    "07_capstone/writeup.md",
-    "07_capstone/README.md",
-    "07_capstone/checklist.md",
+    "vault/07_capstone/writeup.md",
+    "vault/07_capstone/README.md",
+    "vault/07_capstone/checklist.md",
     "portfolio/README.md",
     "portfolio/RESULTS.md",
     "portfolio/LEDGER.md",
@@ -563,7 +563,7 @@ CURRENT_FACING = (
     "portfolio/projects/rung-5-sae/index.md",
     "portfolio/projects/rung-6-atp/index.md",
     "portfolio/projects/rung-7-gpt2-small/index.md",
-    "00_meta/00_home.md",
+    "vault/00_meta/00_home.md",
     "docs/for-researchers.md",
     "docs/for-learners.md",
     "docs/journey.md",

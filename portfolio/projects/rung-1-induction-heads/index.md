@@ -97,4 +97,4 @@ often each circuit appears. Every "0 of N heads" published before 2026-10-19 is 
 read the previous token. That and the seeding bug are in the [Honesty Ledger](../../LEDGER.md).
 
 **Reproduce:** `make reproduce-induction`, `make reproduce-copy-channels`, `make reproduce-pythia`.
-Background: [induction heads](../../../04_nlp_and_transformers/notes/induction-heads.md).
+Background: [induction heads](../../../vault/04_nlp_and_transformers/notes/induction-heads.md).

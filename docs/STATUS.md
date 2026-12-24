@@ -16,5 +16,5 @@ Where the work stands. The scientific status of every rung is in
 ## Open
 
 - Authorship: 51 exercises and proofs have no label (`python scripts/authorship_table.py`), and the Phase 4
-  gate proof has to be redone by the owner ([your turn](../00_meta/07_your-turn.md)).
+  gate proof has to be redone by the owner ([your turn](../vault/00_meta/07_your-turn.md)).
 - Technical review of the notes covered Phase 4 and the grokking note only.

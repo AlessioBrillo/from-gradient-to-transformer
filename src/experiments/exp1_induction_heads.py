@@ -102,7 +102,7 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # prior occurrences, possibly different correct next tokens) — an ill-posed
 # instance of the task, not a scale limit on the model. Warn above this
 # collision probability; see prefix_duplicate_probability() and
-# 06_production_ai/exercises/ex-03-induction-task-design.md.
+# vault/06_production_ai/exercises/ex-03-induction-task-design.md.
 PREFIX_AMBIGUITY_WARN_THRESHOLD = 0.3
 
 
@@ -193,7 +193,7 @@ def default_variable_geometry(seq_len: int) -> tuple[int, int, int]:
     """The variable task's ``(key_len, copy_blocks, copy_block_len)``.
 
     The standard geometry (seq_len 64) is the one
-    [[07_capstone/notes/variable-distance-induction-preregistration]]
+    [[vault/07_capstone/notes/variable-distance-induction-preregistration]]
     froze: a key of 36 distinct tokens and four blocks of five. Any other
     sequence length gets a geometry that fits, with one filler token per
     gap, so the layout stays well posed.

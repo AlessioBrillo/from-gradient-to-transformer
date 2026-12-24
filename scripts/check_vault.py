@@ -8,7 +8,7 @@ moc`, `#state/review|consolidated`. Neither rule was enforced by anything, so
 only 54% of files carried all three required tags. `06_production_ai/_MOC.md`
 was a placeholder indexing none of its 17 notes.
 
-This script checks, for every markdown file under `01_*` .. `07_*`:
+This script checks, for every markdown file under `vault/01_*` .. `vault/07_*`:
 
 1. **Link degree** — at least 2 outbound `[[wikilinks]]`. MOCs and READMEs are
    index files and are exempt from the first rule but must exist.
@@ -17,7 +17,7 @@ This script checks, for every markdown file under `01_*` .. `07_*`:
    allowed set, and at least one `state/<value>`.
 4. **MOC coverage** — every note, exercise and proof must be listed in its
    phase's `_MOC.md`. A note nobody can navigate to is functionally an orphan.
-5. **Skill evidence** — the rule `00_meta/02_skill-tree.md` has always stated
+5. **Skill evidence** — the rule `vault/00_meta/02_skill-tree.md` has always stated
    ("check a skill only when an exercise **and** a proof demonstrate it"),
    enforced on the skill tree and on every phase checklist. A `[x]` item must
    link an existing exercise and an existing proof, or cite a manifest that exists in
@@ -41,13 +41,13 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 PHASES = [
-    "01_foundations",
-    "02_classical_ml",
-    "03_deep_learning",
-    "04_nlp_and_transformers",
-    "05_llm_engineering",
-    "06_production_ai",
-    "07_capstone",
+    "vault/01_foundations",
+    "vault/02_classical_ml",
+    "vault/03_deep_learning",
+    "vault/04_nlp_and_transformers",
+    "vault/05_llm_engineering",
+    "vault/06_production_ai",
+    "vault/07_capstone",
 ]
 
 # Directories whose files are real content, plus the per-phase index files.
@@ -214,12 +214,12 @@ def check_moc_coverage(files: list[Path], problems: list[str]) -> None:
             by_phase.setdefault(phase, []).append(path)
 
     for phase, phase_files in by_phase.items():
-        moc = REPO_ROOT / phase / "_MOC.md"
+        moc = REPO_ROOT / "vault" / phase / "_MOC.md"
         if not moc.exists():
             problems.append(f"{phase}/_MOC.md: missing.")
             continue
         _, body = _frontmatter(moc.read_text(encoding="utf-8"))
-        # MOCs link by vault path (`[[01_foundations/notes/foo|Foo]]`) while some
+        # MOCs link by vault path (`[[vault/01_foundations/notes/foo|Foo]]`) while some
         # use a bare stem. Compare on the stem so both forms count.
         indexed = {Path(t).stem for t in _outbound_links(body)}
         indexed |= {Path(p).stem for p in _plain_paths(body)}
@@ -247,7 +247,7 @@ UNCHECKED_OR_ITEM = re.compile(r"^\s*- \[[ x~-]\]")
 DESCOPED_ITEM = re.compile(r"^\s*- \[-\]\s*(.*)$")
 DELIVERABLE_REF = re.compile(r"`((?:notebooks|portfolio|src/experiments)/[^`\s]+)`")
 MANIFEST_REF = re.compile(r"results/([A-Za-z0-9_\-]+\.json)")
-SKILL_FILES = ("00_meta/02_skill-tree.md",)
+SKILL_FILES = ("vault/00_meta/02_skill-tree.md",)
 
 
 def _items(text: str) -> list[tuple[int, str]]:
@@ -275,7 +275,7 @@ def _exists(target: str, kind: str, root: Path) -> bool:
     """Does a wikilink to `<phase>/<kind>/<name>` (or a bare name) resolve?"""
     if "/" in target:
         return (root / f"{target}.md").is_file() and f"/{kind}/" in f"/{target}"
-    return any(root.glob(f"0[1-7]_*/{kind}/{target}.md"))
+    return any(root.glob(f"vault/0[1-7]_*/{kind}/{target}.md"))
 
 
 def check_skill_evidence(root: Path, problems: list[str]) -> None:
@@ -334,7 +334,7 @@ def _linked_file(target: str, root: Path) -> Path | None:
             if f.is_file() and f"/{kind}/" in f"/{target}":
                 return f
         else:
-            hit = next(iter(root.glob(f"0[1-7]_*/{kind}/{target}.md")), None)
+            hit = next(iter(root.glob(f"vault/0[1-7]_*/{kind}/{target}.md")), None)
             if hit:
                 return hit
     return None

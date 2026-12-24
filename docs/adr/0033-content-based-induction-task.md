@@ -58,7 +58,7 @@ had to match content.
    two mechanisms — so `run_content_vs_offset_probe` measures it in
    distribution.
 5. **The experiment is pre-registered** in
-   [[07_capstone/notes/variable-distance-induction-preregistration]]:
+   [[vault/07_capstone/notes/variable-distance-induction-preregistration]]:
    thresholds, seeds, budget, decision rule and falsifiers are frozen
    before the run, and a negative is reported as a negative.
 6. **The periodic task is kept.** It is the control: the same detector, the
@@ -86,6 +86,6 @@ had to match content.
 
 - [[docs/adr/0032-induction-detector-and-the-positional-shortcut]] — the
   audit this decision follows from.
-- [[07_capstone/notes/variable-distance-induction-preregistration]] — the
+- [[vault/07_capstone/notes/variable-distance-induction-preregistration]] — the
   frozen protocol.
 - [[portfolio/RESULTS]] — where the verdict will be recorded.

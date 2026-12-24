@@ -1261,7 +1261,7 @@ correct and almost entirely **unmeasured**: Rung 2 had never run, Rungs 1 and 4 
 post-fix standard-scale numbers, Rung 3 had never reproduced, Rung 5 was real only on
 synthetic data. This pass built a multi-seed provenance harness
 (`src/experiments/runner.py`, `src/results.py`, `make verify-claims` —
-[results-manifests-and-provenance](../06_production_ai/notes/results-manifests-and-provenance.md)) and pointed it at every rung
+[results-manifests-and-provenance](../vault/06_production_ai/notes/results-manifests-and-provenance.md)) and pointed it at every rung
 that fits this machine's CPU budget. What it found:
 
 - **Rung 3's root cause, finally found.** The 2026-07-26 and 2026-08-01 audits both
@@ -1273,9 +1273,9 @@ that fits this machine's CPU budget. What it found:
   `n_dimensions < n_features` bottleneck, decoder bias, ground-truth-free metrics); the
   phase transition now reproduces cleanly and immediately: **10/20 → 20/20 features
   represented as sparsity drops from 0.5 to 0.01.** See
-  [superposition-setup-validity](../05_llm_engineering/proofs/superposition-setup-validity.md) for the full reconstruction
+  [superposition-setup-validity](../vault/05_llm_engineering/proofs/superposition-setup-validity.md) for the full reconstruction
   with the diagnostic numbers that found it, and
-  [ex-01-falsify-your-own-metric](../06_production_ai/exercises/ex-01-falsify-your-own-metric.md) for why the *old* metric
+  [ex-01-falsify-your-own-metric](../vault/06_production_ai/exercises/ex-01-falsify-your-own-metric.md) for why the *old* metric
   couldn't have told the difference between broken and working even if the architecture
   had been right.
 - **Rung 1's task design was ill-posed for its entire history.** The repeated-token
@@ -1283,7 +1283,7 @@ that fits this machine's CPU budget. What it found:
   token" is ambiguous). The pre-existing `vocab_size=32`/prefix-length-32 default gave a
   **>99.99%** chance of a repeated token in the prefix — a birthday-problem calculation, not
   a guess (`prefix_duplicate_probability()`,
-  [ex-03-induction-task-design](../06_production_ai/exercises/ex-03-induction-task-design.md)). Fixed (`vocab_size=2048`
+  [ex-03-induction-task-design](../vault/06_production_ai/exercises/ex-03-induction-task-design.md)). Fixed (`vocab_size=2048`
   standard / `256` quick, ~20-23% collision). Fixing it alone did **not** produce induction
   heads at quick scale (`diag1_mass` peaked at 0.125, still below the 0.3 threshold) — a
   second, independent question this pass also built the tooling to test.
@@ -1295,7 +1295,7 @@ that fits this machine's CPU budget. What it found:
   condition crossed the induction-head detection threshold within this (still sub-standard)
   budget, but the fresh-batches trajectory was still improving at epoch 800 while the fixed
   condition was actively regressing. See
-  [induction-heads](../04_nlp_and_transformers/notes/induction-heads.md) for the full table.
+  [induction-heads](../vault/04_nlp_and_transformers/notes/induction-heads.md) for the full table.
 - **SAE on real activations, for the first time.** `exp5_sae_dashboard.py --activations-from`
   now harvests genuine residual-stream activations from a trained induction-heads
   checkpoint via a forward hook on `ln_final`, instead of only ever training on
@@ -1309,7 +1309,7 @@ that fits this machine's CPU budget. What it found:
   **Smoke check (2026-10-03)**: `scripts/verify_sae_induction.py` on a local SAE saw max
   activation ~8.1 and L0 ~250/512 (~49% active). This is not evidence of induction features;
   it is consistent with the dense-reconstruction reading above. See
-  [execution log](../07_capstone/execution-log.md).
+  [execution log](../vault/07_capstone/execution-log.md).
 - **Also this pass**: fixed a CI/local dev mismatch where `python-version: '3.11'` was
   pinned in `.github/workflows/python-ci.yml` while `uv.lock` and `[tool.mypy]` both target
   3.12 — the same class of silent mismatch that hid mypy crashing on numpy's stubs for an
@@ -1340,7 +1340,7 @@ names said:
 | 4 | A plotted metric was on the wrong scale | `exp1_induction_heads.py`, `compute_attention_entropy()` | `diag1_mass` summed per-head signal across heads instead of taking the max — a `[0, n_heads]`-scale number plotted against a per-head `0.3` threshold. Root cause of the 2026-07-26 "mass ≈ 1.0 but 0 heads detected" discrepancy: never the same unit. |
 
 **Fixes applied**, all with falsification tests that would have failed against the old code
-(see [intervention-validity](../05_llm_engineering/proofs/intervention-validity.md) for the full reconstruction):
+(see [intervention-validity](../vault/05_llm_engineering/proofs/intervention-validity.md) for the full reconstruction):
 - `causal_ablation()` now uses a `head_mask` applied *before* `W_O`, matching the approach
   `exp4_circuit_patching.py` already had right for its own head ablation. Falsified with:
   ablating every head in every block must reproduce the model's no-attention baseline

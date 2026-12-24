@@ -3,7 +3,7 @@
 The turns that changed what this repository claims, in order. Each one says what was believed,
 what happened and what changed. The full record is the [Honesty Ledger](../portfolio/LEDGER.md);
 the current status of every rung is in [RESULTS](../portfolio/RESULTS.md); the milestone list is
-the [journal](../00_meta/03_journal.md).
+the [journal](../vault/00_meta/03_journal.md).
 
 ## 1. Start: a study vault with a ladder of experiments (2026-06-04)
 

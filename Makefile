@@ -174,7 +174,7 @@ reproduce-exp3-geometry:
 	uv run python -m src.experiments.exp3_superposition --geometry-check --sweep-seeds 0,1,2
 
 # --- Rung 1 on the content-based task (issue #200, ADR-0033) ---
-# Protocol: 07_capstone/notes/variable-distance-induction-preregistration.md. `derisk` is the
+# Protocol: vault/07_capstone/notes/variable-distance-induction-preregistration.md. `derisk` is the
 # pre-registration's CPU gate with a tracked manifest; the full run is GPU (3 seeds x 3000
 # epochs, about 5 h on a T4).
 reproduce-induction-content-derisk:

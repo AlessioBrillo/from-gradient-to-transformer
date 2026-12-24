@@ -3,7 +3,7 @@
 Includes falsification tests for the 2026-08-02 architecture rewrite (Micro-
 Phase 8, the Evidence Pass): each targets one of the two structural bugs that
 made the pre-rewrite version report flat, near-zero "recovery" at every
-sparsity level (see 05_llm_engineering/proofs/superposition-setup-validity.md).
+sparsity level (see vault/05_llm_engineering/proofs/superposition-setup-validity.md).
 Bug A was that the model had no real bottleneck (the dataset pre-compressed
 features before the model ever saw them); Bug B was that the recovery metric
 compared against an invented ground-truth direction matrix with no

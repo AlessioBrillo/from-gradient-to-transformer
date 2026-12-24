@@ -54,7 +54,7 @@ Compile:
 - **Goal / skill it demonstrates** — be specific
 - **Solution** — working code or step-by-step reasoning
 - **What I learned** — key takeaways from doing it
-- **Linked skill** — `[[00_meta/02_skill-tree]] -> item: ...`
+- **Linked skill** — `[[vault/00_meta/02_skill-tree]] -> item: ...`
 
 ### Step 5 — Create Proof (if requested)
 
@@ -72,7 +72,7 @@ Compile:
 
 ### Step 6 — Update Skill Tree (if proof passed)
 
-Read `00_meta/02_skill-tree.md` and find the matching skill for this proof.
+Read `vault/00_meta/02_skill-tree.md` and find the matching skill for this proof.
 Change `[ ]` -> `[x]` and append `— proof: [[<path/to/proof>]]`.
 
 ### Step 7 — Commit

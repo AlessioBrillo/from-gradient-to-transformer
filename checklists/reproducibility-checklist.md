@@ -8,12 +8,12 @@ Based on Pineau et al., "Improving Reproducibility in Machine Learning Research,
 
 ## Model
 
-- [x] Model architecture is fully specified (source code in `src/experiments/` and `07_capstone/src/`)
+- [x] Model architecture is fully specified (source code in `src/experiments/` and `vault/07_capstone/src/`)
 - [x] All hyperparameters are documented (in experiment argparse and configs)
 - [~] Number of parameters reported per experiment — captured automatically by
   `ResultsManifest` (`src/results.py`) for the 3 experiments wired to
   `--seeds` (exp1, exp3, exp4) as of 2026-08-02; not yet exp2/exp5. See
-  [[06_production_ai/notes/results-manifests-and-provenance]].
+  [[vault/06_production_ai/notes/results-manifests-and-provenance]].
 - [~] Training time reported per experiment — same manifest, `wall_clock_seconds`; same caveat.
 - [~] Hardware specifications reported per experiment — same manifest, `device`; same caveat.
 
@@ -32,7 +32,7 @@ Based on Pineau et al., "Improving Reproducibility in Machine Learning Research,
   spread as of 2026-08-02 (`results/*.json`). `exp2` has the flag but no run
   yet (needs the GPU run); `exp5` doesn't have it. Was wrongly checked `[x]`
   before 2026-08-01 with **zero** experiments actually doing this — see
-  [[06_production_ai/notes/multi-seed-experiment-design]] for the
+  [[vault/06_production_ai/notes/multi-seed-experiment-design]] for the
   correction. Re-check only once every rung reports this way.
 - [x] Deterministic algorithms enabled where possible
 - [~] Single-run results are explicitly flagged if reported — true going

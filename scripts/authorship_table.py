@@ -36,7 +36,7 @@ def _label(path: Path) -> str:
 
 def rows() -> list[tuple[str, str, str, int, int]]:
     out = []
-    for phase in sorted(ROOT.glob("0[1-7]_*")):
+    for phase in sorted(ROOT.glob("vault/0[1-7]_*")):
         for kind in KINDS:
             for f in sorted((phase / kind).glob("*.md")):
                 rel = f.relative_to(ROOT).as_posix()

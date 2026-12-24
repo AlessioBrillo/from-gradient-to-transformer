@@ -72,7 +72,7 @@ src/experiments/      ← one module per rung
 scripts/              ← plotting, site build, external-run pinning, vault checks
 configs/              ← YAML configs for exp6 and the phase-diagram sweep
 checklists/           ← reproducibility checklist
-07_capstone/          ← capstone plan, execution log, writeup, notes
+vault/vault/                ← study notes, exercises, proofs and the capstone plan (07_capstone)
 ```
 
 ## Conventions that bite

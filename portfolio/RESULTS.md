@@ -31,7 +31,7 @@ The current status of every rung, and what to trust in what order. The history o
 | [5 Sparse autoencoder](projects/rung-5-sae/index.md) | Does a sparse dictionary describe a real residual stream? | **Faithful at 64 features, mostly dead at 512** | Loss recovered 0.997 [0.995–1.000]; 66% of 512 features never fire. At most 8% of the features of the one that works stand for a token or a position |
 | [6 Attribution patching](projects/rung-6-atp/index.md) | Does a one-pass estimate rank GPT-2's heads like exact patching? | **PASS** | Rank correlation 0.964 [0.952–0.971] at 2.3% of the cost |
 | [7 GPT-2 small](projects/rung-7-gpt2-small/index.md) | Do the instruments work on a real pretrained model? | **Yes; the 4 removal rules FAIL** | Removing the heads that matter barely shows, because later heads compensate: 86% of the name movers' direct effect is hidden |
-| [Capstone](../07_capstone/execution-log.md) | Can one transformer learn addition and copying together? | **Yes, with enough weight decay (PASS)** | New equations right: 99.5% with weight decay 1.0, 17% with 0.1, where it memorizes. Removing the second task also cures it |
+| [Capstone](../vault/07_capstone/execution-log.md) | Can one transformer learn addition and copying together? | **Yes, with enough weight decay (PASS)** | New equations right: 99.5% with weight decay 1.0, 17% with 0.1, where it memorizes. Removing the second task also cures it |
 
 *Brackets are the minimum and maximum over the seeds in the manifest (three unless stated), not confidence intervals.*
 
@@ -69,4 +69,4 @@ Each page gives the question, the answer, the mistake worth knowing and the limi
 - [Rung 5](projects/rung-5-sae/index.md)
 - [Rung 6](projects/rung-6-atp/index.md)
 - [Rung 7](projects/rung-7-gpt2-small/index.md)
-- Capstone: [execution log](../07_capstone/execution-log.md) and [what it taught](../07_capstone/writeup.md)
+- Capstone: [execution log](../vault/07_capstone/execution-log.md) and [what it taught](../vault/07_capstone/writeup.md)

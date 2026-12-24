@@ -8,7 +8,7 @@ document that cites it.
 ## Convention
 
 - A manifest is **cited** if it appears as `<!-- manifest: results/<file>.json -->`
-  in `portfolio/RESULTS.md`, `portfolio/paper/main.tex` or `07_capstone/writeup.md`.
+  in `portfolio/RESULTS.md`, `portfolio/paper/main.tex` or `vault/07_capstone/writeup.md`.
 - An **orphan** manifest is tracked but cited by no current-facing document.
   Orphans are not errors by definition, but each must be listed here with a
   reason, so that `docs_audit.py` sees them and no orphan hides by silence.
