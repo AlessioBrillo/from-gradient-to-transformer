@@ -2,6 +2,7 @@
 tags: [type/exercise, phase/6, state/review]
 skill: falsifiable-metrics
 created: 2026-08-02
+authorship: user
 ---
 
 # Exercise: Falsify Your Own Metric

@@ -3,6 +3,7 @@ tags: [type/exercise, phase/1, state/consolidated]
 skill: Probability and MLE
 state: consolidated
 created: 2026-06-18
+authorship: user
 ---
 
 > **Series**: [StatQuest — Maximum Likelihood](https://youtu.be/XepXtl9YKwc) | [MLE — Exponential](https://youtu.be/p3T-_LMrvBc) | [MLE — Binomial](https://youtu.be/4KKV9yZCoM4) | [MLE — Normal](https://youtu.be/Dn6b9fCIUpM)

@@ -3,6 +3,7 @@ tags: [type/exercise, phase/1, state/consolidated]
 state: consolidated
 skill: gradient + chain rule (backprop on MLP)
 created: 2026-06-19
+authorship: user
 ---
 
 # Exercise: Manual Backpropagation Through a 2-Layer MLP

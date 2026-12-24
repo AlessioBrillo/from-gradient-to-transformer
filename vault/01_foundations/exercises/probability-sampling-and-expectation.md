@@ -3,6 +3,7 @@ tags: [type/exercise, phase/1, state/consolidated]
 skill: Probability and MLE
 state: consolidated
 created: 2026-06-18
+authorship: user
 ---
 
 > **Series**: [StatQuest — Probability Distributions](https://youtu.be/oI3hZJqXJuc) | [Expected Values (Discrete)](https://youtu.be/KLs_7b7SKi4) | [Expected Values (Continuous)](https://youtu.be/OSPr6G6Ka-U)

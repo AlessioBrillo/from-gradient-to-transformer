@@ -1,6 +1,7 @@
 ---
 tags: [type/proof, phase/2, state/review]
 created: 2026-07-05
+authorship: user
 ---
 
 # Proof to myself: Linear and Logistic Regression

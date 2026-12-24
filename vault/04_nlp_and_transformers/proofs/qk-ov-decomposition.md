@@ -1,5 +1,6 @@
 ---
 tags: [type/proof, phase/4, state/review]
+authorship: user
 ---
 
 # Proof — QK/OV Circuit Decomposition

@@ -1,6 +1,7 @@
 ---
 tags: [type/proof, phase/6, state/review]
 created: 2026-08-07
+authorship: user
 ---
 
 # Proof to myself: Checkpoint/Resume Survives a Real Process Death

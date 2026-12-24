@@ -2,6 +2,7 @@
 tags: [type/exercise, phase/5, state/review]
 skill: Model Instrumentation — activation harvesting at scale
 created: 2026-07-08
+authorship: user
 ---
 
 # Exercise: Activation Harvesting Across Prompts

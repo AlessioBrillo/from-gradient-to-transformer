@@ -1,5 +1,6 @@
 ---
 tags: [type/proof, phase/2, state/review]
+authorship: user
 ---
 
 # Gate Proof: Complete ML Pipeline

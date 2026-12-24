@@ -3,6 +3,7 @@ tags: [type/exercise, phase/1, state/consolidated]
 state: consolidated
 skill: singular value decomposition
 created: 2026-06-19
+authorship: user
 ---
 
 # Exercise: SVD Image Compression

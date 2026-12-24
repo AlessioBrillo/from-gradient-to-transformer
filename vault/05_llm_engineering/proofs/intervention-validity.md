@@ -1,6 +1,7 @@
 ---
 tags: [type/proof, phase/5, research/experiment, state/review]
 created: 2026-08-01
+authorship: user
 ---
 
 # Proof to myself: An Intervention Is Only as Valid as Its Site, Its Counterfactual, and Its Metric

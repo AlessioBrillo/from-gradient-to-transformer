@@ -2,6 +2,7 @@
 tags: [type/proof, phase/1, state/consolidated]
 state: consolidated
 created: 2026-06-16
+authorship: user
 ---
 
 # Proof to myself: Linear Algebra Foundations

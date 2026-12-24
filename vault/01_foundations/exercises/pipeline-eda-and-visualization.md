@@ -3,6 +3,7 @@ tags: [type/exercise, phase/1, state/consolidated]
 skill: pandas + EDA + visualization
 state: consolidated
 created: 2026-06-18
+authorship: user
 ---
 
 > **Series**: [StatQuest — Histograms](https://youtu.be/qBigTkBLU6g) | [Boxplots](https://youtu.be/fHLhBnmwUM0) | [Bar Charts](https://youtu.be/RiEZ_hEf96A)

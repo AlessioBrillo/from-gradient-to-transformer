@@ -1,6 +1,7 @@
 ---
 tags: [type/proof, phase/5, state/review]
 created: 2026-07-08
+authorship: user
 ---
 
 # Proof to myself: Determinism is Necessary for Reproducible Activation Analysis

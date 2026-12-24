@@ -2,6 +2,7 @@
 tags: [type/exercise, phase/2, state/review]
 skill: Linear/logistic regression
 created: 2026-07-05
+authorship: user
 ---
 
 # Exercise: Linear and Logistic Regression

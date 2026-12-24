@@ -3,6 +3,7 @@ tags: [type/exercise, phase/1, state/consolidated]
 skill: Information theory (entropy, cross-entropy, KL divergence)
 state: consolidated
 created: 2026-06-18
+authorship: user
 ---
 
 > **Series**: [Oxford Mathematics — Information Theory](https://youtube.com/playlist?list=PL4d5ZtfQonW3iAhXvTYCnoGEeRhxhKHMc&si=7FTfYrBynPzkFEzA)

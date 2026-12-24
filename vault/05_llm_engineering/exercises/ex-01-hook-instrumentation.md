@@ -2,6 +2,7 @@
 tags: [type/exercise, phase/5, state/review]
 skill: Model Instrumentation — hook-based activation capture
 created: 2026-07-08
+authorship: user
 ---
 
 # Exercise: Hook-Based Activation Capture

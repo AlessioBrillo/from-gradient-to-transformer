@@ -533,6 +533,9 @@ def train_single_seed(
         )
     if checkpoint_every == 0:
         logger.info("checkpoint_every=0 — checkpointing disabled for this run.")
+    elif checkpoint_dir:
+        # Before training: a missing folder used to surface at the first save, an hour into a run.
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
 
     # Evaluation cadence. This used to be a bare `step % 1000`, so any run
     # shorter than 1000 steps (--quick, and every probe arm) never evaluated at

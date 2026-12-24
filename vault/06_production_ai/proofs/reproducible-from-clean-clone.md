@@ -2,6 +2,7 @@
 tags: [phase/6, type/proof, state/consolidated]
 created: 2026-08-27
 consumes: [ADR-0024]
+authorship: user
 ---
 
 # Reproducibility Proof: Clean-Clone Execution

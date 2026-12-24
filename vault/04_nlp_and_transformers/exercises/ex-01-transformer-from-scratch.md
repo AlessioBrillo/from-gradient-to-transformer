@@ -1,5 +1,6 @@
 ---
 tags: [type/exercise, phase/4, state/review]
+authorship: user
 ---
 
 # Exercise 01 — Build a Decoder-Only Transformer from Scratch

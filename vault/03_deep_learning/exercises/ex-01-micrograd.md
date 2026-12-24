@@ -1,5 +1,6 @@
 ---
 tags: [type/exercise, phase/3, state/review]
+authorship: user
 ---
 
 # Exercise 01 — Build micrograd: Autograd from Scratch

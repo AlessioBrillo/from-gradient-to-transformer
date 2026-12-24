@@ -2,6 +2,7 @@
 tags: [type/exercise, phase/5, state/review]
 skill: Model Instrumentation — synthetic circuit dataset construction
 created: 2026-07-08
+authorship: user
 ---
 
 # Exercise: Synthetic Circuit Dataset Construction

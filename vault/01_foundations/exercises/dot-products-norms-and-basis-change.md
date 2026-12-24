@@ -3,6 +3,7 @@ tags: [type/exercise, phase/1, state/consolidated]
 skill: Applied linear algebra (NumPy)
 state: consolidated
 created: 2026-06-16
+authorship: user
 ---
 
 # Exercise: Dot Products, Norms, and Change of Basis

@@ -1,5 +1,6 @@
 ---
 tags: [type/proof, phase/4, state/review]
+authorship: user
 ---
 
 # Proof — The Residual Stream as a Communication Channel

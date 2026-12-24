@@ -2,6 +2,7 @@
 tags: [type/proof, phase/1, state/consolidated]
 state: consolidated
 created: 2026-06-18
+authorship: user
 ---
 
 # Proof to myself: Probability, MLE, and Bayesian Thinking

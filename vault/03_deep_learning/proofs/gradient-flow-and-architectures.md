@@ -1,5 +1,6 @@
 ---
 tags: [type/proof, phase/3, state/review]
+authorship: user
 ---
 
 # Gate Proof: Gradient Flow and Architecture Design

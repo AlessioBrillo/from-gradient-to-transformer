@@ -2,6 +2,7 @@
 title: "Ex 04 Gradient Boosting And Naive Bayes"
 tags: [type/exercise, phase/2, state/consolidated]
 created: 2026-10-11
+authorship: user
 ---
 
 ## Exercise 04 — Gradient Boosting and Naive Bayes

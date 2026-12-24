@@ -2,6 +2,7 @@
 title: "Ex 03 Pca And Feature Geometry"
 tags: [type/exercise, phase/2, state/consolidated]
 created: 2026-10-11
+authorship: user
 ---
 
 ## Exercise 03 — PCA, Feature Geometry, and the SAE Connection

@@ -2,6 +2,7 @@
 tags: [type/exercise, phase/6, state/review]
 skill: reproducible-job-durability
 created: 2026-08-07
+authorship: user
 ---
 
 # Exercise: The Kill Drill

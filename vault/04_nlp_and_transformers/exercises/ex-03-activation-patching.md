@@ -1,5 +1,6 @@
 ---
 tags: [type/exercise, phase/4, state/review]
+authorship: user
 ---
 
 # Exercise 03 — Activation Patching for Causal Circuit Verification

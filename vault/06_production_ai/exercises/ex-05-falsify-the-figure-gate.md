@@ -2,6 +2,7 @@
 tags: [type/exercise, phase/6, state/review]
 skill: results-manifests
 created: 2026-08-07
+authorship: user
 ---
 
 # Exercise: Falsify the Figure Gate

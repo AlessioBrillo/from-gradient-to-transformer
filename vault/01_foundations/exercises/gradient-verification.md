@@ -3,6 +3,7 @@ tags: [type/exercise, phase/1, state/consolidated]
 skill: Gradient + chain rule (gradient check)
 state: consolidated
 created: 2026-06-18
+authorship: user
 ---
 
 > **Series**: [Essence of Calculus — 3Blue1Brown](https://youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr&si=UrW_Qk2DDRi0K3PQ)

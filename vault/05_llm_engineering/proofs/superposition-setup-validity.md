@@ -1,6 +1,7 @@
 ---
 tags: [type/proof, phase/5, research/experiment, state/review]
 created: 2026-08-02
+authorship: user
 ---
 
 # Proof to myself: A Toy Model Only Reproduces What It Structurally Permits

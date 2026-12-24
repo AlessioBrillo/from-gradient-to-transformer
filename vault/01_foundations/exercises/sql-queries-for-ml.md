@@ -3,6 +3,7 @@ tags: [type/exercise, phase/1, state/consolidated]
 state: consolidated
 skill: SQL + data pipeline basics
 created: 2026-06-19
+authorship: user
 ---
 
 # Exercise: SQL Queries for ML Pipelines
