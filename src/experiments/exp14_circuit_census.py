@@ -52,6 +52,7 @@ KNOWN = {  # (run, seed): the label stated in the ADR
 TRAIN_DATA_SEED = 52
 CKPT = Path("checkpoints/circuit_census.pt")
 SUBSETS = ["".join(c) for n in range(4) for c in combinations("QKV", n)]
+LABELS = [s or "empty" for s in SUBSETS] + ["ambiguous", "none"]
 State = dict[str, torch.Tensor]
 
 
@@ -276,8 +277,7 @@ def measure_model(states: dict[int, State], index: int, last: int,
 
 
 def manifest_rows(measured: list[dict[str, Any]], first_copy: list[int]) -> list[dict[str, float]]:
-    """Numbers only, the same keys for every model."""
-    names = [s or "empty" for s in SUBSETS] + ["ambiguous", "none"]
+    """Numbers only, the same keys for every model. `label_index*` is a position in `LABELS`."""
     rows = []
     for m, epoch in zip(measured, first_copy):
         row = {
@@ -286,10 +286,13 @@ def manifest_rows(measured: list[dict[str, Any]], first_copy: list[int]) -> list
             "old_rule_confirms": float(m["old_rule_confirms"]),
             "same_label_resample": float(m["label"] == m["label_resample"]),
             **{f"keep_{s or 'none'}": a for s, a in m["subsets"].items()},
-            **{f"label_{n}": float(m["label"] == n) for n in names},
+            **{f"label_{n}": float(m["label"] == n) for n in LABELS},
+            "label_index": float(LABELS.index(m["label"])),
+            "label_index_resample": float(LABELS.index(m["label_resample"])),
         }
         for e, name in m["history"].items():
             row[f"same_label_at_{e}"] = float(name == m["label"])
+            row[f"label_index_at_{e}"] = float(LABELS.index(name))
         rows.append(row)
     return rows
 

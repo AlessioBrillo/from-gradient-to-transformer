@@ -131,3 +131,5 @@ def test_a_tiny_census_runs_from_training_to_manifest(
     assert record["seeds"] == [100, 101] and record["args"]["train_git_sha"] == "abc1234"
     assert record["per_seed_metrics"][0]["label_none"] == 1.0
     assert "same_label_at_1" in record["aggregate"]
+    index = int(record["per_seed_metrics"][0]["label_index"])
+    assert census.LABELS[index] == "none"
