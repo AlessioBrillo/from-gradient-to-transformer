@@ -60,6 +60,21 @@ Twelve unnamed heads do not behave that way.
 
 <!-- manifest: results/gpt2_selfrepair_adr0048.json -->
 
+By what? [ADR-0054](../../../docs/adr/0054-selfrepair-sources.md) splits the difference with no remainder, on new seeds
+(**PASS**). Share of the direct effect that each source hides; a negative share adds to it instead:
+
+| Head | Later attention heads | Later MLPs | LayerNorm scale | All |
+|---|---|---|---|---|
+| The three together | 0.88 | -0.03 | 0.02 | 0.87 |
+| L9H6 | 1.42 | 0.02 | 0.01 | 1.45 |
+| L9H9 | 0.82 | -0.05 | 0.02 | 0.79 |
+| L10H0 | 0.39 | -0.00 | 0.02 | 0.41 |
+
+<!-- manifest: results/gpt2_repair_sources.json -->
+
+So it is attention heads that compensate. Rushing and Nanda (2024) report up to about 30% from the LayerNorm alone, averaged
+over other heads and text; on this task it is about 2%.
+
 A first attempt, [ADR-0046](../../../docs/adr/0046-gpt2-name-mover-self-repair.md), **failed** because its
 statistic had the wrong sign for a negative effect
 <!-- manifest: results/gpt2_selfrepair.json -->. The fix was fixed in writing first and measured

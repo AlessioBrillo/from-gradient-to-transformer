@@ -48,6 +48,7 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 | Date | Audit |
 |------|-------|
+| 2026-12-24 | [ADR-0054 run record: later attention heads hide the name movers' effect, not the LayerNorm or the MLPs](#2026-12-24--adr-0054-run-record-later-attention-heads-hide-the-name-movers-effect-not-the-layernorm-or-the-mlps) |
 | 2026-12-23 | [ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded](#2026-12-23--adr-0049-run-record-most-dictionary-features-track-neither-the-token-nor-the-position-and-two-runs-were-not-seeded) |
 | 2026-12-23 | [ADR-0050 run record: with enough weight decay the capstone learns both tasks](#2026-12-23--adr-0050-run-record-with-enough-weight-decay-the-capstone-learns-both-tasks) |
 | 2026-12-23 | [ADR-0051 run record: the content copy uses a circuit the account did not contain](#2026-12-23--adr-0051-run-record-the-content-copy-uses-a-circuit-the-account-did-not-contain) |
@@ -85,6 +86,24 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 All entries stay here: the point of this file is to make it easy to see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-24 — ADR-0054 run record: later attention heads hide the name movers' effect, not the LayerNorm or the MLPs
+
+<!-- manifest: results/gpt2_repair_sources.json -->
+
+Run from a clean clone of `7b143f5`, CPU, seeds 6 to 8, not used before.
+
+- **PASS on the pooled seeds and on each.** Of the name movers' direct effect 87% is hidden, and later attention
+  heads account for 88% on their own. The final LayerNorm's scale adds 2% and later MLPs take back 3%. The parts are
+  exact: they add up to the total with no remainder.
+- **What it supports.** The pages have said "later heads compensate" since 2026-12-22. ADR-0048 had not measured the source.
+  It is now measured.
+- **Not the same for the three.** The hidden share is 1.45 for L9H6, 0.79 for L9H9 and 0.41 for L10H0. The group rule passes; L10H0
+  alone would not reach the 0.5 it asks.
+- **Against the literature.** Rushing and Nanda (2024) find that the LayerNorm can repair up to about 30% of a direct effect.
+  Here it repairs about 2%. That is one task and three heads, not a contradiction of an average over many.
+- **The controls stay weak.** The strongest unnamed heads of layers 9 and 10 have direct effects of at most 0.06, against 0.49 to
+  1.96 for the name movers. No unnamed head of these layers is strong enough to be a fair comparison on this task.
 
 ## 2026-12-23 — ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded
 
