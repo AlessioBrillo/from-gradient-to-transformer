@@ -180,6 +180,7 @@ training run.
 % manifest: results/gpt2_small_stage7.json
 % manifest: results/gpt2_small_stage8.json
 % manifest: results/gpt2_selfrepair_adr0048.json
+% manifest: results/gpt2_repair_sources.json
 % manifest: results/gpt2_l9h6_paths.json
 % manifest: results/gpt2_atp.json
 
@@ -197,7 +198,10 @@ threshold was wrong, and reading the paper closely would have shown it.
 \paragraph{The repair.} Following only the direct path from each head to the logits ranks the three name movers
 first, second and third of 144. The gap between the two measurements is self-repair
 \citep{mcgrath2023hydra}: $\measured{86}{gpt2_selfrepair_adr0048:f_name_movers:mean:pct}\%$ of their direct effect is hidden by what later heads do, which is not so for
-twelve unnamed heads. My first test of this failed because its statistic had the wrong sign for heads whose
+twelve unnamed heads. The compensation comes from attention: later heads account for
+$\measured{88}{gpt2_repair_sources:c_H:mean:pct}\%$ of the direct effect, the scale of the final LayerNorm for
+$\measured{2}{gpt2_repair_sources:c_S:mean:pct}\%$ and later MLPs for $\measured{-3}{gpt2_repair_sources:c_M:mean:pct}\%$, an
+exact split measured under a rule fixed first. My first test of this failed because its statistic had the wrong sign for heads whose
 removal lowers the score; the corrected rule was fixed first and passed on seeds not used before.
 
 \begin{figure}[htbp]
@@ -276,6 +280,30 @@ addition has not been tested.
   \item \textbf{Vary the seed that matters.} Repeating the cheap one hides the variance.
   \item \textbf{Re-measure when a conclusion flips.} Reinterpreting old sentences keeps the old error.
 \end{itemize}
+
+\section{Related work}
+
+\paragraph{One task, several algorithms.} \citet{zhong2023clock} showed that networks trained on modular addition find
+qualitatively different algorithms after small changes of hyperparameters or initialization. Section~\ref{sec:channels}
+is a case of the same kind for copying, with everything fixed but the seed. \citet{singh2024induction} study how induction
+heads form in small models and find several that add up; their models and mine are trained on different data, and I look
+at which input of the second layer carries the copy. The three compositions are those of \citet{elhage2021framework}.
+
+\paragraph{Are different circuits different mechanisms?} Not always. \citet{makou2026many} extract dozens of
+structurally distinct circuits from one behaviour and find that they transfer to each other: discovery samples from many
+valid descriptions of one computation. \citet{meloux2025statistical} show that small changes of data or settings change the
+circuit that is found, and \citet{bali2026stability} that attention heads differ across retrained models. The claim here is
+narrower. The method and the data are fixed, the comparison is between models and not between descriptions of one, and the
+labels exclude each other by intervention: cutting the query destroys a pointer and leaves a relay almost untouched.
+
+\paragraph{Self-repair.} \citet{wang2023interpretability} described backup heads, \citet{mcgrath2023hydra} named the
+effect, \citet{mcdougall2023copy} explained part of it by heads that suppress copying, and \citet{rushing2024selfrepair}
+measured it over many heads and ordinary text, where the final normalization is one of the sources. Section~\ref{sec:gpt2}
+adds a split without remainder for one task.
+
+\paragraph{Known answers.} Testing a method where the truth is known is the purpose of benchmarks such as InterpBench
+\citep{gupta2024interpbench}. The planted inputs used here are a much smaller version of that idea, cheap enough to run
+before every measurement.
 
 \section{Limitations}
 
