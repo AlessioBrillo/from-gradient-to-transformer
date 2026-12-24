@@ -32,14 +32,22 @@ SPEC = TaskSpec(name=TASK_VARIABLE, vocab_size=256, seq_len=64, prefix_ratio=0.5
 CHANNELS = "QKVD"  # layer 2's query, key and value inputs, and the direct path to the logits
 
 
-def split_logits(model: AttentionOnlyTransformer, x: torch.Tensor, keep: str) -> torch.Tensor:
-    """Logits with layer 1's output kept in the channels `keep` and its batch mean elsewhere."""
+def split_logits(
+    model: AttentionOnlyTransformer, x: torch.Tensor, keep: str, resample: bool = False
+) -> torch.Tensor:
+    """Logits with layer 1's output kept in the channels `keep` and its batch mean elsewhere.
+
+    With `resample`, "elsewhere" gets the output of the next sequence of the batch instead.
+    """
     first: Any = model.blocks[0]
     second: Any = model.blocks[1]
-    embedded = model.embed(x) + model.pos_embed(torch.arange(x.shape[1]))
+    embedded = model.embed(x) + model.pos_embed(torch.arange(x.shape[1], device=x.device))
     real = first(embedded)
-    mean = embedded + (real - embedded).mean(dim=0, keepdim=True)
-    q, k, v, direct = (real if c in keep else mean for c in CHANNELS)
+    written_by_1 = real - embedded
+    other = embedded + (
+        written_by_1.roll(1, 0) if resample else written_by_1.mean(dim=0, keepdim=True)
+    )
+    q, k, v, direct = (real if c in keep else other for c in CHANNELS)
     b, s, d = x.shape[0], x.shape[1], embedded.shape[-1]
 
     def heads(weight: torch.nn.Linear, h: torch.Tensor) -> torch.Tensor:
@@ -47,7 +55,7 @@ def split_logits(model: AttentionOnlyTransformer, x: torch.Tensor, keep: str) ->
         return out.view(b, s, second.n_heads, second.d_head).transpose(1, 2)
 
     scores = heads(second.W_Q, q) @ heads(second.W_K, k).transpose(-2, -1) / second.d_head**0.5
-    causal = torch.triu(torch.full((s, s), float("-inf")), diagonal=1)
+    causal = torch.triu(torch.full((s, s), float("-inf"), device=x.device), diagonal=1)
     out = (scores + causal).softmax(dim=-1) @ heads(second.W_V, v)
     written = second.W_O(out.transpose(1, 2).reshape(b, s, d))
     logits: torch.Tensor = model.unembed(model.ln_final(direct + written))

@@ -45,6 +45,7 @@ Status is not repeated here: the generated table in `portfolio/RESULTS.md` is th
 |---|---|
 | 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` |
 | 1b Copy circuits | `src/experiments/exp13_copy_channels.py`, verdict in `content_verdict.py` |
+| 1b Circuit census (ADR-0052) | `src/experiments/exp14_circuit_census.py` |
 | 1c Formation in Pythia-70m | `src/experiments/exp8_pythia_formation.py`, ablation in `exp9_pythia_ablation.py` |
 | 2 Grokking (flagship) | `src/experiments/exp2_grokking.py`, `exp2_frequency.py`, `exp2_progress.py` |
 | 3 Superposition | `src/experiments/exp3_superposition.py` |

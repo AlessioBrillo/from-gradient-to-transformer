@@ -14,7 +14,7 @@
 	remote-dry-induction-content remote-run-induction-content remote-dry-pythia-ablation remote-run-pythia-ablation \
 	reproduce-sae-sweep reproduce-copy-channels reproduce-key-frequencies reproduce-grokking-progress \
 	reproduce-sae-fidelity reproduce-sae-features reproduce-selfrepair reproduce-capstone-memorization \
-	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs
+	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs measure-circuit-census
 
 # --- Shell ---
 # Recipes are POSIX (the CI mirror). On Windows, GNU Make would default to cmd.exe, so use
@@ -256,6 +256,10 @@ reproduce-sae:
 
 # --- Follow-up measurements (ADR-0044 to ADR-0051) ---
 # The ones that read checkpoints need the downloaded runs under results/remote/.
+# The training half needs a GPU: notebooks/kaggle_circuit_census.ipynb.
+measure-circuit-census:
+	uv run python -m src.experiments.exp14_circuit_census measure
+
 reproduce-copy-channels:
 	uv run python -m src.experiments.exp13_copy_channels
 

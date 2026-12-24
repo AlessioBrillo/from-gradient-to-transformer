@@ -19,7 +19,7 @@ Mechanistic interpretability research codebase with an Obsidian study vault besi
 
 ## Layout
 - `CONTEXT.md` — domain map, vocabulary, rung→module map. **Read it first.**
-- `vault/` — the study notes, exercises and proofs (`00_meta`, `01_` to `07_`, `templates`, `references`). Wikilinks are written from the repository root: `[[vault/01_foundations/notes/...]]`.
+- `vault/` — the study notes, exercises and proofs (`00_meta`, `01_` to `07_`, `templates`, `references`). Wikilinks are paths from the repository root, so they start with `vault/`.
 - `docs/STATUS.md` — last gate result, open debts. Update it there, not here.
 - `figures/` is scratch (gitignored); `portfolio/figures/` is the tracked set (a build product: `make figures`).
 - Process history (micro-phase roadmaps, ledger ADRs 0001–0030) lives in `archive/process/` at tag `v3.5.0`, not in the tree. Not current; do not derive status from it.
