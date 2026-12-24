@@ -51,6 +51,10 @@ A seed is **sparse in function** if `n_causal` is at most 13 (fewer than a quart
 A PASS means that energy misled us here for a second reason: it measured a shared embedding. A FAIL means that the
 addition is not carried by a few embedding frequencies in this model. It does not say how it is carried.
 
+*Added before any capstone model was measured, 2026-12-24.* A test with a planted circuit showed a third case: if
+several small sets are each enough, `keep` passes and `drop` does not. The verdict is still FAIL, but it is then
+reported as **redundant**, not as an addition spread over many frequencies.
+
 ### Reported without a verdict
 
 The energy rule on the same weights, the share of energy held by the causal frequencies, and the largest accuracy

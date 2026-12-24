@@ -12,6 +12,7 @@ The Kaggle notebooks are linted in CI by `tests/test_remote_notebooks.py`.
 | [kaggle_pythia_ablation.ipynb](kaggle_pythia_ablation.ipynb) | Rung 1c Pythia-70m induction-head ablation (ADR-0039) | `make remote-run-pythia-ablation GPU_USER=<you>` |
 | [kaggle_capstone_20k.ipynb](kaggle_capstone_20k.ipynb) | Capstone three-seed training run with full instrumentation | `make remote-run-capstone GPU_USER=<you>` |
 | [kaggle_capstone_decay.ipynb](kaggle_capstone_decay.ipynb) | Capstone: weight decay against interference, three arms (ADR-0050) | `make remote-run-capstone-decay GPU_USER=<you>` |
+| [kaggle_capstone_joint.ipynb](kaggle_capstone_joint.ipynb) | Capstone: the joint arm of ADR-0050 with its weights, for ADR-0053 | `python -m src.experiments.exp6_frequency` on its output |
 | [kaggle_circuit_census.ipynb](kaggle_circuit_census.ipynb) | Rung 1b: 60 models trained together, to count their circuits (ADR-0052) | `make measure-circuit-census` on its output |
 | [colab_grokking_full_run.ipynb](colab_grokking_full_run.ipynb) | Self-contained Colab run of the grokking setup | [Open in Colab](https://colab.research.google.com/github/AlessioBrillo/from-gradient-to-transformer/blob/main/notebooks/colab_grokking_full_run.ipynb) |
 | [capstone_teaching_artifact_v23.ipynb](capstone_teaching_artifact_v23.ipynb) | Self-contained teaching artifact: train a tiny joint model and reverse-engineer it on CPU | `make reproduce-notebook` |
