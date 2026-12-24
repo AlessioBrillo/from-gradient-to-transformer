@@ -17,7 +17,6 @@ green throughout, because the stale sentences carried no manifest tag.
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 
 from scripts.docs_audit import (
@@ -25,7 +24,6 @@ from scripts.docs_audit import (
     STALE_CLAIMS,
     _is_gitignored,
     broken_tables,
-    check_audit_count,
     check_numbers_against_manifests,
     check_referenced_manifests_exist,
     check_required_manifests,
@@ -44,10 +42,6 @@ class TestTheAuditPassesOnTheCurrentTree:
 
     def test_every_current_facing_document_names_its_manifests(self) -> None:
         problems = check_required_manifests()
-        assert problems == [], "\n".join(problems)
-
-    def test_public_documents_agree_on_the_audit_count(self) -> None:
-        problems = check_audit_count()
         assert problems == [], "\n".join(problems)
 
     def test_the_numbers_in_the_tables_match_their_manifests(self) -> None:
@@ -84,23 +78,6 @@ class TestTheAuditFires:
         finally:
             target.write_bytes(original)
         assert check_stale_claims() == []
-
-    def test_a_stale_audit_count_is_caught(self) -> None:
-        """The ledger said ten while README/writeup/checklist said nine."""
-        target = REPO_ROOT / "README.md"
-        original = target.read_bytes()
-        text = original.decode("utf-8")
-        count = re.search(r"\b(\w+) audits\b", text)
-        assert count is not None
-        try:
-            target.write_bytes(
-                text.replace(count.group(0), "nine audits", 1).encode("utf-8")
-            )
-            problems = check_audit_count()
-            assert any("README.md" in p and "nine" in p for p in problems), problems
-        finally:
-            target.write_bytes(original)
-        assert check_audit_count() == []
 
     def test_a_number_that_contradicts_its_manifest_is_caught(self) -> None:
         """The 2026-11-11 drift: a table carried the right tag and the wrong

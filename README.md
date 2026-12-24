@@ -62,14 +62,14 @@ All ten, failures included, are in [RESULTS](portfolio/RESULTS.md).
 ## Check it yourself
 
 Every published number points to a committed run record, and the build fails when a table disagrees with
-its record. Prose is still checked by people, and that is where mistakes survive: seventeen audits are
+its record. Prose is still checked by people, and that is where mistakes survive: every one found is
 written up in the [Honesty Ledger](portfolio/LEDGER.md).
 
 ```bash
 git clone https://github.com/AlessioBrillo/from-gradient-to-transformer
 cd from-gradient-to-transformer
 uv sync                # Python 3.12 and uv; on Windows use Git Bash or WSL
-make verify-claims     # seconds: every number against its record
+make verify-claims     # under a minute: every number against its record
 make reproduce-quick   # 20 to 30 minutes on CPU: a small version of the trained experiments
 ```
 

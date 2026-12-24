@@ -52,8 +52,8 @@ for rel in sorted(set(FIGURE_CITATION_RE.findall(text))):
                          "tracked by git -- invisible to anyone who clones the repo.")
 ```
 
-`_git_tracked()` shells out to `git ls-files --error-unmatch <path>` — the same pattern
-`git_provenance()` already uses for the commit SHA, just checking a different fact. A second
+`_git_tracked()` looks the path up in the output of one `git ls-files`, read once per run. Until 2026-12-24 it
+started one git process per file, which made the whole check take minutes on Windows. A second
 check splits `RESULTS.md` on `## ` headings and flags any section whose body contains a
 `**Figures**:` or `**Outputs**:` line but no manifest tag of its own — this is what let the
 whole-file "any tags at all?" check stay quiet while Rung 2 and Rung 5 cited results with

@@ -101,8 +101,8 @@ matters is that they fail the build.
 
 A results document drifts. A number is copied once and the run is re-done; a sentence says
 "not yet tested" after the test ran; a verdict is written before the data exists. Reading the
-text again does not catch this, because the text is internally consistent. This repository
-went through seventeen audits that found exactly this, and each is in the
+text again does not catch this, because the text is internally consistent. Audits of this
+repository kept finding exactly this, and each is in the
 [Honesty Ledger](../portfolio/LEDGER.md).
 
 ### 1. A manifest for every run

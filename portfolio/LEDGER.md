@@ -66,22 +66,7 @@ Almost every entry below is one of six mistakes. The date is the entry where it 
 | 2026-08-01 | [Validity Pass: three causal claims were measuring the wrong thing](#2026-08-01--validity-pass-three-causal-claims-were-measuring-the-wrong-thing) |
 | 2026-07-26 | [Reproducibility Audit: Real Bug Found, Claims Reconciled to Evidence](#2026-07-26--reproducibility-audit-real-bug-found-claims-reconciled-to-evidence) |
 
-Seventeen audits have now caught real problems in this repository's causal claims and
-evidence base. They include claims that were wrong or unbacked, a claim that was
-**right and had been called wrong by its own metric** (2026-10-14), four
-content-task audits (2026-10-22, 2026-10-25, 2026-11-04 and 2026-11-11) that found the
-experiment supposed to close the last open question **could not have produced a
-verdict at all** — first because its verdict code would crash, then because its
-instrument measured the wrong position, then because the verdict read the wrong
-head and the cascade could silently analyse another model, and finally because
-the published verdict was not the one the code computes — a twelfth (2026-11-12)
-that found the run seed does not pin the model's initial weights, so two
-commands of one configuration disagreed — and a thirteenth (2026-11-17) that found
-the repository's own documentation of itself (a model card, a skill tree) stating
-things its evidence did not — and a fourteenth (2026-12-06) that found the
-tagged release contradicting itself in links, status and rules, and a fifteenth (2026-12-11) that found the paper, the writeup and the model card behind the experiments, and a sixteenth (2026-12-12) that found a lock file that dirtied every clean clone and a published number with no manifest, and a seventeenth (2026-12-23) that found the paper contradicting its own figure and a bibliography with wrong authors. All
-entries stay here — the point of this file is to make it easy to
-see the trend (are correctness problems getting caught faster, or accumulating?),
+All entries stay here: the point of this file is to make it easy to see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
 
 ## 2026-12-23 — ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded
