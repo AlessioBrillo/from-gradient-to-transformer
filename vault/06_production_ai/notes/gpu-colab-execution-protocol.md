@@ -5,6 +5,10 @@ created: 2026-08-21
 
 # GPU Colab Execution Protocol — P=113 Grokking 3-Seed Run
 
+> **Superseded.** This is the plan as written before the first GPU run. The run happened on Kaggle on 2026-10-14 and reversed
+> the verdict ([Rung 2](../../../portfolio/projects/rung-2-grokking/index.md)). The current procedure is
+> [GPU runs](../../../docs/agents/gpu-runs.md). The sample values below use the retracted L1 metric (`k_99_percent`).
+
 ## Purpose
 
 Execute the canonical P=113 grokking run (3 seeds, 5000 epochs each) on Colab GPU. This is the primary flagship experiment that has never run on GPU in this repository's history.

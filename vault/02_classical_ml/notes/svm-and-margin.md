@@ -9,18 +9,18 @@ MI-forward-link: "SVM's maximum-margin intuition maps directly to how attention 
 Find the hyperplane that maximizes the margin — the distance between the decision boundary and the nearest data points (support vectors).
 
 ## Primal Form (Hard Margin)
-min ||w||² subject to yᵢ(w·xᵢ + b) ≥ 1 for all i
+min ½||w||² subject to yᵢ(w·xᵢ + b) ≥ 1 for all i
 
 The constraint says: all points must be on the correct side and at least distance 1/||w|| from the boundary.
 
 ## Soft Margin (Slack Variables)
-min ||w||² + C Σ ξᵢ subject to yᵢ(w·xᵢ + b) ≥ 1 - ξᵢ, ξᵢ ≥ 0
+min ½||w||² + C Σ ξᵢ subject to yᵢ(w·xᵢ + b) ≥ 1 - ξᵢ, ξᵢ ≥ 0
 
 C controls the tradeoff: large C → hard margin (fewer violations), small C → soft margin (more tolerance).
 
 ## Dual Form and Kernel Trick
 The dual optimization depends only on dot products between data points:
-max Σ αᵢ - ½ Σᵢⱼ αᵢαⱼyᵢyⱼ(xᵢ·xⱼ)
+max Σ αᵢ - ½ Σᵢⱼ αᵢαⱼyᵢyⱼ(xᵢ·xⱼ) subject to Σ αᵢyᵢ = 0 and 0 ≤ αᵢ (≤ C with slack)
 
 Replace xᵢ·xⱼ with K(xᵢ, xⱼ) to get the kernel trick:
 - Linear: K(x, z) = x·z
@@ -28,16 +28,12 @@ Replace xᵢ·xⱼ with K(xᵢ, xⱼ) to get the kernel trick:
 - RBF: K(x, z) = exp(-γ||x-z||²)
 
 ## Support Vectors
-Only the points on the margin boundary matter for the decision boundary. All other points can be removed without changing the model.
+Only the points on the margin, and with slack those inside it or misclassified, have αᵢ > 0. All other points can be removed without changing the model.
 
 ## MI Forward Link
-Attention heads compute two separate functions:
-- QK circuit: computes which positions to attend to (analogous to selecting support vectors)
-- OV circuit: computes what to copy from those positions
-
-The "separability" intuition from SVMs maps to how attention heads learn to separate relevant from irrelevant information in the residual stream.
-
-The kernel trick's implicit high-dimensional mapping is conceptually related to how the residual stream implicitly provides a rich feature space through the composition of layers.
+The useful link is the kernel view: a kernel machine scores a new point by a weighted sum of similarities to stored points,
+and attention outputs a weighted sum of values with weights from query-key similarity. The differences matter: attention
+learns its similarity (QK), normalizes it with a softmax, and has nothing like a maximum margin.
 
 ## Links
 

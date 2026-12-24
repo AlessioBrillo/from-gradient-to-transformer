@@ -12,7 +12,7 @@ P(y | x₁,...,xₙ) ∝ P(y) · Π P(xᵢ | y)
 ```
 
 Despite the naive assumption, works well for:
-- Text classification (bag-of-words features are approximately conditionally independent)
+- Text classification (words are not independent given the class, but the errors often do not change the winner)
 - Baseline / sanity check before complex models
 - Low-data regimes where variance of a more complex model would dominate
 
@@ -25,10 +25,10 @@ Despite the naive assumption, works well for:
 | Complement NB | Multinomial, but on complement class | Imbalanced text data |
 
 ## Why it still works
-The zero-one loss (classification accuracy) depends on whether the **argmax** is correct, not whether probabilities are well-calibrated. So correlated features don't hurt as long as the ranking P(y₁|x) > P(y₂|x) is preserved. Dependency cancellation: correlated features that push P(y₁|x) up also push P(y₂|x) up → ranking survives.
+The zero-one loss (classification accuracy) depends on whether the **argmax** is correct, not whether probabilities are well-calibrated. So correlated features don't hurt as long as the ranking P(y₁|x) > P(y₂|x) is preserved. Correlated features are counted more than once, which pushes the probabilities towards 0 or 1 (overconfidence) but often leaves the order of the classes unchanged.
 
 ## Log-space computation
-```python
+```text
 log_posterior = log_prior + Σ log_likelihood(x_i | y)
 ```
 Avoids underflow from multiplying many small probabilities.

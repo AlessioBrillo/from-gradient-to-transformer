@@ -49,7 +49,7 @@ output.backward()
 print(w1.grad, w2.grad, b.grad)  # gradients for the optimizer
 ```
 
-This is exactly what PyTorch does, scaled to millions of parameters.
+PyTorch's autograd works on the same principle, with tensors in place of scalars.
 
 ## Links
 

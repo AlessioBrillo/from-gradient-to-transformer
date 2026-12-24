@@ -15,7 +15,7 @@ Natural language is messy: correlations are dense, confounders are everywhere, a
 ## How it works
 
 ### IOI (Indirect Object Identification)
-Template: `"When Mary and John went to the store, John gave a drink to {B}"` (correct answer: Mary).
+Template: `"When Mary and John went to the store, John gave a drink to"` (correct answer: Mary).
 
 ```python
 def make_ioi_prompts(names, verbs, objects):

@@ -17,8 +17,8 @@ F_0(x) = argmin_γ Σ L(y_i, γ)
 for m = 1..M:
   r_im = -[∂L(y_i, F(x_i)) / ∂F(x_i)]      ← gradients (pseudo-residuals)
   fit tree h_m on {(x_i, r_im)}
-  ρ_m = line search (or fixed η)
-  F_m(x) = F_{m-1}(x) + η · h_m(x)
+  ρ_m = argmin_ρ Σ L(y_i, F_{m-1}(x_i) + ρ · h_m(x_i))     ← line search
+  F_m(x) = F_{m-1}(x) + η · ρ_m · h_m(x)
 ```
 
 ## XGBoost innovations
@@ -28,12 +28,14 @@ for m = 1..M:
 - Built-in missing-value handling, quantile-based split finding
 
 ## LightGBM
-- **GOSS**: Gradient-based One-Side Sampling — keep large-gradient instances, randomly sample small-gradient ones
+- **GOSS**: Gradient-based One-Side Sampling — keep large-gradient instances, randomly sample small-gradient ones and up-weight them to compensate
 - **EFB**: Exclusive Feature Bundling — one-hot features rarely co-occur → bundle into one
 - Histogram-based splits (discretize continuous → 256 bins) — much faster
 
 ## MI forward link
-Gradient boosting's additive correction of residuals parallels how attention heads iteratively refine representations: each head corrects the residual stream, and the ensemble of heads across layers builds up the final prediction. The "shallow trees + shrinkage" pattern maps to "shallow attention heads + layer norm scaling."
+Both a boosted model and a transformer's residual stream are sums of many small contributions, so in both one can ask how
+much each term adds to the output (direct logit attribution). The analogy stops there: trees are added one at a time to fit
+what is left, while all heads are trained together, and a later head reads what earlier ones wrote.
 
 ## See also
 - [[vault/02_classical_ml/notes/decision-trees|Decision Trees]] — each boosting round fits a shallow tree to the current residuals, so the tree's inductive bias is what boosting is built from.

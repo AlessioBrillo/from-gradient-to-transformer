@@ -70,8 +70,9 @@ make reproduce-quick                        # every experiment, small, on CPU
 - **Notes are dated.** Some record a result that was later retracted. Where that
   happened the note says so at the top. The authority on what is currently true
   is the [Honesty Ledger](../portfolio/LEDGER.md).
-- **The curriculum is uneven.** Phase 1 is the densest; Phase 3 is thin. Phase 4
-  and the grokking note were reviewed line by line on 2026-12-23; the other phases were not. Some
+- **The curriculum is uneven.** Phase 1 is the densest; Phase 3 is thin. The notes of every phase
+  were reviewed line by line in December 2026 and their code was run; about fifty errors were corrected. The exercises and
+  proofs were not part of that review. Some
   exercises and proofs were written by an AI assistant (`authorship: claude`); the
   skills they cover stay `[~]` in the [skill tree](../vault/00_meta/02_skill-tree.md) until the
   repository owner has solved them (see [your turn](../vault/00_meta/07_your-turn.md)). If you

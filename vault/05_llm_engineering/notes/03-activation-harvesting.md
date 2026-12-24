@@ -41,13 +41,14 @@ Activations are large (batch × seq_len × d_model × n_layers). Storage strateg
 Don't collect everything — specify hook points:
 
 ```python
-def harvest_selected(model, x, hooks=["blocks.0.attn.attn_probs", "blocks.2.mlp_pre"]):
+def harvest_selected(model, x, hooks=["blocks.0.attn", "blocks.2"]):
     captured = {}
     handles = []
     for name in hooks:
         def make_hook(n):
             def hook(module, input, output):
-                captured[n] = output.detach().cpu()
+                out = output[0] if isinstance(output, tuple) else output
+                captured[n] = out.detach().cpu()
             return hook
         # resolve module by name
         module = dict(model.named_modules())[name]
@@ -58,7 +59,7 @@ def harvest_selected(model, x, hooks=["blocks.0.attn.attn_probs", "blocks.2.mlp_
 ```
 
 ### Memory management
-For GPT-2 scale (12 layers, 768-dim): a single sequence of 1024 tokens produces ~12 MB of activations in float32. Across 100K prompts that's 1.2 TB. Practical strategies:
+For GPT-2 scale (12 layers, 768-dim): a single sequence of 1024 tokens produces about 38 MB of residual-stream activations in float32 (one vector per token and layer). Across 100K prompts that is 3.8 TB, before attention patterns or MLPs. Practical strategies:
 - Harvest in passes (one layer at a time)
 - Use float16 storage
 - Build streaming datasets (harvest → analyze → discard)

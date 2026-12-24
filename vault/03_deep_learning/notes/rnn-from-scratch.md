@@ -13,7 +13,7 @@ y_t = W_y · h_t + b_y
 The hidden state h_t is a fixed-size vector that "summarizes" the entire prefix. This is the fundamental limitation: the **bottleneck**.
 
 ## The sequential bottleneck problem
-- **Vanishing gradient**: gradients through tanh ∘ matrix multiply over 50+ steps → exponentially small → can't learn long-range dependencies
+- **Vanishing gradient**: gradients through tanh ∘ matrix multiply over 50+ steps → usually exponentially small (or exploding) → long-range dependencies are hard to learn
 - **Fixed capacity**: h_t ∈ ℝ^d must encode the entire prefix in d numbers — no way to "look back" at specific earlier tokens
 - **No parallelization**: can't compute h_t until h_{t-1} is done → O(T) sequential, can't use GPU
 
@@ -21,12 +21,14 @@ The hidden state h_t is a fixed-size vector that "summarizes" the entire prefix.
 Transformers solve all three:
 - **Skip connections** (residual stream + attention) give gradients a direct path O(1) instead of O(T)
 - **Attention weights** dynamically select which tokens to attend to — no fixed bottleneck
-- **Self-attention** is O(1) parallel per layer (all positions attend to all others simultaneously)
+- **Self-attention** needs O(1) sequential steps per layer, since all positions are computed at once. The price is O(T²) work and memory in the sequence length
 
 An RNN is like reading a book and summarizing each page into a single sentence as you go. Attention is like keeping the whole book open and glancing at any page you need.
 
 ## MI forward link
-The RNN's hidden state is a compressed representation of the prefix — this is what autoencoders try to recover. Sparse autoencoders replace the dense bottleneck with a sparse, interpretable dictionary, making the "compression → decompression" loop transparent rather than opaque.
+An RNN has one state that is overwritten at every step, so it is hard to say where a given token's information went. A
+transformer keeps one residual stream per position and moves information between them only through attention, so each move
+can be read off a head. That is what makes circuits such as induction heads possible to trace.
 
 ## Implementation (minimal PyTorch)
 ```python

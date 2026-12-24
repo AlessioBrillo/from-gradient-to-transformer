@@ -42,7 +42,7 @@ cache["hook_ln_final"]           # final layernorm output
 cache["hook_logits"]             # unembed output
 ```
 
-27 hook points per forward pass (5 per block × 4 layers + 3 global + 4 KV pairs).
+59 entries per forward pass of the four-layer model: 14 per block (residual stream, Q, K, V, attention pattern, MLP) and 3 global.
 
 ### TransformerLens convention
 [Hook points](https://transformerlens.readthedocs.io/) follow a naming convention: `blocks.{i}.{sublayer}_{position}`. Pre/post hooks allow reading activations *before* and *after* each sublayer. Our cache keys follow this convention: `blocks.{i}.resid_pre`, `blocks.{i}.resid_mid`, `blocks.{i}.resid_post`, `blocks.{i}.attn.attn_probs`, `blocks.{i}.mlp_pre`.
@@ -52,8 +52,7 @@ Hooks can *replace* (not just read) activations:
 
 ```python
 def patching_hook(act, hook):
-    act[:, :, :] = source_activations[key]  # overwrite
-    return act
+    return source_activations[hook.name]  # replaces the activation
 ```
 
 This is the mechanism behind activation patching — the workhorse of circuit discovery.

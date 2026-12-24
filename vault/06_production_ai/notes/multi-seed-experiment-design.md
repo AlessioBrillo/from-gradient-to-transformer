@@ -50,18 +50,15 @@ result = run_seeds(lambda s: run_single_seed(s, args), seeds=[0, 1, 2])
 print(result.summary_line("val_accuracy"))  # "0.9123 ± 0.0087 (n=3, range [0.90, 0.92])"
 ```
 
-Seeding itself is unchanged — `run_single_seed` still calls
-`src.reproducibility.set_seed(seed)` exactly as the single-seed path did. The runner adds
-the loop and the statistics; it does not add a second seeding mechanism.
+Each `run_single_seed` calls `src.reproducibility.set_seed(seed)` itself, and it must do so **before building the model**. This
+note once said that seeding needed no change; it did. Until 2026-11-16 three experiments built the network first, so a seed
+pinned the data and not the weights ([what a seed pins](../../../portfolio/essay/what-a-seed-pins.md)).
 
-## What still has only one seed
+## What three seeds do and do not show
 
-As of this note, only `src/experiments/exp3_superposition.py` has a `--seeds` flag wired to
-this harness. Rungs 1, 4, and 5 get it as part of the standard-scale re-run work
-([[vault/06_production_ai/notes/results-manifests-and-provenance]] tracks which manifests exist);
-Rung 2 (grokking) gets it as part of the Colab flagship run, since 3 seeds × 5000 epochs at
-P=113 needs a GPU regardless of the harness. Until a rung has a manifest in `results/`, its
-numbers in [[portfolio/RESULTS]] are still single-seed and should read that way.
+Three seeds show whether a result is a fluke of one run. They do not give a distribution: the brackets in the results
+table are a minimum and a maximum. And the seed that varies has to be the one that matters. The 64-feature dictionary passed on three
+dictionary seeds and failed on another source model ([Rung 5](../../../portfolio/projects/rung-5-sae/index.md)).
 
 ## Links
 - [[vault/06_production_ai/notes/results-manifests-and-provenance]]

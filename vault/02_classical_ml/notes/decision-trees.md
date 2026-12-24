@@ -18,7 +18,7 @@ Partition the feature space recursively into axis-aligned regions. Each leaf pre
 **Entropy** (classification):
 - H(p) = - Σ pᵢ log(pᵢ)
 - Range: [0, log(k)]
-- More sensitive to class imbalance than Gini
+- In practice it usually grows trees very similar to Gini's
 
 **MSE** (regression):
 - Var(y) in the node
@@ -35,13 +35,13 @@ Partition the feature space recursively into axis-aligned regions. Each leaf pre
 ## Bias-Variance in Trees
 - Deep trees: low bias, high variance (overfit)
 - Shallow trees: high bias, low variance (underfit)
-- Ensemble methods (RF, boosting) reduce variance while keeping bias low
+- Random forests average deep trees and mainly reduce variance; boosting adds shallow trees and mainly reduces bias
 
 ## Pruning
 Cost-complexity pruning: minimize impurity + α * |leaves|. Higher α → smaller tree.
 
 ## MI Forward Link
-Attention entropy (how diffused a head's focus is) is conceptually related to Gini impurity. An attention head that strongly attends to one position is "pure" (low entropy); one that distributes attention evenly is "impure" (high entropy). Gini impurity is used in circuits literature to measure induction-head formation.
+Attention entropy (how diffused a head's focus is) is conceptually related to Gini impurity. An attention head that strongly attends to one position is "pure" (low entropy); one that distributes attention evenly is "impure" (high entropy). Do not confuse Gini impurity with the Gini *coefficient*, a measure of inequality that Nanda et al. (2023) use for the sparsity of a Fourier spectrum.
 
 ## See also
 - [[vault/01_foundations/notes/entropy-cross-entropy-and-kl-divergence|Entropy, Cross-Entropy, and KL Divergence]] — entropy as a splitting criterion is the same information-theoretic quantity defined here.

@@ -27,7 +27,7 @@ Not MSE. Why? Because the sigmoid + MSE creates a non-convex loss with flat grad
 **Gradient:**
 ∇_w L = (1/n) Xᵀ(σ(Xw) - y)
 
-Same form as linear regression, but with σ(Xw) instead of Xw — which means the gradient *automatically downweights* samples where the model is confident.
+Same form as linear regression, but with σ(Xw) instead of Xw — so a sample the model already gets right with confidence contributes almost nothing, and one it gets wrong with confidence contributes the most.
 
 **Training in practice:**
 ```python
@@ -48,13 +48,12 @@ L2 penalty (controlled by `C`, inverse of regularization strength) prevents coef
 | Linear decision boundary | Attention separates token positions via linear QK/OV operations |
 | Sigmoid probability | Softmax over vocabulary in the unembedding layer |
 | Cross-entropy loss | Language modeling loss (identical functional form) |
-| L2 regularization | Weight decay in transformers (same math, different name) |
+| L2 regularization | Weight decay in transformers (the same for plain SGD; AdamW decouples it from the gradient) |
 | Feature weight magnitude | Logit lens projection magnitude per vocabulary token |
 
-The key insight: **attention heads compute a linear separation in the residual stream**,
-analogous to how logistic regression separates classes. The QK circuit computes
-"which positions matter" (a separation problem), and the OV circuit computes
-"what to copy from those positions" (a regression problem).
+The link is the linear readout: logits are linear in the final residual stream (after normalization), as they are in the
+features of a logistic regression. Attention itself is not linear: the QK circuit gives a score that is bilinear in
+destination and source and decides where to look, and the OV circuit is a linear map of what is moved from there.
 This is the core of the Elhage et al. QK/OV decomposition —
 see [[vault/04_nlp_and_transformers/_MOC|Transformer Circuits]].
 

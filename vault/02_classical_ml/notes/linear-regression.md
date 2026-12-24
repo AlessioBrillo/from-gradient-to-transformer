@@ -34,8 +34,8 @@ Our implementation in `src/models/linear_model.py` supports both solvers with a 
 ## Key properties
 
 - **Linearity**: assumes linear relationship between X and y
-- **Homoscedasticity**: constant variance of residuals
-- **No multicollinearity**: correlated features inflate coefficient variance
+- **Homoscedasticity**: constant variance of the errors (needed for the usual standard errors, not for the fit)
+- **Little multicollinearity**: correlated features inflate the variance of the coefficients
 - **SVD degeneracy**: when X is rank-deficient, SVD handles it gracefully (zero singular values → no contribution)
 
 ## Regularized variants (forward link)

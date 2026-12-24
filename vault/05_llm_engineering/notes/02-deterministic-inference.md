@@ -7,10 +7,10 @@ created: 2026-07-08
 # Deterministic Inference for Reproducible Research
 
 ## What it is
-Deterministic inference guarantees that running the same model with the same input produces identical activations every time — essential for reproducible circuit analysis.
+Deterministic inference means that the same model and input give identical activations every time **on the same hardware and library versions**. Across devices or versions expect small differences, not identity.
 
 ## Why it exists / what problem it solves
-Non-determinism from GPU kernels (flash attention, cuBLAS, dropout) means two nominally identical runs produce slightly different activations. For mechanistic interpretability, this is fatal: a circuit analysis that measures activation values or patching effects will produce non-replicable results. Deterministic inference fixes this by eliminating the sources of randomness.
+Some GPU kernels are non-deterministic, and dropout left on is random. Either means two nominally identical runs produce slightly different activations. For mechanistic interpretability this matters when an effect is as small as the noise; it also makes a real bug hard to tell from jitter. Deterministic inference fixes this by eliminating the sources of randomness.
 
 ## How it works
 
@@ -34,7 +34,11 @@ PyTorch offers `torch.use_deterministic_algorithms(True)` which forces every ope
 torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
 torch.use_deterministic_algorithms(True)
+# On CUDA also set CUBLAS_WORKSPACE_CONFIG=:4096:8 in the environment, before the first CUDA call.
 ```
+
+**Seed before building the model.** A seed set after the constructor pins the data and not the weights: see
+[what a seed pins](../../../portfolio/essay/what-a-seed-pins.md).
 
 **Important caveat:** Some operations have no deterministic implementation (e.g., `torch.nn.functional.interpolate` on certain backends). Deterministic algorithms can also be slower (no cuDNN autotuning).
 

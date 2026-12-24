@@ -35,12 +35,10 @@ Common sources:
 - Temporal leakage (using future data to predict past)
 
 ## MI Forward Link
-The grokking phenomenon is a training-dynamics manifestation of the bias-variance tradeoff:
-- Phase 1 (memorization): high variance (model fits each training example)
-- Phase 2 (circuit formation): variance decreases, bias decreases
-- Phase 3 (cleanup): optimal bias/variance balance through weight decay pruning
-
-This is why weight decay is critical for grokking: it directly penalizes high-variance solutions.
+Grokking looks like overfitting that ends: training accuracy is perfect while validation accuracy stays low, and much later
+it rises. The analogy with variance is loose. Bias and variance are averages over training sets, while grokking happens
+inside one run on one training set. What is measured is that weight decay favours the generalizing solution, which needs
+less weight norm ([[vault/03_deep_learning/notes/training-dynamics-and-grokking]]).
 
 ## See also
 - [[vault/01_foundations/notes/bias-variance-decomposition|Bias-Variance Decomposition]] — the derivation of Bias² + Variance + σ² that this note's metrics and learning curves put to work.

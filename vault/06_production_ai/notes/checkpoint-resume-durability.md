@@ -9,7 +9,7 @@ tags: [type/lesson, phase/6, state/review]
 The property that a long training run surviving a real process death — not a clean
 `Ctrl+C`, an actual `kill -9`-equivalent termination — produces results indistinguishable
 from a run that was never interrupted. `save_training_checkpoint` /
-`load_training_checkpoint` (`src/experiments/exp1_induction_heads.py`) implement it: a
+`load_training_checkpoint` (`src/experiments/checkpointing.py`) implement it: a
 single rolling file per seed, capturing model, optimizer, and scheduler state plus the
 PyTorch RNG state at the exact continuity point, written via a temp-file-then-atomic-rename
 so a kill mid-write can't leave a truncated checkpoint behind.

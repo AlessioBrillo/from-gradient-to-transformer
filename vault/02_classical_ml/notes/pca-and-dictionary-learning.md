@@ -13,7 +13,7 @@ MI-forward-link: "PCA is the conceptual ancestor of sparse autoencoders. Both de
 1. Center the data: subtract mean
 2. Compute covariance matrix: Σ = (1/n) XᵀX
 3. Eigendecomposition of Σ → eigenvectors (principal components) + eigenvalues (variance explained)
-4. Or equivalently: SVD of centered X → U, s, Vᵀ. Components = rows of Vᵀ, variance = s²
+4. Or equivalently: SVD of centered X → U, s, Vᵀ. Components = rows of Vᵀ, variance = s²/n
 
 **Key properties:**
 - Components are orthogonal and sorted by decreasing variance
@@ -38,9 +38,9 @@ This is the core conceptual bridge: PCA → sparse dictionary learning → SAEs.
 
 ## MI Forward Link (Critical)
 
-The residual stream of a transformer is a d_model-dimensional vector space. If features in this space are superposed (Elhage et al. 2022), PCA cannot disentangle them because they're not orthogonal. SAEs solve this by learning an overcomplete, sparse decomposition.
+The residual stream of a transformer is a d_model-dimensional vector space. If features in this space are superposed (Elhage et al. 2022), PCA cannot disentangle them because they're not orthogonal. SAEs try to, by learning an overcomplete, sparse decomposition. Whether the features found are the ones the model uses has to be tested: see [Rung 5](../../../portfolio/projects/rung-5-sae/index.md).
 
-Understanding PCA's limitations = understanding why SAEs exist.
+Understanding PCA's limitations is understanding why SAEs exist.
 
 ## See also
 - [[vault/01_foundations/notes/singular-value-decomposition|Singular Value Decomposition]] — SVD of the centered data matrix is the numerically stable route to PCA's components and explained variance.

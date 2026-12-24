@@ -59,13 +59,9 @@ number in [[portfolio/RESULTS]] should sit next to an HTML comment tag,
 2. Every `<!-- manifest: ... -->` tag in `RESULTS.md` points at a manifest that actually
    exists on disk.
 
-This deliberately does **not** parse the numbers out of RESULTS.md's prose and compare them
-against the manifest's numbers — that would require a much more rigid claims format than a
-hand-written research log should have. What it catches is the cheaper, more common failure:
-a claim with *no* manifest at all, or a manifest tag that rotted after a file got renamed or
-deleted. I confirmed it catches this on the very first run: `make verify-claims` against
-today's `RESULTS.md` (no tags anywhere yet) reports exactly that — two problems, "no
-manifests found" and "no manifest tags found" — before any reconciliation pass touched it.
+This check does **not** compare the numbers in the text with the record. That turned out to matter: a tag proves that some
+evidence exists, not that it is the evidence for the number beside it. Since 2026-11-11 `scripts/docs_audit.py` compares the
+numbers in tables, and the status table is generated from the records. Numbers inside sentences are still read by people.
 
 ## Links
 - [[vault/06_production_ai/notes/multi-seed-experiment-design]]

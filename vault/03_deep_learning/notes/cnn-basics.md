@@ -8,6 +8,8 @@ tags: [type/lesson, phase/3, state/review]
 ```
 (f * g)[i, j] = Σ_m Σ_n f[i+m, j+n] · g[m, n]
 ```
+
+(Strictly this is cross-correlation: a convolution would flip the kernel. Libraries use this form because the kernel is learned.)
 Learnable kernel g slides over input f. Each kernel detects a local pattern.
 
 **Key properties:**
@@ -31,8 +33,7 @@ Key design choices:
 - Channels (width multiplier: 64 → 128 → 256 as spatial dims halve)
 
 ## MI forward link
-Convolution kernels are the closest classical analog to attention heads: each kernel learns a local pattern detector, and stacking layers builds hierarchical representations. The key difference is that convolution is **position-invariant** (same kernel at all positions) while attention is **content-aware** (attends based on token identity, not position).
-This makes attention strictly more expressive — and less sample-efficient, which is why CNNs still dominate in data-scarce vision tasks.
+Convolution kernels are the closest classical analog to attention heads: each kernel learns a local pattern detector, and stacking layers builds hierarchical representations. The key difference is that a convolution looks at **fixed relative positions** with fixed weights, while attention **chooses where to look from the content** (and from position, through the positional encoding). With less built in, attention usually needs more data to do well on images.
 
 ## Implementation (minimal PyTorch)
 ```python
@@ -54,4 +55,4 @@ class SimpleCNN(nn.Module):
 ## Links
 
 - [[vault/03_deep_learning/notes/rnn-from-scratch]] — another core architecture that processes structured data
-- [[vault/04_nlp_and_transformers/notes/qk-ov-circuits]] — attention heads are the content-aware counterpart to convolution's position-invariant kernels
+- [[vault/04_nlp_and_transformers/notes/qk-ov-circuits]] — attention heads are the content-dependent counterpart to convolution's fixed local windows
