@@ -48,6 +48,7 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 | Date | Audit |
 |------|-------|
+| 2026-12-24 | [ADR-0053 run record: a few frequencies carry most of the capstone's addition, and the rule fails by a few points](#2026-12-24--adr-0053-run-record-a-few-frequencies-carry-most-of-the-capstones-addition-and-the-rule-fails-by-a-few-points) |
 | 2026-12-24 | [ADR-0052 run record: no single circuit copies, and a third of the models change circuit while they train](#2026-12-24--adr-0052-run-record-no-single-circuit-copies-and-a-third-of-the-models-change-circuit-while-they-train) |
 | 2026-12-24 | [ADR-0055 run record: the dictionary features follow the token about to be copied](#2026-12-24--adr-0055-run-record-the-dictionary-features-follow-the-token-about-to-be-copied) |
 | 2026-12-24 | [ADR-0054 run record: later attention heads hide the name movers' effect, not the LayerNorm or the MLPs](#2026-12-24--adr-0054-run-record-later-attention-heads-hide-the-name-movers-effect-not-the-layernorm-or-the-mlps) |
@@ -88,6 +89,33 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 All entries stay here: the point of this file is to make it easy to see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-24 — ADR-0053 run record: a few frequencies carry most of the capstone's addition, and the rule fails by a few points
+
+<!-- manifest: results/capstone_causal_frequencies.json -->
+<!-- manifest: results/capstone_wd10_joint_rerun.json -->
+
+The arm "joint, 1.0" of ADR-0050 was trained again on a Kaggle GPU at `fab5fac`, this time keeping the weights. Its accuracies
+equal the published ones to four decimals. The frequencies were measured on a CPU from a clean clone of `b262dad`.
+
+| Seed | Frequencies chosen on training equations | Accuracy with only those | Without them | Best of ten random sets | Frequencies needed for 0.9 on new equations |
+|---|---|---|---|---|---|
+| 0 | 5 | 0.947 | 0.291 | 0.364 | 5 |
+| 1 | 4 | 0.859 | 0.198 | 0.304 | 5 |
+| 2 | 4 | 0.866 | 0.200 | 0.403 | 5 |
+
+- **FAIL: one seed of three passes, and two were needed.** All three use at most 13 frequencies and lose the answer without
+  them, but on seeds 1 and 2 the chosen ones give 0.859 and 0.866 on new equations, against the 0.9 asked.
+- **What the numbers say, without a verdict.** This model is not dense in the sense that matters. Four or five of 56
+  frequencies do most of the addition while they hold 39% to 46% of the energy. The energy rule counts 37 to 39. Random sets of
+  the same size reach at most 0.40.
+- **Why the rule failed.** It took the smallest set that reaches 0.9 on *training* equations and asked for 0.9 on new ones, with
+  no margin between the two. On the models of Rung 2, used to try it, that gap was not visible. With 5 frequencies every seed passes
+  0.9 on new equations; this last column was added after the verdict.
+- **What is left over.** Without those frequencies accuracy is still 0.20 to 0.29, far above chance (0.009) and above the Rung 2
+  models. The weaker frequencies carry part of the answer here.
+- **An incident.** The first GPU run died after 75 minutes: the folder for its checkpoints did not exist. The code now creates it
+  before training, and the save was rehearsed in a fresh clone before the second run.
 
 ## 2026-12-24 — ADR-0052 run record: no single circuit copies, and a third of the models change circuit while they train
 

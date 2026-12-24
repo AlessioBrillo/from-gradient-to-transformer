@@ -10,6 +10,8 @@ from a clean tree and is well formed; `make docs-audit` checks that each has a r
 | `results/circuit_census.json` | Rung 1 page, paper, LEDGER.md | Rung 1b, ADR-0052: which inputs of layer 2 are enough to copy, 30 models, with their labels while training |
 | `results/copy_channels.json` | Rung 1 page, paper, LEDGER.md | Rung 1b, ADR-0051: which input of layer 2 carries the copy, 3 published models |
 | `results/grokking_key_frequencies.json` | Rung 2 page, paper, LEDGER.md | Rung 2: accuracy with and without the key frequencies, 6 models; descriptive |
+| `results/capstone_causal_frequencies.json` | capstone page, paper, LEDGER.md | Capstone, ADR-0053: accuracy with and without the frequencies that matter, 3 seeds |
+| `results/capstone_wd10_joint_rerun.json` | LEDGER.md | Capstone: the joint arm at weight decay 1.0 trained again, to keep its weights for ADR-0053 |
 | `results/capstone_wd10_joint.json` | capstone page, paper, LEDGER.md | Capstone, ADR-0050: both tasks, weight decay 1.0 |
 | `results/capstone_wd01_solo.json` | capstone page, paper, LEDGER.md | Capstone, ADR-0050: addition only, weight decay 0.1 |
 | `results/capstone_wd10_solo.json` | capstone page, paper, LEDGER.md | Capstone, ADR-0050: addition only, weight decay 1.0 (control) |

@@ -31,10 +31,21 @@ training accuracy 1.00 from step 2000 <!-- manifest: results/capstone_memorizati
 
 ## Is it the same circuit as alone?
 
-Unknown. The joint model that generalizes is **dense** by the energy rule of Rung 2: 90% of the energy of its number
-embeddings sits in 37 to 39 of 56 frequencies. The two tasks share token ids, so that embedding also serves the copying
-task and the energy is not only the addition's. [ADR-0053](../../../docs/adr/0053-capstone-causal-frequencies.md) asks the
-question by removing frequencies instead of counting energy.
+Partly. By the energy rule of Rung 2 the joint model is **dense**: 90% of the energy of its number embeddings sits in 37 to
+39 of 56 frequencies. But the two tasks share token ids, so that energy is not only the addition's.
+[ADR-0053](../../../docs/adr/0053-capstone-causal-frequencies.md) removes frequencies instead of counting energy:
+
+| Seed | Frequencies chosen on training equations | Accuracy with only those | Without them | Best of ten random sets | Frequencies needed for 0.9 on new equations |
+|---|---|---|---|---|---|
+| 0 | 5 | 0.947 | 0.291 | 0.364 | 5 |
+| 1 | 4 | 0.859 | 0.198 | 0.304 | 5 |
+| 2 | 4 | 0.866 | 0.200 | 0.403 | 5 |
+
+<!-- manifest: results/capstone_causal_frequencies.json -->
+
+**FAIL**, narrowly: the rule asked for 0.9 with the chosen frequencies on two seeds, and one has it. Four or five frequencies do
+most of the work, as in Rung 2. The rest is not idle as it is there: without the main ones accuracy is still 0.20 to 0.29,
+where chance is 0.009. The last column was added after the verdict.
 
 ## The mistakes worth knowing
 

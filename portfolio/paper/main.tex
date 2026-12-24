@@ -11,7 +11,7 @@
 \title{How Interpretability Measurements Go Wrong: \\
   \large Notes from Reverse-Engineering Small Transformers}
 \author{Alessio Brillo}
-\date{Version 3.8.0 --- December 2026\\
+\date{Version 4.0.0 --- December 2026\\
   \small\url{https://github.com/AlessioBrillo/from-gradient-to-transformer}}
 \hypersetup{
   pdftitle={How Interpretability Measurements Go Wrong: Notes from Reverse-Engineering Small Transformers},
@@ -278,6 +278,7 @@ chance in every arm, and ruled out nothing.
 % manifest: results/capstone_wd10_joint.json
 % manifest: results/capstone_wd01_solo.json
 % manifest: results/capstone_wd10_solo.json
+% manifest: results/capstone_causal_frequencies.json
 \paragraph{Why it memorized.} That run used weight decay $0.1$ and two tasks. A pre-registered two by two separates
 them. With weight decay $1.0$ the joint model reaches $\measured{0.995}{capstone_wd10_joint:final_modular_acc:mean}$ on new equations and still copies at the ceiling.
 With the second task removed and weight decay left at $0.1$ it reaches $\measured{0.993}{capstone_wd01_solo:final_modular_acc:mean}$. Either change is enough, on every
@@ -286,8 +287,11 @@ that it is not. What the second task does to delay generalization is open.
 
 The generalizing joint model is not sparse by the criterion of Section~\ref{sec:grokking}: $90\%$ of the energy of its
 number embeddings sits in \measured{37}{capstone_wd10_joint:final_k_energy_90:min} to \measured{39}{capstone_wd10_joint:final_k_energy_90:max} of the 56 frequencies. The two readings are not comparable as they stand, because
-the tasks share token ids and that embedding also serves the copying task. Whether a few frequencies still carry the
-addition has not been tested.
+the tasks share token ids and that embedding also serves the copying task. So I removed frequencies instead of counting
+energy, under a rule fixed first, and the rule \textbf{failed}: with the four or five frequencies that matter most on the training
+equations, accuracy on new ones is $\measured{0.859}{capstone_causal_frequencies:keep:min}$ to $\measured{0.947}{capstone_causal_frequencies:keep:max}$, and it had to reach $0.9$ on two seeds of three.
+Without them it is $\measured{0.198}{capstone_causal_frequencies:drop:min}$ to $\measured{0.291}{capstone_causal_frequencies:drop:max}$. A few frequencies do most of the addition, although they hold less than half of the energy;
+the others do some of it, which was not so in the model trained on addition alone.
 
 \section{What I would tell someone starting}
 
