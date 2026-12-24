@@ -48,6 +48,7 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 | Date | Audit |
 |------|-------|
+| 2026-12-24 | [ADR-0055 run record: the dictionary features follow the token about to be copied](#2026-12-24--adr-0055-run-record-the-dictionary-features-follow-the-token-about-to-be-copied) |
 | 2026-12-24 | [ADR-0054 run record: later attention heads hide the name movers' effect, not the LayerNorm or the MLPs](#2026-12-24--adr-0054-run-record-later-attention-heads-hide-the-name-movers-effect-not-the-layernorm-or-the-mlps) |
 | 2026-12-23 | [ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded](#2026-12-23--adr-0049-run-record-most-dictionary-features-track-neither-the-token-nor-the-position-and-two-runs-were-not-seeded) |
 | 2026-12-23 | [ADR-0050 run record: with enough weight decay the capstone learns both tasks](#2026-12-23--adr-0050-run-record-with-enough-weight-decay-the-capstone-learns-both-tasks) |
@@ -86,6 +87,22 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 All entries stay here: the point of this file is to make it easy to see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-24 — ADR-0055 run record: the dictionary features follow the token about to be copied
+
+<!-- manifest: results/sae_copied_token.json -->
+
+Run from a clean clone of `7b143f5`, CPU, 74 minutes.
+
+- **PASS on all three source models.** Of the live features 83%, 98% and 92% follow the token the model is about to copy.
+  At the same positions almost none follows the current token or the position.
+- **What it says about ADR-0049.** That test asked about two labels and found at most 8%. Its verdicts stand, but "not
+  nameable" was a statement about the list of labels. It is the same mistake as the rule of Rung 1b, which listed one
+  mechanism.
+- **What it does not say.** No feature can be read as one token. Half of a feature's activation is spread over 187 to 329
+  tokens (median), as the ADR had to expect from 64 features and 2048 tokens.
+- **Principal components do it too, less often:** 70%, 69% and 50%. They follow the current token in 23% to 42% of cases, so the
+  dictionary separates the output from the input better than PCA does. That comparison had no rule.
 
 ## 2026-12-24 — ADR-0054 run record: later attention heads hide the name movers' effect, not the LayerNorm or the MLPs
 

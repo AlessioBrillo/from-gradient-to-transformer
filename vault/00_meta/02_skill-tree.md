@@ -14,7 +14,7 @@ tell yourself, and a proof you did not write is a proof of the assistant's skill
 
 Legend: `[ ]` todo · `[~]` studied or implemented, or covered only by assistant-written material, not yet verified by something I wrote · `[x]` verified (see the rule; enforced by `make vault-check`) · `[-]` descoped with a dated reason.
 
-Nine exercises and proofs were written by an AI assistant on 2026-11-17 to close gaps this rule exposed. They carry `authorship: claude` and say so at the top. They stay as reference; [[vault/00_meta/07_your-turn]] is the way to turn their skills back to `[x]`. Skills linking exercises with no `authorship` field yet wait for the owner's labelling pass.
+Nine exercises and proofs were written by an AI assistant on 2026-11-17 to close gaps this rule exposed. They carry `authorship: claude` and say so at the top. They stay as reference; [[vault/00_meta/07_your-turn]] is the way to turn their skills back to `[x]`. The owner labelled every other exercise and proof on 2026-12-24, and `make vault-check` now requires the label.
 
 ## Phase 1 — Foundations
 - [x] Applied linear algebra (NumPy) — proof: [[vault/01_foundations/proofs/linear-algebra-foundations]] (exercises: [[vault/01_foundations/exercises/2d-transformation-analysis]], [[vault/01_foundations/exercises/dot-products-norms-and-basis-change]])

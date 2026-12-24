@@ -49,12 +49,8 @@ Two `[~]` entries are research items, checked on a deliverable and not on an exe
 induction head (no circuit is stable across seeds on the content task) and the SAE dashboard
 (the dictionary still has dead features and the browsable artifact is descoped).
 
-## Label the rest
+## Labels
 
-Fifty-two other exercises and proofs have no `authorship` label. Git cannot say who wrote them,
-so the labels are yours to give. Run `python scripts/authorship_table.py`: it lists each file with
-its first commit and whether any commit that touched it carries a `Co-Authored-By` trailer. For each
-one write `user`, `co` or `claude` in its front matter. When every file has a label, switch
-`make vault-check` to `--require-authorship` (the `vault-check` target in the `Makefile`): from then on a
-`[x]` skill needs one exercise or proof by `user` or `co`, and the skills that fail the rule go back
-to `[~]` until you solve them. The check never assigns a label for you; see [[vault/00_meta/02_skill-tree]].
+Every exercise and proof has an `authorship` label, given by the owner on 2026-12-24 for the ones that lacked it. `make
+vault-check` fails on a new file without one, and on a `[x]` skill with no exercise or proof by `user` or `co`. The check never
+assigns a label; `python scripts/authorship_table.py` shows what git knows about each file.

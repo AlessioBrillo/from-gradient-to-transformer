@@ -65,6 +65,7 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
     expect(m.stats("capstone_memorization", "memorizes")["min"] == 1, True, "ADR-0047 verdict")
     expect(m.stats("capstone_wd10_joint", "final_modular_acc")["min"] >= 0.9, True, "ADR-0050")
     expect(m.stats("capstone_wd01_solo", "final_modular_acc")["min"] >= 0.9, True, "ADR-0050")
+    expect(m.stats("sae_copied_token", "adr0055_pass")["min"] == 1, True, "ADR-0055 verdict")
     expect(m.stats("copy_channels", "account_pass")["max"] == 0, True, "ADR-0051 verdict")
     return [
         (
@@ -119,9 +120,8 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
             "**Faithful at 64 features, mostly dead at 512**",
             f"Loss recovered {m.span('sae_fidelity', 'sae_loss_recovered', '.3f')}; "
             f"{m.mean('exp5_real_activations', 'dead_rate', '.0%')} of 512 features never fire. "
-            "At most "
-            f"{m.stats('sae_features', 's_sae')['max']:.0%} of the features of the one that works "
-            "stand for a token or a position",
+            f"{m.stats('sae_copied_token', 'sae_copied')['min']:.0%} or more of the features of "
+            "the one that works follow the token about to be copied",
         ),
         (
             f"[6 Attribution patching]({projects}/rung-6-atp/index.md)",

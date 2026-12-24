@@ -14,7 +14,8 @@
 	remote-dry-induction-content remote-run-induction-content remote-dry-pythia-ablation remote-run-pythia-ablation \
 	reproduce-sae-sweep reproduce-copy-channels reproduce-key-frequencies reproduce-grokking-progress \
 	reproduce-sae-fidelity reproduce-sae-features reproduce-selfrepair reproduce-capstone-memorization \
-	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs measure-circuit-census
+	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs measure-circuit-census \
+	reproduce-sae-copied-token reproduce-repair-sources
 
 # --- Shell ---
 # Recipes are POSIX (the CI mirror). On Windows, GNU Make would default to cmd.exe, so use
@@ -270,6 +271,12 @@ reproduce-sae-fidelity:
 reproduce-sae-features:
 	uv run python -m src.experiments.exp5_features
 
+reproduce-sae-copied-token:
+	uv run python -m src.experiments.exp5_copied_token
+
+reproduce-repair-sources:
+	uv run --extra real python -m src.experiments.exp15_repair_sources
+
 reproduce-selfrepair:
 	uv run --extra real python -m src.experiments.exp12_selfrepair --adr0048
 
@@ -303,7 +310,7 @@ docs-audit:
 
 # --- Vault gate: link degree, tag schema and frontmatter across 01..07 ---
 vault-check:
-	uv run python scripts/check_vault.py
+	uv run python scripts/check_vault.py --require-authorship
 	uv run python scripts/check_links.py
 
 # --- Curated figure set ---

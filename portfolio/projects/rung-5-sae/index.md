@@ -92,8 +92,23 @@ as explained when one of them accounts for half of its variance
 
 <!-- manifest: results/sae_features.json -->
 
-So this dictionary is faithful and its features are not nameable this way, less than plain principal
-components. They may follow the copy itself, which these two labels cannot show.
+Neither label works. But the list was wrong: this stream feeds the output, and the model copies.
+
+## They follow what the model is about to write
+
+[ADR-0055](../../../docs/adr/0055-sae-features-and-the-copied-token.md) adds the missing label, at the positions where the
+next token can be predicted (**PASS**). Share of features, or axes, that follow each label:
+
+| Source model | SAE: token to copy | SAE: current token | PCA: token to copy | PCA: current token |
+|---|---|---|---|---|
+| 0 | 82.8% | 0.0% | 70.3% | 23.4% |
+| 1 | 98.0% | 0.0% | 68.8% | 23.4% |
+| 2 | 92.1% | 0.0% | 50.0% | 42.2% |
+
+<!-- manifest: results/sae_copied_token.json -->
+
+A feature still cannot be read as one token: half of its activation is spread over 187 to 329 of them. With 64 features for
+2048 tokens it could not be otherwise. **"Not nameable" was a statement about the list of names.**
 
 ## Limits
 

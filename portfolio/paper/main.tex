@@ -225,6 +225,7 @@ $\measured{0.964}{gpt2_atp:spearman:mean} \pm \measured{0.009}{gpt2_atp:spearman
 % manifest: results/exp5_sae_n64_m1.json
 % manifest: results/sae_fidelity.json
 % manifest: results/sae_features.json
+% manifest: results/sae_copied_token.json
 
 \paragraph{Superposition.} An autoencoder with 20 features and 5 dimensions \citep{elhage2022superposition}
 keeps 10 features when they are active half of the time and all 20 when they are rare. An earlier version
@@ -235,9 +236,11 @@ dictionary \citep{bricken2023monosemanticity,cunningham2024sparse} never fires. 
 rule on three training seeds of the dictionary, and I called it robust; on a second source model it failed.
 The seeds I had varied were not the ones that mattered. With dead features restarted it passes on three
 source models, and the model loses almost nothing when it reads the reconstruction. A dictionary no wider
-than the stream is no evidence of superposition, and a faithful one need not be readable: at most $\measured{8}{sae_features:s_sae:max:pct}\%$ of its
-features are explained by the current token or the position, fewer than of the principal components. That
-pre-registered test failed.
+than the stream is no evidence of superposition. Do its features stand for anything? I first asked about the current token
+and the position, and at most $\measured{8}{sae_features:s_sae:max:pct}\%$ were explained by either: a pre-registered failure. The list of labels
+was the problem. This stream feeds the output of a model that copies, and between
+$\measured{83}{sae_copied_token:sae_copied:min:pct}\%$ and $\measured{98}{sae_copied_token:sae_copied:max:pct}\%$ of the features follow the token about to be copied. None
+can be read as a single token.
 
 \section{Two tasks at once}
 \label{sec:capstone}

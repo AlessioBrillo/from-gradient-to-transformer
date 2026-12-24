@@ -63,6 +63,7 @@ from a clean tree and is well formed; `make docs-audit` checks that each has a r
 | `results/pythia_formation.json` | RESULTS.md, LEDGER.md | Rung 1c: induction-head formation across Pythia-70m checkpoints. ADR-0037 |
 | `results/grokking_nanda_p113.json` | paper, RESULTS.md | Rung 2 flagship |
 | `results/grokking_progress_p113.json` | LEDGER.md, Rung 2 page | Rung 2, ADR-0044: restricted and excluded loss, 3 seeds, CPU |
+| `results/sae_copied_token.json` | Rung 5 page, paper, LEDGER.md | Rung 5, ADR-0055: share of features that follow the token about to be copied, against PCA |
 | `results/sae_features.json` | Rung 5 page, paper, LEDGER.md | Rung 5, ADR-0049: share of features explained by token or position, against PCA |
 | `results/sae_fidelity.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0045: loss recovered of the 64-feature SAE and a PCA baseline, 3 source models |
 | `results/capstone_memorization.json` | LEDGER.md, README.md | Capstone, ADR-0047: modular train and held-out accuracy at 20 checkpoints per seed |

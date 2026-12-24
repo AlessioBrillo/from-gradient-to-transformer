@@ -40,6 +40,7 @@ and the model was fine:
 <!-- manifest: results/capstone_memorization.json -->
 <!-- manifest: results/capstone_wd10_joint.json -->
 <!-- manifest: results/capstone_wd01_solo.json -->
+<!-- manifest: results/sae_copied_token.json -->
 <!-- manifest: results/copy_channels.json -->
 <!-- manifest: results/induction_standard.json -->
 <!-- manifest: results/exp4_standard.json -->
@@ -51,7 +52,6 @@ and the model was fine:
 <!-- manifest: results/exp3_superposition.json -->
 <!-- manifest: results/sae_fidelity.json -->
 <!-- manifest: results/exp5_real_activations.json -->
-<!-- manifest: results/sae_features.json -->
 <!-- manifest: results/gpt2_atp.json -->
 <!-- manifest: results/capstone_20k.json -->
 
@@ -96,8 +96,8 @@ and nobody outside has reproduced it yet. If you try, please
 
 I designed the research and the pre-registrations, decided what to retract, and ran the experiments.
 Claude Code (Anthropic's coding agent) wrote much of the code, tests and prose under my direction; the
-checks exist because that makes unbacked claims easy to produce. In the study notes, exercises carry an
-`authorship` label once I have given it, and [your turn](vault/00_meta/07_your-turn.md) lists those I still have
+checks exist because that makes unbacked claims easy to produce. In the study notes, every exercise carries an
+`authorship` label, and [your turn](vault/00_meta/07_your-turn.md) lists those I still have
 to solve myself.
 
 [Contributing](.github/CONTRIBUTING.md) · [Cite](CITATION.cff) · MIT License. The merge gate is the
