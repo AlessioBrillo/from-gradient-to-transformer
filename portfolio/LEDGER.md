@@ -90,7 +90,7 @@ not to keep only the latest one.
 
 <!-- manifest: results/sae_features.json -->
 <!-- manifest: results/sae_fidelity.json -->
-<!-- manifest: results/sae_fidelity_pre_seedfix.json -->
+<!-- manifest: results/history/sae_fidelity_pre_seedfix.json -->
 
 Both runs from commit `4cdbeca`, clean tree, CPU of a Kaggle machine; the source checkpoints were checked by
 hash first.
@@ -106,7 +106,7 @@ hash first.
 - **How it was found.** The first ADR-0049 run had 20 and 23 silent features on two models where ADR-0043 had
   reported few dead ones. That run is discarded; its verdicts were also FAIL and FAIL.
 - **ADR-0045 re-run: both verdicts still PASS**, loss recovered 0.997, 0.995 and 1.000. The old manifest is kept as
-  `results/sae_fidelity_pre_seedfix.json`.
+  `results/history/sae_fidelity_pre_seedfix.json`.
 - **What the discarded run suggests.** With other initial weights, about a third of the features fell silent even
   with restarts, more than the 25% that ADR-0036 allows. ADR-0043 passed on every seed it tried; those seeds
   may have been kind. This is an observation from a discarded run, not a verdict.
@@ -924,7 +924,7 @@ report on the very case it exists to measure — a distributed copy.
    the group ablation was a no-op. The addendum's reading
    "the candidates are not the carriers" is retracted — there were no
    candidates. Fixed in `src/experiments/copy_circuit.py`; the old manifest
-   (`results/induction_content_derisk.json`) is kept as evidence of the bug.
+   (`results/history/induction_content_derisk.json`) is kept as evidence of the bug.
 
 2. **Attribution shares could exceed 1.** `dla_positive_share` and
    `dla_top_head_share` divided by the signed total, so they could exceed
@@ -969,7 +969,7 @@ ablation 0.9956, largest single-head drop 0.0986, DLA positive share 1.0. The
 seven criteria and their thresholds are untouched, and the mechanism report
 remains **secondary**.
 
-<!-- manifest: results/induction_content_derisk_fixed.json -->
+<!-- manifest: results/history/induction_content_derisk_fixed.json -->
 <!-- manifest: results/induction_content_derisk_standard.json -->
 
 **What it does not change.** The seven criteria, their thresholds and the
@@ -1192,7 +1192,7 @@ regenerated 2026-10-17 from the P=113 seed-0 GPU checkpoint of job A with their
 captions corrected to the sparse (energy) reading (`portfolio/figures/exp2_grokking_curve.png`,
 `portfolio/figures/exp2_fourier_weights.png`, `portfolio/figures/exp2_frequency_ablation.png`,
 `portfolio/figures/exp2_progress_measures.png`;
-re-analysis provenance `results/grokking_p113_gpu_reanalysis.json`).
+re-analysis provenance `results/history/grokking_p113_gpu_reanalysis.json`).
 
 ## 2026-10-11 — Integrity pass: the one solid finding had no manifest behind it
 

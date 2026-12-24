@@ -19,7 +19,7 @@ The capstone question (roadmap, Phase 7 gate): *"How does your transformer imple
   - Evidence: [MP-88 shakedown verdict](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v3.5.0/archive/process/capstone-notes/mp-88-shakedown-verdict.md) (induction 0.5041 vs modular 0.0047 — the joint-training dissociation)
 - [x] **Progress measures** (Nanda et al.): Fourier sparsity, excluded loss, k₉₀/k₉₉, generalization epoch — plus the post-audit energy metric in exp2 (`results/grokking_nanda_p113.json`)
   - Evidence: [Rung 2](../../portfolio/projects/rung-2-grokking/index.md)
-- [x] **Causal ablations that confirm the mechanism**: frequency ablation (`src/experiments/exp2_frequency.py`) and neuron-vs-Fourier ablation (`src/experiments/neuron_ablation.py`)
+- [x] **Causal ablations that confirm the mechanism**: frequency ablation (`src/experiments/exp2_frequency.py`) and neuron-vs-Fourier ablation (`neuron_ablation.py`, removed after tag `v3.8.0`)
   - Evidence: [Rung 2](../../portfolio/projects/rung-2-grokking/index.md)
 - [x] **Teachable artifact** — `notebooks/capstone_teaching_artifact_v23.ipynb` trains its own tiny joint model and runs the full loop **in CI** (`make reproduce-notebook`), so a notebook that CI never executes can never rot again
   - Evidence: `tests/test_teaching_artifact.py`

@@ -3,7 +3,7 @@
 	reproduce-superposition reproduce-patching reproduce-sae \
 	reproduce-multiseed verify-claims clean paper paper-check figures \
 	reproduce-grokking-probe reproduce-induction-standard \
-	reproduce-exp3-geometry commitlint-head neuron-ablation \
+	reproduce-exp3-geometry commitlint-head \
 	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp reproduce-gpt2-l9h6 explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
 	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
@@ -91,11 +91,6 @@ hooks:
 # are GPU runs: see docs/agents/gpu-runs.md. `reproduce-quick` is the smoke pass.
 reproduce: reproduce-induction-standard reproduce-grokking reproduce-superposition reproduce-patching reproduce-sae
 	@echo "Done. See figures/ and portfolio/RESULTS.md"
-
-# Rung 2 neuron-vs-Fourier ablation on dense checkpoints (src/experiments/neuron_ablation.py).
-neuron-ablation:
-	@echo "=== Rung 2: neuron vs Fourier ablation on dense grokking checkpoints ==="
-	uv run python -m src.experiments.neuron_ablation --checkpoints-dir figures --output-dir figures
 
 reproduce-quick:
 	@echo "=== Smoke-testing all rungs in --quick mode ==="

@@ -432,7 +432,7 @@ def check_results_index() -> list[str]:
         text=True,
         check=False,
     ).stdout.split()
-    tracked_names = {Path(name).name for name in tracked if name.endswith(".json")}
+    tracked_names = {name.removeprefix("results/") for name in tracked if name.endswith(".json")}
 
     for name in sorted(tracked_names - rows):
         problems.append(
@@ -451,7 +451,7 @@ def check_results_index() -> list[str]:
 # 5. Referenced manifests exist
 # ---------------------------------------------------------------------------
 #: A ``results/<file>.json`` mentioned in prose (not only as a tag).
-PROSE_MANIFEST_RE = re.compile(r"results/([A-Za-z0-9_\-]+\.json)")
+PROSE_MANIFEST_RE = re.compile(r"results/((?:history/)?[A-Za-z0-9_\-]+\.json)")
 
 
 def _is_gitignored(rel_path: str) -> bool:

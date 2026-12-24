@@ -820,61 +820,7 @@ class TestConfigPresets:
         args = self._args()
         apply_config_presets(args)
         assert args.standard is False
-        assert args.scale is None
         assert args.d_model == 64  # the parser default, no preset applied
-
-    def test_scale_standard_matches_standard_flag(self) -> None:
-        via_flag = self._args("--standard")
-        via_scale = self._args("--scale", "standard")
-        apply_config_presets(via_flag)
-        apply_config_presets(via_scale)
-        for key in (
-            "vocab_size",
-            "seq_len",
-            "d_model",
-            "n_layers",
-            "n_heads",
-            "epochs",
-            "num_train",
-            "batch_size",
-            "fresh_batches",
-            "checkpoint_every",
-            "save_model",
-            "save_manifest",
-        ):
-            assert getattr(via_scale, key) == getattr(via_flag, key), (
-                f"--scale standard disagrees with --standard on {key}"
-            )
-
-    def test_scale_large_sets_scaled_gpu_config(self) -> None:
-        args = self._args("--scale", "large")
-        apply_config_presets(args)
-        assert args.vocab_size == 2048
-        assert args.seq_len == 128
-        assert args.d_model == 256
-        assert (args.n_layers, args.n_heads) == (4, 8)
-        assert args.epochs == 1500
-        assert args.num_train == 16384
-        assert args.batch_size == 128
-        assert args.fresh_batches is True
-        assert args.checkpoint_every == 500  # stateful by default
-        assert args.save_model is True and args.save_manifest is True
-
-    def test_scale_large_differs_from_standard(self) -> None:
-        args = self._args("--scale", "large")
-        apply_config_presets(args)
-        assert (args.d_model, args.seq_len, args.n_layers) != (64, 64, 2)
-
-    def test_conflicting_presets_are_rejected(self) -> None:
-        import pytest
-
-        with pytest.raises(SystemExit):
-            apply_config_presets(self._args("--standard", "--scale", "large"))
-
-    def test_scale_large_respects_explicit_checkpoint_interval(self) -> None:
-        args = self._args("--scale", "large", "--checkpoint-every", "100")
-        apply_config_presets(args)
-        assert args.checkpoint_every == 100
 
     def test_the_content_standard_is_the_standard_config_with_a_smaller_vocab(self) -> None:
         """The 2026-10-22 amendment, pinned.
@@ -899,7 +845,7 @@ class TestConfigPresets:
         assert args.save_manifest is True
 
     def test_the_content_standard_cannot_be_combined_with_another_preset(self) -> None:
-        for other in (("--standard",), ("--quick",), ("--scale", "large")):
+        for other in (("--standard",), ("--quick",)):
             with pytest.raises(SystemExit):
                 args = self._args("--content-standard", *other)
                 apply_config_presets(args)

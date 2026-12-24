@@ -292,7 +292,8 @@ def verify_claims(
     """
     problems: list[str] = []
 
-    manifest_files = sorted(results_dir.glob("*.json")) if results_dir.exists() else []
+    # Top level and history/ only: results/remote/ holds whole downloaded copies of the repository.
+    manifest_files = sorted([*results_dir.glob("*.json"), *results_dir.glob("history/*.json")])
     # Drop untracked scratch before checking anything: `--quick` writes
     # results/probe_<experiment>_quick.json with a necessarily dirty tree (it
     # runs while the code is being edited), which used to fail this whole
