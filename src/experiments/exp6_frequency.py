@@ -54,6 +54,9 @@ def causal_frequencies(answer: Answer, numbers: torch.Tensor, train: torch.Tenso
     order = sorted(every, key=lambda k: -without[k])
     n = next((n for n in every if score(answer, numbers, train, order[:n])[1] >= SUFFICIENT),
              len(every))
+    # Added after the verdict, descriptive: the set size that reaches 0.9 on new equations.
+    n_new = next((k for k in every
+                  if score(answer, numbers, held_out, order[:k])[1] >= SUFFICIENT), len(every))
     generator = torch.Generator().manual_seed(0)
     random = [score(answer, numbers, held_out,
                     [every[i] for i in torch.randperm(len(every), generator=generator)[:n]])[1]
@@ -63,6 +66,7 @@ def causal_frequencies(answer: Answer, numbers: torch.Tensor, train: torch.Tenso
     return {
         "full": score(answer, numbers, held_out, every)[1],
         "n_causal": float(n),
+        "n_held_out_90": float(n_new),
         "keep": score(answer, numbers, held_out, order[:n])[1],
         "drop": score(answer, numbers, held_out, order[n:])[1],
         "random_max": max(random),

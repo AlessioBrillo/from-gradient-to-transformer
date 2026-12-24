@@ -46,7 +46,7 @@ def test_a_planted_circuit_is_found_under_louder_unused_frequencies() -> None:
     m = ef.causal_frequencies(answer, numbers, pairs[::2], pairs[1::2])
     assert m["full"] == 1.0 and m["n_causal"] <= 3 and m["keep"] >= 0.9 and m["drop"] <= 0.1
     assert m["k_energy_90"] > 9  # the energy rule is fooled by the loud unused ones
-    assert ef.sparse_in_function(m)
+    assert ef.sparse_in_function(m) and m["n_held_out_90"] <= 3
 
 
 def test_a_redundant_circuit_keeps_working_without_the_selected_set() -> None:
