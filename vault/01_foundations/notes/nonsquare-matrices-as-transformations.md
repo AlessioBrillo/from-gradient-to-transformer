@@ -16,10 +16,10 @@ Almost every weight matrix in a neural network is nonsquare: embedding layers (v
 
 ## How it works
 
-### Tall matrices (more rows than columns) — compress
+### Tall matrices (more rows than columns) — expand
 A 3×2 matrix maps 2D vectors into 3D space. The output lives on a 2D plane embedded in 3D — the column space is 2D (rank ≤ 2). Some 3D points are unreachable.
 
-### Wide matrices (more columns than rows) — expand
+### Wide matrices (more columns than rows) — compress
 A 2×3 matrix maps 3D vectors into 2D space. The 3D space gets squished onto a 2D plane — infinitely many different 3D vectors map to the same 2D point (non-trivial null space).
 
 ```python
@@ -45,8 +45,8 @@ print(np.linalg.matrix_rank(A_wide))  # 2 (max possible for 2x3)
 ```
 
 Neural network analogy:
-- `nn.Linear(10, 64)` — wide (10→64), expands, creates new dimensions to learn features in.
-- `nn.Linear(64, 10)` — tall (64→10), compresses, projects back to output space.
+- `nn.Linear(10, 64)` — its weight has shape 64×10: tall, expands. The outputs still lie on a 10-dimensional subspace until a non-linearity bends it.
+- `nn.Linear(64, 10)` — its weight has shape 10×64: wide, compresses, projects down to the output space.
 
 ## Links
 - [[vault/01_foundations/notes/column-space-and-null-space|Column Space and Null Space]]

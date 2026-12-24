@@ -91,7 +91,8 @@ def kl_divergence(p, q, eps=1e-15):
     """D_KL(p || q)."""
     p, q = np.array(p), np.array(q)
     q = np.clip(q, eps, 1 - eps)
-    return np.sum(p * np.log(p / q))
+    seen = p > 0  # 0 · log 0 counts as 0
+    return np.sum(p[seen] * np.log(p[seen] / q[seen]))
 ```
 
 ### The chain of relationships
@@ -105,9 +106,9 @@ Since D_KL ≥ 0: H(p) ≤ H(p, q). You can never beat the true entropy.
 ### Example by hand
 Let p = [0.7, 0.2, 0.1] and q₁ = [0.6, 0.3, 0.1] and q₂ = [0.4, 0.4, 0.2].
 
-- H(p) = −0.7·log(0.7) − 0.2·log(0.2) − 0.1·log(0.1) ≈ 0.356 nats (using base e)
-- H(p, q₁) = −0.7·log(0.6) − 0.2·log(0.3) − 0.1·log(0.1) ≈ 0.381 nats
-- H(p, q₂) = −0.7·log(0.4) − 0.2·log(0.4) − 0.1·log(0.2) ≈ 0.494 nats
+- H(p) = −0.7·log(0.7) − 0.2·log(0.2) − 0.1·log(0.1) ≈ 0.802 nats (using base e)
+- H(p, q₁) = −0.7·log(0.6) − 0.2·log(0.3) − 0.1·log(0.1) ≈ 0.829 nats
+- H(p, q₂) = −0.7·log(0.4) − 0.2·log(0.4) − 0.1·log(0.2) ≈ 0.986 nats
 
 q₁ is closer to p than q₂ (lower cross-entropy, lower KL divergence).
 

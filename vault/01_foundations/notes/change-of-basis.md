@@ -40,8 +40,8 @@ v_new_basis = B_inv @ v_standard  # coordinates in B-basis
 v_back = B @ v_new_basis
 assert np.allclose(v_standard, v_back)  # True
 
-# This is exactly what happens in a neural network layer:
-# W @ x + b — the weight matrix W defines a new basis
+# A neural network layer W @ x + b is related but more general: W need not be square or
+# invertible, so it can discard information, and an activation follows it.
 ```
 
 Geometrically: the change-of-basis matrix B tells you where the new basis vectors land in standard coordinates. The inverse B⁻¹ tells you how to read coordinates written in the new system.

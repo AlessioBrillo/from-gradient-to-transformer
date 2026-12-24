@@ -62,14 +62,14 @@ def relu_grad(x):
 
 ### Leaky ReLU / variants
 LeakyReLU(x) = x if x > 0, else αx (with α small like 0.01)
-PReLU, ELU, GELU — each attempts to fix the dead ReLU problem by allowing small negative gradients.
+PReLU, ELU, GELU — each addresses the dead ReLU problem by keeping a non-zero gradient for (some) negative inputs.
 
 ### Softmax (for output probabilities)
 softmax(z)_i = e^{z_i} / Σ_j e^{z_j}
 
 Range: (0, 1), sums to 1. Converts logits to a probability distribution.
 
-The softmax gradient has a special property: when combined with cross-entropy loss, the gradient simplifies to (y_pred − y_true). This is the **log-softmax trick** — one of the most elegant simplifications in deep learning.
+The softmax gradient has a special property: when combined with cross-entropy loss, the gradient simplifies to (y_pred − y_true). It is also why libraries compute the two together, from the logits.
 
 ```python
 def softmax(logits):

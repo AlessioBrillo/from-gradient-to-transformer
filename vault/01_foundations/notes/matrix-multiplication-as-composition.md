@@ -19,7 +19,7 @@ Instead of applying transformations sequentially, we can combine them into one m
 - Entry (i,j) of AB = dot product of row i of A and column j of B.
 - Order matters: AB ≠ BA in general. A(Bv) = (AB)v — composition is associative.
 
-Geometrically, if A scales x by 2 and B rotates by 90°, then BA rotates first then scales — the order changes the result.
+Geometrically, if A scales x by 2 and B rotates by 90°, then BA scales first and then rotates (the matrix on the right acts first), and AB does the opposite. The results differ.
 
 ```python
 import numpy as np

@@ -17,7 +17,7 @@ When implementing backpropagation by hand, it is easy to make sign errors, miss 
 ### Finite difference approximations
 **Forward difference:** f'(x) ≈ (f(x + h) − f(x)) / h — O(h) error.
 
-**Central difference (preferred):** f'(x) ≈ (f(x + h) − f(x − h)) / (2h) — O(h²) error. Twice as accurate for the same h.
+**Central difference (preferred):** f'(x) ≈ (f(x + h) − f(x − h)) / (2h) — O(h²) error. Halving h divides the error by four, not by two.
 
 ```python
 import numpy as np

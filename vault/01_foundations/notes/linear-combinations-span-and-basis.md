@@ -37,7 +37,7 @@ try:
     coeffs = np.linalg.solve(A, u)
     print(f"u is in the span: {coeffs[0]:.1f}v + {coeffs[1]:.1f}w")
 except np.linalg.LinAlgError:
-    print("u is NOT in the span of v and w")
+    print("v and w are parallel: they span only a line, so check u against that line")
 ```
 
 Standard basis in 2D: i-hat = (1, 0), j-hat = (0, 1). Any vector (x, y) = x·i-hat + y·j-hat.

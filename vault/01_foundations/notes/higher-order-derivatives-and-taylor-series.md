@@ -17,14 +17,14 @@ First derivatives (gradients) tell us which direction to move, but not how far �
 
 ### Second derivative f''(x)
 The derivative of the derivative. Measures **concavity**:
-- f''(x) > 0 → convex (curving upward, like x²) — minimum.
-- f''(x) < 0 → concave (curving downward, like −x²) — maximum.
-- f''(x) = 0 → inflection point (transition between convex and concave).
+- f''(x) > 0 → curving upward, like x². Where also f'(x) = 0, a local minimum.
+- f''(x) < 0 → curving downward, like −x². Where also f'(x) = 0, a local maximum.
+- f''(x) = 0 → possibly an inflection point, if the sign of f'' changes there (x⁴ at 0 is a minimum instead).
 
 ```python
 import numpy as np
 
-def second_derivative_numeric(f, x, h=1e-5):
+def second_derivative_numeric(f, x, h=1e-3):
     """f''(x) via central difference of first derivative."""
     return (f(x + h) - 2 * f(x) + f(x - h)) / (h ** 2)
 
@@ -33,7 +33,7 @@ def f(x):
 
 for x in [-1.0, 0.0, 1.0]:
     f2 = second_derivative_numeric(f, x)
-    label = "convex" if f2 > 0 else ("concave" if f2 < 0 else "inflection")
+    label = "convex" if f2 > 1e-6 else ("concave" if f2 < -1e-6 else "inflection")
     print(f"x = {x:+.1f}: f''(x) ≈ {f2:.3f} → {label}")
 ```
 
@@ -42,7 +42,7 @@ For a multivariable function f: ℝⁿ → ℝ, the second derivatives form the 
 
 H_ij = ∂²f / ∂x_i ∂x_j
 
-The Hessian describes local curvature in every direction. Its eigenvalues tell you:
+The Hessian describes local curvature in every direction. At a point where the gradient is zero, its eigenvalues tell you:
 - All positive → strict local minimum.
 - All negative → strict local maximum.
 - Mixed signs → saddle point (the most common critical point in high-dimensional loss landscapes).
@@ -73,7 +73,7 @@ def taylor_series(f, f_derivatives, a, x, order=3):
     term = 1.0
     for n in range(1, order + 1):
         term *= (x - a) / n
-        result += term * f_derivatives[n](a)
+        result += term * f_derivatives(n, a)
     return result
 
 def f(x):
@@ -89,7 +89,7 @@ x_test = 0.5
 true_val = f(x_test)
 
 for order in range(1, 6):
-    approx = taylor_series(f, lambda n: (lambda x: sin_derivatives(n, x)), a, x_test, order)
+    approx = taylor_series(f, sin_derivatives, a, x_test, order)
     err = abs(true_val - approx)
     print(f"Order {order}: sin({x_test}) ≈ {approx:.6f}, error = {err:.2e}")
 ```
@@ -100,9 +100,9 @@ for order in range(1, 6):
 |-----------|-------------|--------------|
 | Gradient descent | 1st | Linear approximation of loss |
 | Newton's method | 2nd | Quadratic approximation, faster convergence |
-| Momentum | 1st + gradient history | Smooths updates, approximates curvature |
-| Adam | 1st + gradient variance | Adaptive learning rates per parameter |
-| Gradient accumulation | 0th/1st | Approximates full-batch gradient with mini-batches |
+| Momentum | 1st + gradient history | Averages past gradients, damping oscillation |
+| Adam | 1st + running mean of squared gradients | Adaptive learning rates per parameter |
+| Gradient accumulation | 1st | Sums mini-batch gradients into the exact gradient of a larger batch |
 
 ```python
 # Visualizing Taylor approximations of sin(x) near 0

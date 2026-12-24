@@ -22,7 +22,7 @@ where:
 
 ## Why it exists / what problem it solves
 
-SVD is the **fundamental theorem of linear algebra** for real matrices. Every matrix — square or rectangular, invertible or singular — has an SVD. It reveals the intrinsic geometry of a linear transformation: rotation (Vᵀ), scaling (Σ), rotation (U). This makes it the Swiss Army knife of numerical linear algebra:
+Every matrix — square or rectangular, invertible or singular — has an SVD. It reveals the intrinsic geometry of a linear transformation: rotation (Vᵀ), scaling (Σ), rotation (U). This makes it the Swiss Army knife of numerical linear algebra:
 
 - PCA: V is the matrix of principal components; σᵢ² are proportional to explained variance.
 - Low-rank approximation: the best rank-k approximation of A is U_k Σ_k V_kᵀ (Eckart–Young theorem).
@@ -47,7 +47,7 @@ This is the geometric analog of eigenvalue decomposition — but SVD works for *
 
 **Full SVD** (m > n): A = UΣVᵀ with U ∈ ℝ^{m×m}, Σ ∈ ℝ^{m×n}, V ∈ ℝ^{n×n}. The last m − n columns of U are an orthonormal basis for the left null space.
 
-**Reduced (thin) SVD**: only the first r columns of U and rows of Σ. A = U_r Σ_r V_rᵀ, where U_r ∈ ℝ^{m×r}, Σ_r ∈ ℝ^{r×r}, V_r ∈ ℝ^{n×r}. This is the form used in practice — it takes less memory and captures all non-zero singular values.
+**Reduced SVD**: only the first r columns of U and rows of Σ. (NumPy's `full_matrices=False` keeps min(m, n) of them, which can include zero singular values.) A = U_r Σ_r V_rᵀ, where U_r ∈ ℝ^{m×r}, Σ_r ∈ ℝ^{r×r}, V_r ∈ ℝ^{n×r}. This is the form used in practice — it takes less memory and captures all non-zero singular values.
 
 ```python
 import numpy as np
@@ -136,7 +136,7 @@ print("Match:", np.allclose(x_svd, x_lstsq))
 
 Given data matrix X ∈ ℝ^{n×d} (n samples, d features, centered):
 
-- The covariance matrix is C = (1/(n−1)) XᵀX (assuming row-major convention).
+- The covariance matrix is C = (1/(n−1)) XᵀX (one sample per row).
 - X = U Σ Vᵀ → XᵀX = V Σ² Vᵀ.
 - The columns of V are the **principal components** (eigenvectors of XᵀX).
 - The singular values σⱼ = √(λⱼ × (n−1)), where λⱼ are eigenvalues of C.

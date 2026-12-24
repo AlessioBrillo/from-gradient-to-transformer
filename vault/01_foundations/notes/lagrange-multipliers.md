@@ -20,7 +20,7 @@ Most ML problems are constrained optimizations, even when they do not look like 
 - **Regularization**: minimize training loss subject to ‖w‖ ≤ c (weight budget). The Lagrangian of this problem is L = loss + λ(‖w‖ − c), and minimizing L is equivalent to adding a penalty term.
 - **Maximum entropy models**: maximize entropy H(p) subject to expected feature counts matching the empirical distribution.
 
-Understanding Lagrange multipliers makes these connections explicit: **every penalty method is a Lagrangian, and every Lagrangian implies a constraint.**
+Understanding Lagrange multipliers makes these connections explicit: **a penalty on the loss is the Lagrangian of a constrained problem.**
 
 ## How it works
 
@@ -58,14 +58,14 @@ Minimize f(x) subject to g(x) ≤ 0.
 
 The Lagrangian is: L(x, λ) = f(x) + λg(x) with λ ≥ 0.
 
-The KKT necessary conditions (for convex problems, also sufficient) are:
+The KKT conditions are necessary under a mild regularity condition on the constraints, and for convex problems also sufficient:
 
 | Condition | Equation | Meaning |
 |-----------|----------|---------|
 | Stationarity | ∇f(x) + λ∇g(x) = 0 | No direction can improve f without violating the constraint |
 | Primal feasibility | g(x) ≤ 0 | The constraint is satisfied |
 | Dual feasibility | λ ≥ 0 | The Lagrange multiplier is non-negative |
-| Complementary slackness | λg(x) = 0 | Either the constraint is inactive (g < 0, λ = 0) or binding (g = 0, λ > 0) |
+| Complementary slackness | λg(x) = 0 | Either the constraint is inactive (g < 0, λ = 0) or binding (g = 0, λ ≥ 0) |
 
 Complementary slackness is the most important condition: it says that if the constraint is not touching the optimum (g(x) < 0), then the multiplier λ is zero and the constraint can be ignored. Only **active constraints** — those where g(x) = 0 — affect the solution.
 
@@ -79,7 +79,7 @@ This solves the constrained problem:
 
 min_w MSE(w)  subject to  ‖w‖₂² ≤ c
 
-The Lagrangian is L = MSE(w) + λ(‖w‖₂² − c). Minimizing L over w with λ fixed (and then optimizing λ) recovers the penalty formulation. The connection is exact:
+The Lagrangian is L = MSE(w) + λ(‖w‖₂² − c). Minimizing L over w with λ fixed (and then optimizing λ) recovers the penalty formulation. For a convex loss each λ corresponds to some budget c:
 
 - **λ small** (weak penalty) ↔ c large (big weight budget) — the model uses large weights.
 - **λ large** (strong penalty) ↔ c small (tight budget) — the model shrinks weights.
@@ -94,9 +94,9 @@ The Lagrangian is L = MSE(w) + λ(‖w‖₂² − c). Minimizing L over w with 
 
 The SVM primal problem is:
 
-min_{w, b} ‖w‖²  subject to  yᵢ(w·xᵢ + b) ≥ 1 for all i
+min_{w, b} ½‖w‖²  subject to  yᵢ(w·xᵢ + b) ≥ 1 for all i
 
-The Lagrangian is L = ‖w‖² − Σ αᵢ[yᵢ(w·xᵢ + b) − 1] with αᵢ ≥ 0.
+The Lagrangian is L = ½‖w‖² − Σ αᵢ[yᵢ(w·xᵢ + b) − 1] with αᵢ ≥ 0.
 
 KKT stationarity gives w = Σ αᵢ yᵢ xᵢ — the weight vector is a linear combination of **support vectors** (those with αᵢ > 0). The complementary slackness condition αᵢ(yᵢ(w·xᵢ + b) − 1) = 0 ensures that only points on the margin boundary contribute to the solution. This is why SVMs are sparse: most training points have αᵢ = 0 and can be discarded after training.
 

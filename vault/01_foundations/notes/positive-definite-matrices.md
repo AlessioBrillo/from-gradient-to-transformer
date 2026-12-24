@@ -16,7 +16,7 @@ A symmetric matrix A ∈ ℝ^{n×n} is positive definite if the scalar quantity 
 
 Quadratic forms are the language of curvature in high dimensions:
 
-- The Hessian ∇²f(x) of a loss function is a quadratic form — its definiteness tells you whether you are at a minimum, maximum, or saddle point.
+- The Hessian ∇²f(x) of a loss function defines a quadratic form — its definiteness tells you whether you are at a minimum, maximum, or saddle point.
 - The covariance matrix Σ is positive semidefinite — its quadratic form xᵀΣx computes the variance of the projection xᵀZ.
 - Mahalanobis distance (x − μ)ᵀΣ⁻¹(x − μ) is a quadratic form that measures how many "standard deviations" a point is from the mean, accounting for correlated dimensions.
 - Kernel methods require positive definite kernel functions — the Gram matrix must be PSD for the optimization to be convex.
@@ -84,7 +84,7 @@ A = LLᵀ
 
 where L is lower-triangular with positive diagonal entries. The Cholesky decomposition is the most efficient way to:
 
-- **Solve linear systems**: Ax = b → LLᵀx = b → forward substitution (Lz = b) → backward substitution (Lᵀx = z). This is O(n³/3) vs O(n³) for Gaussian elimination.
+- **Solve linear systems**: Ax = b → LLᵀx = b → forward substitution (Lz = b) → backward substitution (Lᵀx = z). This takes about n³/3 operations, half of the 2n³/3 of Gaussian elimination.
 - **Sample from N(μ, Σ)**: compute L from Σ, sample z ∼ N(0, I), return μ + Lz.
 
 ```python
@@ -103,7 +103,7 @@ A twice-differentiable function is convex if and only if its Hessian is positive
 
 f convex  ⇔  ∇²f(x) ⪰ 0  for all x
 
-This is the link between linear algebra (eigenvalues of symmetric matrices) and optimization (global minima). For MSE: ∇²L = 2XᵀX/n, which is always positive semidefinite. For logistic regression: ∇²L = XᵀSX where S is a diagonal matrix of σ(ŷ)(1−σ(ŷ)) > 0, so the Hessian is positive definite.
+This is the link between linear algebra (eigenvalues of symmetric matrices) and optimization (global minima). For MSE: ∇²L = 2XᵀX/n, which is always positive semidefinite. For logistic regression: ∇²L = XᵀSX where S is a diagonal matrix of σ(ŷ)(1−σ(ŷ)) > 0, so the Hessian is positive semidefinite, and positive definite when the columns of X are independent.
 
 ## Links
 - [[vault/01_foundations/notes/convex-optimization-basics]]

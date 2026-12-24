@@ -20,8 +20,9 @@ Pure Python loops are 10-100x too slow for linear algebra on large data. NumPy u
 import numpy as np
 
 # Creating arrays
-v = np.array([1, 2, 3])          # 1D vector
+v = np.array([1, 2])             # 1D vector
 A = np.array([[1, 2], [3, 4]])   # 2D matrix
+B = np.array([[0, 1], [1, 0]])   # another one
 Z = np.zeros((3, 3))             # all zeros
 I = np.eye(3)                    # identity matrix
 R = np.random.randn(2, 3)        # random normal

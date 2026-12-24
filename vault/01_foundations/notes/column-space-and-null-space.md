@@ -18,7 +18,7 @@ In neural networks: the column space of a weight matrix determines the direction
 ## How it works
 - **Column space**: span of the columns of A. If v is in the column space, then Ax = v has a solution.
 - **Null space**: set of all x such that Ax = 0. If non-trivial, multiple inputs map to the same output.
-- **Rank**: dimension of the column space. Full rank = dim = min(rows, cols). Rank deficiency = det = 0 = information loss.
+- **Rank**: dimension of the column space. Full rank = dim = min(rows, cols). For a square matrix, rank deficiency means det = 0 and information loss.
 - **Rank-nullity theorem**: rank + nullity = number of columns.
 
 ```python

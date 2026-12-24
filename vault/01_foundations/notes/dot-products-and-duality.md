@@ -9,7 +9,7 @@ created: 2026-06-16
 > **Series**: [Essence of Linear Algebra — 3Blue1Brown](https://youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab&si=IWGNxJnrtFTJegl0)
 
 ## What it is
-The dot product v · w is the sum of element-wise products (v₁w₁ + v₂w₂ + ...). Geometrically, it is the length of the projection of v onto w times the length of w.
+The dot product v · w is the sum of element-wise products (v₁w₁ + v₂w₂ + ...). Geometrically, it is the signed length of the projection of v onto w times the length of w.
 
 ## Why it exists / what problem it solves
 The dot product is how we measure **alignment** between vectors. It is the foundation of:
@@ -23,7 +23,7 @@ The dot product is how we measure **alignment** between vectors. It is the found
 - Geometric: v · w = |v| |w| cos(θ) where θ is the angle between them.
 - If v · w = 0, the vectors are perpendicular (orthogonal).
 - If v · w > 0, they point in roughly the same direction.
-- If v · w < 0, they point in opposite directions.
+- If v · w < 0, the angle between them is more than 90°: they point in roughly opposite directions.
 
 ```python
 import numpy as np

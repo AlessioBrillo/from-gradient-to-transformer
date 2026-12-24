@@ -127,7 +127,7 @@ WHERE days_since_signup > 30;  -- only mature users for training
 -- Random sample (works in most databases)
 SELECT * FROM users ORDER BY RANDOM() LIMIT 10000;
 
--- Stratified sampling (ensure class balance)
+-- Balanced sampling: the same cap for every class
 SELECT * FROM (
     SELECT *,
            ROW_NUMBER() OVER (PARTITION BY target_variable ORDER BY RANDOM()) AS rn

@@ -36,7 +36,7 @@ For a continuous variable, the probability density function (PDF) f(x) integrate
 
 **Categorical**: generalization of Bernoulli to k categories. The output distribution of a classifier with k classes.
 
-**Gaussian (Normal)** : N(μ, σ²). The most important distribution in statistics. Central Limit Theorem: the sum of many independent random variables is approximately Gaussian, regardless of their individual distributions. This is why the Gaussian appears everywhere — from measurement error to weight initialization.
+**Gaussian (Normal)** : N(μ, σ²). The most important distribution in statistics. Central Limit Theorem: the sum of many independent random variables with finite variance is approximately Gaussian, whatever their distribution, as long as no single one dominates. This is why the Gaussian appears everywhere — from measurement error to weight initialization.
 
 ```python
 import numpy as np

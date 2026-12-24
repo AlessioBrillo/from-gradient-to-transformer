@@ -10,13 +10,13 @@ created: 2026-06-19
 
 ## What it is
 
-Convex optimization studies minimizing convex functions over convex sets. A function is convex if the line segment between any two points on its graph lies **above** the graph — equivalently, its Hessian is positive semidefinite everywhere. A set is convex if the line segment connecting any two points in the set lies entirely inside the set.
+Convex optimization studies minimizing convex functions over convex sets. A function is convex if the line segment between any two points on its graph lies **on or above** the graph — equivalently, its Hessian is positive semidefinite everywhere. A set is convex if the line segment connecting any two points in the set lies entirely inside the set.
 
 ## Why it exists / what problem it solves
 
-Not every optimization problem is equally hard. Convex problems have a **single global minimum**
-with no spurious local minima or saddle points. Gradient descent provably converges to the
-global optimum for convex losses — no matter where you start. This is why logistic regression
+Not every optimization problem is equally hard. In a convex problem **every local minimum is global**,
+with no spurious local minima or saddle points. For a smooth convex loss that has a minimum, gradient descent with a
+small enough step converges to the optimal value, no matter where you start. This is why logistic regression
 and linear SVMs (both convex) have clean convergence guarantees, while neural networks
 (non-convex) require careful initialization and tuning.
 
@@ -47,7 +47,7 @@ A function f : ℜⁿ → ℜ is convex if:
 
    f(y) ≥ f(x) + ∇f(x)ᵀ(y − x)
 
-   *The linear (first-order Taylor) approximation is a global lower bound. This is why gradient descent never overshoots on a convex function — the true function is always above the linear approximation used by the update step.*
+   *The linear (first-order Taylor) approximation is a global lower bound. So a point with zero gradient is a global minimum. It does not stop gradient descent from overshooting: on f(x) = x² a step of 0.9 jumps from 1 to −0.8, and a step above 1 diverges.*
 
 **Second-order condition** (for twice-differentiable f):
 
@@ -89,11 +89,11 @@ The key boundary: **when the model is a linear function of the parameters** (lin
 
 ### Why convexity guarantees global optimization
 
-For a convex loss L(θ), gradient descent satisfies:
+For a **strongly convex** loss L(θ) whose Hessian has eigenvalues between μ > 0 and β, gradient descent with step η ≤ 1/β satisfies:
 
-L(θ_{t+1}) − L(θ*) ≤ (1 − 2ημ)(L(θ_t) − L(θ*))
+L(θ_{t+1}) − L(θ*) ≤ (1 − ημ)(L(θ_t) − L(θ*))
 
-where μ is the strong convexity parameter (minimum eigenvalue of the Hessian). This is **linear convergence**: the suboptimality shrinks by a constant fraction each step. Non-convex optimization cannot provide such guarantees — you rely on heuristics like learning rate schedules, momentum, and batch normalization to navigate saddle points.
+where μ is the strong convexity parameter. Without strong convexity the guarantee is slower, of order 1/t. This is **linear convergence**: the suboptimality shrinks by a constant fraction each step. Non-convex optimization cannot provide such guarantees — you rely on heuristics like learning rate schedules, momentum, and batch normalization to navigate saddle points.
 
 ## Links
 - [[vault/01_foundations/notes/derivatives-and-gradient-descent]]

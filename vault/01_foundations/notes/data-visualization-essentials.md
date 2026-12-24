@@ -62,7 +62,8 @@ plt.tight_layout()
 
 ```python
 # Scatter plot with regression line
-sns.regplot(data=df, x="value", y="value + np.random.randn(1000) * 0.5", scatter_kws={"alpha": 0.3})
+df["noisy"] = df["value"] + np.random.randn(1000) * 0.5
+sns.regplot(data=df, x="value", y="noisy", scatter_kws={"alpha": 0.3})
 plt.title("Scatter plot + regression line")
 
 # Correlation heatmap

@@ -50,6 +50,7 @@ x = np.random.randn(n)
 y_independent = np.random.randn(n)
 y_dependent = x + np.random.randn(n) * 0.1  # noisy linear
 
+# Binning a finite sample biases the estimate upward: independent variables do not read exactly 0.
 print(f"MI(independent): {mutual_information(x, y_independent):.4f}")
 print(f"MI(dependent):   {mutual_information(x, y_dependent):.4f}")
 ```
@@ -65,14 +66,14 @@ print(f"MI(x, x²):        {mutual_information(x, y):.4f}")
 ```
 
 ### Connection to representation learning (InfoNCE)
-Modern contrastive learning methods learn representations by maximizing mutual information between views of the same data. The InfoNCE loss is a lower bound on MI:
+Modern contrastive learning methods learn representations by maximizing mutual information between views of the same data. The InfoNCE loss gives a lower bound on it, I ≥ log N − L_InfoNCE with N candidates:
 
 L_InfoNCE = −log( exp(sim(z_i, z_j)) / Σ_k exp(sim(z_i, z_k)) )
 
-where sim is cosine similarity. Maximizing this lower bound increases MI between positive pairs (augmented views of the same image, paired text-image in CLIP). This is why contrastive learning produces such good representations — it forces the model to preserve information that is shared across views while discarding instance-specific noise.
+where sim is cosine similarity. Minimizing the loss raises this lower bound on the MI between positive pairs (augmented views of the same image, paired text-image in CLIP). This is why contrastive learning produces such good representations — it forces the model to preserve information that is shared across views while discarding instance-specific noise.
 
 ### The data processing inequality
-If X → Y → Z (Markov chain), then I(X; Z) ≤ I(X; Y). Processing cannot create information — it can only preserve or destroy it. This has a sobering implication for deep learning: each layer of processing can only reduce the mutual information between the input and the final representation. Good architectures minimize this loss.
+If X → Y → Z (Markov chain), then I(X; Z) ≤ I(X; Y). Processing cannot create information — it can only preserve or destroy it. This has a sobering implication for deep learning: each layer of processing can only reduce the mutual information between the input and the final representation. What matters is which information is kept: a classifier should discard what does not help to predict the label.
 
 ## Links
 - [[vault/01_foundations/notes/entropy-cross-entropy-and-kl-divergence|Entropy, Cross-Entropy, and KL Divergence]]

@@ -88,7 +88,7 @@ Error
           (sweet spot)
 ```
 
-Training error decreases monotonically with complexity (a polynomial of degree N+1 fits N points perfectly). Test error is U-shaped: decreasing initially as bias drops, then increasing as variance dominates.
+Training error decreases monotonically with complexity (a polynomial of degree N−1 fits N points perfectly). Test error is U-shaped: decreasing initially as bias drops, then increasing as variance dominates. This is the classical picture; very large networks can improve again past the point where they fit the training set (double descent).
 
 ```python
 import numpy as np
@@ -144,10 +144,10 @@ for idx, degree in enumerate(degrees):
     axes[idx].legend(fontsize=8)
     axes[idx].set_ylim(-2, 2)
 
+    print(f"Degree {degree}: avg bias² = {bias_sq.mean():.3f}, "
+          f"avg variance = {variance.mean():.3f}, "
+          f"avg MSE = {mse.mean():.3f}")
 plt.tight_layout()
-print(f"Degree {degree}: avg bias² = {bias_sq.mean():.3f}, "
-      f"avg variance = {variance.mean():.3f}, "
-      f"avg MSE = {mse.mean():.3f}")
 ```
 
 ### How methods affect the tradeoff

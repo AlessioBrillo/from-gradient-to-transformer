@@ -9,7 +9,7 @@ created: 2026-06-18
 > **Key episodes**: [Bayes' Theorem](https://youtu.be/9wCnvr7Xw4E) | [Regularization Part 1: L2 Ridge](https://youtu.be/Q81RR3yKn30) | [Regularization Part 2: L1 Lasso](https://youtu.be/NGf0voTMlcs) | [Ridge vs Lasso Visualized](https://youtu.be/Xm2C_gTAl8c) | [Regularization Part 3: Elastic Net](https://youtu.be/1dKRdX9bfIo)
 
 ## What it is
-Bayesian thinking treats parameters as random variables with their own distributions. The prior encodes what we believe before seeing data; the posterior combines prior and data to produce an updated belief. Regularization in ML corresponds exactly to choosing a prior.
+Bayesian thinking treats parameters as random variables with their own distributions. The prior encodes what we believe before seeing data; the posterior combines prior and data to produce an updated belief. A penalty on the weights corresponds to choosing a prior.
 
 ## Why it exists / what problem it solves
 MLE finds the parameters that best explain the data. But what if we have prior knowledge? What if data is scarce? What if multiple parameter sets explain the data equally well? Bayesian methods address these cases by incorporating a prior distribution over parameters — constraining the solution space and preventing overfitting.
@@ -40,7 +40,7 @@ The MAP objective becomes: ℓ(w) − (λ/2) ‖w‖²
 
 Maximizing this is equivalent to minimizing: NLL + (λ/2) ‖w‖²
 
-**This is L2 regularization (weight decay).** The strength λ controls how much we trust the prior vs the data.
+**This is L2 regularization** (the same as weight decay for plain gradient descent, not for Adam: see AdamW). The strength λ controls how much we trust the prior vs the data.
 
 ```python
 # L2 regularization as Gaussian prior in linear regression
@@ -48,11 +48,10 @@ import numpy as np
 
 def ridge_objective(X, y, w, lam):
     """Negative log-posterior for linear regression with Gaussian prior."""
-    n = len(y)
     residuals = y - X @ w
-    nll = 0.5 * np.sum(residuals ** 2) / n        # Gaussian MLE
+    nll = 0.5 * np.sum(residuals ** 2)            # Gaussian noise with unit variance
     log_prior = -0.5 * lam * np.sum(w ** 2)       # Gaussian prior
-    return -(nll + log_prior)  # return negative for minimization
+    return nll - log_prior                        # = nll + (lam/2)·‖w‖², to minimize
 ```
 
 ### L1 regularization = Laplace prior
@@ -60,7 +59,7 @@ If we place a Laplace prior on weights (double-exponential), the log-prior is:
 
 log P(w) = −(λ/2) · ‖w‖₁ + constant
 
-This gives **L1 regularization (Lasso)** . The Laplace distribution has heavier tails than the Gaussian, placing less certainty that weights are exactly zero — paradoxically, this leads to sparse solutions where many weights become exactly zero.
+This gives **L1 regularization (Lasso)** . The Laplace density has a sharp peak at zero and heavier tails than the Gaussian. The peak is a kink: the penalty keeps a constant slope however small the weight is, so the MAP solution can sit exactly at zero, while an L2 penalty flattens out near zero and only shrinks.
 
 | Prior | Regularization | Effect |
 |-------|---------------|--------|

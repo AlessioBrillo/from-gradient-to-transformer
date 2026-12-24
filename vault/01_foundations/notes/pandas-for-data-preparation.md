@@ -94,7 +94,7 @@ outer = pd.merge(left, right, on="id", how="outer")  # all rows
 
 **Applying functions:**
 ```python
-# Apply to each row (axis=1) or each column (axis=0)
+# transform: one value per row, computed within its group
 df["salary_normalized"] = df.groupby("department")["salary"].transform(
     lambda x: x / x.mean()
 )

@@ -31,7 +31,7 @@ Suppose x_i ~ N(μ, σ²). Then:
 ℓ(μ, σ²) = Σ log [ (1 / √(2πσ²)) · exp(−(x_i − μ)² / (2σ²)) ]
 
 Maximizing ℓ w.r.t. μ gives μ̂ = (1/n) Σ x_i — the sample mean.
-Maximizing ℓ w.r.t. σ² gives σ̂² = (1/n) Σ (x_i − μ̂)² — the sample variance.
+Maximizing ℓ w.r.t. σ² gives σ̂² = (1/n) Σ (x_i − μ̂)² — the sample variance with n in the denominator, which is slightly biased (n−1 removes the bias).
 
 ```python
 import numpy as np

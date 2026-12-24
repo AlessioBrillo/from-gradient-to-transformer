@@ -89,7 +89,7 @@ df = pd.read_parquet("training_data.parquet")
 print(profile(df))
 ```
 
-If loading CSV, always specify `dtypes` explicitly — otherwise pandas infers types, which can silently change a ZIP code string into an integer:
+If loading CSV, always specify `dtype` explicitly — otherwise pandas infers types, which can silently change a ZIP code string into an integer:
 
 ```python
 df = pd.read_csv(
