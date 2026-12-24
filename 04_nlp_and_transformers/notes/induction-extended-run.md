@@ -17,7 +17,7 @@ created: 2026-08-21
 
 ## Purpose
 
-The standard-scale induction heads run (2026-08-14, 3000 epochs, fresh-batches) peaked at diag+1 mass 0.075 (threshold 0.3), with 0/8 heads detected. Nanda & Jacobsen (2023) show the two-step path: Step 1 (L0 duplicate-token head) forms first, then Step 2 (K-composition) crosses the threshold later. The 3000-epoch run may have been in the "pre-emergence" regime.
+The standard-scale induction heads run (2026-08-14, 3000 epochs, fresh-batches) peaked at diag+1 mass 0.075 (threshold 0.3), with 0/8 heads detected. The working hypothesis was a two-step path: Step 1 (L0 duplicate-token head) forms first, then Step 2 (K-composition) crosses the threshold later. (It was credited to a paper that does not exist; citation removed 2026-12-24.) The 3000-epoch run may have been in the "pre-emergence" regime.
 
 This extended run tests whether 10k epochs at the same standard scale produces confirmed induction heads.
 

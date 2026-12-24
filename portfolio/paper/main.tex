@@ -253,6 +253,11 @@ With the second task removed and weight decay left at $0.1$ it reaches $0.993$. 
 seed, so neither cause acts alone. I had argued that $0.1$ was simply too slow for the budget; addition alone shows
 that it is not. What the second task does to delay generalization is open.
 
+The generalizing joint model is not sparse by the criterion of Section~\ref{sec:grokking}: $90\%$ of the energy of its
+number embeddings sits in 37 to 39 of the 56 frequencies. The two readings are not comparable as they stand, because
+the tasks share token ids and that embedding also serves the copying task. Whether a few frequencies still carry the
+addition has not been tested.
+
 \section{What I would tell someone starting}
 
 \begin{itemize}

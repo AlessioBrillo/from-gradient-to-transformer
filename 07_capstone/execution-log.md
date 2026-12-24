@@ -30,6 +30,10 @@ the second half of each sequence can be predicted. This page called it "structur
 solo run. The embedding is dense under the energy criterion (49 of 56 frequencies, 0 of 3 seeds sparse,
 `results/capstone_20k_energy.json`).
 
+**Reading the 2026-12-23 run.** The joint model that generalizes (0.995) is still dense by the energy criterion: 37 to
+39 of 56 frequencies, 0 of 3 seeds sparse (`results/capstone_wd10_joint.json`). This is not comparable with Rung 2 as
+it stands, because the two tasks share token ids. Whether a few frequencies carry the addition is untested.
+
 The SAE smoke check used a local `sae_model.pt` (d_model=32, 512 features) that
 `exp5_sae_dashboard.py` does not write, and was observed on the author's machine only, so it is
 not CI-reproducible.

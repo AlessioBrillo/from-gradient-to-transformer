@@ -42,7 +42,14 @@ text = "the cat sat on the "  # prefix
 text += text                  # repeat → "the cat sat on the the cat sat on the"
 ```
 
-The model must attend from the second "the" back to the first "the" — this is the induction head mechanism.
+Take the repeated "cat". An induction head attends from it to the token *after* its previous occurrence
+("sat") and predicts that token. Attending to the previous "cat" itself is a duplicate-token head, a different
+mechanism: this repository's detector once confused two such offsets
+([Ledger, 2026-10-19](../../portfolio/LEDGER.md)). "the" would be a poor example here, because it occurs twice
+inside the prefix with different successors.
+
+On a prefix repeated once the distance is also constant, so a head that only counts positions solves the task too
+([[docs/adr/0033-content-based-induction-task]]).
 
 ### Key design principles
 1. **Controlled templates**: same syntactic structure, systematically varied slot fillers

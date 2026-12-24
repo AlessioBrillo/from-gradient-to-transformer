@@ -613,6 +613,11 @@ criteria as `NOT MEASURED`, which is why the pilot report does not claim a
 causal verdict. The de-risk is a one-seed pilot and its run status is
 `INCOMPLETE` for that reason, not a NEGATIVE.
 
+## Erratum, 2026-12-24
+
+The measurements table above credits `k_composition_score` to "Nanda & Jacobsen". No such paper exists. The frozen
+text is left as written; no threshold, criterion or verdict depends on the citation.
+
 ## Links
 
 - [[portfolio/RESULTS]] — the authority on what is true; the Rung 1 section
