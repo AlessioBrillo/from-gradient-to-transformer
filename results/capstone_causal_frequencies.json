@@ -1,0 +1,136 @@
+{
+  "experiment": "capstone_causal_frequencies",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "args": {
+    "adr": "0053",
+    "checkpoints": "results/remote/capstone-joint/output/repo/checkpoints",
+    "step": 20000,
+    "max_frequencies": 13
+  },
+  "per_seed_metrics": [
+    {
+      "full": 0.9957489652086363,
+      "n_causal": 5.0,
+      "n_held_out_90": 5.0,
+      "keep": 0.9470858037811836,
+      "drop": 0.29086027519856805,
+      "random_max": 0.3640228213446694,
+      "k_energy_90": 38.0,
+      "energy_share_causal": 0.44537442922592163,
+      "sparse_in_function": 1.0,
+      "adr0053_pass": 0.0
+    },
+    {
+      "full": 0.995301487862177,
+      "n_causal": 4.0,
+      "n_held_out_90": 5.0,
+      "keep": 0.8593802438751538,
+      "drop": 0.19834433381810046,
+      "random_max": 0.3035015102360443,
+      "k_energy_90": 37.0,
+      "energy_share_causal": 0.45938628911972046,
+      "sparse_in_function": 0.0,
+      "adr0053_pass": 0.0
+    },
+    {
+      "full": 0.995301487862177,
+      "n_causal": 4.0,
+      "n_held_out_90": 5.0,
+      "keep": 0.8655330573889697,
+      "drop": 0.2001342432039378,
+      "random_max": 0.4029533504866316,
+      "k_energy_90": 39.0,
+      "energy_share_causal": 0.39439305663108826,
+      "sparse_in_function": 0.0,
+      "adr0053_pass": 0.0
+    }
+  ],
+  "aggregate": {
+    "drop": {
+      "mean": 0.22977961740686878,
+      "std": 0.043196728356843433,
+      "min": 0.19834433381810046,
+      "max": 0.29086027519856805,
+      "n": 3.0
+    },
+    "k_energy_90": {
+      "mean": 38.0,
+      "std": 0.816496580927726,
+      "min": 37.0,
+      "max": 39.0,
+      "n": 3.0
+    },
+    "n_causal": {
+      "mean": 4.333333333333333,
+      "std": 0.4714045207910317,
+      "min": 4.0,
+      "max": 5.0,
+      "n": 3.0
+    },
+    "sparse_in_function": {
+      "mean": 0.3333333333333333,
+      "std": 0.4714045207910317,
+      "min": 0.0,
+      "max": 1.0,
+      "n": 3.0
+    },
+    "full": {
+      "mean": 0.9954506469776634,
+      "std": 0.00021094284407250535,
+      "min": 0.995301487862177,
+      "max": 0.9957489652086363,
+      "n": 3.0
+    },
+    "energy_share_causal": {
+      "mean": 0.4330512583255768,
+      "std": 0.027927590576461343,
+      "min": 0.39439305663108826,
+      "max": 0.45938628911972046,
+      "n": 3.0
+    },
+    "adr0053_pass": {
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "n": 3.0
+    },
+    "keep": {
+      "mean": 0.8906663683484357,
+      "std": 0.03997356459333639,
+      "min": 0.8593802438751538,
+      "max": 0.9470858037811836,
+      "n": 3.0
+    },
+    "n_held_out_90": {
+      "mean": 5.0,
+      "std": 0.0,
+      "min": 5.0,
+      "max": 5.0,
+      "n": 3.0
+    },
+    "random_max": {
+      "mean": 0.35682589402244846,
+      "std": 0.040918732095606945,
+      "min": 0.3035015102360443,
+      "max": 0.4029533504866316,
+      "n": 3.0
+    }
+  },
+  "wall_clock_seconds": 530.3599999998696,
+  "git_sha": "b262dad",
+  "git_dirty": false,
+  "device": "cpu",
+  "torch_version": "2.12.1+cpu",
+  "numpy_version": "2.5.0",
+  "python_version": "3.12.14",
+  "n_parameters": 4259584,
+  "created_at": "2026-12-24T20:30:59+00:00",
+  "notes": "ADR-0053 FAIL; redundant on 0 seeds",
+  "neuron_ablation": null,
+  "source_provenance": null
+}

@@ -8,8 +8,8 @@ abstract: >-
   GPT-2 small and Pythia-70m. Every public number traces to a committed run
   manifest, and failed pre-registered rules are reported as failures.
 type: software
-version: 3.8.0
-date-released: 2026-12-23
+version: 4.0.0
+date-released: 2026-12-24
 authors:
   - family-names: Brillo
     given-names: Alessio
@@ -19,8 +19,8 @@ license: MIT
 preferred-citation:
   type: software
   title: "From Gradient to Transformer to Circuit"
-  version: 3.8.0
-  date-released: 2026-12-23
+  version: 4.0.0
+  date-released: 2026-12-24
   authors:
     - family-names: Brillo
       given-names: Alessio

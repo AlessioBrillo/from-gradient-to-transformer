@@ -333,6 +333,10 @@ class TestGitTracked:
         untracked.write_bytes(b"")
         assert _git_tracked(untracked) is False
 
+    def test_a_path_through_a_parent_directory_is_recognised(self) -> None:
+        """The paper cites its figures as ../figures/x.png."""
+        assert _git_tracked(Path("portfolio/paper/../RESULTS.md")) is True
+
 
 class TestVerifyClaimsPaperAndManifestQuality:
     """verify-claims must see the LaTeX paper and reject manifests that cannot

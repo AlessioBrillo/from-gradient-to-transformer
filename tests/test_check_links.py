@@ -69,6 +69,11 @@ class TestResolveIsPlatformIndependent:
         assert m is not None
         assert not check_links._resolve(m.group(1).strip(), known)
 
+    def test_a_right_name_in_the_wrong_folder_is_broken(self) -> None:
+        known = {"05_llm_engineering/proofs/real", "real"}
+        assert check_links._resolve("real", known)
+        assert not check_links._resolve("04_nlp_and_transformers/proofs/real", known)
+
 
 class TestOnlyResultsRemoteIsSkipped:
     """`results/remote/` is gitignored staging full of whole downloaded copies of the repository,
@@ -92,3 +97,15 @@ class TestOnlyResultsRemoteIsSkipped:
         files, _ = check_links._collect(tmp_path)
         names = {p.relative_to(tmp_path).as_posix() for p in files}
         assert "results/remote/run/b.md" not in names
+
+
+class TestRelativeLinks:
+    def test_a_dead_relative_link_is_found_and_the_rest_is_left_alone(self, tmp_path: Path) -> None:
+        (tmp_path / "real.md").write_text("x", encoding="utf-8")
+        note = tmp_path / "note.md"
+        note.write_text(
+            "[a](real.md#part) [b](gone/file.md) [c](https://x.y/z) [d](#here) `[e](no.md)`\n"
+            "```\n[f](no.md)\n```\n",
+            encoding="utf-8",
+        )
+        assert check_links.dead_relative_links(note) == ["gone/file.md"]

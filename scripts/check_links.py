@@ -6,9 +6,9 @@ that a link's target exists. Moving five notes out of `06_production_ai/notes/`
 on 2026-10-11 rewrote ~130 references, and a missed one would leave a dead link
 that nothing else catches. This script is that safety net.
 
-Scope: the **live** vault (01..07), `portfolio/`, `docs/` and the root
+Scope: the **live** vault (`vault/01_*` to `vault/07_*`), `portfolio/`, `docs/` and the root
 documents. `archive/` (the process documents ADR-0031 froze, moved there on
-2026-11-16) and `00_meta/` (whose progress log is a dated journal) are excluded
+2026-11-16) and `vault/00_meta/` (whose progress log is a dated journal) are excluded
 by default and reported separately, because they carry real pre-existing dead
 links (`[[04_nlp_and_transformers/notes/attribution-patching]] points at a note
 that was never written, `[[03-progress-log]]` uses hyphens where the file uses
@@ -34,19 +34,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-PHASES = (
-    "01_foundations",
-    "02_classical_ml",
-    "03_deep_learning",
-    "04_nlp_and_transformers",
-    "05_llm_engineering",
-    "06_production_ai",
-    "07_capstone",
-)
-
-LIVE_TOP = PHASES + ("portfolio", "docs", "references", "templates", "configs", "scripts", "src")
+LIVE_TOP = ("vault", "portfolio", "docs", "configs", "scripts", "src", "notebooks", "results")
 LIVE_ROOT_DOCS = ("README.md", "CLAUDE.md", "CONTEXT.md")
-ARCHIVE_DIRS = "archive/ and 00_meta/"
+ARCHIVE_DIRS = "vault/00_meta/"
 
 SKIP_DIRS = {".venv", ".git", ".obsidian", "_site", "node_modules", "__pycache__", ".pytest_cache"}
 # The alias separator may be written `\|` — the Markdown-table escape for a
@@ -58,6 +48,10 @@ SKIP_DIRS = {".venv", ".git", ".obsidian", "_site", "node_modules", "__pycache__
 # with a locally-green run on Windows — the exact class of platform-
 # dependent green this repo does not accept.
 WIKILINK = re.compile(r"\[\[([^\]|#]+?)(?:#[^\]|]*)?(?:\\?\|[^\]]*)?\]\]")
+
+CODE = re.compile(r"```.*?```|`[^`\n]*`", re.DOTALL)
+#: A Markdown link to a path: no scheme, no pure anchor, and a dot or a slash (maths writes f(x)).
+RELATIVE_LINK = re.compile(r"\]\((?![a-z]+:|#)([^)\s#]*[./][^)\s#]*)(?:#[^)\s]*)?\)")
 
 
 def _collect(root: Path) -> tuple[list[Path], set[str]]:
@@ -73,6 +67,7 @@ def _collect(root: Path) -> tuple[list[Path], set[str]]:
             continue
         rel = path.relative_to(root)
         known.add(rel.with_suffix("").as_posix())
+        known.add(rel.as_posix())
         known.add(path.stem)
         if path.suffix == ".md":
             md_files.append(path)
@@ -80,10 +75,15 @@ def _collect(root: Path) -> tuple[list[Path], set[str]]:
 
 
 def _resolve(target: str, known: set[str]) -> bool:
-    if target in known:
-        return True
-    # Obsidian resolves a bare stem anywhere in the vault.
-    return Path(target).stem in known
+    # A bare name resolves anywhere, as in Obsidian. A path must be right: matching its last part
+    # alone hid five wrong folders until 2026-12-24.
+    return target in known
+
+
+def dead_relative_links(md: Path) -> list[str]:
+    """Targets of `[text](relative/path)` that do not exist. Code is skipped."""
+    text = CODE.sub("", md.read_text(encoding="utf-8", errors="replace"))
+    return [t for t in RELATIVE_LINK.findall(text) if not (md.parent / t).exists()]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--archive",
         action="store_true",
-        help="Also fail on dead links inside the frozen archive/ and 00_meta/.",
+        help="Also fail on dead links inside the frozen vault/00_meta/.",
     )
     args = parser.parse_args(argv)
 
@@ -103,11 +103,13 @@ def main(argv: list[str] | None = None) -> int:
             return True
         if len(rel.parts) == 1:
             return rel.name in LIVE_ROOT_DOCS
-        if rel.parts[0] not in LIVE_TOP:
-            return False
-        return True
+        return rel.parts[0] in LIVE_TOP and rel.parts[:2] != ("vault", "00_meta")
 
-    broken: list[str] = []
+    broken: list[str] = [
+        f"{md.relative_to(REPO_ROOT).as_posix()}: ({target})"
+        for md in sorted(md_files)
+        for target in dead_relative_links(md)
+    ]
     archive_broken: list[str] = []
     total = 0
     for md in sorted(md_files):
@@ -132,12 +134,12 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if broken:
-        print(f"check-links: {len(broken)} broken wikilink(s) of {total} total\n")
+        print(f"check-links: {len(broken)} broken link(s); {total} wikilinks read\n")
         for b in broken:
             print(f"  - {b}")
         return 1
 
-    print(f"check-links: {total} wikilink(s) checked — all resolve.")
+    print(f"check-links: {total} wikilink(s) and every relative link checked — all resolve.")
     return 0
 
 

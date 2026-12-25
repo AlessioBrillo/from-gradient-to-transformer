@@ -102,7 +102,7 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # prior occurrences, possibly different correct next tokens) — an ill-posed
 # instance of the task, not a scale limit on the model. Warn above this
 # collision probability; see prefix_duplicate_probability() and
-# 06_production_ai/exercises/ex-03-induction-task-design.md.
+# vault/06_production_ai/exercises/ex-03-induction-task-design.md.
 PREFIX_AMBIGUITY_WARN_THRESHOLD = 0.3
 
 
@@ -193,7 +193,7 @@ def default_variable_geometry(seq_len: int) -> tuple[int, int, int]:
     """The variable task's ``(key_len, copy_blocks, copy_block_len)``.
 
     The standard geometry (seq_len 64) is the one
-    [[07_capstone/notes/variable-distance-induction-preregistration]]
+    [[docs/adr/0033-variable-distance-preregistration]]
     froze: a key of 36 distinct tokens and four blocks of five. Any other
     sequence length gets a geometry that fits, with one filler token per
     gap, so the layout stays well posed.
@@ -1816,22 +1816,6 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument("--wandb", action="store_true", help="Log metrics to Weights & Biases")
-    parser.add_argument(
-        "--scale",
-        type=str,
-        choices=["standard", "large"],
-        default=None,
-        help=(
-            "Named config preset. 'standard' is the Micro-Phase 10 canonical "
-            "config (identical to --standard). 'large' is the scaled GPU "
-            "config: vocab_size=2048, seq_len=128, d_model=256, 4 layers, "
-            "8 heads, epochs=1500, num_train=16384, fresh-batches on — the "
-            "scale the standard-scale run is meant to de-risk. This replaces "
-            "the closed PR #164 'exp7' wrapper: exp1 already had every knob "
-            "exp7 hardcoded, so the preset lives here instead of in a second "
-            "module that could drift."
-        ),
-    )
     parser.add_argument("--save-model", action="store_true", help="Save trained model")
     parser.add_argument(
         "--fresh-batches",
@@ -1971,13 +1955,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def apply_config_presets(args: argparse.Namespace) -> None:
-    """Resolve the named config presets (--quick / --standard / --scale).
+    """Resolve the named config presets (--quick / --standard).
 
     Extracted from main() so the preset matrix is directly testable: every
     preset is a pinned config, and a silent preset regression would otherwise
-    only appear as a mysterious run with the wrong shape. `--scale` resolves
-    first — `--scale standard` must select the same config `--standard`
-    does, not set a flag the `--standard` check has already passed.
+    only appear as a mysterious run with the wrong shape.
     """
     if args.quick:
         args.vocab_size = 256
@@ -1990,18 +1972,10 @@ def apply_config_presets(args: argparse.Namespace) -> None:
         args.batch_size = 32
         logger.info("QUICK MODE: reduced config for fast iteration")
 
-    if args.scale == "standard":
-        args.standard = True
-    elif args.scale == "large" and args.standard:
-        raise SystemExit(
-            "--standard and --scale large select different configs; "
-            "pass only --scale large (or only --standard)."
-        )
-
-    if args.content_standard and (args.standard or args.quick or args.scale):
+    if args.content_standard and (args.standard or args.quick):
         raise SystemExit(
             "--content-standard is its own config: it cannot be combined with "
-            "--standard, --quick or --scale. The content task's standard "
+            "--standard or --quick. The content task's standard "
             "config differs from the periodic one in the vocabulary, and a "
             "preset that silently overrode another would be a run whose "
             "config nobody chose."
@@ -2054,32 +2028,6 @@ def apply_config_presets(args: argparse.Namespace) -> None:
         logger.info(
             "STANDARD MODE: canonical standard-scale config "
             "(vocab=2048, seq=64, d_model=64, fresh-batches, epochs=3000) "
-            f"// stateful: checkpointing every {args.checkpoint_every} epochs, "
-            "model + manifest saved"
-        )
-
-    if args.scale == "large":
-        # The scaled GPU config. PR #164 shipped this as a separate exp7
-        # module with a hardcoded args namespace; the repo's rule that
-        # Rungs 1/4/5 share ONE config made that a drift risk, so the preset
-        # lives here and everything else (resume, manifest routing, seeds)
-        # is inherited.
-        args.vocab_size = 2048
-        args.seq_len = 128
-        args.d_model = 256
-        args.n_layers = 4
-        args.n_heads = 8
-        args.epochs = 1500
-        args.num_train = 16384
-        args.batch_size = 128
-        args.fresh_batches = True
-        if args.checkpoint_every == 0:
-            args.checkpoint_every = 500
-        args.save_model = True
-        args.save_manifest = True
-        logger.info(
-            "SCALE=large: vocab=2048, seq=128, d_model=256, 4 layers, 8 heads, "
-            "fresh-batches, epochs=1500 "
             f"// stateful: checkpointing every {args.checkpoint_every} epochs, "
             "model + manifest saved"
         )

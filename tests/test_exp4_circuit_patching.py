@@ -283,7 +283,7 @@ class TestBatchRegimeAndPresets:
     def test_standard_matches_exp1_standard_on_batching(self) -> None:
         """The batch size is part of the config.
 
-        It was not: exp4's `--scale large` used the parser default (64)
+        It was not: exp4's large preset (removed in v4) used the parser default (64)
         while exp1's used 128, so the two "matched" runs took a different
         number of optimizer steps over the same data (384k vs 192k). The
         parity test above only compared the flags both presets set, so the
@@ -291,7 +291,7 @@ class TestBatchRegimeAndPresets:
         """
         from src.experiments.exp1_induction_heads import apply_config_presets as exp1_presets
 
-        for argv in (["--standard"], ["--scale", "large"]):
+        for argv in (["--standard"],):
             mine = self._args(*argv)
             theirs = exp1_presets.__globals__["build_parser"]().parse_args(list(argv))
             apply_config_presets(mine)
@@ -305,33 +305,6 @@ class TestBatchRegimeAndPresets:
             mine_steps = -(-mine.num_train // mine.batch_size)
             theirs_steps = -(-theirs.num_train // theirs.batch_size)
             assert mine_steps == theirs_steps
-
-    def test_scale_large_matches_exp1_scale_large(self) -> None:
-        from src.experiments.exp1_induction_heads import apply_config_presets as exp1_presets
-
-        mine = self._args("--scale", "large")
-        theirs = exp1_presets.__globals__["build_parser"]().parse_args(["--scale", "large"])
-        apply_config_presets(mine)
-        exp1_presets(theirs)
-        for key in (
-            "vocab_size",
-            "seq_len",
-            "d_model",
-            "n_layers",
-            "n_heads",
-            "epochs",
-            "num_train",
-            "fresh_batches",
-        ):
-            assert getattr(mine, key) == getattr(theirs, key), (
-                f"exp4 --scale large disagrees with exp1 --scale large on {key}"
-            )
-
-    def test_conflicting_presets_are_rejected(self) -> None:
-        import pytest
-
-        with pytest.raises(SystemExit):
-            apply_config_presets(self._args("--standard", "--scale", "large"))
 
     def test_train_model_accepts_fresh_batches_fn(self) -> None:
         """The signature contract run_single_seed depends on: without the

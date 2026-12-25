@@ -20,11 +20,16 @@ The post-audit reading counts the frequencies that hold 90% of the embedding **e
 
 <!-- manifest: results/grokking_nanda_p113.json -->
 
+A second run, on this repository's own protocol, gives 8.7 ± 1.2 of 56 and the same answer
+([`results/grokking_repo_p113_energy.json`](../../results/grokking_repo_p113_energy.json)).
+
+<!-- manifest: results/grokking_repo_p113_energy.json -->
+
 The mechanism had been sparse all along; the classifier was wrong. The training, the split, the checkpointing and the manifests were all correct. Only the *reading* was not, and a reading is where a result is easiest to get wrong without anyone noticing, because nothing about it crashes.
 
 ## What carried over, and what did not
 
-A control run on a smaller modulus had carried the same defect and was re-measured with the energy metric: two of three seeds sparse, a mixed verdict, not the clean label the first reading had given it. The generalization epochs were unaffected. The frequency ablation was not: its text kept a claim from the wrong verdict (that the top 20 frequencies are not enough) until 2026-12-23, beside a figure that showed the opposite. When a conclusion flips, measure again what was explained by the old one.
+A control run on a smaller modulus had carried the same defect and was re-measured with the energy metric: two of three seeds sparse, a mixed verdict, not the clean label the first reading had given it. The rule is on a knife edge there: with 29 frequencies, seven of them pass and eight do not. The generalization epochs were unaffected. The frequency ablation was not: its text kept a claim from the wrong verdict (that the top 20 frequencies are not enough) until 2026-12-23, beside a figure that showed the opposite. When a conclusion flips, measure again what was explained by the old one.
 
 ## What to take from it
 
@@ -32,5 +37,13 @@ A control run on a smaller modulus had carried the same defect and was re-measur
 - **A negative result needs the same scrutiny as a positive one**, and arguably more: nobody tries to reproduce a null.
 - **Separate the instrument from the experiment in the record.** The ledger says what was wrong (the reading), what was right (the training), and what was retracted (the verdict), and keeps all three visible.
 - **Publish the retraction where the claim was.** The README, the paper and the skill tree each carried the old sentence; a ratchet of retracted sentences, checked in CI, now stops any of them returning.
+
+## The essay this one replaces
+
+The negative result was published here as "The Dense Attractor" on 2026-09-18, and corrected as "The sparse circuit was
+there all along" on 2026-10-16. Its claim, that a model can generalize without the sparse circuit, came from the metric and
+is withdrawn. Its last trace, a sentence about frequency ablation, survived until 2026-12-23. Keeping the key
+frequencies alone leaves accuracy between 0.98 and 1.00 on the Nanda protocol, and removing them leaves about chance.
+<!-- manifest: results/grokking_key_frequencies.json -->
 
 The full account is the 2026-10-14 entry of the [Honesty Ledger](../LEDGER.md).

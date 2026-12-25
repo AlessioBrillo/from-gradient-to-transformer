@@ -29,9 +29,9 @@ exp5_*_figures.log
 *.ckpt
 *.bin
 *.safetensors
-07_capstone/data/*
-!07_capstone/data/.gitkeep
-07_capstone/experiments/*.log
+vault/07_capstone/data/*
+!vault/07_capstone/data/.gitkeep
+vault/07_capstone/experiments/*.log
 
 # LaTeX build products of the mini-paper. `make paper-check` compiles
 # portfolio/paper/main.tex in place, so the aux files land next to the

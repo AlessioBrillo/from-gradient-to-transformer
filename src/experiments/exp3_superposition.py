@@ -16,7 +16,7 @@ ever saw them, so `ToyAutoencoder` was expanding an already-compressed
 vector back out — not compressing anything. MSE could (and did) reach
 exactly 0.000000 regardless of sparsity, because there was no bottleneck to
 create the interference superposition exists to resolve. See
-05_llm_engineering/proofs/superposition-setup-validity.md for the full
+vault/05_llm_engineering/proofs/superposition-setup-validity.md for the full
 reconstruction, including the side-by-side run that found this.
 
 This version puts the sparse features directly in the standard basis of

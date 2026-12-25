@@ -3,8 +3,8 @@ run, so headline numbers quoted in portfolio/RESULTS.md can be traced back
 to the exact code, config, and seeds that produced them.
 
 Built 2026-08-02 (Micro-Phase 8, the Evidence Pass) — this repository has
-twice shipped documentation ahead of its evidence (see the Honesty Ledger
-in portfolio/RESULTS.md): once with a headline flagship that had never run,
+twice shipped documentation ahead of its evidence (see the Honesty Ledger,
+portfolio/LEDGER.md): once with a headline flagship that had never run,
 once with retracted causal-patching numbers left with no replacement. A
 manifest by itself doesn't prevent that; `verify_claims()` / `make
 verify-claims` is the part that actually checks RESULTS.md's claims against
@@ -39,6 +39,7 @@ import subprocess
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -88,15 +89,19 @@ def _tree_dirty_outside_results(status: list[str]) -> bool:
     return False
 
 
+@lru_cache(maxsize=None)
+def _tracked_files(cwd: Path) -> frozenset[Path]:
+    """Every file git tracks under `cwd`, read once: one git process per file took minutes."""
+    result = subprocess.run(["git", "ls-files", "-z"], cwd=cwd, capture_output=True)
+    names = result.stdout.decode("utf-8").split("\0")
+    return frozenset(cwd / name for name in names if name)
+
+
 def _git_tracked(path: Path) -> bool:
     """True if `path` is tracked in the git index. A figure can exist on
     disk and still be invisible to anyone who clones the repo instead of
     copying the working tree — this is the check that catches that."""
-    result = subprocess.run(
-        ["git", "ls-files", "--error-unmatch", str(path)],
-        capture_output=True,
-    )
-    return result.returncode == 0
+    return path.resolve() in _tracked_files(Path.cwd().resolve())
 
 
 def same_commit(left: str, right: str) -> bool:
@@ -287,7 +292,8 @@ def verify_claims(
     """
     problems: list[str] = []
 
-    manifest_files = sorted(results_dir.glob("*.json")) if results_dir.exists() else []
+    # Top level and history/ only: results/remote/ holds whole downloaded copies of the repository.
+    manifest_files = sorted([*results_dir.glob("*.json"), *results_dir.glob("history/*.json")])
     # Drop untracked scratch before checking anything: `--quick` writes
     # results/probe_<experiment>_quick.json with a necessarily dirty tree (it
     # runs while the code is being edited), which used to fail this whole

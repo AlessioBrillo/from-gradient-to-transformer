@@ -3,7 +3,7 @@
 	reproduce-superposition reproduce-patching reproduce-sae \
 	reproduce-multiseed verify-claims clean paper paper-check figures \
 	reproduce-grokking-probe reproduce-induction-standard \
-	reproduce-exp3-geometry commitlint-head neuron-ablation \
+	reproduce-exp3-geometry commitlint-head \
 	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp reproduce-gpt2-l9h6 explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
 	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
@@ -14,7 +14,8 @@
 	remote-dry-induction-content remote-run-induction-content remote-dry-pythia-ablation remote-run-pythia-ablation \
 	reproduce-sae-sweep reproduce-copy-channels reproduce-key-frequencies reproduce-grokking-progress \
 	reproduce-sae-fidelity reproduce-sae-features reproduce-selfrepair reproduce-capstone-memorization \
-	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs
+	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs measure-circuit-census \
+	reproduce-sae-copied-token reproduce-repair-sources
 
 # --- Shell ---
 # Recipes are POSIX (the CI mirror). On Windows, GNU Make would default to cmd.exe, so use
@@ -92,11 +93,6 @@ hooks:
 reproduce: reproduce-induction-standard reproduce-grokking reproduce-superposition reproduce-patching reproduce-sae
 	@echo "Done. See figures/ and portfolio/RESULTS.md"
 
-# Rung 2 neuron-vs-Fourier ablation on dense checkpoints (src/experiments/neuron_ablation.py).
-neuron-ablation:
-	@echo "=== Rung 2: neuron vs Fourier ablation on dense grokking checkpoints ==="
-	uv run python -m src.experiments.neuron_ablation --checkpoints-dir figures --output-dir figures
-
 reproduce-quick:
 	@echo "=== Smoke-testing all rungs in --quick mode ==="
 	uv run python -m src.experiments.exp1_induction_heads --quick
@@ -107,10 +103,10 @@ reproduce-quick:
 	uv run python -m src.experiments.exp6_capstone --quick
 	@echo "Done."
 
-# The capstone teaching artifact trains its own tiny joint model on CPU; CI executes it.
+# The public notebook runs on a CPU without training; CI executes it.
 reproduce-notebook:
-	@echo "=== Executing the capstone teaching artifact ==="
-	uv run python -m pytest tests/test_teaching_artifact.py -v
+	@echo "=== Executing notebooks/break_the_instrument.ipynb ==="
+	uv run python -m pytest tests/test_break_the_instrument.py -v
 
 # Rung 7 (ADR-0034): five pre-registered stages on GPT-2 small. Needs the `real` extra and a
 # one-time weight download; CPU, about 15 minutes.
@@ -174,7 +170,7 @@ reproduce-exp3-geometry:
 	uv run python -m src.experiments.exp3_superposition --geometry-check --sweep-seeds 0,1,2
 
 # --- Rung 1 on the content-based task (issue #200, ADR-0033) ---
-# Protocol: 07_capstone/notes/variable-distance-induction-preregistration.md. `derisk` is the
+# Protocol: docs/adr/0033-variable-distance-preregistration.md. `derisk` is the
 # pre-registration's CPU gate with a tracked manifest; the full run is GPU (3 seeds x 3000
 # epochs, about 5 h on a T4).
 reproduce-induction-content-derisk:
@@ -256,6 +252,10 @@ reproduce-sae:
 
 # --- Follow-up measurements (ADR-0044 to ADR-0051) ---
 # The ones that read checkpoints need the downloaded runs under results/remote/.
+# The training half needs a GPU: notebooks/kaggle_circuit_census.ipynb.
+measure-circuit-census:
+	uv run python -m src.experiments.exp14_circuit_census measure
+
 reproduce-copy-channels:
 	uv run python -m src.experiments.exp13_copy_channels
 
@@ -270,6 +270,12 @@ reproduce-sae-fidelity:
 
 reproduce-sae-features:
 	uv run python -m src.experiments.exp5_features
+
+reproduce-sae-copied-token:
+	uv run python -m src.experiments.exp5_copied_token
+
+reproduce-repair-sources:
+	uv run --extra real python -m src.experiments.exp15_repair_sources
 
 reproduce-selfrepair:
 	uv run --extra real python -m src.experiments.exp12_selfrepair --adr0048
@@ -300,10 +306,11 @@ check-refs:
 docs-audit:
 	uv run python scripts/docs_audit.py
 	uv run python -m src.status_table --check
+	uv run python -m src.paper_numbers
 
 # --- Vault gate: link degree, tag schema and frontmatter across 01..07 ---
 vault-check:
-	uv run python scripts/check_vault.py
+	uv run python scripts/check_vault.py --require-authorship
 	uv run python scripts/check_links.py
 
 # --- Curated figure set ---
@@ -317,6 +324,7 @@ figures:
 	uv run python -m src.experiments.exp5_sae_dashboard --quick
 	# The three figures drawn only from tracked manifests are written straight into the curated set.
 	uv run python scripts/plot_sae_sweep.py
+	uv run python scripts/plot_circuit_census.py
 	uv run python scripts/plot_pythia_formation.py
 	uv run python scripts/plot_gpt2_atp.py
 	@echo "Experiment figures regenerated in figures/; the three manifest plots in portfolio/figures/."
@@ -336,12 +344,12 @@ paper:
 paper-check:
 	@echo "=== paper-check: compiling portfolio/paper/main.tex (fails hard) ==="
 	@if command -v latexmk >/dev/null 2>&1; then \
-		cd portfolio/paper && latexmk -pdf -lualatex -interaction=nonstopmode -halt-on-error main.tex; \
+		cd portfolio/paper && latexmk -pdf -lualatex -interaction=nonstopmode -halt-on-error main.tex workshop.tex; \
 	else \
 		echo "No LaTeX toolchain found — paper-check requires latexmk + LuaLaTeX." >&2; \
 		exit 1; \
 	fi
-	@test -f portfolio/paper/main.pdf || { echo "main.pdf not produced — paper-check failed." >&2; exit 1; }
+	@test -f portfolio/paper/main.pdf && test -f portfolio/paper/workshop.pdf || { echo "a PDF was not produced — paper-check failed." >&2; exit 1; }
 	@grep -q '\\cite' portfolio/paper/main.tex || { echo "main.tex has no cite commands: the bibliography is empty." >&2; exit 1; }
 	@echo "paper-check: main.pdf compiled."
 

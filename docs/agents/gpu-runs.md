@@ -102,6 +102,8 @@ present. See `tests/test_zip_manifests.py`.
 | Capstone | `kaggle_capstone_20k.ipynb` | The planned 3×20k-step joint run with full instrumentation (issue #170) | ~3.5 h (12501 s recorded for 3 seeds) + resume |
 | Content induction | `kaggle_induction_content.ipynb` | Does a **content-based** induction head form when the fixed-offset shortcut is removed (issue #200)? Full-budget run (it records `confirmed_epoch`), then the exp4/exp5 cascade on the same checkpoint, with the checkpoint's epoch/commit/seed checked. Writes per-seed recovery manifests and the verdict artifact. The 2026-10-25 addendum removed the separate emergence run; the 2026-11-01 addendum made the distributed circuit a secondary finding | ~3-4h |
 | Capstone decay | `kaggle_capstone_decay.ipynb` | Is it weight decay or the second task that keeps the capstone from generalizing (ADR-0050)? Three arms, no checkpoints | ~10.5 h in one session: run one arm per session if the limit is 9 h |
+| Capstone, joint arm | `kaggle_capstone_joint.ipynb` | The generalizing arm of ADR-0050 again, this time with its weights, for ADR-0053 | ~3.7 h |
+| Circuit census | `kaggle_circuit_census.ipynb` | How often does each circuit carry the content-based copy (ADR-0052)? Trains 60 or 30 small models together after a speed probe; labels are measured afterwards on a CPU | one session, set by the probe |
 | Pythia ablation | `kaggle_pythia_ablation.ipynb` | Is the induction head found in Pythia-70m causally used (ADR-0039)? Two checkpoints, mean and zero ablation, 20 random-head controls | a few minutes |
 
 Kaggle free: ~30 GPU-hours/week, ~9h sessions. Colab free: T4, variable

@@ -33,16 +33,16 @@ def _note(path: Path, body: str, fm: str | None = None) -> Path:
 @pytest.fixture
 def vault(tmp_path: Path) -> Path:
     """A minimal but complete two-phase vault."""
-    (tmp_path / "01_foundations" / "notes").mkdir(parents=True)
-    (tmp_path / "01_foundations" / "exercises").mkdir(parents=True)
-    (tmp_path / "01_foundations" / "proofs").mkdir(parents=True)
-    (tmp_path / "06_production_ai" / "notes").mkdir(parents=True)
+    (tmp_path / "vault" / "01_foundations" / "notes").mkdir(parents=True)
+    (tmp_path / "vault" / "01_foundations" / "exercises").mkdir(parents=True)
+    (tmp_path / "vault" / "01_foundations" / "proofs").mkdir(parents=True)
+    (tmp_path / "vault" / "06_production_ai" / "notes").mkdir(parents=True)
     return tmp_path
 
 
 def _run(root: Path) -> list[str]:
     problems: list[str] = []
-    files = sorted(p for p in root.glob("0[1-7]_*/*/*.md"))
+    files = sorted(p for p in root.glob("vault/0[1-7]_*/*/*.md"))
     # Reuse the real file discovery against this synthetic root.
     files = []
     for phase in check_vault.PHASES:
@@ -71,34 +71,34 @@ def _run(root: Path) -> list[str]:
 
 def test_clean_vault_has_no_problems(vault: Path) -> None:
     _note(
-        vault / "01_foundations" / "notes" / "a.md",
-        "See [[01_foundations/notes/b|B]] and [[01_foundations/notes/c|C]].",
+        vault / "vault" / "01_foundations" / "notes" / "a.md",
+        "See [[vault/01_foundations/notes/b|B]] and [[vault/01_foundations/notes/c|C]].",
         fm="tags: [type/lesson, phase/1, state/consolidated]",
     )
     _note(
-        vault / "01_foundations" / "notes" / "b.md",
-        "See [[01_foundations/notes/a|A]] and [[01_foundations/notes/c|C]].",
+        vault / "vault" / "01_foundations" / "notes" / "b.md",
+        "See [[vault/01_foundations/notes/a|A]] and [[vault/01_foundations/notes/c|C]].",
         fm="tags: [type/lesson, phase/1, state/consolidated]",
     )
     _note(
-        vault / "01_foundations" / "notes" / "c.md",
-        "See [[01_foundations/notes/a|A]] and [[01_foundations/notes/b|B]].",
+        vault / "vault" / "01_foundations" / "notes" / "c.md",
+        "See [[vault/01_foundations/notes/a|A]] and [[vault/01_foundations/notes/b|B]].",
         fm="tags: [type/lesson, phase/1, state/consolidated]",
     )
     moc = "---\ntags: [type/moc, phase/1, state/consolidated]\n---\n\n" + (
-        "- [[01_foundations/notes/a|A]]\n"
-        "- [[01_foundations/notes/b|B]]\n"
-        "- [[01_foundations/notes/c|C]]\n"
+        "- [[vault/01_foundations/notes/a|A]]\n"
+        "- [[vault/01_foundations/notes/b|B]]\n"
+        "- [[vault/01_foundations/notes/c|C]]\n"
     )
-    (vault / "01_foundations" / "_MOC.md").write_text(moc, encoding="utf-8")
+    (vault / "vault" / "01_foundations" / "_MOC.md").write_text(moc, encoding="utf-8")
 
     assert _run(vault) == []
 
 
 def test_note_with_too_few_links_is_flagged(vault: Path) -> None:
     _note(
-        vault / "01_foundations" / "notes" / "orphan.md",
-        "Only one link: [[01_foundations/notes/other|Other]].",
+        vault / "vault" / "01_foundations" / "notes" / "orphan.md",
+        "Only one link: [[vault/01_foundations/notes/other|Other]].",
         fm="tags: [type/lesson, phase/1, state/consolidated]",
     )
     problems = _run(vault)
@@ -108,7 +108,7 @@ def test_note_with_too_few_links_is_flagged(vault: Path) -> None:
 def test_index_files_are_exempt_from_link_degree(vault: Path) -> None:
     """A MOC points at notes; it is not required to be pointed at from them."""
     _note(
-        vault / "01_foundations" / "_MOC.md",
+        vault / "vault" / "01_foundations" / "_MOC.md",
         "No links at all.",
         fm="tags: [type/moc, phase/1, state/consolidated]",
     )
@@ -118,8 +118,8 @@ def test_index_files_are_exempt_from_link_degree(vault: Path) -> None:
 
 def test_missing_state_tag_is_flagged(vault: Path) -> None:
     _note(
-        vault / "01_foundations" / "notes" / "stateless.md",
-        "Links [[01_foundations/notes/x|X]] and [[01_foundations/notes/y|Y]].",
+        vault / "vault" / "01_foundations" / "notes" / "stateless.md",
+        "Links [[vault/01_foundations/notes/x|X]] and [[vault/01_foundations/notes/y|Y]].",
         fm="tags: [type/lesson, phase/1]",
     )
     problems = _run(vault)
@@ -129,8 +129,8 @@ def test_missing_state_tag_is_flagged(vault: Path) -> None:
 def test_bare_type_tag_is_flagged(vault: Path) -> None:
     """`note` / `moc` / `proof` bare tags are not the canonical `type/*` form."""
     _note(
-        vault / "01_foundations" / "notes" / "bare.md",
-        "Links [[01_foundations/notes/x|X]] and [[01_foundations/notes/y|Y]].",
+        vault / "vault" / "01_foundations" / "notes" / "bare.md",
+        "Links [[vault/01_foundations/notes/x|X]] and [[vault/01_foundations/notes/y|Y]].",
         fm="tags: [note, phase/1, state/consolidated]",
     )
     problems = _run(vault)
@@ -139,8 +139,8 @@ def test_bare_type_tag_is_flagged(vault: Path) -> None:
 
 def test_phase_tag_mismatch_is_flagged(vault: Path) -> None:
     _note(
-        vault / "06_production_ai" / "notes" / "misfiled.md",
-        "Links [[06_production_ai/notes/x|X]] and [[06_production_ai/notes/y|Y]].",
+        vault / "vault" / "06_production_ai" / "notes" / "misfiled.md",
+        "Links [[vault/06_production_ai/notes/x|X]] and [[vault/06_production_ai/notes/y|Y]].",
         fm="tags: [type/lesson, phase/7, state/review]",
     )
     problems = _run(vault)
@@ -149,11 +149,11 @@ def test_phase_tag_mismatch_is_flagged(vault: Path) -> None:
 
 def test_phase_seven_tag_is_accepted_in_capstone(vault: Path) -> None:
     """07_capstone notes legitimately carry phase/7."""
-    cap = vault / "07_capstone" / "notes"
+    cap = vault / "vault" / "07_capstone" / "notes"
     cap.mkdir(parents=True, exist_ok=True)
     _note(
         cap / "ok.md",
-        "Links [[07_capstone/notes/x|X]] and [[07_capstone/notes/y|Y]].",
+        "Links [[vault/07_capstone/notes/x|X]] and [[vault/07_capstone/notes/y|Y]].",
         fm="tags: [type/lesson, phase/7, state/review]",
     )
     problems = _run(vault)
@@ -162,11 +162,11 @@ def test_phase_seven_tag_is_accepted_in_capstone(vault: Path) -> None:
 
 def test_unindexed_note_is_flagged(vault: Path) -> None:
     _note(
-        vault / "01_foundations" / "notes" / "hidden.md",
-        "Links [[01_foundations/notes/a|A]] and [[01_foundations/notes/b|B]].",
+        vault / "vault" / "01_foundations" / "notes" / "hidden.md",
+        "Links [[vault/01_foundations/notes/a|A]] and [[vault/01_foundations/notes/b|B]].",
         fm="tags: [type/lesson, phase/1, state/consolidated]",
     )
-    (vault / "01_foundations" / "_MOC.md").write_text(
+    (vault / "vault" / "01_foundations" / "_MOC.md").write_text(
         "---\ntags: [type/moc, phase/1, state/consolidated]\n---\n\nNothing indexed.\n",
         encoding="utf-8",
     )
@@ -176,18 +176,20 @@ def test_unindexed_note_is_flagged(vault: Path) -> None:
 
 def test_moc_accepts_both_wikilink_and_plain_path_forms(vault: Path) -> None:
     _note(
-        vault / "01_foundations" / "notes" / "bylink.md",
-        "Links [[01_foundations/notes/bypath|ByPath]] and [[01_foundations/notes/c|C]].",
+        vault / "vault" / "01_foundations" / "notes" / "bylink.md",
+        "Links [[vault/01_foundations/notes/bypath|ByPath]] and "
+        "[[vault/01_foundations/notes/c|C]].",
         fm="tags: [type/lesson, phase/1, state/consolidated]",
     )
     _note(
-        vault / "01_foundations" / "notes" / "bypath.md",
-        "Links [[01_foundations/notes/bylink|ByLink]] and [[01_foundations/notes/c|C]].",
+        vault / "vault" / "01_foundations" / "notes" / "bypath.md",
+        "Links [[vault/01_foundations/notes/bylink|ByLink]] and "
+        "[[vault/01_foundations/notes/c|C]].",
         fm="tags: [type/lesson, phase/1, state/consolidated]",
     )
-    (vault / "01_foundations" / "_MOC.md").write_text(
+    (vault / "vault" / "01_foundations" / "_MOC.md").write_text(
         "---\ntags: [type/moc, phase/1, state/consolidated]\n---\n\n"
-        "- [[01_foundations/notes/bylink|By Link]]\n"
+        "- [[vault/01_foundations/notes/bylink|By Link]]\n"
         "- notes/bypath.md\n",
         encoding="utf-8",
     )
@@ -196,7 +198,8 @@ def test_moc_accepts_both_wikilink_and_plain_path_forms(vault: Path) -> None:
 
 
 def test_missing_frontmatter_is_flagged(vault: Path) -> None:
-    _note(vault / "01_foundations" / "notes" / "bare_file.md", "Links [[a|A]] and [[b|B]].")
+    bare = vault / "vault" / "01_foundations" / "notes" / "bare_file.md"
+    _note(bare, "Links [[a|A]] and [[b|B]].")
     problems = _run(vault)
     assert any("bare_file.md" in p and "frontmatter" in p for p in problems)
 
@@ -206,8 +209,8 @@ def test_missing_frontmatter_is_flagged(vault: Path) -> None:
 # ---------------------------------------------------------------------------
 def _evidence_vault(root: Path, checklist: str) -> list[str]:
     for sub, name in (("exercises", "ex-01"), ("proofs", "pf-01")):
-        _note(root / "01_foundations" / sub / f"{name}.md", "x", fm="tags: [phase/1]")
-    (root / "01_foundations" / "checklist.md").write_text(checklist, encoding="utf-8")
+        _note(root / "vault" / "01_foundations" / sub / f"{name}.md", "x", fm="tags: [phase/1]")
+    (root / "vault" / "01_foundations" / "checklist.md").write_text(checklist, encoding="utf-8")
     problems: list[str] = []
     check_vault.check_skill_evidence(root, problems)
     return problems
@@ -215,35 +218,35 @@ def _evidence_vault(root: Path, checklist: str) -> list[str]:
 
 def test_a_checked_skill_with_exercise_and_proof_passes(vault: Path) -> None:
     item = (
-        "- [x] Skill — exercise: [[01_foundations/exercises/ex-01]]; "
-        "proof: [[01_foundations/proofs/pf-01]]\n"
+        "- [x] Skill — exercise: [[vault/01_foundations/exercises/ex-01]]; "
+        "proof: [[vault/01_foundations/proofs/pf-01]]\n"
     )
     assert _evidence_vault(vault, item) == []
 
 
 def test_a_checked_skill_with_a_note_only_is_flagged(vault: Path) -> None:
-    problems = _evidence_vault(vault, "- [x] Skill — note: [[01_foundations/notes/n]]\n")
+    problems = _evidence_vault(vault, "- [x] Skill — note: [[vault/01_foundations/notes/n]]\n")
     assert len(problems) == 1 and "exercise or proof" in problems[0]
 
 
 def test_a_checked_skill_missing_only_the_proof_says_so(vault: Path) -> None:
-    item = "- [x] Skill — exercise: [[01_foundations/exercises/ex-01]]\n"
+    item = "- [x] Skill — exercise: [[vault/01_foundations/exercises/ex-01]]\n"
     problems = _evidence_vault(vault, item)
     assert len(problems) == 1 and "links no existing proof" in problems[0]
 
 
 def test_a_link_to_a_file_that_does_not_exist_is_not_evidence(vault: Path) -> None:
     item = (
-        "- [x] Skill — exercise: [[01_foundations/exercises/nope]]; "
-        "proof: [[01_foundations/proofs/pf-01]]\n"
+        "- [x] Skill — exercise: [[vault/01_foundations/exercises/nope]]; "
+        "proof: [[vault/01_foundations/proofs/pf-01]]\n"
     )
     assert "exercise" in _evidence_vault(vault, item)[0]
 
 
 def test_evidence_on_a_continuation_line_counts(vault: Path) -> None:
     item = (
-        "- [x] Skill\n  exercise: [[01_foundations/exercises/ex-01]],\n"
-        "  proof: [[01_foundations/proofs/pf-01]]\n"
+        "- [x] Skill\n  exercise: [[vault/01_foundations/exercises/ex-01]],\n"
+        "  proof: [[vault/01_foundations/proofs/pf-01]]\n"
     )
     assert _evidence_vault(vault, item) == []
 
@@ -255,7 +258,7 @@ def test_a_manifest_is_evidence_for_a_research_item(vault: Path) -> None:
 
 
 def test_a_gate_line_needs_only_the_proof(vault: Path) -> None:
-    gate = "- [x] **Proof passed** → next. (gate proof: [[01_foundations/proofs/pf-01]])\n"
+    gate = "- [x] **Proof passed** → next. (gate proof: [[vault/01_foundations/proofs/pf-01]])\n"
     assert _evidence_vault(vault, gate) == []
 
 
@@ -285,17 +288,17 @@ def test_an_existing_deliverable_file_is_evidence(vault: Path) -> None:
 # Authorship: who wrote the exercise or proof behind a checked skill
 # ---------------------------------------------------------------------------
 _ITEM = (
-    "- [x] Skill — exercise: [[01_foundations/exercises/ex-01]]; "
-    "proof: [[01_foundations/proofs/pf-01]]\n"
+    "- [x] Skill — exercise: [[vault/01_foundations/exercises/ex-01]]; "
+    "proof: [[vault/01_foundations/proofs/pf-01]]\n"
 )
 
 
 def _authorship_vault(root: Path, ex: str | None, pf: str | None, strict: bool) -> list[str]:
     for sub, name, who in (("exercises", "ex-01", ex), ("proofs", "pf-01", pf)):
         fm = "tags: [phase/1]" + (f"\nauthorship: {who}" if who else "")
-        _note(root / "01_foundations" / sub / f"{name}.md", "x", fm=fm)
-    (root / "01_foundations" / "checklist.md").write_text(_ITEM, encoding="utf-8")
-    files = sorted(root.glob("01_foundations/*/*.md"))
+        _note(root / "vault" / "01_foundations" / sub / f"{name}.md", "x", fm=fm)
+    (root / "vault" / "01_foundations" / "checklist.md").write_text(_ITEM, encoding="utf-8")
+    files = sorted(root.glob("vault/01_foundations/*/*.md"))
     problems: list[str] = []
     check_vault.check_authorship(files, problems, root, strict)
     if strict:
@@ -329,7 +332,7 @@ def test_one_human_file_is_enough_for_a_checked_skill(vault: Path) -> None:
 def test_a_state_field_that_disagrees_with_its_tag_is_flagged(vault: Path) -> None:
     """A lost line break turned `state: consolidated` into `consolidatedskill: ...`."""
     tags = "tags: [type/lesson, phase/1, state/review]\nstate: "
-    path = vault / "01_foundations" / "notes" / "a.md"
+    path = vault / "vault" / "01_foundations" / "notes" / "a.md"
     _note(path, "x", fm=tags + "review")
     assert not any("does not match its state/ tag" in p for p in _run(vault))
     _note(path, "x", fm=tags + "reviewskill: x")

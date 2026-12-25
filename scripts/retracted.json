@@ -1,0 +1,353 @@
+[
+ {
+  "sentence": "keeping only the top 20 drops accuracy to chance",
+  "retracted": "2026-12-23",
+  "because": "the key frequencies alone are nearly enough (results/grokking_key_frequencies.json)"
+ },
+ {
+  "sentence": "~0.009 accuracy",
+  "retracted": "2026-12-23",
+  "because": "the key frequencies alone are nearly enough (results/grokking_key_frequencies.json)"
+ },
+ {
+  "sentence": "energy* number < P/2",
+  "retracted": "2026-12-23",
+  "because": "the rule is a quarter of the frequencies (src/experiments/exp2_grokking.py)"
+ },
+ {
+  "sentence": "NO-MOVE",
+  "retracted": "2026-12-23",
+  "because": "the retune probes were 500 steps from scratch with every task at chance",
+  "only": [
+   "portfolio/paper/main.tex"
+  ]
+ },
+ {
+  "sentence": "so the plateau is structural",
+  "retracted": "2026-12-23",
+  "because": "0.5034 is the ceiling of the task"
+ },
+ {
+  "sentence": "ablation stages did not reproduce",
+  "retracted": "2026-12-23",
+  "because": "Wang et al. report a 5% drop too; the 30% threshold was wrong"
+ },
+ {
+  "sentence": "PCA of the same size",
+  "retracted": "2026-12-23",
+  "because": "the PCA had 13 to 16 components against 64 features",
+  "except": [
+   "portfolio/projects/rung-5-sae/index.md"
+  ]
+ },
+ {
+  "sentence": "no causal test",
+  "retracted": "2026-12-10",
+  "because": "ADR-0039 ablated the Pythia-70m head: PASS at both checkpoints (results/pythia_ablation.json)",
+  "only": [
+   "README.md",
+   "portfolio/RESULTS.md"
+  ]
+ },
+ {
+  "sentence": "one training run, no ablation",
+  "retracted": "2026-12-11",
+  "because": "ADR-0039 ablated the Pythia-70m head: PASS at both checkpoints (results/pythia_ablation.json)"
+ },
+ {
+  "sentence": "Revisit only with a real ACDC or attribution-patching",
+  "retracted": "2026-12-12",
+  "because": "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)"
+ },
+ {
+  "sentence": "revisit only with a real ACDC/attribution-patching",
+  "retracted": "2026-12-12",
+  "because": "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)"
+ },
+ {
+  "sentence": "Not implemented, and the checklist item is aspirational",
+  "retracted": "2026-12-12",
+  "because": "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)"
+ },
+ {
+  "sentence": "ACDC, AtP, attribution patching. Descoped",
+  "retracted": "2026-12-12",
+  "because": "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)"
+ },
+ {
+  "sentence": "is genuinely not implemented",
+  "retracted": "2026-12-12",
+  "because": "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)"
+ },
+ {
+  "sentence": "approximation and is **not implemented**",
+  "retracted": "2026-12-12",
+  "because": "ADR-0040 ran attribution patching as Rung 6 (results/gpt2_atp.json)"
+ },
+ {
+  "sentence": "L0=136, not sparse",
+  "retracted": "2026-12-06",
+  "because": "the real-activation SAE is sparse (3.7% of 512 features active, results/exp5_real_activations.json); the dictionary is too wide, not too small"
+ },
+ {
+  "sentence": "path patching remains validated by unit tests only",
+  "retracted": "2026-12-06",
+  "because": "path patching runs end to end on Rung 1's own checkpoint (results/exp4_standard.json)"
+ },
+ {
+  "sentence": "have not been run",
+  "retracted": "2026-12-06",
+  "because": "ADR-0035 ran mean ablation and one-hop path patching on 2026-11-21",
+  "only": [
+   "portfolio/projects/rung-7-gpt2-small/index.md"
+  ]
+ },
+ {
+  "sentence": "(issue #168) has not produced a",
+  "retracted": "2026-12-06",
+  "because": "issue #168 was descoped on 2026-11-20"
+ },
+ {
+  "sentence": "Each learning note carries an `authorship` field",
+  "retracted": "2026-12-06",
+  "because": "only exercises and proofs carry it, and only nine are labelled so far"
+ },
+ {
+  "sentence": "the mean-ablation and path-patching follow-up has not been run",
+  "retracted": "2026-11-21",
+  "because": "ADR-0035 ran on 2026-11-21 (results/gpt2_small_stage6.json to stage8.json)"
+ },
+ {
+  "sentence": "available on its own, for any research repository",
+  "retracted": "2026-11-20",
+  "because": "the method is reused by copying src/results.py and scripts/docs_audit.py (docs/for-researchers.md); the separate claimcheck library was folded back in on 2026-11-20 because nothing used it"
+ },
+ {
+  "sentence": "it will switch to the library once the library has a release",
+  "retracted": "2026-11-20",
+  "because": "same as above"
+ },
+ {
+  "sentence": "path patching unit-tested only",
+  "retracted": "2026-10-20",
+  "because": "the end-to-end path-patching result on Rung 1's own checkpoint (effect 0.8215, results/exp4_standard.json)"
+ },
+ {
+  "sentence": "No induction head has ever been confirmed here",
+  "retracted": "2026-10-20",
+  "because": "a prefix-copying head was confirmed at standard scale on 2026-10-20 (results/induction_standard.json); the honest wording is 'no *content-based* induction head'"
+ },
+ {
+  "sentence": "real activations are dense",
+  "retracted": "2026-10-20",
+  "because": "the real-activation SAE is sparse (L0 3.0%, FVE 99.998%) — its dictionary is 8x oversized and 78% of its features are dead, which is the open question, not density"
+ },
+ {
+  "sentence": "Six audits have caught real bugs",
+  "retracted": "2026-11-04",
+  "because": "ten audits have caught real bugs (they include a negative verdict its own metric had manufactured, the content-task experiment that could not produce a verdict until its instrument was fixed, and the 2026-11-04 finalization audit)"
+ },
+ {
+  "sentence": "real activations dense (53% active)",
+  "retracted": "2026-10-20",
+  "because": "the real-activation SAE is sparse (L0 3.0%, FVE 99.998%)"
+ },
+ {
+  "sentence": "reconstruction is good but dense (53% of features active)",
+  "retracted": "2026-10-20",
+  "because": "the real-activation SAE is sparse (L0 3.0%); its dictionary is 8x oversized, which is the open question"
+ },
+ {
+  "sentence": "Path patching unvalidated against a real head",
+  "retracted": "2026-10-20",
+  "because": "the end-to-end path-patching result on Rung 1's own checkpoint (effect 0.8215, results/exp4_standard.json)"
+ },
+ {
+  "sentence": "No induction heads at standard scale",
+  "retracted": "2026-10-20",
+  "because": "a prefix-copying head forms at standard scale; the *content-based* claim is the open question (results/induction_standard.json)"
+ },
+ {
+  "sentence": "53\\% L0 indicates dense",
+  "retracted": "2026-10-20",
+  "because": "the real-activation SAE is sparse (L0 3.0%); the dictionary is 8x oversized, which is the open question"
+ },
+ {
+  "sentence": "The strongest verified result remains Rung 3",
+  "retracted": "2026-10-20",
+  "because": "Rung 2 is the flagship and it is reproduced (val accuracy 0.9999, sparse circuit, 3/3 seeds, results/grokking_nanda_p113.json)"
+ },
+ {
+  "sentence": "metric-suspect",
+  "retracted": "2026-10-20",
+  "because": "the P=59 control was re-measured with the energy metric on 2026-10-19: 2 of 3 seeds sparse, MIXED (results/grokking_p59_repo_energy.json)",
+  "only": [
+   "portfolio/paper/main.tex"
+  ]
+ },
+ {
+  "sentence": "3 seeds planned, 1 completed",
+  "retracted": "2026-10-20",
+  "because": "the capstone ran 3 seeds x 20k steps (results/capstone_20k.json)"
+ },
+ {
+  "sentence": "not yet reproduced",
+  "retracted": "2026-10-20",
+  "because": "Rung 2 is reproduced (val accuracy 0.9999, sparse circuit, 3/3 seeds, results/grokking_nanda_p113.json)",
+  "only": [
+   "vault/00_meta/02_skill-tree.md"
+  ]
+ },
+ {
+  "sentence": "path patching is still validated only by unit tests",
+  "retracted": "2026-10-20",
+  "because": "the end-to-end path-patching result on Rung 1's own checkpoint (effect 0.8215, results/exp4_standard.json)"
+ },
+ {
+  "sentence": "no prose yet",
+  "retracted": "2026-10-20",
+  "because": "the mini-paper is written from the manifests (portfolio/paper/main.tex)",
+  "only": [
+   "vault/00_meta/02_skill-tree.md"
+  ]
+ },
+ {
+  "sentence": "Every manifest committed in this repository reports",
+  "retracted": "2026-10-20",
+  "because": "the GPU manifests (results/grokking_nanda_p113.json, results/induction_standard.json, results/capstone_20k.json) report device: cuda"
+ },
+ {
+  "sentence": "GPU run in flight",
+  "retracted": "2026-10-20",
+  "because": "issue #169 is closed: the run happened on 2026-10-20 (results/induction_standard.json)",
+  "only": [
+   "vault/07_capstone/checklist.md"
+  ]
+ },
+ {
+  "sentence": "needs a confirmed induction-head checkpoint before real-activation SAE is meaningful (issue #169)",
+  "retracted": "2026-10-20",
+  "because": "issue #169 is closed and the checkpoint exists; the dashboard is descoped for want of a browsable artifact, not for want of a head"
+ },
+ {
+  "sentence": "Sparsity sweep (single seed)",
+  "retracted": "2026-11-12",
+  "because": "the sweep is three seeds (results/exp3_superposition_sweep.json)"
+ },
+ {
+  "sentence": "The drop to 16/20 at sparsity 0.001",
+  "retracted": "2026-11-12",
+  "because": "the extreme-sparsity limit is a three-seed mean +- spread (17.00 +- 0.82 of 20 at sparsity 0.001, results/exp3_superposition_sweep.json)"
+ },
+ {
+  "sentence": "Capacity limit at extreme sparsity (0.001): 16/20 features represented",
+  "retracted": "2026-11-12",
+  "because": "the extreme-sparsity limit is a three-seed mean +- spread (17.00 +- 0.82 of 20 at sparsity 0.001, results/exp3_superposition_sweep.json)"
+ },
+ {
+  "sentence": "BPE (for natural-text experiments)",
+  "retracted": "2026-11-16",
+  "because": "no experiment uses a tokenizer or natural-language text; every task trains on synthetic integer token ids"
+ },
+ {
+  "sentence": "223 tests green",
+  "retracted": "2026-11-16",
+  "because": "a dated release note from 2026-09-17 that the vault home presented as current; the gate's test count is whatever `make test-cov` prints today",
+  "only": [
+   "vault/00_meta/00_home.md"
+  ]
+ },
+ {
+  "sentence": "confirms a head on one seed of",
+  "retracted": "2026-11-19",
+  "because": "the re-measured per-head rule confirms no head on any seed (results/induction_content.json)"
+ },
+ {
+  "sentence": "confirms a head on 1/3 seeds → verdict PARTIAL",
+  "retracted": "2026-11-19",
+  "because": "both content-task verdicts are NEGATIVE after the seeding fix (results/induction_content.json)"
+ },
+ {
+  "sentence": "waiting for its GPU run",
+  "retracted": "2026-11-19",
+  "because": "the content task ran on 2026-11-09 and again on 2026-11-17"
+ },
+ {
+  "sentence": "run complete, verdict PARTIAL",
+  "retracted": "2026-11-19",
+  "because": "both verdicts are NEGATIVE since the 2026-11-17 re-run"
+ },
+ {
+  "sentence": "scheduled for v1.1",
+  "retracted": "2026-11-19",
+  "because": "issue #168 has not run and is not scheduled; v1.1 has shipped",
+  "only": [
+   "portfolio/RESULTS.md"
+  ]
+ },
+ {
+  "sentence": "Rung 3 is the only fully reproduced rung",
+  "retracted": "2026-11-19",
+  "because": "Rung 2 was reproduced on 2026-10-14 (results/grokking_nanda_p113.json)"
+ },
+ {
+  "sentence": "Nothing here was run on a production-scale language model.",
+  "retracted": "2026-11-19",
+  "because": "Rung 7 runs the instruments on pretrained GPT-2 small (results/gpt2_small_stage2.json)"
+ },
+ {
+  "sentence": "a 64-feature one passes the pre-registered rule on two of three",
+  "retracted": "2026-12-12",
+  "because": "ADR-0043: with dead-feature resampling the 64-feature dictionary passes on all three source models"
+ },
+ {
+  "sentence": "and anything on a natural-language model",
+  "retracted": "2026-11-19",
+  "because": "Rung 7 runs the instruments on pretrained GPT-2 small (results/gpt2_small_stage2.json)"
+ },
+ {
+  "sentence": "re-measure pending, issue #196",
+  "retracted": "2026-11-19",
+  "because": "the P=59 control was re-measured on 2026-10-19: 2 of 3 seeds sparse, MIXED (results/grokking_p59_repo_energy.json)"
+ },
+ {
+  "sentence": "It is the only open item that can",
+  "retracted": "2026-11-19",
+  "because": "issue #200 is closed; the run finished NEGATIVE"
+ },
+ {
+  "sentence": "does not explain the difference",
+  "retracted": "2026-12-12",
+  "because": "ADR-0042 measured it: the negative and backup name movers account for the difference (results/gpt2_l9h6_paths.json)"
+ },
+ {
+  "sentence": "does not explain the gap",
+  "retracted": "2026-12-12",
+  "because": "ADR-0042 measured it: the negative and backup name movers account for the difference (results/gpt2_l9h6_paths.json)"
+ },
+ {
+  "sentence": "70.2",
+  "retracted": "2026-12-12",
+  "because": "the pentagon check was re-run with a manifest (results/exp3_pentagon.json)",
+  "only": [
+   "portfolio/RESULTS.md",
+   "portfolio/projects/rung-3-superposition/index.md",
+   "portfolio/paper/main.tex"
+  ]
+ },
+ {
+  "sentence": "so the size that works depends on the model (ADR-0041) - The source",
+  "retracted": "2026-12-12",
+  "because": "ADR-0043: with dead-feature resampling 64 features pass on all three source models"
+ },
+ {
+  "sentence": "No induction head is confirmed anywhere in this repo",
+  "retracted": "2026-12-24",
+  "because": "copying heads form on every seed (results/induction_standard.json) and an induction head in Pythia-70m (results/pythia_formation.json); the teaching notebook still said this"
+ },
+ {
+  "sentence": "The Rung 2 grokking verdict is under audit",
+  "retracted": "2026-12-24",
+  "because": "the audit ended on 2026-10-14: the sparse circuit is there (results/grokking_nanda_p113.json)"
+ }
+]

@@ -365,7 +365,7 @@ def train_model(
 
     `fresh_batches_fn`, if given, is called once per epoch with the epoch
     index and must return a fresh DataLoader over a newly sampled set of
-    sequences — the regime exp1's `--standard`/`--scale large` presets
+    sequences — the regime exp1's `--standard` preset
     force, because the 2026-08-02 matched comparison found the fixed,
     epoch-reused dataset actively harmful (0.45% vs 53.5% val accuracy;
     see portfolio/RESULTS.md Rung 1). Without it this experiment's
@@ -1228,13 +1228,11 @@ def _write_seed_manifest(
 
 
 def apply_config_presets(args: argparse.Namespace) -> None:
-    """Resolve the named config presets (--quick / --standard / --scale).
+    """Resolve the named config presets (--quick / --standard).
 
     Extracted from main() so the preset matrix is directly testable —
     every preset is a pinned config that must match the exp1 preset of
     the same name, because the cascade's three rungs share one model.
-    `--scale` resolves first: `--scale standard` is an alias for
-    `--standard`, and a conflicting combination fails loudly.
     """
     if args.quick:
         args.vocab_size = 64
@@ -1245,14 +1243,6 @@ def apply_config_presets(args: argparse.Namespace) -> None:
         args.epochs = 500
         args.num_train = 1024
         logger.info("QUICK MODE: reduced config for fast iteration")
-
-    if args.scale == "standard":
-        args.standard = True
-    elif args.scale == "large" and args.standard:
-        raise SystemExit(
-            "--standard and --scale large select different configs; "
-            "pass only --scale large (or only --standard)."
-        )
 
     if args.standard:
         args.vocab_size = 2048
@@ -1268,23 +1258,6 @@ def apply_config_presets(args: argparse.Namespace) -> None:
             "STANDARD MODE: canonical standard-scale config matching exp1 "
             "--standard (vocab=2048, seq=64, d_model=64, epochs=3000, "
             "batch=64, fresh batches)"
-        )
-
-    if args.scale == "large":
-        # The same scaled GPU config exp1's --scale large selects; the
-        # cascade measures one model at whichever scale Rung 1 ran.
-        args.vocab_size = 2048
-        args.seq_len = 128
-        args.d_model = 256
-        args.n_layers = 4
-        args.n_heads = 8
-        args.epochs = 1500
-        args.num_train = 16384
-        args.batch_size = 128
-        args.fresh_batches = True
-        logger.info(
-            "SCALE=large: vocab=2048, seq=128, d_model=256, 4 layers, "
-            "8 heads, epochs=1500, batch=128, fresh batches"
         )
 
 
@@ -1344,19 +1317,6 @@ def build_parser() -> argparse.ArgumentParser:
             "measure one shared model: vocab_size=2048, seq_len=64, "
             "d_model=64, 2 layers, 4 heads, epochs=3000, num_train=8192, "
             "fresh batches on."
-        ),
-    )
-    parser.add_argument(
-        "--scale",
-        type=str,
-        choices=["standard", "large"],
-        default=None,
-        help=(
-            "Named config preset. 'standard' is identical to --standard. "
-            "'large' is the scaled GPU config (vocab_size=2048, seq_len=128, "
-            "d_model=256, 4 layers, 8 heads, epochs=1500, num_train=16384, "
-            "fresh batches) — the same preset exp1's --scale large selects, "
-            "so a Rung 4 run can be matched to a Rung 1 run at either scale."
         ),
     )
     parser.add_argument(

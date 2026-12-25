@@ -19,7 +19,7 @@
 set -euo pipefail
 
 # --- Configuration ---
-TEMPLATES_DIR="$(cd "$(dirname "$0")/../templates" && pwd)"
+TEMPLATES_DIR="$(cd "$(dirname "$0")/../vault/templates" && pwd)"
 # --- Validation (before reading $1..$3: `set -u` would abort with "unbound variable") ---
 if [ $# -lt 3 ]; then
     echo "Usage: $0 <phase> <kind> \"<Title>\""
@@ -50,7 +50,7 @@ esac
 FILENAME="$(echo "$TITLE" \
     | tr '[:upper:]' '[:lower:]' \
     | sed -e 's/[^a-z0-9]/-/g' -e 's/--*/-/g' -e 's/^-//' -e 's/-$//')"
-DEST="${PHASE}/${KIND}/${FILENAME}.md"
+DEST="vault/${PHASE}/${KIND}/${FILENAME}.md"
 
 # --- Check if template exists ---
 if [ ! -f "${TEMPLATES_DIR}/${TPL}" ]; then
@@ -85,7 +85,7 @@ echo "Created: $DEST"
 # --- Suggest wikilink to paste ---
 echo ""
 echo "Add this link where needed:"
-echo "  [[${PHASE}/${KIND}/${FILENAME}|${TITLE}]]"
+echo "  [[vault/${PHASE}/${KIND}/${FILENAME}|${TITLE}]]"
 
 if [ "$KIND" = "exercises" ] || [ "$KIND" = "proofs" ]; then
     echo ""

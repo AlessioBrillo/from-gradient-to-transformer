@@ -10,14 +10,15 @@ The status table is [RESULTS](../portfolio/RESULTS.md), generated from the run r
 - **Replicates the literature:** grokking with a sparse Fourier circuit (Rung 2), the superposition transition
   and pentagon (Rung 3), formation and causal use of an induction head in Pythia-70m (Rung 1c), the direct
   effects and the self-repair of GPT-2's name movers (Rung 7).
-- **New here, small scale:** three different circuits for one content-based copy, depending on the initial
-  weights (Rung 1b), and a head whose direct and total effects have opposite signs, with the heads that undo it
+- **New here, small scale:** thirty small models that copy equally well with different circuits, in shares with
+  intervals, and a third of them changing circuit while they train (Rung 1b, ADR-0052); a head whose direct and total effects have opposite signs, with the heads that undo it
   (Rung 6).
 - **Settled by a two by two:** the joint capstone memorizes addition only when weak weight decay and a second task
   coincide; changing either one is enough (ADR-0050).
 - **Failed as pre-registered:** the per-head rule of the content task (ADR-0033) and the two-circuit account of
   it (ADR-0051), the ablation thresholds on GPT-2 (ADR-0034, 0035), the first self-repair statistic
-  (ADR-0046), the restricted-loss rule for grokking (ADR-0044) and the naming test of dictionary features (ADR-0049).
+  (ADR-0046), the restricted-loss rule for grokking (ADR-0044), the sparse-in-function rule for
+  the capstone (ADR-0053) and the naming test of dictionary features (ADR-0049).
 
 Not attempted: automated circuit discovery with edges and pruning (ACDC, descoped), a sparse autoencoder on
 GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patching only).
@@ -34,8 +35,8 @@ GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patc
   PARTIAL to NEGATIVE) and moved two Rung 4 numbers by more than their error
   bar; see the 2026-11-12 entry of the
   [Honesty Ledger](../portfolio/LEDGER.md) and its 2026-11-17 addendum.
-- **Rung 1b.** The key-only reading of one seed came after the data. Six models are too few to say how often each
-  circuit appears.
+- **Rung 1b.** The two families of circuits and their change during training were seen in the census, not predicted. They
+  need a rule fixed first and new models.
 - **"K-composition score".** The metric of that name in the manifests measures composition through the query.
   See the 2026-12-23 entry of the [Honesty Ledger](../portfolio/LEDGER.md).
 - **Phase diagram.** The protocol-ablation sweep (issue #168) was descoped on 2026-11-20
@@ -93,91 +94,27 @@ different hardware are especially welcome; see
 
 ## Reusing the method
 
-This is the method behind this repository's record, written so that you can apply it to your
-own experiments in an afternoon. It is three small mechanisms. None of them is clever; what
-matters is that they fail the build.
+Start with [Break the instrument](../notebooks/break_the_instrument.ipynb), a notebook that runs in the browser
+([Colab](https://colab.research.google.com/github/AlessioBrillo/from-gradient-to-transformer/blob/main/notebooks/break_the_instrument.ipynb))
+in a couple of minutes: four measurements that were wrong here, and the check that exposes each. The rest is bookkeeping, and
+what matters is that it fails the build:
 
-### The problem it solves
+1. **A record for every run.** `ResultsManifest` in [`src/results.py`](../src/results.py) writes seeds, arguments, metrics per
+   seed, device, commit and whether the tree was clean. A record from a dirty tree is not evidence: run it again, never edit
+   the field.
+2. **A tag next to every number**, `<!-- manifest: results/<name>.json -->` (in LaTeX a `% manifest:` line).
+   `python -m src.results verify` fails on a missing, untracked or dirty record.
+3. **Numbers checked against records.** [`scripts/docs_audit.py`](../scripts/docs_audit.py) compares the tables with the records
+   they cite. Better still, generate the table from the records, as [`src/status_table.py`](../src/status_table.py) does.
+4. **Retracted sentences stay retracted.** Each goes into [`scripts/retracted.json`](../scripts/retracted.json) with the reason,
+   and is searched in every public document and notebook.
+5. **Rules before runs.** An [ADR](adr/README.md) with the configuration, the rule and the meaning of a FAIL is committed before
+   the code. After the run it is not edited; a correction is a new one. Work the rule on numbers you already know, and compute
+   how often it would pass if you are right: a rule can fail for lack of data.
+6. **A ledger of corrections**, newest first, nothing deleted.
 
-A results document drifts. A number is copied once and the run is re-done; a sentence says
-"not yet tested" after the test ran; a verdict is written before the data exists. Reading the
-text again does not catch this, because the text is internally consistent. This repository
-went through seventeen audits that found exactly this, and each is in the
-[Honesty Ledger](../portfolio/LEDGER.md).
+To adopt it, copy `src/results.py`, `scripts/docs_audit.py` and `scripts/retracted.json`, replace the document lists and the
+sentences with yours, and run both checks in your CI.
 
-### 1. A manifest for every run
-
-Each run writes one JSON file under `results/`, through `ResultsManifest` in
-[`src/results.py`](../src/results.py). It records the experiment name, the seeds, the
-arguments, one metric dictionary per seed, the aggregate (mean, std, min, max, n), the device,
-the wall clock, and the **git SHA plus a `git_dirty` flag**.
-
-Rule: a manifest with `git_dirty: true` or `git_sha: unknown` is not evidence. Re-run it from a
-clean clone; never edit those fields.
-
-### 2. A tag next to every number
-
-Wherever a document quotes a result, put the manifest beside it:
-
-```markdown
-Validation accuracy 0.9999 ± 0.0002 on 3/3 seeds.
-<!-- manifest: results/grokking_nanda_p113.json -->
-```
-
-`python -m src.results verify` fails if a tag points at a file that is not tracked, if a
-manifest is dirty, or if a number cannot be traced. In LaTeX use a `% manifest: results/<name>.json`
-line.
-
-### 3. A ratchet on the prose
-
-[`scripts/docs_audit.py`](../scripts/docs_audit.py) has four parts, each born from a real
-failure:
-
-| Part | What it fails on |
-|---|---|
-| `STALE_CLAIMS` | a sentence you retracted comes back. Add `(file, sentence, what replaced it, date)` every time you correct the record |
-| `REQUIRED_MANIFESTS` | a current-facing document states a result but names no manifest |
-| numbers against manifests | a table cell near a tag disagrees with the manifest's value |
-| `results/INDEX.md` | a manifest is tracked but nobody indexed it, or an index row points at nothing |
-
-Add a `STALE_CLAIMS` entry the moment you fix a wrong sentence; that is the whole discipline.
-
-### 4. Pre-register, then run
-
-Before writing the experiment code, commit an ADR (`docs/adr/NNNN-*.md`) that fixes the
-configuration, the pass criteria and what a FAIL would mean. Then write the code, run it from a
-clean clone, and publish the verdict **even when it is negative**. Four of the eight GPT-2
-stages here failed and are reported as failures, although the thresholds turned out to be wrong ([ADR-0034](adr/0034-gpt2-small-real-model-test.md),
-[ADR-0035](adr/0035-gpt2-mean-ablation-and-direct-path-patching.md)). An ADR is never edited
-after its run: a correction is a new, dated ADR.
-
-### 5. A ledger for corrections
-
-One file, newest first, one entry per audit: what was wrong, how it was found, what changed,
-and the trend. Do not delete entries. The point is to see whether problems are caught faster or
-accumulate.
-
-### Adopting it
-
-1. Copy `src/results.py` and `scripts/docs_audit.py` (standard library plus the manifest class).
-2. Replace the rung lists and `STALE_CLAIMS` inside them with your own.
-3. Make `python -m src.results verify` and `python scripts/docs_audit.py` steps of your CI. A
-   check that is not in CI is a suggestion.
-
-### Pitfalls we hit
-
-- **An untagged section is not checked.** The number audit only reads tables in sections that
-  carry a tag. Tag the section, not just one cell.
-- **Head names read as numbers.** `9.9` in a table is parsed as a float; write `L9H9`.
-- **A tag proves some evidence exists, not that it is the evidence for that number.** That is
-  why part three compares the values.
-- **A number repeated in a dozen files.** State it once and link to it. A retracted reading survived two months
-  in three documents because each had its own copy.
-- **A rule the original result would fail.** Work your threshold on the source's published numbers first.
-- **A verdict written before the data.** Keep the ADR and the run in separate commits, ADR
-  first.
-- **A seed that does not pin the model.** Two commands of one configuration disagreed because
-  the run seed did not seed the initial weights ([Ledger, 2026-11-12](../portfolio/LEDGER.md)).
-  Re-run the same command twice before trusting it.
-- **Ledger and results in one file.** They were split on 2026-11-20 so that the results page
-  starts with results.
+What still goes wrong: a tag proves that *some* evidence exists, a section without a tag is not checked, a number copied into a
+dozen files keeps its old value in one of them, and no check reads the meaning of a sentence.

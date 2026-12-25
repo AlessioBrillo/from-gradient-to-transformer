@@ -128,3 +128,10 @@ def test_resume_missing_checkpoint_file_warns_and_starts_fresh(
         "RESUME" in w and "starting fresh" in w for w in warnings
     ), f"no RESUME warning logged, got: {warnings}"
     assert isinstance(metrics, dict)
+
+
+def test_the_checkpoint_folder_is_created(tmp_path: Path) -> None:
+    """A fresh clone has no `checkpoints/`: a GPU run died at its first save (2026-12-24)."""
+    folder = tmp_path / "not" / "there"
+    train_single_seed(_tiny_cfg(), seed=0, checkpoint_dir=folder)
+    assert (folder / "exp6_capstone_seed0_step4.pt").is_file()

@@ -14,7 +14,7 @@ effect is the fall of `logit(answer) − logit(counterfactual)`.
 
 | Intervention | Effect |
 |---|---|
-| Remove the head (zero ablation) | 0.590 ± 0.141 |
+| Remove the head (zero ablation) | 0.590 ± 0.140 |
 | Replace only its direct path to the logits (path patching) | 0.705 ± 0.041 |
 | Replace the residual stream at one layer and position (mean recovery) | 0.083 ± 0.000 |
 
@@ -41,7 +41,7 @@ ablating every head equals a model without attention.
 Before 2026-08-01 none of this intervened on what it claimed. The ablation acted after `W_O`, the patch
 never reached the residual stream, and the metric was `top1 − top2`, which measures confidence and
 not correctness. Later the head detector here turned out to read the upper triangle of a causal attention
-matrix, which is always zero. [Reconstruction](../../../05_llm_engineering/proofs/intervention-validity.md),
+matrix, which is always zero. [Reconstruction](../../../vault/05_llm_engineering/proofs/intervention-validity.md),
 [Honesty Ledger](../../LEDGER.md).
 
 ## Limits

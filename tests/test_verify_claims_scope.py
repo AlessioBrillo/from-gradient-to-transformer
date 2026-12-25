@@ -83,3 +83,15 @@ def test_all_tracked_clean_manifests_pass(tmp_path: Path, monkeypatch) -> None:
     problems = verify_claims(tmp_path, _claims_file(tmp_path))
     manifest_tier = [p for p in problems if "no <!-- manifest" not in p]
     assert manifest_tier == [], problems
+
+
+def test_the_history_folder_is_checked_and_remote_staging_is_not(
+    tmp_path: Path, monkeypatch
+) -> None:
+    for folder in ("history", "remote"):
+        (tmp_path / folder).mkdir()
+        _manifest(tmp_path / folder, TRACKED, dirty=True)
+    monkeypatch.setattr(results_mod, "_git_tracked", lambda _p: True)
+
+    problems = [p for p in verify_claims(tmp_path, _claims_file(tmp_path)) if "dirty" in p]
+    assert len(problems) == 1 and "history" in problems[0]

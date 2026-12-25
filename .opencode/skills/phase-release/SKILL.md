@@ -15,12 +15,12 @@ If items are incomplete, list them for the user and ask whether to proceed or fi
 
 ### Step 2 — Verify Skill Tree Proofs
 
-Read `00_meta/02_skill-tree.md`. Check that every skill for `Phase N` has a linked proof file.
+Read `vault/00_meta/02_skill-tree.md`. Check that every skill for `Phase N` has a linked proof file.
 Missing proofs are gaps — flag them to the user.
 
 ### Step 3 — Update Progress Log
 
-Append to `00_meta/03_journal.md`:
+Append to `vault/00_meta/03_journal.md`:
 
 One table row at the bottom (date, then what a reader would want to find):
 
@@ -31,7 +31,7 @@ One table row at the bottom (date, then what a reader would want to find):
 ### Step 4 — Commit Changes on Dev
 
 ```bash
-git add 00_meta/03_journal.md
+git add vault/00_meta/03_journal.md
 git commit -m "docs(meta): mark Phase N as complete in the journal"
 git push
 ```
@@ -43,7 +43,7 @@ gh pr create \
   --base main \
   --head dev \
   --title "chore(release): Phase N complete" \
-  --body "Phase N: <phase name>\n- All checklist items verified\n- Skill tree proofs linked\n\nSee [[00_meta/03_journal]] for details."
+  --body "Phase N: <phase name>\n- All checklist items verified\n- Skill tree proofs linked\n\nSee [[vault/00_meta/03_journal]] for details."
 ```
 
 ### Step 6 — Wait for CI (CRITICAL)

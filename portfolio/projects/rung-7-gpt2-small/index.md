@@ -44,6 +44,14 @@ verdicts stay FAIL: a threshold is not moved after the run.
 The induction heads are redundant in the same way: at least five heads attend to the copy position almost
 as strongly, and removing the top ten takes away 77% of the gain. That comparison had no rule.
 
+**Changing the method did not help.** The easy excuse for stages 3 and 5 was zero ablation, which pushes a head outside its
+usual range. Stages 6 and 7 asked again with mean ablation, under rules fixed first, and failed too. For the name movers the
+fall was smaller than random triples of heads reach at their 95th percentile (22.1%).
+
+**One run was thrown away for its provenance.** It had been made in a container without a checkout, so its record said
+`git_dirty: true`. Editing that field would have left the numbers right and the evidence false. The run was repeated from a
+clean clone and agreed to every digit shown.
+
 ## Is the work really taken over?
 
 Yes. [ADR-0048](../../../docs/adr/0048-selfrepair-corrected-statistic.md) compares each head's direct effect
@@ -51,6 +59,21 @@ with what the whole network shows (**PASS**): 86% of the name movers' direct eff
 Twelve unnamed heads do not behave that way.
 
 <!-- manifest: results/gpt2_selfrepair_adr0048.json -->
+
+By what? [ADR-0054](../../../docs/adr/0054-selfrepair-sources.md) splits the difference with no remainder, on new seeds
+(**PASS**). Share of the direct effect that each source hides; a negative share adds to it instead:
+
+| Head | Later attention heads | Later MLPs | LayerNorm scale | All |
+|---|---|---|---|---|
+| The three together | 0.88 | -0.03 | 0.02 | 0.87 |
+| L9H6 | 1.42 | 0.02 | 0.01 | 1.45 |
+| L9H9 | 0.82 | -0.05 | 0.02 | 0.79 |
+| L10H0 | 0.39 | -0.00 | 0.02 | 0.41 |
+
+<!-- manifest: results/gpt2_repair_sources.json -->
+
+So it is attention heads that compensate. Rushing and Nanda (2024) report up to about 30% from the LayerNorm alone, averaged
+over other heads and text; on this task it is about 2%.
 
 A first attempt, [ADR-0046](../../../docs/adr/0046-gpt2-name-mover-self-repair.md), **failed** because its
 statistic had the wrong sign for a negative effect

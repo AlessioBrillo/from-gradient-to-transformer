@@ -27,10 +27,31 @@ Almost every entry below is one of six mistakes. The date is the entry where it 
 | The run is not the run you think | A seed that did not pin the weights (2026-11-12); a lock file that dirtied clones (2026-12-12) | Run one command twice, from a clean clone |
 | The words outlive the evidence | A retracted reading kept in the paper beside its own figure (2026-12-23); numbers with no record (2026-10-11) | Say each number once and link to it |
 
+## The turns that changed the claims
+
+| When | Believed | Found |
+|---|---|---|
+| 2026-08-01 | Head ablation and patching backed the causal claims | They never intervened on what they named |
+| 2026-10-11 | A passing check meant every number was backed | The best finding had no run record |
+| 2026-10-14 | The grokking model was dense | The metric added up noise; the circuit is sparse |
+| 2026-10-19 | No head copies, at any scale | The detector read another head, and its test agreed |
+| 2026-10-20 | The head that then appeared was an induction head | It copies by fixed position |
+| 2026-11-17 | A seed fixes the model | The weights were drawn before the seed was set |
+| 2026-12-11 | The 64-feature dictionary is robust | Not on another source model, until dead features are restarted |
+| 2026-12-22 | The name movers did not matter | Later components hide 86% of their direct effect |
+| 2026-12-23 | Checked numbers make the text right | The paper contradicted its own figure |
+| 2026-12-24 | Copying by content is one circuit, or two | Thirty models, two families, and circuits that move while the behaviour stays |
+
+Most rows are the same event: a claim passed its checks because no check looked at the thing claimed.
+
 ## Index of audits
 
 | Date | Audit |
 |------|-------|
+| 2026-12-24 | [ADR-0053 run record: a few frequencies carry most of the capstone's addition, and the rule fails by a few points](#2026-12-24--adr-0053-run-record-a-few-frequencies-carry-most-of-the-capstones-addition-and-the-rule-fails-by-a-few-points) |
+| 2026-12-24 | [ADR-0052 run record: no single circuit copies, and a third of the models change circuit while they train](#2026-12-24--adr-0052-run-record-no-single-circuit-copies-and-a-third-of-the-models-change-circuit-while-they-train) |
+| 2026-12-24 | [ADR-0055 run record: the dictionary features follow the token about to be copied](#2026-12-24--adr-0055-run-record-the-dictionary-features-follow-the-token-about-to-be-copied) |
+| 2026-12-24 | [ADR-0054 run record: later attention heads hide the name movers' effect, not the LayerNorm or the MLPs](#2026-12-24--adr-0054-run-record-later-attention-heads-hide-the-name-movers-effect-not-the-layernorm-or-the-mlps) |
 | 2026-12-23 | [ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded](#2026-12-23--adr-0049-run-record-most-dictionary-features-track-neither-the-token-nor-the-position-and-two-runs-were-not-seeded) |
 | 2026-12-23 | [ADR-0050 run record: with enough weight decay the capstone learns both tasks](#2026-12-23--adr-0050-run-record-with-enough-weight-decay-the-capstone-learns-both-tasks) |
 | 2026-12-23 | [ADR-0051 run record: the content copy uses a circuit the account did not contain](#2026-12-23--adr-0051-run-record-the-content-copy-uses-a-circuit-the-account-did-not-contain) |
@@ -66,29 +87,107 @@ Almost every entry below is one of six mistakes. The date is the entry where it 
 | 2026-08-01 | [Validity Pass: three causal claims were measuring the wrong thing](#2026-08-01--validity-pass-three-causal-claims-were-measuring-the-wrong-thing) |
 | 2026-07-26 | [Reproducibility Audit: Real Bug Found, Claims Reconciled to Evidence](#2026-07-26--reproducibility-audit-real-bug-found-claims-reconciled-to-evidence) |
 
-Seventeen audits have now caught real problems in this repository's causal claims and
-evidence base. They include claims that were wrong or unbacked, a claim that was
-**right and had been called wrong by its own metric** (2026-10-14), four
-content-task audits (2026-10-22, 2026-10-25, 2026-11-04 and 2026-11-11) that found the
-experiment supposed to close the last open question **could not have produced a
-verdict at all** — first because its verdict code would crash, then because its
-instrument measured the wrong position, then because the verdict read the wrong
-head and the cascade could silently analyse another model, and finally because
-the published verdict was not the one the code computes — a twelfth (2026-11-12)
-that found the run seed does not pin the model's initial weights, so two
-commands of one configuration disagreed — and a thirteenth (2026-11-17) that found
-the repository's own documentation of itself (a model card, a skill tree) stating
-things its evidence did not — and a fourteenth (2026-12-06) that found the
-tagged release contradicting itself in links, status and rules, and a fifteenth (2026-12-11) that found the paper, the writeup and the model card behind the experiments, and a sixteenth (2026-12-12) that found a lock file that dirtied every clean clone and a published number with no manifest, and a seventeenth (2026-12-23) that found the paper contradicting its own figure and a bibliography with wrong authors. All
-entries stay here — the point of this file is to make it easy to
-see the trend (are correctness problems getting caught faster, or accumulating?),
+All entries stay here: the point of this file is to make it easy to see the trend (are correctness problems getting caught faster, or accumulating?),
 not to keep only the latest one.
+
+## 2026-12-24 — ADR-0053 run record: a few frequencies carry most of the capstone's addition, and the rule fails by a few points
+
+<!-- manifest: results/capstone_causal_frequencies.json -->
+<!-- manifest: results/capstone_wd10_joint_rerun.json -->
+
+The arm "joint, 1.0" of ADR-0050 was trained again on a Kaggle GPU at `fab5fac`, this time keeping the weights. Its accuracies
+equal the published ones to four decimals. The frequencies were measured on a CPU from a clean clone of `b262dad`.
+
+| Seed | Frequencies chosen on training equations | Accuracy with only those | Without them | Best of ten random sets | Frequencies needed for 0.9 on new equations |
+|---|---|---|---|---|---|
+| 0 | 5 | 0.947 | 0.291 | 0.364 | 5 |
+| 1 | 4 | 0.859 | 0.198 | 0.304 | 5 |
+| 2 | 4 | 0.866 | 0.200 | 0.403 | 5 |
+
+- **FAIL: one seed of three passes, and two were needed.** All three use at most 13 frequencies and lose the answer without
+  them, but on seeds 1 and 2 the chosen ones give 0.859 and 0.866 on new equations, against the 0.9 asked.
+- **What the numbers say, without a verdict.** This model is not dense in the sense that matters. Four or five of 56
+  frequencies do most of the addition while they hold 39% to 46% of the energy. The energy rule counts 37 to 39. Random sets of
+  the same size reach at most 0.40.
+- **Why the rule failed.** It took the smallest set that reaches 0.9 on *training* equations and asked for 0.9 on new ones, with
+  no margin between the two. On the models of Rung 2, used to try it, that gap was not visible. With 5 frequencies every seed passes
+  0.9 on new equations; this last column was added after the verdict.
+- **What is left over.** Without those frequencies accuracy is still 0.20 to 0.29, far above chance (0.009) and above the Rung 2
+  models. The weaker frequencies carry part of the answer here.
+- **An incident.** The first GPU run died after 75 minutes: the folder for its checkpoints did not exist. The code now creates it
+  before training, and the save was rehearsed in a fresh clone before the second run.
+
+## 2026-12-24 — ADR-0052 run record: no single circuit copies, and a third of the models change circuit while they train
+
+<!-- manifest: results/circuit_census.json -->
+
+Thirty models trained together on a Kaggle T4 at commit `c366a4f` (8.3 hours; the speed probe projected 15.7 hours for sixty,
+so the rule of the ADR chose thirty). Labels measured on a CPU from a clean clone of `a8582b3`. All thirty copy.
+
+| Smallest set of inputs that is enough | Models | Share, 95% interval |
+|---|---|---|
+| Key and value (a relay) | 17 | 57% [39–73] |
+| Query, key and value | 5 | 17% [7–34] |
+| Query (a pointer) | 4 | 13% [5–30] |
+| Key | 2 | 7% [2–21] |
+| Query and value | 1 | 3% [1–17] |
+| Query and key | 1 | 3% [1–17] |
+
+- **All three verdicts PASS.** Every model gets a single label; the most common one is below 90% of the models; the rule of
+  ADR-0033 confirms a head in 6 of 30, 20% [10–37].
+- **The first verdict proves little, and I should have seen it.** A model that copies can always do it with all three inputs, so
+  `QKV` is available to nearly every model and `none` to nearly no one: the rule could hardly fail. `QKV` says that no smaller
+  set is enough, not how the model works. Labels that do say something cover 25 of 30, 83%, below the 90% asked.
+- **The rule of ADR-0033 fires only where the query matters.** It confirms the four pointers and two mixed models, and none
+  of the 17 relays.
+- **Not looked for, so descriptive: two families.** With layer 1 kept in query and key but not in the value, accuracy is at
+  most 0.02 in 22 models and at least 0.88 in 8. Nothing is in between.
+- **Not looked for, so descriptive: circuits move.** Eleven models end with another label than they had at epoch 250, when all of
+  them already copied. In all eleven the query enters. Both observations need a rule fixed first, on new models.
+- **Robustness.** Replacing layer 1's output by that of another sequence, instead of the mean, gives the same label in 25 of 30.
+  With a threshold of 0.8 or 0.95 in place of 0.9 the relay counts 18 and 17.
+- **What a seed is here.** Each model has its own initial weights and its own data. The census says that circuits differ between
+  seeds, not which of the two decides.
+
+## 2026-12-24 — ADR-0055 run record: the dictionary features follow the token about to be copied
+
+<!-- manifest: results/sae_copied_token.json -->
+
+Run from a clean clone of `7b143f5`, CPU, 74 minutes.
+
+- **PASS on all three source models.** Of the live features 83%, 98% and 92% follow the token the model is about to copy.
+  At the same positions almost none follows the current token or the position.
+- **What it says about ADR-0049.** That test asked about two labels and found at most 8%. Its verdicts stand, but "not
+  nameable" was a statement about the list of labels. It is the same mistake as the rule of Rung 1b, which listed one
+  mechanism.
+- **What it does not say.** No feature can be read as one token. Half of a feature's activation is spread over 187 to 329
+  tokens (median), as the ADR had to expect from 64 features and 2048 tokens.
+- **Principal components do it too, less often:** 70%, 69% and 50%. They follow the current token in 23% to 42% of cases, so the
+  dictionary separates the output from the input better than PCA does. That comparison had no rule.
+
+## 2026-12-24 — ADR-0054 run record: later attention heads hide the name movers' effect, not the LayerNorm or the MLPs
+
+<!-- manifest: results/gpt2_repair_sources.json -->
+
+Run from a clean clone of `7b143f5`, CPU, seeds 6 to 8, not used before.
+
+- **PASS on the pooled seeds and on each.** Of the name movers' direct effect 87% is hidden, and later attention
+  heads account for 88% on their own. The final LayerNorm's scale adds 2% and later MLPs take back 3%. The parts are
+  exact: they add up to the total with no remainder.
+- **What it supports.** The pages have said "later heads compensate" since 2026-12-22. ADR-0048 had not measured the source.
+  It is now measured.
+- **Not the same for the three.** The hidden share is 1.45 for L9H6, 0.79 for L9H9 and 0.41 for L10H0. The group rule passes; L10H0
+  alone would not reach the 0.5 it asks.
+- **Against the literature.** Rushing and Nanda (2024) find that the LayerNorm can repair up to about 30% of a direct effect.
+  Here it repairs about 2%. That is one task and three heads, not a contradiction of an average over many.
+- **The controls stay weak.** The strongest unnamed heads of layers 9 and 10 have direct effects of at most 0.06, against 0.49 to
+  1.96 for the name movers. No unnamed head of these layers is strong enough to be a fair comparison on this task.
 
 ## 2026-12-23 — ADR-0049 run record: most dictionary features track neither the token nor the position, and two runs were not seeded
 
 <!-- manifest: results/sae_features.json -->
 <!-- manifest: results/sae_fidelity.json -->
-<!-- manifest: results/sae_fidelity_pre_seedfix.json -->
+<!-- manifest: results/history/sae_fidelity_pre_seedfix.json -->
 
 Both runs from commit `4cdbeca`, clean tree, CPU of a Kaggle machine; the source checkpoints were checked by
 hash first.
@@ -104,7 +203,7 @@ hash first.
 - **How it was found.** The first ADR-0049 run had 20 and 23 silent features on two models where ADR-0043 had
   reported few dead ones. That run is discarded; its verdicts were also FAIL and FAIL.
 - **ADR-0045 re-run: both verdicts still PASS**, loss recovered 0.997, 0.995 and 1.000. The old manifest is kept as
-  `results/sae_fidelity_pre_seedfix.json`.
+  `results/history/sae_fidelity_pre_seedfix.json`.
 - **What the discarded run suggests.** With other initial weights, about a third of the features fell silent even
   with restarts, more than the 25% that ADR-0036 allows. ADR-0043 passed on every seed it tried; those seeds
   may have been kind. This is an observation from a discarded run, not a verdict.
@@ -922,7 +1021,7 @@ report on the very case it exists to measure — a distributed copy.
    the group ablation was a no-op. The addendum's reading
    "the candidates are not the carriers" is retracted — there were no
    candidates. Fixed in `src/experiments/copy_circuit.py`; the old manifest
-   (`results/induction_content_derisk.json`) is kept as evidence of the bug.
+   (`results/history/induction_content_derisk.json`) is kept as evidence of the bug.
 
 2. **Attribution shares could exceed 1.** `dla_positive_share` and
    `dla_top_head_share` divided by the signed total, so they could exceed
@@ -967,7 +1066,7 @@ ablation 0.9956, largest single-head drop 0.0986, DLA positive share 1.0. The
 seven criteria and their thresholds are untouched, and the mechanism report
 remains **secondary**.
 
-<!-- manifest: results/induction_content_derisk_fixed.json -->
+<!-- manifest: results/history/induction_content_derisk_fixed.json -->
 <!-- manifest: results/induction_content_derisk_standard.json -->
 
 **What it does not change.** The seven criteria, their thresholds and the
@@ -1190,7 +1289,7 @@ regenerated 2026-10-17 from the P=113 seed-0 GPU checkpoint of job A with their
 captions corrected to the sparse (energy) reading (`portfolio/figures/exp2_grokking_curve.png`,
 `portfolio/figures/exp2_fourier_weights.png`, `portfolio/figures/exp2_frequency_ablation.png`,
 `portfolio/figures/exp2_progress_measures.png`;
-re-analysis provenance `results/grokking_p113_gpu_reanalysis.json`).
+re-analysis provenance `results/history/grokking_p113_gpu_reanalysis.json`).
 
 ## 2026-10-11 — Integrity pass: the one solid finding had no manifest behind it
 
@@ -1276,7 +1375,7 @@ correct and almost entirely **unmeasured**: Rung 2 had never run, Rungs 1 and 4 
 post-fix standard-scale numbers, Rung 3 had never reproduced, Rung 5 was real only on
 synthetic data. This pass built a multi-seed provenance harness
 (`src/experiments/runner.py`, `src/results.py`, `make verify-claims` —
-[results-manifests-and-provenance](../06_production_ai/notes/results-manifests-and-provenance.md)) and pointed it at every rung
+[results-manifests-and-provenance](../vault/06_production_ai/notes/results-manifests-and-provenance.md)) and pointed it at every rung
 that fits this machine's CPU budget. What it found:
 
 - **Rung 3's root cause, finally found.** The 2026-07-26 and 2026-08-01 audits both
@@ -1288,9 +1387,9 @@ that fits this machine's CPU budget. What it found:
   `n_dimensions < n_features` bottleneck, decoder bias, ground-truth-free metrics); the
   phase transition now reproduces cleanly and immediately: **10/20 → 20/20 features
   represented as sparsity drops from 0.5 to 0.01.** See
-  [superposition-setup-validity](../05_llm_engineering/proofs/superposition-setup-validity.md) for the full reconstruction
+  [superposition-setup-validity](../vault/05_llm_engineering/proofs/superposition-setup-validity.md) for the full reconstruction
   with the diagnostic numbers that found it, and
-  [ex-01-falsify-your-own-metric](../06_production_ai/exercises/ex-01-falsify-your-own-metric.md) for why the *old* metric
+  [ex-01-falsify-your-own-metric](../vault/06_production_ai/exercises/ex-01-falsify-your-own-metric.md) for why the *old* metric
   couldn't have told the difference between broken and working even if the architecture
   had been right.
 - **Rung 1's task design was ill-posed for its entire history.** The repeated-token
@@ -1298,7 +1397,7 @@ that fits this machine's CPU budget. What it found:
   token" is ambiguous). The pre-existing `vocab_size=32`/prefix-length-32 default gave a
   **>99.99%** chance of a repeated token in the prefix — a birthday-problem calculation, not
   a guess (`prefix_duplicate_probability()`,
-  [ex-03-induction-task-design](../06_production_ai/exercises/ex-03-induction-task-design.md)). Fixed (`vocab_size=2048`
+  [ex-03-induction-task-design](../vault/06_production_ai/exercises/ex-03-induction-task-design.md)). Fixed (`vocab_size=2048`
   standard / `256` quick, ~20-23% collision). Fixing it alone did **not** produce induction
   heads at quick scale (`diag1_mass` peaked at 0.125, still below the 0.3 threshold) — a
   second, independent question this pass also built the tooling to test.
@@ -1310,7 +1409,7 @@ that fits this machine's CPU budget. What it found:
   condition crossed the induction-head detection threshold within this (still sub-standard)
   budget, but the fresh-batches trajectory was still improving at epoch 800 while the fixed
   condition was actively regressing. See
-  [induction-heads](../04_nlp_and_transformers/notes/induction-heads.md) for the full table.
+  [induction-heads](../vault/04_nlp_and_transformers/notes/induction-heads.md) for the full table.
 - **SAE on real activations, for the first time.** `exp5_sae_dashboard.py --activations-from`
   now harvests genuine residual-stream activations from a trained induction-heads
   checkpoint via a forward hook on `ln_final`, instead of only ever training on
@@ -1324,7 +1423,7 @@ that fits this machine's CPU budget. What it found:
   **Smoke check (2026-10-03)**: `scripts/verify_sae_induction.py` on a local SAE saw max
   activation ~8.1 and L0 ~250/512 (~49% active). This is not evidence of induction features;
   it is consistent with the dense-reconstruction reading above. See
-  [execution log](../07_capstone/execution-log.md).
+  [execution log](projects/capstone/index.md).
 - **Also this pass**: fixed a CI/local dev mismatch where `python-version: '3.11'` was
   pinned in `.github/workflows/python-ci.yml` while `uv.lock` and `[tool.mypy]` both target
   3.12 — the same class of silent mismatch that hid mypy crashing on numpy's stubs for an
@@ -1355,7 +1454,7 @@ names said:
 | 4 | A plotted metric was on the wrong scale | `exp1_induction_heads.py`, `compute_attention_entropy()` | `diag1_mass` summed per-head signal across heads instead of taking the max — a `[0, n_heads]`-scale number plotted against a per-head `0.3` threshold. Root cause of the 2026-07-26 "mass ≈ 1.0 but 0 heads detected" discrepancy: never the same unit. |
 
 **Fixes applied**, all with falsification tests that would have failed against the old code
-(see [intervention-validity](../05_llm_engineering/proofs/intervention-validity.md) for the full reconstruction):
+(see [intervention-validity](../vault/05_llm_engineering/proofs/intervention-validity.md) for the full reconstruction):
 - `causal_ablation()` now uses a `head_mask` applied *before* `W_O`, matching the approach
   `exp4_circuit_patching.py` already had right for its own head ablation. Falsified with:
   ablating every head in every block must reproduce the model's no-attention baseline

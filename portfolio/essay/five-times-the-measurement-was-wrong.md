@@ -41,6 +41,10 @@ I found this by blocking one input of the second layer at a time. It showed two 
 third in an older one. It also showed that the score I had called "K-composition" detected composition through the
 *query*. I had predicted what the test would show, in writing, and the prediction failed too.
 
+Then I trained thirty more. All of them copy. Seventeen relay the token, the others do it in five other ways, and my old
+rule would have found a circuit in six.
+<!-- manifest: results/circuit_census.json -->
+
 **The check:** do not test for the circuit you expect. Cut every channel and see which ones matter.
 
 ## 4. The heads that did not matter

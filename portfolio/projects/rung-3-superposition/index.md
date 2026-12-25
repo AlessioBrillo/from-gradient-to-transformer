@@ -48,7 +48,7 @@ features are common they do not.
 
 The first version found no transition at any density. The data generator had already squeezed the features
 into the small space before the model saw them, so there was nothing left to compress. The account is
-[a proof in the vault](../../../05_llm_engineering/proofs/superposition-setup-validity.md); the later
+[a proof in the vault](../../../vault/05_llm_engineering/proofs/superposition-setup-validity.md); the later
 corrections (a table with no manifest, the seeding bug) are in the [Honesty Ledger](../../LEDGER.md).
 
 ## Limits

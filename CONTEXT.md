@@ -30,6 +30,7 @@ Every public number traces to a committed run manifest.
 | **Superposition** | More features than dimensions, represented as non-orthogonal directions. Rung 3 reproduces its phase transition (10/20 features represented when dense, 20/20 when sparse). |
 | **k₉₀ / k₉₉** | Number of Fourier frequencies needed to hold 90% / 99% of the embedding energy. `k_99_percent` in old manifests is the retracted L1-mass variant. |
 | **Relay** | A copy circuit (Rung 1b, ADR-0051): layer 1 writes a token and its successor into later positions, layer 2 matches (key) and reads (value) that copy. Found on two of three published seeds. |
+| **Smallest sufficient set** | The label of a copy circuit (ADR-0052): the smallest set of layer 2's inputs (Q, K, V) through which layer 1's output is enough for copying. `KV` is a relay, `Q` a pointer, `K` the textbook composition. |
 | **P** | Modulus of the modular-addition task (P=113 is the flagship scale). |
 
 The manifests behind the terms above: **Induction head** and **Prefix-copying
@@ -45,14 +46,15 @@ Status is not repeated here: the generated table in `portfolio/RESULTS.md` is th
 |---|---|
 | 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` |
 | 1b Copy circuits | `src/experiments/exp13_copy_channels.py`, verdict in `content_verdict.py` |
+| 1b Circuit census (ADR-0052) | `src/experiments/exp14_circuit_census.py` |
 | 1c Formation in Pythia-70m | `src/experiments/exp8_pythia_formation.py`, ablation in `exp9_pythia_ablation.py` |
 | 2 Grokking (flagship) | `src/experiments/exp2_grokking.py`, `exp2_frequency.py`, `exp2_progress.py` |
 | 3 Superposition | `src/experiments/exp3_superposition.py` |
 | 4 Circuit patching | `src/experiments/exp4_circuit_patching.py` |
-| 5 Sparse autoencoder | `src/experiments/exp5_sae_dashboard.py`, `exp5_fidelity.py`, `exp5_features.py` |
+| 5 Sparse autoencoder | `src/experiments/exp5_sae_dashboard.py`, `exp5_fidelity.py`, `exp5_features.py`, `exp5_copied_token.py` |
 | 6 Attribution patching | `src/experiments/exp10_gpt2_atp.py`, `exp11_gpt2_l9h6.py` |
-| 7 GPT-2 small | `src/experiments/exp7_gpt2_small.py`, `exp12_selfrepair.py`, model in `src/models/gpt2.py` |
-| Capstone | `src/experiments/exp6_capstone.py`, `exp6_memorization.py` |
+| 7 GPT-2 small | `src/experiments/exp7_gpt2_small.py`, `exp12_selfrepair.py`, `exp15_repair_sources.py`, model in `src/models/gpt2.py` |
+| Capstone | `src/experiments/exp6_capstone.py`, `exp6_memorization.py`, `exp6_frequency.py` |
 
 Shared model: `src/models/decoder_only_transformer.py` (RMSNorm + RoPE + causal
 multi-head attention + KV cache), used by `exp6` (capstone). Rung 1 uses
@@ -68,11 +70,13 @@ docs/adr/             ← dated architecture/research decisions (0031 onward)
 portfolio/LEDGER.md   ← Honesty Ledger: the authority on what is true
 portfolio/RESULTS.md  ← per-rung status and numbers
 src/results.py        ← manifests + verify-claims
+src/paper_numbers.py  ← every measured number of the paper against its manifest
+results/history/      ← records no current page rests on, still checked
 src/experiments/      ← one module per rung
 scripts/              ← plotting, site build, external-run pinning, vault checks
 configs/              ← YAML configs for exp6 and the phase-diagram sweep
 checklists/           ← reproducibility checklist
-07_capstone/          ← capstone plan, execution log, writeup, notes
+vault/vault/                ← study notes, exercises, proofs and the capstone plan (07_capstone)
 ```
 
 ## Conventions that bite
