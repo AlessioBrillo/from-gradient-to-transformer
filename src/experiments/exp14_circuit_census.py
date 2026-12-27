@@ -98,14 +98,15 @@ def new_model(seed: int) -> AttentionOnlyTransformer:
 class Group:
     """Several models trained at once, each as if it were alone."""
 
-    def __init__(self, seeds: Iterable[int], epochs: int, device: torch.device) -> None:
+    def __init__(self, seeds: Iterable[int], epochs: int, device: torch.device,
+                 weight_decay: float = WEIGHT_DECAY) -> None:
         models = [new_model(s) for s in seeds]
         self.size = len(models)
         stacked, _ = stack_module_state(models)
         self.params: State = {k: v.detach().clone().to(device) for k, v in stacked.items()}
         self.skeleton = copy.deepcopy(models[0]).to("meta")
         self.optimizer = torch.optim.AdamW(
-            list(self.params.values()), lr=LR, weight_decay=WEIGHT_DECAY
+            list(self.params.values()), lr=LR, weight_decay=weight_decay
         )
         self.schedule = torch.optim.lr_scheduler.CosineAnnealingLR(self.optimizer, T_max=epochs)
 
@@ -163,10 +164,16 @@ def census_size(hours: Callable[[int], float]) -> int:
 
 
 def train(seeds: list[int], epochs: int, snapshots: Iterable[int], device: torch.device,
-          path: Path, steps_per_epoch: int = STEPS_PER_EPOCH) -> None:
-    """Train the group and save its weights at every snapshot, in one file."""
+          path: Path, steps_per_epoch: int = STEPS_PER_EPOCH, weight_decay: float = WEIGHT_DECAY,
+          stop: int | None = None, draw: Callable[[], torch.Tensor] | None = None,
+          extra: dict[str, Any] | None = None) -> None:
+    """Train the group and save its weights at every snapshot, in one file.
+
+    `stop` ends the run early without changing the learning-rate schedule. `draw` replaces the
+    source of the batches: `(models, batch, length)` tokens for each step. `extra` is saved too.
+    """
     sha, dirty = git_provenance()
-    group = Group(seeds, epochs, device)
+    group = Group(seeds, epochs, device, weight_decay)
     generator = torch.Generator(device).manual_seed(TRAIN_DATA_SEED)
     probe = make_task_batch(SPEC, 128, DATA_SEED + 1)
     x = probe.tokens[:, :-1].to(device)
@@ -176,10 +183,14 @@ def train(seeds: list[int], epochs: int, snapshots: Iterable[int], device: torch
     saved: dict[int, State] = {}
     start = time.monotonic()
     path.parent.mkdir(parents=True, exist_ok=True)
-    for epoch in range(1, epochs + 1):
-        for _ in range(steps_per_epoch):
+    if draw is None:
+        def draw() -> torch.Tensor:
             tokens = sample_tokens(len(seeds) * BATCH, generator, device)
-            group.step(tokens.view(len(seeds), BATCH, -1))
+            return tokens.view(len(seeds), BATCH, -1)
+
+    for epoch in range(1, (stop or epochs) + 1):
+        for _ in range(steps_per_epoch):
+            group.step(draw())
         group.schedule.step()
         if epoch % 10 == 0:
             accuracy = (group.predictions(x)[:, rows, pos] == answers).float().mean(1).cpu()
@@ -187,6 +198,7 @@ def train(seeds: list[int], epochs: int, snapshots: Iterable[int], device: torch
         if epoch in snapshots:
             saved[epoch] = {k: v.cpu().clone() for k, v in group.params.items()}
             torch.save({"seeds": seeds, "epochs": epochs, "states": saved,
+                        "weight_decay": weight_decay, **(extra or {}),
                         "first_copy_epoch": first_copy.tolist(), "git_sha": sha,
                         "git_dirty": dirty, "device": str(device),
                         "torch": str(torch.__version__), "seconds": time.monotonic() - start}, path)
@@ -207,8 +219,8 @@ def smallest_sufficient(accuracy: dict[str, float]) -> str:
 class Instrument:
     """The fixed sequences of the ADR and what is measured on them."""
 
-    def __init__(self, n_sequences: int = N_SEQUENCES) -> None:
-        batch = make_task_batch(SPEC, n_sequences, DATA_SEED)
+    def __init__(self, n_sequences: int = N_SEQUENCES, data_seed: int = DATA_SEED) -> None:
+        batch = make_task_batch(SPEC, n_sequences, data_seed)
         self.x = batch.tokens[:, :-1]
         self.rows, self.pos = torch.nonzero(batch.copy_mask[:, :-1], as_tuple=True)
         self.answers = batch.tokens[self.rows, self.pos + 1]

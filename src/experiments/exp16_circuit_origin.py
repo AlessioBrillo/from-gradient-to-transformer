@@ -1,0 +1,280 @@
+"""Rung 1b: what decides which circuit copies, and what makes it drift? (ADR-0056, ADR-0057)
+
+The models, the measures and the verdicts were fixed in the two ADRs before this code was written.
+Training needs a GPU, measuring does not:
+
+    python -m src.experiments.exp16_circuit_origin train grid   # 12 weights x 10 data streams
+    python -m src.experiments.exp16_circuit_origin train twins  # the census without weight decay
+    python -m src.experiments.exp16_circuit_origin measure grid
+    python -m src.experiments.exp16_circuit_origin measure twins
+"""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import math
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+
+from src.experiments.exp13_copy_channels import split_logits
+from src.experiments.exp14_circuit_census import (
+    BATCH,
+    COPIES,
+    EPOCHS,
+    FIRST_SEED,
+    GATE_ERROR,
+    SMALL,
+    SNAPSHOTS,
+    WEIGHTS,
+    Instrument,
+    State,
+    known_models_gate,
+    model_from,
+    projected_hours,
+    sample_tokens,
+    train,
+)
+from src.experiments.runner import aggregate_metrics
+from src.results import ResultsManifest, count_parameters
+
+logger = logging.getLogger(__name__)
+
+# --- Frozen by ADR-0056 ------------------------------------------------------------------
+INITS, STREAMS = tuple(range(200, 212)), tuple(range(300, 310))
+STOP, GRID_SNAPSHOTS, GRID_DATA_SEED = 250, (50, 100, 150, 250), 1056
+MAX_HOURS, FREE, BLUR = 8.0, 0.5, (0.1, 0.9)
+MIN_COPYING, MAX_BLURRED, SHARE_RANGE = 114, 6, (0.05, 0.95)
+PERMUTATIONS, P_GRID = 10_000, 0.025
+# --- Frozen by ADR-0057 ------------------------------------------------------------------
+TWINS = tuple(range(FIRST_SEED, FIRST_SEED + SMALL))
+EARLY, DRIFT, MIN_PAIRS, P_TWINS = 250, 0.2, 25, 0.05
+# -----------------------------------------------------------------------------------------
+CKPT = {"grid": Path("checkpoints/circuit_grid.pt"), "twins": Path("checkpoints/circuit_twins.pt")}
+OUT = {"grid": Path("results/circuit_origin.json"), "twins": Path("results/circuit_drift.json")}
+
+
+def grid_batches(device: torch.device, streams: tuple[int, ...], per_stream: int,
+                 batch: int = BATCH) -> Callable[[], torch.Tensor]:
+    """A source of batches where the `per_stream` models of one stream see the same tokens."""
+    generators = [torch.Generator(device).manual_seed(s) for s in streams]
+
+    def draw() -> torch.Tensor:
+        tokens = torch.stack([sample_tokens(batch, g, device) for g in generators])
+        return tokens.repeat_interleave(per_stream, dim=0)
+
+    return draw
+
+
+def permutation_p(outcomes: np.ndarray, axis: int, n: int = PERMUTATIONS) -> float:
+    """Do the rows (`axis` 1: average over columns) differ more than chance? NaN: no model."""
+    rng, present = np.random.default_rng(0), ~np.isnan(outcomes)
+    values = outcomes[present]
+
+    def spread(cells: np.ndarray) -> float:
+        grid = np.full(outcomes.shape, np.nan)
+        grid[present] = cells
+        return float(np.nanvar(np.nanmean(grid, axis=axis)))
+
+    observed = spread(values)
+    extreme = sum(spread(rng.permutation(values)) >= observed - 1e-12 for _ in range(n))
+    return (1 + extreme) / (n + 1)
+
+
+def explained(outcomes: np.ndarray) -> tuple[float, float]:
+    """Share of the variance of the outcomes due to rows and to columns (two-way random effects)."""
+    grand = np.nanmean(outcomes)
+    rows = np.nanmean(outcomes, axis=1, keepdims=True)
+    cols = np.nanmean(outcomes, axis=0, keepdims=True)
+    additive = rows + cols - grand
+    y = np.where(np.isnan(outcomes), additive, outcomes)  # a missing cell adds no residual
+    r, c = y.shape
+    residual = float(((y - additive) ** 2).sum()) / ((r - 1) * (c - 1))
+    by_row = max(0.0, (c * float(((rows - grand) ** 2).sum()) / (r - 1) - residual) / c)
+    by_col = max(0.0, (r * float(((cols - grand) ** 2).sum()) / (c - 1) - residual) / r)
+    total = by_row + by_col + residual
+    return (by_row / total, by_col / total) if total > 0 else (0.0, 0.0)
+
+
+def explained_interval(outcomes: np.ndarray, n: int = 2000) -> np.ndarray:
+    """95% interval of both shares, resampling rows and columns: `[[low, high], [low, high]]`."""
+    rng, (r, c) = np.random.default_rng(1), outcomes.shape
+    draws = [explained(outcomes[rng.integers(0, r, r)][:, rng.integers(0, c, c)]) for _ in range(n)]
+    interval: np.ndarray = np.quantile(np.array(draws), [0.025, 0.975], axis=0).T
+    return interval
+
+
+def sign_test(only_first: int, only_second: int) -> float:
+    """Two-sided exact p-value of a split of the discordant pairs."""
+    n, k = only_first + only_second, max(only_first, only_second)
+    return float(min(1.0, 2 * sum(math.comb(n, i) for i in range(k, n + 1)) / 2**n))
+
+
+def grid_problem(copying: int, free: np.ndarray) -> str | None:
+    """Why the grid gives no verdict, or None. `free`: accuracies without the value."""
+    blurred = int(((free > BLUR[0]) & (free < BLUR[1])).sum())
+    share = float((free >= FREE).mean()) if len(free) else 0.0
+    if copying < MIN_COPYING:
+        return f"only {copying} models copy"
+    if blurred > MAX_BLURRED:
+        return f"{blurred} models are in neither family"
+    if not SHARE_RANGE[0] <= share <= SHARE_RANGE[1]:
+        return f"the share of value-free models is {share:.2f}"
+    return None
+
+
+def accuracy_with(instrument: Instrument, state: State, index: int, keep: str) -> float:
+    with torch.no_grad():
+        return instrument._accuracy(split_logits(model_from(state, index), instrument.x, keep))
+
+
+def load_known_gate(instrument: Instrument) -> dict[str, Any]:
+    """Check the instrument on the six known models; return the published census."""
+    weights: dict[str, Any] = torch.load(WEIGHTS, map_location="cpu", weights_only=True)
+    known_models_gate(instrument, weights["known"])
+    census: dict[str, Any] = weights["census"]
+    return census
+
+
+def load_run(path: Path) -> dict[str, Any]:
+    run: dict[str, Any] = torch.load(path, map_location="cpu", weights_only=True)
+    if run["git_dirty"]:
+        raise SystemExit("the models were trained on a dirty tree: no verdict")
+    return run
+
+
+def save(kind: str, seeds: list[int], rows: list[dict[str, float]], run: dict[str, Any],
+         args: dict[str, Any], start: float, notes: str) -> None:
+    logger.info(notes)
+    ResultsManifest.from_run(
+        experiment=OUT[kind].stem, seeds=seeds,
+        args={**args, "epochs": run["epochs"], "weight_decay": run["weight_decay"],
+              "train_git_sha": run["git_sha"], "train_device": run["device"],
+              "train_torch": run["torch"], "train_seconds": run["seconds"]},
+        per_seed_metrics=rows, aggregate=aggregate_metrics(rows),
+        wall_clock_seconds=time.monotonic() - start, device="cpu",
+        n_parameters=count_parameters(model_from(next(iter(run["states"].values())), 0)),
+        notes=notes,
+    ).save(OUT[kind])
+
+
+def measure_grid() -> int:
+    start, instrument = time.monotonic(), Instrument(data_seed=GRID_DATA_SEED)
+    load_known_gate(Instrument())
+    run, rows = load_run(CKPT["grid"]), []
+    for i in range(len(INITS) * len(STREAMS)):
+        intact, error = instrument.intact(model_from(run["states"][STOP], i))
+        if error > GATE_ERROR:
+            raise SystemExit("instrument gate failed: the split forward pass is not the model")
+        row = {"init_seed": float(run["seeds"][i]), "data_seed": float(run["streams"][i]),
+               "gate_max_error": error, "copy_accuracy": intact, "copies": float(intact >= COPIES)}
+        for e in GRID_SNAPSHOTS:
+            row[f"keep_QK_at_{e}"] = accuracy_with(instrument, run["states"][e], i, "QK")
+            row[f"copy_accuracy_at_{e}"] = accuracy_with(instrument, run["states"][e], i, "QKVD")
+        row["value_free"] = float(row[f"keep_QK_at_{STOP}"] >= FREE)
+        rows.append(row)
+        logger.info(f"{i + 1}: init {run['seeds'][i]}, data {run['streams'][i]}, "
+                    f"without the value {row[f'keep_QK_at_{STOP}']:.2f}")
+    copying = [r for r in rows if r["copies"]]
+    problem = grid_problem(len(copying), np.array([r[f"keep_QK_at_{STOP}"] for r in copying]))
+    if problem:
+        raise SystemExit(f"no verdict: {problem}")
+    cells = np.array([r["value_free"] if r["copies"] else np.nan for r in rows])
+    outcomes = cells.reshape(len(STREAMS), len(INITS)).T  # rows: initial weights; columns: data
+    p = [permutation_p(outcomes, axis) for axis in (1, 0)]
+    shares, interval = explained(outcomes), explained_interval(outcomes)
+    summary: dict[str, float] = {}
+    for name, value, share, (low, high) in zip(("init", "data"), p, shares, interval):
+        summary |= {f"p_{name}": value, f"{name}_matters_pass": float(value < P_GRID),
+                    f"share_{name}": share, f"share_{name}_low": float(low),
+                    f"share_{name}_high": float(high)}
+    save("grid", [int(a * 1000 + b) for a, b in zip(run["seeds"], run["streams"])],
+         [{**r, **summary} for r in rows], run,
+         {"adr": "0056", "stopped_at": STOP, "data_seed": GRID_DATA_SEED}, start,
+         f"{len(copying)} of {len(rows)} models copy, {np.nanmean(outcomes):.0%} value-free. "
+         f"{ {k: round(v, 4) for k, v in summary.items()} }")
+    return 0
+
+
+def measure_twins() -> int:
+    start, instrument = time.monotonic(), Instrument()
+    census, twins = load_known_gate(instrument), load_run(CKPT["twins"])
+    if list(census["seeds"]) != list(twins["seeds"]):
+        raise SystemExit("the twins do not have the seeds of the census")
+    rows = []
+    for i, seed in enumerate(twins["seeds"]):
+        row: dict[str, float] = {}
+        for arm, run in (("decay", census), ("none", twins)):
+            for e in (EARLY, EPOCHS):
+                intact, error = instrument.intact(model_from(run["states"][e], i))
+                if error > GATE_ERROR:
+                    raise SystemExit("instrument gate failed: the split pass is not the model")
+                row[f"{arm}_copy_accuracy_at_{e}"] = intact
+                for keep in ("KV", "QK"):
+                    row[f"{arm}_keep_{keep}_at_{e}"] = accuracy_with(
+                        instrument, run["states"][e], i, keep)
+                row[f"{arm}_weight_norm_at_{e}"] = math.sqrt(
+                    sum(float(v[i].pow(2).sum()) for v in run["states"][e].values()))
+            before, after = (row[f"{arm}_keep_KV_at_{e}"] for e in (EARLY, EPOCHS))
+            row[f"{arm}_fall"] = before - after
+            row[f"{arm}_drifts"] = float(row[f"{arm}_fall"] >= DRIFT)
+            row[f"{arm}_old_rule_confirms"] = float(
+                instrument.old_rule(model_from(run["states"][EPOCHS], i)))
+        row["counts"] = float(all(row[f"{a}_copy_accuracy_at_{e}"] >= COPIES
+                                  for a in ("decay", "none") for e in (EARLY, EPOCHS)))
+        row["same_family_early"] = float((row[f"decay_keep_QK_at_{EARLY}"] >= FREE)
+                                         == (row[f"none_keep_QK_at_{EARLY}"] >= FREE))
+        rows.append(row)
+        logger.info(f"seed {seed}: fall {row['decay_fall']:.2f} with decay, "
+                    f"{row['none_fall']:.2f} without")
+    pairs = [r for r in rows if r["counts"]]
+    if len(pairs) < MIN_PAIRS:
+        raise SystemExit(f"no verdict: only {len(pairs)} pairs count")
+    only_decay = sum(r["decay_drifts"] > r["none_drifts"] for r in pairs)
+    only_none = sum(r["none_drifts"] > r["decay_drifts"] for r in pairs)
+    p = sign_test(only_decay, only_none)
+    summary = {"sign_test_p": p, "only_with_decay": float(only_decay),
+               "only_without_decay": float(only_none),
+               "decay_drives_drift_pass": float(p < P_TWINS and only_decay > only_none)}
+    save("twins", list(twins["seeds"]), [{**r, **summary} for r in rows], twins,
+         {"adr": "0057", "census_torch": census["torch"], "census_git_sha": census["git_sha"]},
+         start, f"{len(pairs)} pairs count. {summary}")
+    return 0
+
+
+def train_on_gpu(kind: str) -> int:
+    if not torch.cuda.is_available():
+        raise SystemExit("training needs a GPU: see docs/agents/gpu-runs.md")
+    device = torch.device("cuda")
+    if kind == "twins":
+        train(list(TWINS), EPOCHS, SNAPSHOTS, device, CKPT[kind], weight_decay=0.0)
+        return 0
+    n = len(INITS) * len(STREAMS)
+    hours = projected_hours(n, device) * STOP / EPOCHS
+    logger.info(f"{n} models to epoch {STOP}: {hours:.1f} h projected")
+    if hours > MAX_HOURS:
+        raise SystemExit("too slow for the budget of ADR-0056: reconsider the design")
+    train(list(INITS) * len(STREAMS), EPOCHS, GRID_SNAPSHOTS, device, CKPT[kind], stop=STOP,
+          draw=grid_batches(device, STREAMS, len(INITS)),
+          extra={"streams": [s for s in STREAMS for _ in INITS]})
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", choices=["train", "measure"])
+    parser.add_argument("kind", choices=["grid", "twins"])
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
+    if args.command == "train":
+        return train_on_gpu(args.kind)
+    return measure_grid() if args.kind == "grid" else measure_twins()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
