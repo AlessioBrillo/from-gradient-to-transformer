@@ -885,6 +885,9 @@ def build_site(out: Path, root: Path = Path(".")) -> None:
     explorer = root / "portfolio" / "explorer"
     if explorer.exists():
         shutil.copytree(explorer, out / "explorer", dirs_exist_ok=True)
+        census = root / "results" / "circuit_census.json"
+        if census.exists():  # census.html reads the run record itself
+            shutil.copy(census, out / "explorer" / "census.json")
         for page in (out / "explorer").glob("*.html"):
             text = page.read_text(encoding="utf-8")
             page.write_text(text.replace("{{VERSION}}", _esc(version)), encoding="utf-8")

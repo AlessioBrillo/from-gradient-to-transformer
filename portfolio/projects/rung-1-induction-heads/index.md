@@ -96,6 +96,8 @@ label is the smallest set of layer 2's inputs that is enough for copying. All th
 
 ![Left: copy accuracy of each model when layer 1 reaches layer 2 through some inputs only. Right: its label while it trains](../../figures/exp14_circuit_census.png)
 
+Try it: [cut an input of any of the thirty](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/census.html).
+
 - **No single circuit (PASS), and a rule written for one misses most (PASS):** it finds a head in 20% of models that all copy.
 - **The third verdict passed too easily.** Every model got a single label, but "all three" is nearly always available and
   explains nothing. The labels that do explain cover 83%.

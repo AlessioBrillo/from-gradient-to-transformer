@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copying: cut the wires of a trained model</title>
+<meta name="description" content="Thirty small transformers learned the same copying task. Cut the query, key or value input of the second layer and see which of them still copy.">
+<link rel="canonical" href="https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/census.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="From Gradient to Transformer to Circuit">
+<meta property="og:title" content="Copying: cut the wires of a trained model">
+<meta property="og:description" content="Thirty small transformers learned the same copying task. Cut the query, key or value input of the second layer and see which of them still copy.">
+<meta property="og:url" content="https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/census.html">
+<meta property="og:image" content="https://alessiobrillo.github.io/from-gradient-to-transformer/portfolio/figures/og_card.png">
+<meta property="og:image:alt" content="From Gradient to Transformer to Circuit: research on small transformers, every number traced to a committed run manifest">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Copying: cut the wires of a trained model">
+<meta name="twitter:description" content="Thirty small transformers learned the same copying task. Cut the query, key or value input of the second layer and see which of them still copy.">
+<meta name="twitter:image" content="https://alessiobrillo.github.io/from-gradient-to-transformer/portfolio/figures/og_card.png">
+<meta name="twitter:image:alt" content="From Gradient to Transformer to Circuit: research on small transformers, every number traced to a committed run manifest">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Copying: cut the wires of a trained model", "description": "Thirty small transformers learned the same copying task. Cut the query, key or value input of the second layer and see which of them still copy.", "url": "https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/census.html", "isPartOf": {"@type": "WebSite", "name": "From Gradient to Transformer to Circuit", "url": "https://alessiobrillo.github.io/from-gradient-to-transformer/"}}]}</script>
+<style>
+:root { --bg:#fff; --fg:#1b1f24; --muted:#59636e; --line:#d1d9e0; --link:#0969da; --code:#f6f8fa; --heat:9,105,218; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#30363d; --link:#4493f8; --code:#161b22; --heat:68,147,248; }
+}
+* { box-sizing:border-box; }
+body { background:var(--bg); color:var(--fg); font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif; margin:0; }
+a { color:var(--link); text-underline-offset:2px; }
+:focus-visible { outline:2px solid var(--link); outline-offset:2px; border-radius:3px; }
+.skip-link { position:absolute; left:-9999px; top:0; background:var(--bg); padding:8px 12px; }
+.skip-link:focus { left:8px; z-index:10; }
+.site-header { border-bottom:1px solid var(--line); padding:10px 16px; font-size:14px; }
+.site-header nav { max-width:960px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 16px; }
+.site-header .nav-primary a { font-weight:500; }
+.site-header .nav-secondary { margin-top:6px; color:var(--muted); }
+.site-header nav a { white-space:nowrap; text-decoration:none; }
+.site-header nav a:hover { text-decoration:underline; }
+.site-header nav a[aria-current="page"] { color:var(--fg); font-weight:700;
+  text-decoration:underline; text-decoration-color:var(--link); text-decoration-thickness:2px; }
+main { max-width:860px; margin:0 auto; padding:28px 16px 64px; }
+h1 { line-height:1.25; margin:0 0 16px; font-size:2rem; }
+label { margin-right:16px; font-size:14px; white-space:nowrap; }
+select { font:inherit; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:2px 6px; }
+#wires { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+#wires button { font:inherit; padding:8px 16px; border:2px solid var(--link); border-radius:6px; background:var(--bg); color:var(--fg); cursor:pointer; }
+#wires button[aria-pressed="false"] { border:2px dashed var(--muted); color:var(--muted); text-decoration:line-through; }
+#wires button:hover { background:var(--code); }
+.scroll { overflow-x:auto; }
+tr.now td { background:var(--code); font-weight:700; }
+.hero { font-size:3rem; font-weight:700; line-height:1.1; margin:16px 0 0; }
+.presets button { font:inherit; font-size:14px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:4px 10px; cursor:pointer; }
+table { border-collapse:collapse; font-size:14px; } th, td { border:1px solid var(--line); padding:4px 10px; text-align:right; }
+#status, .note { color:var(--muted); font-size:14px; }
+.site-footer { border-top:1px solid var(--line); color:var(--muted); font-size:13px;
+  max-width:860px; margin:0 auto; padding:20px 16px 36px; }
+.site-footer p { margin:.35rem 0; }
+@media print { .site-header, .site-footer, .skip-link { display:none; } }
+</style></head><body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+<nav class="nav-primary" aria-label="Primary">
+<a href="../index.html">Home</a> <a href="../portfolio/RESULTS.html">Results</a>
+<a href="../portfolio/LEDGER.html">Ledger</a> <a href="../paper.pdf">Paper</a>
+<a href="../explorer/index.html" aria-current="page">Explorer</a>
+<a href="https://github.com/AlessioBrillo/from-gradient-to-transformer">GitHub</a>
+</nav>
+<nav class="nav-secondary" aria-label="For readers"><span class="nav-label">For readers:</span>
+<a href="../docs/for-researchers.html">For researchers</a>
+<a href="../docs/for-learners.html">For learners</a>
+<a href="../portfolio/essay/five-times-the-measurement-was-wrong.html">Essays</a>
+<a href="../portfolio/projects/index.html">Rungs</a> <a href="../docs/adr/index.html">ADRs</a>
+</nav>
+</header>
+<main id="content">
+<h1>Copying: cut the wires of a trained model</h1>
+<p>Thirty small transformers learned to copy: when a token comes back, write the one that followed it before. All thirty
+do it almost perfectly. They differ only in their random seed, and they do <strong>not</strong> all do it the same way.</p>
+<p>The second layer reads what the first one wrote through three wires: the <strong>query</strong> (what am I looking for?),
+the <strong>key</strong> (where is it?) and the <strong>value</strong> (what do I take from there?). <strong>Click a wire to cut
+it</strong>. The model is not retrained.</p>
+<p><label>Model <select id="model"></select></label></p>
+<p class="presets"><button type="button" data-seed="100">A relay</button>
+<button type="button" data-seed="108">A pointer</button>
+<button type="button" data-seed="128">Key only</button>
+<button type="button" data-seed="105">One that changed</button></p>
+<div id="wires" role="group" aria-label="Inputs of the second layer, connected or cut">
+<button type="button" data-wire="Q" aria-pressed="true">Query</button>
+<button type="button" data-wire="K" aria-pressed="true">Key</button>
+<button type="button" data-wire="V" aria-pressed="true">Value</button></div>
+<p class="hero"><output id="acc" aria-live="polite">…</output></p>
+<p id="status">Loading…</p>
+<h2>While it was training</h2>
+<p>The smallest set of wires that was enough to copy, at five points of training. This model already copied at the first.</p>
+<div class="scroll"><table><thead><tr id="epochs"></tr></thead><tbody><tr id="labels"></tr></tbody></table></div>
+<h2>What to notice</h2>
+<ul>
+<li>Cut the value of a relay and nothing is left. Cut the value of a pointer and nothing happens.</li>
+<li>Eleven of the thirty ended with another circuit than they had at epoch 250, while they kept copying.</li>
+<li>A test written for one of these circuits found a head in only 6 of the 30. The other 24 copy just as well.</li>
+</ul>
+<details><summary>Every combination for this model</summary><table><thead><tr><th>Wires left</th><th>Copies right</th></tr></thead><tbody id="rows"></tbody></table></details>
+<p class="note">A cut wire carries the average over many sequences instead of the real signal. "Enough" means at least 90% right.
+The page reads the <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/results/circuit_census.json">run
+record</a>. Method and limits: <a href="../portfolio/projects/rung-1-induction-heads/index.html">Rung 1</a>. Also here:
+<a href="grokking.html">switch a model's frequencies off</a>, <a href="index.html">GPT-2's attention heads</a>.</p>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const LABELS = ["none", "Q", "K", "V", "QK", "QV", "KV", "QKV"];  // by index in the record
+const NAMES = { Q: "query", K: "key", V: "value" };
+const words = (set) => set === "none" ? "none" : [...set].map((c) => NAMES[c]).join(" + ");
+const pct = (x) => (100 * x).toFixed(1) + "%";
+let models = [], seeds = [];
+const wires = [...document.querySelectorAll("[data-wire]")];
+const cell = (tag, text) => { const c = document.createElement(tag); c.textContent = text; return c; };
+function show() {
+  const m = models[+$("model").value];
+  const left = wires.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.wire).join("") || "none";
+  const a = m["keep_" + left];
+  $("acc").textContent = pct(a);
+  $("status").textContent = "of the copies right, with these wires left: " + words(left) + ". " +
+    (a >= 0.9 ? "Enough: it still copies." : a >= 0.5 ? "Not enough: it copies badly." : "It no longer copies.");
+  $("rows").replaceChildren(...LABELS.map((s) => {
+    const r = document.createElement("tr");
+    r.append(cell("td", words(s)), cell("td", pct(m["keep_" + s])));
+    if (s === left) r.className = "now";
+    return r;
+  }));
+  const epochs = [250, 500, 1000, 2000];
+  $("epochs").replaceChildren(...epochs.concat(3000).map((e) => cell("th", "epoch " + e)));
+  $("labels").replaceChildren(...epochs.map((e) => m["label_index_at_" + e]).concat(m.label_index)
+    .map((i) => cell("td", words(LABELS[i]))));
+}
+const connect = () => wires.forEach((b) => b.setAttribute("aria-pressed", "true"));
+fetch("census.json").then((r) => r.json()).then((d) => {
+  models = d.per_seed_metrics; seeds = d.seeds;
+  models.forEach((m, i) => $("model").add(new Option("seed " + seeds[i] + ", needs " + words(LABELS[m.label_index]), i)));
+  $("model").addEventListener("change", () => { connect(); show(); });
+  wires.forEach((b) => b.addEventListener("click", () => {
+    b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); show();
+  }));
+  document.querySelectorAll("[data-seed]").forEach((b) => b.addEventListener("click", () => {
+    $("model").value = seeds.indexOf(+b.dataset.seed); connect(); show();
+  }));
+  show();
+}).catch((e) => { $("status").textContent = "Could not load census.json (" + e + "). Open this page from the built site, not from a file."; });
+</script>
+</main>
+<footer class="site-footer">
+<p><strong>From Gradient to Transformer to Circuit</strong> · v{{VERSION}} · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/LICENSE">MIT License</a></p>
+<p><a href="https://github.com/AlessioBrillo/from-gradient-to-transformer">Source on GitHub</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/releases">Releases</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/CITATION.cff">Citation</a> · <a href="../portfolio/projects/index.html">All pages</a></p>
+<p>Written and maintained by <a href="https://github.com/AlessioBrillo">Alessio Brillo</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/discussions">Discussions</a> · <a href="https://github.com/AlessioBrillo/from-gradient-to-transformer/issues">Issues</a></p>
+</footer>
+</body></html>

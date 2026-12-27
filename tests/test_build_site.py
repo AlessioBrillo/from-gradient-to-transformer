@@ -177,6 +177,7 @@ def test_site_ships_meta_favicon_sitemap_robots_and_404(site: Path) -> None:
         "portfolio/projects/index.html",
         "explorer/index.html",
         "explorer/grokking.html",
+        "explorer/census.html",
     ):
         assert f"<loc>{SITE_URL}{rel}</loc>" in sitemap, rel
     not_found = (site / "404.html").read_text(encoding="utf-8")
@@ -328,7 +329,8 @@ def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path)
         assert "Written and maintained by" in text, rel
         assert f'href="{GITHUB_PROFILE_URL}">Alessio Brillo</a>' in text, rel
         assert "{{VERSION}}" not in text, rel
-        if rel not in ("404.html", "explorer/index.html", "explorer/grokking.html"):
+        if rel not in ("404.html", "explorer/index.html", "explorer/grokking.html",
+                       "explorer/census.html"):
             assert 'aria-current="page"' in text, rel
     for rel, label in (
         ("index.html", "Home"),
@@ -383,3 +385,19 @@ def test_the_address_of_a_merged_page_leads_to_its_new_page(site: Path) -> None:
         target = text.split("url=", 1)[1].split('"', 1)[0]
         assert ((site / old).parent / target).resolve() == (site / new).resolve()
         assert (site / new).is_file()
+
+
+def test_the_census_page_reads_the_record_and_its_labels_in_order(site: Path) -> None:
+    import json
+
+    from src.experiments.exp14_circuit_census import LABELS
+
+    page = (site / "explorer" / "census.html").read_text(encoding="utf-8")
+    listed = json.loads(page.split("const LABELS = ", 1)[1].split(";", 1)[0])
+    assert ["empty", *listed[1:]] == LABELS[: len(listed)]
+    record = json.loads((site / "explorer" / "census.json").read_text(encoding="utf-8"))
+    for row in record["per_seed_metrics"]:
+        assert all(f"keep_{name}" in row for name in listed)
+        assert row["label_index"] < len(listed)
+    for seed in (100, 105, 108, 128):  # the buttons of the page
+        assert seed in record["seeds"] and f'data-seed="{seed}"' in page

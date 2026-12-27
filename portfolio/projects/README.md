@@ -24,7 +24,8 @@ status table is in [RESULTS](../RESULTS.md); the corrections are in the [Honesty
 - [A test that encodes the bug](../essay/a-test-that-encodes-the-bug.md): write tests from the definition, not from the code
 - [What a seed pins](../essay/what-a-seed-pins.md): a seed is a claim about a specific object
 - The [paper](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf), from [`main.tex`](../paper/main.tex)
-- [Switch a model's frequencies off](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/grokking.html) and
+- [Cut the wires of thirty trained models](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/census.html),
+  [switch a model's frequencies off](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/grokking.html) and
   [browse GPT-2's attention heads](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html)
 
 ## The models
