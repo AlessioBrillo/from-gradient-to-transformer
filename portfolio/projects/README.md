@@ -31,8 +31,9 @@ status table is in [RESULTS](../RESULTS.md); the corrections are in the [Honesty
 ## The models
 
 Everything trained here is small and synthetic; no model trained here has seen natural language. The evidence is the
-run records in `results/`. Weights are not distributed, except for three Rung 1b models that the notebook
-[Break the instrument](../../notebooks/break_the_instrument.ipynb) opens.
+run records in `results/`. Weights are published for Rung 1b only: the thirty models of the
+census at five points of training (`make fetch-census`), and three models inside the notebook
+[Break the instrument](../../notebooks/break_the_instrument.ipynb).
 
 | Where | Model | Parameters | Trained on |
 |---|---|---|---|

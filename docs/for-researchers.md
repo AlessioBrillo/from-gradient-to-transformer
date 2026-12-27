@@ -69,6 +69,7 @@ make reproduce-grokking         # Rung 2, full scale; hours on CPU, use a GPU
 make reproduce-gpt2             # Rung 7, GPT-2 small; ~15 minutes on CPU, needs the `real` extra
 make reproduce-pythia           # Rung 1c, 20 Pythia-70m checkpoints; ~1 hour, mostly a 6 GB download
 make reproduce-pythia-ablation  # Rung 1c causal test, two checkpoints; minutes on a GPU
+make fetch-census measure-circuit-census  # Rung 1b census: published weights, about half an hour on a CPU, compared with the record
 make reproduce-copy-channels    # Rung 1b circuits, on downloaded checkpoints; under a minute
 ```
 

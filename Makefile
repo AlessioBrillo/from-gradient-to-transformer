@@ -13,7 +13,7 @@
 	remote-dry-pythia-ablation remote-run-pythia-ablation \
 	reproduce-sae-sweep reproduce-copy-channels reproduce-key-frequencies reproduce-grokking-progress \
 	reproduce-sae-fidelity reproduce-sae-features reproduce-selfrepair reproduce-capstone-memorization \
-	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs measure-circuit-census \
+	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs fetch-census measure-circuit-census \
 	reproduce-sae-copied-token reproduce-repair-sources
 
 # --- Shell ---
@@ -228,7 +228,12 @@ reproduce-sae:
 
 # --- Follow-up measurements (ADR-0044 to ADR-0051) ---
 # The ones that read checkpoints need the downloaded runs under results/remote/.
-# The training half needs a GPU: notebooks/kaggle_circuit_census.ipynb.
+# The training half needs a GPU: notebooks/kaggle_circuit_census.ipynb. Measuring takes about half an hour.
+# The weights are published with the release: `fetch-census` (44 MB, hash checked), then measure on
+# a CPU. The result is compared with the published record, number by number.
+fetch-census:
+	uv run python -m src.experiments.exp14_circuit_census fetch
+
 measure-circuit-census:
 	uv run python -m src.experiments.exp14_circuit_census measure
 

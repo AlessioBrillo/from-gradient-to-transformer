@@ -64,6 +64,7 @@ paper.md
 # so src/results.py routes it to results/probe_<experiment>_quick.json instead
 # of the tracked results/<experiment>.json. Scratch by design.
 results/probe_*_quick.json
+results/probe_circuit_census.json
 
 # Scratch manifests of a figure-regeneration run: the tracked manifest is the
 # evidence, the scratch one exists only so the run cannot overwrite it.

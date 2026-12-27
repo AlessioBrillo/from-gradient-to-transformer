@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -120,16 +121,38 @@ def test_a_tiny_census_runs_from_training_to_manifest(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(census, "git_provenance", lambda: ("abc1234", False))
-    monkeypatch.setattr(census, "known_models_gate", lambda _i: None)
+    monkeypatch.setattr(census, "known_models_gate", lambda _i, _k: None)
     monkeypatch.setattr(census, "N_SEQUENCES", 8)
     monkeypatch.setattr(census, "COPIES", 0.0)
-    ckpt, out = tmp_path / "c.pt", tmp_path / "m.json"
+    monkeypatch.setattr(census, "KNOWN", {})
+    ckpt, packed, out = tmp_path / "c.pt", tmp_path / "w.pt", tmp_path / "m.json"
+    monkeypatch.setattr(census, "RECORD", out)
     census.train([100, 101], 2, (1, 2), CPU, ckpt, steps_per_epoch=1)
     monkeypatch.setattr(census.Instrument.__init__, "__defaults__", (8,))
-    assert census.measure(ckpt, out) == 0
+    census.pack(ckpt, packed)
+    assert census.measure(packed, out) == 0
     record = json.loads(out.read_text())
     assert record["seeds"] == [100, 101] and record["args"]["train_git_sha"] == "abc1234"
     assert record["per_seed_metrics"][0]["label_none"] == 1.0
     assert "same_label_at_1" in record["aggregate"]
     index = int(record["per_seed_metrics"][0]["label_index"])
     assert census.LABELS[index] == "none"
+
+
+def test_fetch_keeps_a_file_only_if_its_hash_is_the_published_one(tmp_path: Path) -> None:
+    source, out = tmp_path / "source.pt", tmp_path / "new" / "weights.pt"
+    source.write_bytes(b"weights")
+    with pytest.raises(SystemExit, match="hash"):
+        census.fetch(source.as_uri(), out, "0" * 64)
+    assert not out.exists()
+    good = hashlib.sha256(b"weights").hexdigest()
+    census.fetch(source.as_uri(), out, good)
+    assert out.read_bytes() == b"weights"
+    census.fetch("file:///nowhere", out, good)  # already there: nothing is downloaded
+
+
+def test_a_measurement_is_compared_with_the_record_number_by_number() -> None:
+    rows = json.loads(census.RECORD.read_text(encoding="utf-8"))["per_seed_metrics"]
+    assert census.different_from_record(rows, census.RECORD) == []
+    changed = [{**rows[0], "label_index": rows[0]["label_index"] + 1}, *rows[1:]]
+    assert len(census.different_from_record(changed, census.RECORD)) == 1

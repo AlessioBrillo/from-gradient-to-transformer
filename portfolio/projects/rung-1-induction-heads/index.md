@@ -124,6 +124,6 @@ Small models on synthetic tasks; whole-layer ablation, not single heads; one arc
 setting, so the shares belong to this case. A seed changes both the initial weights and the data. Every "0 of N heads" published before 2026-10-19 is retracted: the detector
 read the previous token. That and the seeding bug are in the [Honesty Ledger](../../LEDGER.md).
 
-**Reproduce:** `make reproduce-induction`, `make reproduce-copy-channels`, `make measure-circuit-census` (after its GPU
-notebook), `make reproduce-pythia`.
+**Reproduce:** `make reproduce-induction`, `make reproduce-copy-channels`, `make fetch-census measure-circuit-census` (the
+published weights, on a CPU), `make reproduce-pythia`.
 Background: [induction heads](../../../vault/04_nlp_and_transformers/notes/induction-heads.md).
