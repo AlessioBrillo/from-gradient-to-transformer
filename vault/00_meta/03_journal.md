@@ -46,6 +46,7 @@ first four months (3,600 lines) is frozen in `archive/process/03_progress-log.md
 | 2026-12-22 | `v3.7.0`: seed brackets labelled, Makefile and README trimmed, `GPU_BRANCH` required, research plan folded into the capstone README; ADR-0048: self-repair passes with the sign fixed on unseen seeds; ADR-0049 pre-registered, run pending |
 | 2026-12-23 | Seventeenth audit: the paper contradicted its own figure, the composition score was misnamed, the bibliography had wrong authors. ADR-0051: three circuits for one copy. ADR-0050: with weight decay 1.0 the capstone learns both tasks. ADR-0049 fails: dictionary features are faithful, not nameable. README, rung pages and paper rewritten around how measurements fail |
 | 2026-12-24 | `v4.0.0`: a census of thirty models (ADR-0052) shows that no single circuit does the copying; ADR-0053 to 0055; the vault moves under `vault/`, documents merged, notes reviewed, a notebook that breaks four instruments, a workshop draft |
+| 2026-12-28 | `v4.1.0`: exercises and proofs reviewed, the ledger split into summary and entries, the census weights published so that anyone can repeat its measurement, a page that cuts the wires of the thirty models |
 
 New entries go at the bottom of the table, one line each, only for something a reader of the
 repository would want to find.
