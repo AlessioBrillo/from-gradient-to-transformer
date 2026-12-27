@@ -107,10 +107,18 @@ $0.8$ or $0.95$ there are 18 or 17 relays.
 \section{Related work}
 
 \citet{zhong2023clock} found different algorithms for modular addition after small changes of settings or initialization; here only the
-seed changes. \citet{singh2024induction} describe several additive induction heads and how they form. \citet{bali2026stability} measure how much
+seed changes. \citet{singh2024induction} describe several additive induction heads and how they form. \citet{fittschen2026reset} find that
+three seeds of a larger model share none of their induction heads, with weights and data order changed together. \citet{bali2026stability} measure how much
 attention heads differ across retrained language models. \citet{makou2026many} warn that structurally different circuits can implement one mechanism, and
 \citet{meloux2025statistical} that the discovered circuit depends on data and settings. The comparison here is between models under one fixed
 procedure, and the labels are separated by intervention: removing the query's input destroys a pointer and leaves a relay.
+
+\paragraph{Circuits during training.} That heads change while a behaviour stays is known. \citet{xu2026circuits} follows three
+models of about a billion parameters and finds that the induction function is stable and the heads that carry it are not.
+\citet{tigges2024consistent} report the same for several tasks in Pythia, and that the algorithm stays the same through the change of heads.
+What moves here is not only the head but the input it uses: in the models that change, the query of the second layer takes over work
+that the key or the value did before.
+
 Whether a relay and a pointer are ``the same mechanism'' at a more abstract level is a matter of the level chosen; a rule that inspects
 attention is not at that level.
 
