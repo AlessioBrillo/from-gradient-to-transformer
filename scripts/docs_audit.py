@@ -39,7 +39,8 @@ So this script is a ratchet with several parts:
    have a row in ``results/INDEX.md`` with its citation status, and every
    row must point at a tracked manifest. The index was introduced on
    2026-11-10 and nothing ever checked it: a manifest that landed without
-   a row was invisible.
+   a row was invisible. Since 2026-12-27 its "Used by" column is
+   compared with the tags: 44 of 73 rows named a document that did not cite them.
 5. **Referenced manifests exist** — a document that names a
    ``results/<file>.json`` must name one that exists, whether it is
    written as a tag or in prose. This is what catches a paragraph that
@@ -410,6 +411,51 @@ def _check_table(
     return problems
 
 
+#: A row of the first table of the index: record, who cites it, description.
+INDEX_ROW_RE = re.compile(r"^\| `(results/[^`]+\.json)` \| ([^|]*) \| ([^|]*) \|$", re.M)
+
+
+def _short_name(rel: str) -> str:
+    """How the index names a document: `Rung 1 page`, `paper`, or the file name."""
+    if rung := re.search(r"projects/rung-(\d+)-", rel):
+        return f"Rung {rung[1]} page"
+    names = {
+        "portfolio/projects/capstone/index.md": "capstone page",
+        "portfolio/projects/README.md": "rung index",
+        "portfolio/paper/main.tex": "paper",
+        "portfolio/paper/workshop.tex": "workshop paper",
+    }
+    return names.get(rel, "essay" if "/essay/" in rel else Path(rel).name)
+
+
+def _index_users() -> dict[str, str]:
+    """For each record, the documents that carry its tag, as the index should list them."""
+    documents = subprocess.run(
+        ["git", "ls-files", "*.md", "*.tex"],
+        cwd=REPO_ROOT, capture_output=True, text=True, check=True,
+    ).stdout.split()
+    users: dict[str, list[str]] = {}
+    for rel in documents:
+        path = REPO_ROOT / rel
+        if rel == "results/INDEX.md" or not path.exists():
+            continue
+        for tag in _tags(path.read_text(encoding="utf-8")):
+            names = users.setdefault(tag, [])
+            if (name := _short_name(rel)) not in names:
+                names.append(name)
+    return {tag: ", ".join(names) for tag, names in users.items()}
+
+
+def write_results_index() -> None:
+    """Rewrite the "Used by" column of the index from the tags. Descriptions are kept."""
+    index, users = REPO_ROOT / "results/INDEX.md", _index_users()
+    text = INDEX_ROW_RE.sub(
+        lambda m: f"| `{m[1]}` | {users.get(m[1], 'nothing')} | {m[3]} |",
+        index.read_text(encoding="utf-8"),
+    )
+    index.write_text(text, encoding="utf-8", newline="\n")
+
+
 def check_results_index() -> list[str]:
     """Every tracked manifest has a row in ``results/INDEX.md``, and back.
 
@@ -444,6 +490,13 @@ def check_results_index() -> list[str]:
             f"results/INDEX.md: the row for results/{name} points at a manifest "
             "that is not tracked by git"
         )
+    users = _index_users()
+    for record, listed, _ in INDEX_ROW_RE.findall(text):
+        if listed != (actual := users.get(record, "nothing")):
+            problems.append(
+                f"results/INDEX.md: {record} is listed as used by '{listed}', and its tag is in "
+                f"'{actual}' (run `python scripts/docs_audit.py --write-index`)"
+            )
     return problems
 
 
@@ -602,6 +655,8 @@ def check_required_manifests() -> list[str]:
 
 
 def main() -> int:
+    if "--write-index" in sys.argv[1:]:
+        write_results_index()
     problems = (
         check_stale_claims()
         + check_tables_render()
