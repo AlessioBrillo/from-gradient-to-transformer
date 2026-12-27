@@ -49,8 +49,8 @@ def bernoulli_mle(data):
 
 # Test
 true_p = 0.7
-data = np.random.binomial(1, true_p, size=5000)
-p_hat = bernoulli_mle(data)
+flips = np.random.binomial(1, true_p, size=5000)
+p_hat = bernoulli_mle(flips)
 print(f"Bernoulli MLE: p̂ = {p_hat:.4f} (true p = {true_p})")
 
 # Connection to binary cross-entropy:
@@ -60,7 +60,7 @@ def binary_cross_entropy(y_true, y_pred):
     y_pred = np.clip(y_pred, eps, 1 - eps)
     return -np.mean(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred))
 
-nll = binary_cross_entropy(data, p_hat * np.ones_like(data))
+nll = binary_cross_entropy(flips, p_hat * np.ones(len(flips)))
 print(f"NLL at MLE estimate: {nll:.4f}")
 ```
 
@@ -118,7 +118,7 @@ plt.plot(mu_range, nll_values)
 plt.axvline(mu_hat, color='r', linestyle='--', label=f'MLE μ̂ = {mu_hat:.2f}')
 plt.axvline(true_mu, color='g', linestyle=':', label=f'True μ = {true_mu}')
 plt.xlabel('μ')
- plt.ylabel('Negative Log-Likelihood')
+plt.ylabel('Negative Log-Likelihood')
 plt.legend()
 plt.title('NLL surface for Gaussian MLE')
 plt.grid(alpha=0.3)
@@ -128,7 +128,7 @@ plt.grid(alpha=0.3)
 
 MLE recovers the true parameters reliably when the model is correctly specified. The NLL surface is convex for the Gaussian mean — a single global minimum at the sample mean.
 
-The critical insight: **cross-entropy loss is exactly NLL under a categorical model**, and **MSE loss is exactly NLL under a Gaussian model**. Every loss function in supervised learning is a negative log-likelihood in disguise. This unifies all of supervised learning under a single probabilistic framework.
+The critical insight: **cross-entropy loss is exactly NLL under a categorical model**, and **MSE loss is exactly NLL under a Gaussian model**. Many losses of supervised learning are negative log-likelihoods in disguise, which gives them one probabilistic reading. Not all: the hinge loss of an SVM is not.
 
 ## Links
 - [[vault/01_foundations/notes/maximum-likelihood-estimation]]

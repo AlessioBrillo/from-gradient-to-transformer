@@ -22,7 +22,7 @@ def harvest_layer(model, prompts, layer_idx=0):
     results = {}
     set_seed(42)
     for i, p in enumerate(prompts):
-        logits, cache = model(p, return_cache=True)
+        logits, cache = model(p.unsqueeze(0), return_cache=True)
         key = f"blocks.{layer_idx}.resid_pre"
         results[i] = cache[key]  # (1, seq_len, d_model)
     return results
@@ -43,12 +43,11 @@ assert all(torch.allclose(harvest[i], harvest2[i]) for i in range(len(prompts)))
 print("Determinism verified: identical activations across two runs")
 
 # MLP neuron firing rates
-mlp_cache = {}
 def harvest_mlp(model, prompts):
     set_seed(42)
     rates = []
     for p in prompts:
-        _, cache = model(p, return_cache=True)
+        _, cache = model(p.unsqueeze(0), return_cache=True)
         mlp_pre = cache["blocks.0.mlp_pre"]  # (1, seq_len, d_mlp)
         rate = (mlp_pre > 0).float().mean().item()
         rates.append(rate)
@@ -59,9 +58,9 @@ print(f"MLP layer 0 average firing rate: {sum(rates)/len(rates):.2%}")
 ```
 
 ## What I learned doing it
-- Determinism gives bit-exact activation harvests across runs — critical for reproducible analysis.
+- Two harvests are identical here because the model has no dropout and runs on a CPU: the seed plays no part in a forward pass that draws nothing at random.
 - MLP firing rates (ReLU sparsity) depend on the input distribution.
-- Storage scales as batch × seq_len × d_model; collecting a single layer across 10 prompts of seq_len=8, d_model=32 produces ~10 KB — trivial. At GPT-2 scale (100K prompts, seq_len=1024, d_model=768) it's ~150 GB per layer.
+- Storage scales as batch × seq_len × d_model; collecting a single layer across 10 prompts of seq_len=8, d_model=32 produces ~10 KB — trivial. At GPT-2 scale (100K prompts, seq_len=1024, d_model=768) it's about 315 GB per layer in float32, half that in float16.
 
 ## Linked skill
 - [[vault/00_meta/02_skill-tree]] → Model Instrumentation: Activation harvesting at scale

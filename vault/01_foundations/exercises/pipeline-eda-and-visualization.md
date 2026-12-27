@@ -45,7 +45,7 @@ print("Missing %:\n", missing_pct[missing_pct > 0])
 
 # Strategy:
 # - age: fill with median (skewed distribution)
-# - embarked: fill with mode (single missing value)
+# - embarked: fill with mode (two missing values)
 # - deck: too many missing, drop column
 # - embark_town: same as embarked, keep only one
 
@@ -125,7 +125,7 @@ plt.title("Correlation heatmap")
 # Key findings
 print("Top features correlated with survival:")
 surv_corr = corr_matrix["survived"].sort_values(ascending=False)
-print(surv_corr.drop("survived"))
+print(surv_corr.drop(["survived", "alive"]))  # `alive` is the target itself, in words
 ```
 
 ## Part 6 — Feature engineering

@@ -16,7 +16,7 @@ Data → EDA → Preprocess → Feature engineering → Model selection
 ```
 
 ### 1. Problem framing
-Binary classification: is this email spam or ham? Metric = ROC-AUC (class imbalance ~20% spam).
+Binary classification: is this email spam or ham? Metric = ROC-AUC, with precision and recall for spam, the rarer class (say 20%).
 
 ### 2. EDA
 - Class distribution, missing values, text length distribution
@@ -44,16 +44,16 @@ Use `RandomizedSearchCV` (3-fold, 20 iterations).
 
 ### 7. Evaluation on held-out test set
 
-| Model | ROC-AUC | Precision (spam) | Recall (spam) |
-|-------|---------|-------------------|----------------|
-| Naive Bayes | 0.96 | 0.88 | 0.92 |
-| Logistic Regression | 0.97 | 0.91 | 0.93 |
-| XGBoost | 0.98 | 0.93 | 0.94 |
+Report ROC-AUC, precision and recall for the three models on data no earlier step has seen.
 
-### 8. Interpretation
-- NB top features: "free" → P(spam) ↑ 50×. Independence assumption holds reasonably well for bag-of-words.
-- XGBoost outperforms by 0.01 ROC-AUC by capturing bigram interactions ("free money" > "free" + "money").
-- False positives are mostly marketing newsletters — indistinguishable from spam by content alone.
+> **Corrected 2026-12-27.** A table of scores stood here and a comparison was drawn from it. No run in this repository
+> produced those numbers, so they are removed. This page shows that I can design the pipeline, not that I ran it.
+
+### 8. Interpretation: what I would look at
+- NB: the words with the largest log-probability ratio. Words in a text are not independent, so its probabilities are
+  overconfident, but the ranking is often still good.
+- XGBoost: whether it gains anything over the linear model, which would point to interactions between words.
+- False positives, read one by one: marketing newsletters are the usual suspects.
 
 ### MI connection
 The pipeline mirrors the transformer interpretability workflow: feature extraction (embeddings) → sparse selection (attention) → interpretation (circuit analysis). NB's class-conditional probabilities are analogous to the distribution of features in SAE feature dictionaries.
@@ -61,9 +61,9 @@ The pipeline mirrors the transformer interpretability workflow: feature extracti
 ## Reflection
 - Pipeline order matters: leak data if you fit scaler on full dataset before splitting.
 - Simple baselines (NB, LR) reveal whether complex models actually add value.
-- Text data benefits from domain-specific preprocessing (TF-IDF > raw counts).
+- Text data often benefits from its own preprocessing, such as TF-IDF instead of raw counts.
 
 ## See also
 - [[vault/02_classical_ml/notes/naive-bayes|Naive Bayes]] — the text baseline this pipeline starts with, and why its independence assumption survives bag-of-words.
-- [[vault/02_classical_ml/notes/gradient-boosting|Gradient Boosting]] — the XGBoost stage that wins the comparison by capturing bigram interactions the linear baseline cannot.
+- [[vault/02_classical_ml/notes/gradient-boosting|Gradient Boosting]] — the stage that can capture interactions the linear baseline cannot.
 - [[vault/02_classical_ml/notes/bias-variance-and-evaluation|Bias/Variance and Evaluation]] — the stratified CV, tuning, ROC-AUC choices and the fit-scaler-before-split leakage trap the reflection calls out.

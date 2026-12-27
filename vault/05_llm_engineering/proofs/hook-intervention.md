@@ -9,7 +9,7 @@ authorship: user
 **Rule:** reconstructed without looking at notes.
 
 ## What I needed to demonstrate
-That intervening on a specific layer's residual stream (via hooks) changes the model's output in a predictable direction, proving that layer causally contributes to the final prediction.
+That intervening on a specific layer's residual stream (via hooks) changes the model's output: the write path that every causal experiment here relies on.
 
 ## What I produced from memory
 
@@ -17,7 +17,8 @@ That intervening on a specific layer's residual stream (via hooks) changes the m
 import torch
 from src.models.decoder_only_transformer import DecoderOnlyTransformer
 
-model = DecoderOnlyTransformer(vocab_size=50, d_model=32, n_layers=2, n_heads=2)
+torch.manual_seed(0)
+model = DecoderOnlyTransformer(vocab_size=50, d_model=32, n_layers=2, n_heads=2).eval()
 x = torch.randint(0, 50, (1, 8))
 
 # Baseline: normal forward pass
@@ -26,8 +27,8 @@ pred_clean = logits_clean[:, -1, :].argmax(dim=-1)
 
 # Intervention: zero out block 0's resid_post via a hook
 def zero_out_hook(module, input, output):
-    output[:, :, :] = 0.0  # zero the residual stream
-    return output
+    x, kv = output  # a block returns (stream, key-value cache)
+    return torch.zeros_like(x), kv
 
 handle = model.blocks[0].register_forward_hook(zero_out_hook)
 logits_ablated, _ = model(x, return_cache=False)
@@ -39,9 +40,13 @@ changed = (pred_clean != pred_ablated).item()
 print(f"Clean prediction: {pred_clean.item()}")
 print(f"Ablated prediction: {pred_ablated.item()}")
 print(f"Output changed: {changed}")
+print(f"Largest logit change: {(logits_clean - logits_ablated).abs().max().item():.3f}")
 ```
 
-The output differs when block 0 contributes non-trivially to the final prediction. This demonstrates that intervening via hooks is a valid causal intervention: the model's behavior changes because the internal computation was disrupted, not because the intervention itself is an artifact.
+The output changes, so the hook reaches the computation. That is all this shows. Zeroing the whole stream also erases the
+embedding, and puts the later layers on an input they never see in training: a change may be an artefact of the zero and not a sign
+of what the block does. A valid intervention also needs the right site, a sensible replacement value and the right metric
+([[vault/05_llm_engineering/proofs/intervention-validity]]).
 
 ## Outcome
 - [x] Passed → check the skill in [[vault/00_meta/02_skill-tree]]

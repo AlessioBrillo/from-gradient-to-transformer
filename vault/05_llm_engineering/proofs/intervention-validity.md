@@ -164,6 +164,10 @@ is meaningless without them.
 
 ## Limitations — what this note does *not* prove
 
+> **As of 2026-08-01.** Since then: the multi-seed harness exists and the rungs use it; the cause of Rung 3 was found the next
+> day ([[vault/05_llm_engineering/proofs/superposition-setup-validity]]); path patching was checked on GPT-2 small, where it ranks the
+> known name movers first ([[portfolio/RESULTS]]).
+
 - I have not re-verified the standard-scale (non `--quick`) numbers in
   `portfolio/RESULTS.md` under the fixed code; only quick-mode re-runs are confirmed
   post-fix as of this note's creation date.

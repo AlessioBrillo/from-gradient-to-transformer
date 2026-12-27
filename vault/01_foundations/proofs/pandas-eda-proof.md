@@ -89,7 +89,8 @@ corr = numeric.corr()
 sns.heatmap(corr, annot=True, cmap="RdBu_r", center=0, fmt=".2f")
 plt.title("Correlation heatmap")
 
-top_features = corr["survived"].drop("survived").sort_values(ascending=False)
+# `alive` is the target itself, in words
+top_features = corr["survived"].drop(["survived", "alive"]).sort_values(ascending=False)
 print("Top correlates with survival:\n", top_features)
 
 df_clean["family_size"] = df_clean["sibsp"] + df_clean["parch"] + 1
@@ -109,8 +110,8 @@ plt.title("Survival rate by age group")
 
 1. **Class gradient**: 1st-class survival ≈ 63%, 3rd-class ≈ 24%. Class alone explains a large fraction of outcome variance.
 2. **Gender disparity**: Female survival ≈ 74%, male ≈ 19%. This is the single strongest categorical predictor.
-3. **Age U-shape**: Children survived at higher rates; elderly passengers had the lowest survival.
-4. **Family effect**: Solo travelers (is_alone=1) had strictly lower survival than those with 1–3 family members — companionship increased odds of rescue.
+3. **Age**: Children survived at higher rates; passengers over 60 had the lowest survival, on few cases.
+4. **Family effect**: Solo travelers (is_alone=1) survived less often than those with 1–3 family members. That is an association: most solo travelers were men in third class.
 5. **Fare skew**: Fare distribution is right-skewed with a long tail. A log transform would be beneficial for any linear model.
 6. **Missing data pattern**: Deck (77% missing) was uninformative and correctly dropped. Age (20% missing) required imputation but the median approximation is coarse — a model-based imputation (e.g., predicting age from title initials) would be better in production.
 

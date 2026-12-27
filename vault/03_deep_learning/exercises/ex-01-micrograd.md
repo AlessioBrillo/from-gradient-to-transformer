@@ -42,7 +42,8 @@ z._backward = lambda: a.grad += (1 - z.data**2) * z.grad
 ## Test: Train a Neuron
 Use your Value class to implement:
 1. A single neuron: `w1*x1 + w2*x2 + b` → `tanh(output)`
-2. Binary classification on synthetic circular data
+2. Binary classification on synthetic circular data. A single neuron draws a straight line, which cannot separate a disc
+   from the ring around it: give it `x1²` and `x2²` as inputs, or add a hidden layer
 3. Verify gradients match numerical gradient check (finite differences)
 
 ## Verification
@@ -54,7 +55,7 @@ def numerical_grad(f, x, eps=1e-6):
 
 ## Solution
 
-The full `Value` class is implemented at `src/training/micrograd.py` (161 lines). Key design:
+The full `Value` class is implemented at `src/training/micrograd.py`. Key design:
 
 - **`__add__` / `__mul__`**: store `(self, other)` as children, define `_backward` closures that accumulate gradients via `self.grad += out.grad * (∂out/∂self)`.
 - **`tanh` / `relu` / `exp` / `log` / `sigmoid`**: unary operations with analytic derivative in `_backward`.
@@ -78,20 +79,21 @@ def make_circular_data(n=100):
 
 data, labels = make_circular_data(100)
 
-# Neuron: w1*x1 + w2*x2 + b → tanh
+# Neuron on squared inputs: w1*x1² + w2*x2² + b → tanh. On x1 and x2 themselves the loss
+# stays near its starting value, because no line separates the two classes.
 w1 = Value(random.uniform(-1, 1), label="w1")
 w2 = Value(random.uniform(-1, 1), label="w2")
 b = Value(0.0, label="b")
 
-for step in range(100):
+for step in range(200):
     total_loss = Value(0.0)
     for xi, yi in zip(data, labels):
-        pred = (w1 * xi[0] + w2 * xi[1] + b).tanh()
+        pred = (w1 * xi[0] ** 2 + w2 * xi[1] ** 2 + b).tanh()
         loss = (pred - yi) ** 2
         total_loss = total_loss + loss
     total_loss.backward()
     for p in [w1, w2, b]:
-        p.data -= 0.1 * p.grad
+        p.data -= 0.01 * p.grad
         p.grad = 0.0
     if step % 20 == 0:
         print(f"step {step}: loss = {total_loss.data:.4f}")
@@ -102,10 +104,12 @@ for step in range(100):
 def numerical_grad(f, x, eps=1e-6):
     return (f(x + eps) - f(x - eps)) / (2 * eps)
 
-# Verifies that autograd matches finite differences to < 1e-4
+x = Value(0.7)
+y = (x * 2 + 1).tanh() * x ** 2
+y.backward()
+numeric = numerical_grad(lambda v: math.tanh(2 * v + 1) * v ** 2, 0.7)
+assert abs(x.grad - numeric) < 1e-6
 ```
-
-Expected result: `|autograd_grad - numerical_grad| < 1e-4` for all parameters.
 
 ## Deliverables
 - `Value` class implementation (in a file or notebook)

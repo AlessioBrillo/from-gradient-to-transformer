@@ -42,6 +42,7 @@ Almost every entry is one of six mistakes. The date is the entry where it was fo
 | 2026-12-22 | The name movers did not matter | Later components hide 86% of their direct effect |
 | 2026-12-23 | Checked numbers make the text right | The paper contradicted its own figure |
 | 2026-12-24 | Copying by content is one circuit, or two | Thirty models, two families, and circuits that move while the behaviour stays |
+| 2026-12-27 | A retraction removes the mistake | Two withdrawn instruments were still the solutions of two exercises |
 
 Most rows are the same event: a claim passed its checks because no check looked at the thing claimed.
 
@@ -49,6 +50,7 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 | Date | Audit |
 |------|-------|
+| 2026-12-27 | [The exercises still taught two withdrawn instruments, and the record index named documents that did not cite it](LEDGER-ENTRIES.md#2026-12-27--the-exercises-still-taught-two-withdrawn-instruments-and-the-record-index-named-documents-that-did-not-cite-it) |
 | 2026-12-24 | [ADR-0053 run record: a few frequencies carry most of the capstone's addition, and the rule fails by a few points](LEDGER-ENTRIES.md#2026-12-24--adr-0053-run-record-a-few-frequencies-carry-most-of-the-capstones-addition-and-the-rule-fails-by-a-few-points) |
 | 2026-12-24 | [ADR-0052 run record: no single circuit copies, and a third of the models change circuit while they train](LEDGER-ENTRIES.md#2026-12-24--adr-0052-run-record-no-single-circuit-copies-and-a-third-of-the-models-change-circuit-while-they-train) |
 | 2026-12-24 | [ADR-0055 run record: the dictionary features follow the token about to be copied](LEDGER-ENTRIES.md#2026-12-24--adr-0055-run-record-the-dictionary-features-follow-the-token-about-to-be-copied) |

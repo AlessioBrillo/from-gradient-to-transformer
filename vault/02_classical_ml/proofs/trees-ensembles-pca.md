@@ -15,7 +15,7 @@ Impurity metrics: Gini = 1 - Σpᵢ², Entropy = -Σpᵢlog(pᵢ), MSE = varianc
 
 The process is recursive: children are split until a stopping criterion (max depth, min samples, pure node).
 
-**MI connection:** Attention entropy is the same mathematical quantity applied to attention probability distributions. An "induction head" is a circuit where attention is highly "pure" (low entropy) — it consistently attends to the correct position. Gini impurity maps to attention entropy as a measure of circuit specificity.
+**MI connection:** Attention entropy is the same mathematical quantity applied to attention probability distributions. A head that always attends to one position has "pure" attention (low entropy). Low entropy alone does not say it is the right position, so it does not identify an induction head. Gini impurity maps to attention entropy as a measure of circuit specificity.
 
 ## 2. Random Forest Variance Reduction
 A single tree has high variance (small changes in training data → different splits). A random forest reduces this by:

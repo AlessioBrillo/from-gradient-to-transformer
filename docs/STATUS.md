@@ -20,4 +20,6 @@ Where the work stands. The scientific status of every rung is in
 - `portfolio/paper/workshop.tex` is a draft; no 2027 call was open when it was written.
 - The Phase 4 gate proof and the nine exercises written by the assistant have to be solved by the owner
   ([your turn](../vault/00_meta/07_your-turn.md)).
-- The December 2026 technical review covered every note, not the exercises and proofs.
+- Several exercises and proofs labelled `user` had their code rewritten in the review of 2026-12-27 (each says so). Whether
+  the label should become `co` is for the owner to decide.
+- PCA and boosting exercises (Phase 2, 03 and 04) state the tasks but hold no solution.

@@ -24,8 +24,8 @@ def ioi_dataset(names, verbs, objects):
                 templates.append({
                     "text": f"When {A} and {B} went to the store, {B} gave {obj} to",
                     "answer": A,
-                    "subject": A,
-                    "indirect_object": B,
+                    "subject": B,          # repeated: who gives
+                    "indirect_object": A,  # named once: who receives, the answer
                 })
     return templates
 
@@ -34,9 +34,9 @@ def repeated_prefix_dataset(prefixes):
     templates = []
     for prefix in prefixes:
         templates.append({
-            "text": prefix + prefix,    # "the cat sat on the the cat sat on the"
+            "text": f"{prefix} {prefix}",    # "the cat sat on the the cat sat on the"
             "prefix": prefix,
-            "repeat_point": len(prefix.split()),
+            "period": len(prefix) + 1,  # in characters, which are our tokens
         })
     return templates
 
@@ -49,15 +49,15 @@ print(f"  Example: '{ioi_data[0]['text']}' → answer: {ioi_data[0]['answer']}")
 
 # Tokenize: use char-level mapping for our small model
 char_to_idx = {c: i for i, c in enumerate("abcdefghijklmnopqrstuvwxyz ,.!?")}
-def tokenize(text, max_len=32):
+def tokenize(text, max_len=64):
     ids = [char_to_idx.get(c, 0) for c in text.lower()[:max_len]]
     return torch.tensor([ids])
 
 # Run IOI prompt and check attention
 x = tokenize(ioi_data[0]["text"])
-logits, cache = model(x.unsqueeze(0), return_cache=True)
+logits, cache = model(x, return_cache=True)
 attn_probs = cache["blocks.0.attn.attn_probs"]
-print(f"IOI attention shape: {attn_probs.shape} (n_heads, seq_len, seq_len)")
+print(f"IOI attention shape: {tuple(attn_probs.shape)} (batch, n_heads, seq_len, seq_len)")
 
 # --- Induction Head Prompts ---
 ind_data = repeated_prefix_dataset(["the cat sat on the"])
@@ -65,16 +65,18 @@ print(f"\nGenerated {len(ind_data)} induction templates")
 print(f"  Example: '{ind_data[0]['text']}'")
 
 x_ind = tokenize(ind_data[0]["text"])
-logits_ind, cache_ind = model(x_ind.unsqueeze(0), return_cache=True)
+logits_ind, cache_ind = model(x_ind, return_cache=True)
 
-# Compare attention: induction heads should show strong diagonal offset
+# Attention from each query to the token after its previous occurrence, `period - 1` back.
+# In a trained model a copying head has a high value here; this one is untrained.
 attn_ind = cache_ind["blocks.0.attn.attn_probs"]
 attn_ioi = attn_probs
 
+offset = ind_data[0]["period"] - 1
 for h in range(model.n_heads):
-    diag_ioi = torch.diag(attn_ioi[0, h, 1:, :-1]).mean().item()
-    diag_ind = torch.diag(attn_ind[0, h, 1:, :-1]).mean().item()
-    print(f"  Head {h}: IOI diag={diag_ioi:.3f}, Ind diag={diag_ind:.3f}")
+    on_ioi = attn_ioi[0, h].diagonal(-offset)[1:].mean().item()
+    on_ind = attn_ind[0, h].diagonal(-offset)[1:].mean().item()
+    print(f"  Head {h}: same offset on IOI={on_ioi:.3f}, on the repeated text={on_ind:.3f}")
 ```
 
 ## What I learned doing it

@@ -17,12 +17,12 @@ Implement linear regression and logistic regression from scratch, verify correct
 1. Generate a synthetic regression dataset: `X, y = make_regression(n_samples=200, n_features=5, noise=2.0, seed=42)` from `src.data.datasets`.
 2. Fit `LinearRegression(solver="svd")` from `src.models.linear_model` and compare coefficients with `sklearn.linear_model.LinearRegression`.
 3. Fit `LinearRegression(solver="sgd")` with `lr=0.01, epochs=500`. Plot the training loss curve. Does it converge to the SVD solution? Within what tolerance?
-4. **Question:** one sample has 3 features with values [0.1, -2.5, 4.0]. Predict its target using all three solvers. Do they agree?
+4. **Question:** one sample has 5 features with values [0.1, -2.5, 4.0, 0.0, 1.0]. Predict its target with our two solvers and with sklearn. Do they agree?
 
 ### Part 2 — Logistic Regression on Moons
 
 1. Generate: `X, y = make_moons(n_samples=300, noise=0.2, seed=42)`.
-2. Train `LogisticRegression(C=1.0)` from our implementation. Plot the decision boundary (hint: contour of `decision_function(X) = 0`). Mark the support vectors — which points are closest to the boundary?
+2. Train `LogisticRegression(C=1.0)` from our implementation. Plot the decision boundary (hint: contour of `decision_function(X) = 0`). Which points are closest to the boundary? (Logistic regression uses all points; only an SVM is defined by the closest ones.)
 3. Same with `LogisticRegression(C=100.0)`. How does the boundary change? Why?
 4. Compare our accuracy and F1 score with `sklearn.linear_model.LogisticRegression` on a held-out test set.
 
@@ -38,8 +38,11 @@ In your own words: **"If the feature weights w define a direction in input space
 from src.data.datasets import make_regression, make_moons, train_test_split
 from src.models.linear_model import LinearRegression, LogisticRegression
 from src.evaluation.metrics import accuracy_score, f1_score
+from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
+
+Path("figures").mkdir(exist_ok=True)
 
 # Part 1
 X, y = make_regression(n_samples=200, n_features=5, noise=2.0, seed=42)
@@ -80,17 +83,16 @@ plt.close()
 
 The feature weight vector w in logistic regression defines a direction in input space.
 The signed distance from a point to the decision boundary is X · w + b.
-This is **mathematically identical** to what an attention head's QK circuit computes:
-the dot product between a query and a key determines which positions to attend to.
-The "decision boundary" in attention is the threshold at which one token is preferred over another —
-the attention probability softmax replaces the logistic sigmoid.
+An attention score is also a dot product, between a query and a key. For one fixed query it is linear in the key, like the
+logit above. The difference matters: the query changes with the input, so the score is bilinear, and the softmax compares
+positions with each other instead of comparing one point with a threshold.
 
-This isomorphism is the core insight of Elhage et al.'s QK/OV decomposition: **QK is a binary separation problem (attend vs. not-attend), and OV is a regression problem (what value to copy)**.
+It is an analogy, not an identity. What Elhage et al. show is that a head splits into two parts: **QK decides where to look, OV decides what to copy from there**.
 
 ## What I learned doing it
-- SVD solver is exact but costs O(n d²) memory; SGD scales to large data
+- SVD solver is exact but costs O(n d²) time; SGD scales to large data
 - Logistic regression without enough regularization overfits on separable data (weights explode)
-- The geometry of a linear decision boundary is the same geometry that governs attention — same math, different names
+- A linear decision boundary and an attention score both start from a dot product; what is done with it differs
 
 ## Linked skill
 - [[vault/00_meta/02_skill-tree]] → Linear/logistic regression
@@ -99,4 +101,4 @@ This isomorphism is the core insight of Elhage et al.'s QK/OV decomposition: **Q
 ## Links
 
 - [[vault/02_classical_ml/proofs/linear-logistic-regression]] — the formal proof that this exercise verifies in code.
-- [[vault/04_nlp_and_transformers/notes/qk-ov-circuits]] — QK/OV decomposition paper; the linear decision boundary geometry from this exercise is identical to the QK separation logic.
+- [[vault/04_nlp_and_transformers/notes/qk-ov-circuits]] — QK/OV decomposition paper; an attention score is a dot product too, with a query that depends on the input.

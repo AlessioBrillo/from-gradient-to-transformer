@@ -17,55 +17,48 @@ Replacing a specific layer's activations from one forward pass with activations 
 import torch
 from src.models.decoder_only_transformer import DecoderOnlyTransformer
 
-model = DecoderOnlyTransformer(vocab_size=50, d_model=32, n_layers=2, n_heads=2)
-x_a = torch.randint(0, 50, (1, 8))
-x_b = torch.randint(0, 50, (1, 8))
+torch.manual_seed(0)
+model = DecoderOnlyTransformer(vocab_size=50, d_model=32, n_layers=2, n_heads=2).eval()
+x_a, x_b = torch.randint(0, 50, (2, 1, 8))
 
-# Forward pass for prompt A (collect activations)
-logits_a, cache_a = model(x_a, return_cache=True)
-pred_a = logits_a[:, -1, :].argmax(dim=-1)
+@torch.no_grad()
+def run_a_with_b(layer, positions):
+    """Prompt A, with the residual stream after `layer` taken from B at some positions."""
+    def hook(module, args, output):
+        x, kv = output  # a block returns (stream, key-value cache)
+        x = x.clone()
+        x[:, positions] = cache_b[f"blocks.{layer}.resid_post"][:, positions]
+        return x, kv
+    handle = model.blocks[layer].register_forward_hook(hook)
+    try:
+        return model(x_a)[0][:, -1]
+    finally:
+        handle.remove()
 
-# Forward pass for prompt B (collect activations)
-logits_b, cache_b = model(x_b, return_cache=True)
-pred_b = logits_b[:, -1, :].argmax(dim=-1)
+with torch.no_grad():
+    a = model(x_a)[0][:, -1]
+    logits_b, cache_b = model(x_b, return_cache=True)
+b = logits_b[:, -1]
 
-# Patch: replace block 0's resid_post from A with B's
-activation_to_patch = cache_b["blocks.0.resid_post"]  # B's activation
+# Patching every position replaces all that later layers can see: it must give B exactly, at any
+# layer. That checks the hook. It localizes nothing.
+everything = slice(None)
+assert torch.allclose(run_a_with_b(0, everything), b, atol=1e-5)
+assert torch.allclose(run_a_with_b(1, everything), b, atol=1e-5)
 
-def patching_hook(module, input, output):
-    output[:, :, :] = activation_to_patch  # overwrite with B's
-    return output
-
-handle = model.blocks[0].register_forward_hook(patching_hook)
-logits_patched, _ = model(x_a, return_cache=False)
-handle.remove()
-pred_patched = logits_patched[:, -1, :].argmax(dim=-1)
-
-# Patch another layer
-activation_to_patch_2 = cache_b["blocks.1.resid_post"]
-def patching_hook_2(module, input, output):
-    output[:, :, :] = activation_to_patch_2
-    return output
-
-handle2 = model.blocks[1].register_forward_hook(patching_hook_2)
-logits_patched_2, _ = model(x_a, return_cache=False)
-handle2.remove()
-pred_patched_2 = logits_patched_2[:, -1, :].argmax(dim=-1)
-
-print(f"Prompt A prediction: {pred_a.item()}")
-print(f"Prompt B prediction: {pred_b.item()}")
-print(f"Patch block 0 → A: {pred_patched.item()}")
-print(f"Patch block 1 → A: {pred_patched_2.item()}")
-
-# If patching block 0 flips the prediction toward B's answer,
-# then block 0 causally encodes the information that differs
-patch_flipped_0 = (pred_patched.item() == pred_b.item())
-patch_flipped_1 = (pred_patched_2.item() == pred_b.item())
-print(f"Block 0 patch flipped to B: {patch_flipped_0}")
-print(f"Block 1 patch flipped to B: {patch_flipped_1}")
+# One position at a time does localize: how far does each move A's output towards B's?
+for layer in range(2):
+    moved = [1 - ((run_a_with_b(layer, [p]) - b).norm() / (a - b).norm()).item() for p in range(8)]
+    print(f"after block {layer}:", [f"{m:.2f}" for m in moved])
 ```
 
-This is the core method behind circuit discovery in TransformerLens (Wang et al., 2022) — activation patching via hooks localizes which layers and heads encode specific behaviors by measuring how much the patched output shifts toward the donor input's answer.
+After the last block only the last position matters, because the logits are read there. After block 0 the other positions can still
+matter, through the attention of block 1. That difference between positions and layers is what patching localizes. The model
+here is untrained, so the numbers say nothing about a behaviour.
+
+> **Corrected 2026-12-27.** The first version replaced the whole stream after a block and read "the prediction became B's" as
+> evidence that the block encodes the difference. It could not have failed: with every position replaced, the rest of the run *is*
+> B's. The code was rewritten with an AI assistant.
 
 ## Outcome
 - [x] Passed → check the skill in [[vault/00_meta/02_skill-tree]]

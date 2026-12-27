@@ -19,30 +19,22 @@ Apply SVD to compress a grayscale image, demonstrating the Eckart–Young theore
 ```python
 import numpy as np
 import matplotlib.pyplot as plt
+import matplotlib.cbook as cbook
 from PIL import Image
-import requests
-from io import BytesIO
 ```
 
 ## Part 1 — Load image as grayscale matrix
 
 ```python
-# Load a test image (you can substitute any image URL or local path)
-url = "https://upload.wikimedia.org/wikipedia/en/7/7d/Lenna_%28test_image%29.png"
-response = requests.get(url)
-img = Image.open(BytesIO(response.content)).convert("L")  # grayscale
+# A photograph that ships with matplotlib, so nothing is downloaded
+img = Image.open(cbook.get_sample_data("grace_hopper.jpg")).convert("L")  # grayscale
 A = np.array(img, dtype=float)
 m, n = A.shape
-print(f"Image shape: {A.shape}")  # typically 512×512
+print(f"Image shape: {A.shape}")
 print(f"Total pixels: {m * n}")
 ```
 
-If you prefer a local image, load with:
-```python
-from PIL import Image
-img = Image.open("path/to/your/image.jpg").convert("L")
-A = np.array(img, dtype=float)
-```
+To use an image of your own, change the path in `Image.open(...)`.
 
 ## Part 2 — Compute SVD and examine singular values
 
@@ -186,7 +178,7 @@ plt.tight_layout()
 ## What I learned doing it
 
 SVD image compression demonstrates the Eckart–Young theorem visually: the reconstructed image at rank k is
-the optimal rank-k approximation of the original, and the error equals the sum of squares of the discarded
+the optimal rank-k approximation of the original, and the squared error equals the sum of squares of the discarded
 singular values. The elbow in the singular value spectrum tells you the "effective rank" of the image — the
 number of independent degrees of freedom needed to represent it at the desired fidelity.
 

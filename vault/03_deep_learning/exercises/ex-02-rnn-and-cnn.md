@@ -15,8 +15,8 @@ Use synthetic data: sine wave prediction (RNN) and MNIST (CNN).
 
 ### 1. RNN for sine wave prediction
 Implement an RNN that predicts the next timestep of a sine wave:
-- Generate sine wave sequence: `sin(t)`, t ∈ [0, 40π], 200 points
-- Train an RNN to predict x_{t+1} from the first 3 timesteps
+- Generate sine wave sequence: `sin(t)`, t ∈ [0, 8π], 200 points
+- Train an RNN to predict the next point from the previous 10
 - Try increasing the sequence length — at what T do gradients vanish?
 - Compare training curves for tanh vs ReLU activation
 
@@ -25,7 +25,7 @@ Implement the same prediction using a fixed-window linear model (use last 5 poin
 
 ### 3. CNN for MNIST
 Train a simple CNN on MNIST:
-- Architecture: Conv(1→32, 3×3) → ReLU → MaxPool(2) → Conv(32→64, 3×3) → ReLU → MaxPool(2) → FC(64*7*7 → 128) → FC(128 → 10)
+- Architecture: Conv(1→32, 3×3) → ReLU → MaxPool(2) → Conv(32→64, 3×3) → ReLU → MaxPool(2) → FC(64*5*5 → 128) → FC(128 → 10)
 - Train for 5 epochs, report test accuracy
 - Visualize the first-layer filters — what patterns do they detect?
 
@@ -65,15 +65,19 @@ for _ in range(500):
     opt.zero_grad()
     loss = nn.MSELoss()(model(X), y)
     loss.backward(); opt.step(); losses.append(loss.item())
-# Try seq_len=50: gradients vanish and loss plateaus above 0.1
+print(f"final loss: {losses[-1]:.5f}")
+# With seq_len=50 this still trains: the next point of a sine depends on the last two,
+# so nothing has to be remembered over 50 steps. A task that shows vanishing gradients must
+# need an early input, for example recalling the first token at the end.
 ```
 
 ### 2. Fixed-window baseline
 ```python
 # Use last 5 points as features for a linear model
-window = 5
-X_lin = torch.stack([x[i:i+window] for i in range(T - window - 1)]).squeeze(-1)
-y_lin = torch.stack([x[i+window] for i in range(T - window - 1)]).squeeze(-1)
+window, T = 5, 200
+x = torch.sin(torch.linspace(0, 8 * np.pi, T))
+X_lin = torch.stack([x[i:i+window] for i in range(T - window)])
+y_lin = torch.stack([x[i+window] for i in range(T - window)]).unsqueeze(-1)
 lin = nn.Linear(window, 1)
 opt = torch.optim.SGD(lin.parameters(), lr=0.01)
 for _ in range(500):
@@ -83,6 +87,8 @@ for _ in range(500):
 ```
 
 ### 3. CNN for MNIST
+`torchvision` is not a dependency here: `uv run --with torchvision`. This part was not run in the December 2026 review.
+
 ```python
 from torchvision import datasets, transforms
 
@@ -117,11 +123,14 @@ for epoch in range(5):
         opt.zero_grad()
         nn.functional.cross_entropy(model(x.to(device)), y.to(device)).backward()
         opt.step()
-# Expected: ~99% test accuracy after 5 epochs
+
+with torch.no_grad():
+    right = sum((model(x.to(device)).argmax(1).cpu() == y).sum().item() for x, y in test_loader)
+print(f"test accuracy: {right / len(test_loader.dataset):.4f}")  # networks of this size reach about 0.99
 ```
 
 ### 4. Ablation: stride instead of pooling
-Replace `MaxPool2d(2)` with `nn.Conv2d(32, 32, 3, stride=2)` — parameter count increases (learnable instead of static), accuracy similar but training slower.
+Replace each `MaxPool2d(2)` with a stride-2 convolution of the same number of channels (`nn.Conv2d(32, 32, 3, stride=2)`, then 64). The parameter count of that step goes up, since pooling has none, and the size entering the first linear layer has to be recomputed. Measure the accuracy: this page does not.
 
 ### MI Forward Link
 A convolutional kernel's receptive field is fixed by kernel size — it applies the same learned pattern everywhere, independent of content.

@@ -32,10 +32,10 @@ Every layer reads from and writes to the *same* $d_{model}$-dimensional space. T
 - The unembedding reads from this shared space to produce logits
 
 ### 3. Logit Lens
-Because the residual stream is a shared vector space, we can project *any intermediate state* through the unembedding to see the model's "partial predictions" at each layer:
-$$\text{logits}_l = x_{resid}^l \cdot W_{unembed}$$
+Because the residual stream is a shared vector space, we can project *any intermediate state* through the final norm and the unembedding to see the model's "partial predictions" at each layer:
+$$\text{logits}_l = W_{unembed} \cdot \text{Norm}(x_{resid}^l)$$
 
-This is the logit lens — a direct window into the model's step-by-step reasoning.
+This is the logit lens. It is a reading of intermediate states that were not trained to be read, not a record of reasoning.
 
 ### 4. Low-Rank Updates
 Each attention head writes only into the column space of its $W_O$, which has dimension at most $d_{head}$. This limits how much information a single head can contribute.
@@ -43,24 +43,25 @@ Each attention head writes only into the column space of its $W_O$, which has di
 ## Code Verification
 
 ```python
-def trace_residual_stream(model, x):
-    """Show how predictions evolve through layers."""
+import torch
+from src.models.decoder_only_transformer import DecoderOnlyTransformer
 
-    def hook_fn(activations, hook):
-        resid = activations[0, -1, :]  # last position
-        logits = resid @ model.unembed.weight.T
-        layer = int(hook.name.split(".")[1])
-        print(f"Layer {layer} resid -> top prediction: {logits.argmax().item()}")
+torch.manual_seed(0)
+model = DecoderOnlyTransformer(vocab_size=50, d_model=32, n_layers=3, n_heads=2).eval()
+with torch.no_grad():
+    _, cache = model(torch.randint(0, 50, (1, 8)), return_cache=True)
 
-    with model.hooks(fwd_hooks=[
-        (lambda name: "resid_pre" in name, hook_fn)
-    ]):
-        model(x)
+# The final stream is the embedding plus what every block wrote.
+total = cache["hook_embed"].clone()
+for i in range(3):
+    total += cache[f"blocks.{i}.resid_mid"] - cache[f"blocks.{i}.resid_pre"]   # attention
+    total += cache[f"blocks.{i}.resid_post"] - cache[f"blocks.{i}.resid_mid"]  # MLP
+assert torch.allclose(total, cache["blocks.2.resid_post"], atol=1e-5)
 ```
 
 ## Connection to MI
 - **Activation patching**: replace the residual stream at a specific (layer, position) with a counterfactual value and measure the effect. Because the stream is additive, the patch propagates forward to all downstream layers.
-- **Circuit discovery**: a circuit is a subset of the computational graph that, when all other edges are zeroed, still produces the correct output. The residual stream's additivity makes this tractable.
+- **Circuit discovery**: a circuit is a subset of the computational graph that still produces the behaviour when all other edges are ablated. The residual stream's additivity makes this tractable.
 - **TransformerLens caching**: `ActivationCache` stores residual stream states at every layer, enabling fast patching without re-running.
 
 **I can explain the residual stream metaphor to a non-technical colleague: *"Think of the residual stream as a shared whiteboard. Each layer reads what's written, adds its own notes, and passes the whiteboard to the next layer."***

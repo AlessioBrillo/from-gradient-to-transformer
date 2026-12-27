@@ -7,6 +7,35 @@ tags: [portfolio, results]
 Every audit in full, newest first, as written on its date. The summary, by kind of mistake, and the index are in the
 [Honesty Ledger](LEDGER.md).
 
+## 2026-12-27 — The exercises still taught two withdrawn instruments, and the record index named documents that did not cite it
+
+Two parts of the repository were outside every check: the exercises and proofs of the study notes, which the December review
+had left out, and one column of `results/INDEX.md`. Both had errors.
+
+**Exercises and proofs.** All were read and their Python and SQL was run (not the MNIST part of one exercise, and not the code that
+needs a file or library the page only describes).
+
+- **Two retracted instruments were still given as solutions.** The induction exercise computed the mass on the *previous* token, the
+  detector withdrawn on 2026-10-19, and zeroed a head after `W_O`, the ablation withdrawn on 2026-08-01. The patching exercise described
+  the hook on the MLP input, also withdrawn on 2026-08-01, with two recoveries measured through it.
+- **Two pages gave numbers that no run had produced:** a table of scores for a spam classifier, and gradient norms for four
+  architectures. They are removed.
+- **Two proofs could not fail.** One compared two "non-deterministic" runs of a model with nothing random in it. The other replaced a whole
+  stream with that of another prompt and took the other prompt's answer as evidence.
+- **One explanation was wrong, and the right one is stronger.** The first metric of Rung 3 read 0.05 to 0.25, and the exercise blamed its
+  ceiling. Random directions score 0.13 on average, and 90% of them between 0.00 and 0.25: the metric had been reading chance.
+- **Ordinary mistakes:** reference values of a hand-computed gradient wrong, by more than nine times in the worst case, an iteration that ran away from the solution it
+  was meant to confirm, a query that did not run, the target left among the predictors of survival, a straight line asked to
+  separate a disc from its ring.
+
+No result of a rung rests on any of these pages. The labels of who wrote what are unchanged; pages whose code was rewritten say so.
+
+**The index.** The column that says which documents use a record was written by hand. It named `RESULTS.md` in 44 rows of 73 and
+the paper in 15 where the record is not cited. It is now computed from the tags, and the build fails when it differs.
+
+**What it says about the method.** A retraction reached the pages the checks read and stopped there. Nobody had searched the
+exercises for the withdrawn code, only for withdrawn sentences.
+
 ## 2026-12-24 — ADR-0053 run record: a few frequencies carry most of the capstone's addition, and the rule fails by a few points
 
 <!-- manifest: results/capstone_causal_frequencies.json -->
