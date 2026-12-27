@@ -28,6 +28,8 @@
 | [0053](0053-capstone-causal-frequencies.md) | Capstone: does the model that generalizes add with a few frequencies? |
 | [0054](0054-selfrepair-sources.md) | Rung 7: which later components hide the name movers' direct effect? |
 | [0055](0055-sae-features-and-the-copied-token.md) | Rung 5: do the dictionary features follow the token about to be copied? |
+| [0056](0056-what-decides-the-circuit.md) | Rung 1b: do the initial weights or the data decide which circuit copies? |
+| [0057](0057-weight-decay-and-the-drift.md) | Rung 1b: does weight decay make a copy circuit drift while the behaviour stays? |
 
 Numbers 0011-0022 and 0026 were never written (see ADR-0031). All ledgers up to 0030 are
 historical and closed, and were moved to the process archive on 2026-11-16; read them as a
