@@ -9,76 +9,76 @@ Two records are used by nothing today and are kept because older documents refer
 
 | Record | Used by | What it is |
 |---|---|---|
-| `results/circuit_census.json` | README.md, LEDGER.md, RESULTS.md, essay, paper, workshop paper, Rung 1 page | Rung 1b, ADR-0052: which inputs of layer 2 are enough to copy, 30 models, with their labels while training |
-| `results/copy_channels.json` | LEDGER.md, paper, Rung 1 page | Rung 1b, ADR-0051: which input of layer 2 carries the copy, 3 published models |
-| `results/grokking_key_frequencies.json` | README.md, LEDGER.md, RESULTS.md, essay, paper, Rung 2 page | Rung 2: accuracy with and without the key frequencies, 6 models; descriptive |
-| `results/capstone_causal_frequencies.json` | LEDGER.md, paper, capstone page | Capstone, ADR-0053: accuracy with and without the frequencies that matter, 3 seeds |
-| `results/capstone_wd10_joint_rerun.json` | LEDGER.md | Capstone: the joint arm at weight decay 1.0 trained again, to keep its weights for ADR-0053 |
-| `results/capstone_wd10_joint.json` | README.md, LEDGER.md, RESULTS.md, paper, capstone page | Capstone, ADR-0050: both tasks, weight decay 1.0 |
-| `results/capstone_wd01_solo.json` | README.md, LEDGER.md, RESULTS.md, paper, capstone page | Capstone, ADR-0050: addition only, weight decay 0.1 |
-| `results/capstone_wd10_solo.json` | LEDGER.md, paper, capstone page | Capstone, ADR-0050: addition only, weight decay 1.0 (control) |
-| `results/capstone_20k.json` | README.md, LEDGER.md, RESULTS.md, paper, rung index, capstone page | Capstone, 3 seeds x 20k steps |
+| `results/circuit_census.json` | README.md, Ledger, RESULTS.md, essay, paper, workshop paper, Rung 1 page | Rung 1b, ADR-0052: which inputs of layer 2 are enough to copy, 30 models, with their labels while training |
+| `results/copy_channels.json` | Ledger, paper, Rung 1 page | Rung 1b, ADR-0051: which input of layer 2 carries the copy, 3 published models |
+| `results/grokking_key_frequencies.json` | README.md, Ledger, RESULTS.md, essay, paper, Rung 2 page | Rung 2: accuracy with and without the key frequencies, 6 models; descriptive |
+| `results/capstone_causal_frequencies.json` | Ledger, paper, capstone page | Capstone, ADR-0053: accuracy with and without the frequencies that matter, 3 seeds |
+| `results/capstone_wd10_joint_rerun.json` | Ledger | Capstone: the joint arm at weight decay 1.0 trained again, to keep its weights for ADR-0053 |
+| `results/capstone_wd10_joint.json` | README.md, Ledger, RESULTS.md, paper, capstone page | Capstone, ADR-0050: both tasks, weight decay 1.0 |
+| `results/capstone_wd01_solo.json` | README.md, Ledger, RESULTS.md, paper, capstone page | Capstone, ADR-0050: addition only, weight decay 0.1 |
+| `results/capstone_wd10_solo.json` | Ledger, paper, capstone page | Capstone, ADR-0050: addition only, weight decay 1.0 (control) |
+| `results/capstone_20k.json` | README.md, Ledger, RESULTS.md, paper, rung index, capstone page | Capstone, 3 seeds x 20k steps |
 | `results/capstone_20k_energy.json` | nothing | Capstone energy re-analysis. Script `capstone_energy_from_checkpoints.py` at tag `v3.8.0` |
-| `results/exp1_induction_fixed_batches.json` | LEDGER.md, Rung 1 page | Rung 1 arm A |
-| `results/exp1_induction_fresh_batches.json` | LEDGER.md, Rung 1 page | Rung 1 arm B |
+| `results/exp1_induction_fixed_batches.json` | Ledger, Rung 1 page | Rung 1 arm A |
+| `results/exp1_induction_fresh_batches.json` | Ledger, Rung 1 page | Rung 1 arm B |
 | `results/exp1_induction_heads.json` | Rung 1 page | Rung 1 standard |
 | `results/exp2_grokking.json` | nothing | Rung 2 grokking. Written by `manifest_from_checkpoints.py`, at tag `v3.8.0` |
 | `results/exp3_superposition.json` | README.md, RESULTS.md, paper, rung index, Rung 3 page, 02_skill-tree.md, results-manifests-and-provenance.md | Rung 3 |
 | `results/exp3_superposition_sweep.json` | README.md, RESULTS.md, paper, Rung 3 page, 02_skill-tree.md | Rung 3 sparsity sweep |
 | `results/exp4_circuit_patching.json` | Rung 4 page | Rung 4 |
-| `results/exp4_content.json` | LEDGER.md, Rung 1 page, checklist.md | Causal addendum of the content task (criterion 7), executed after the run (`88147ee`), at commit `891ef46`; the two verdicts are published separately |
+| `results/exp4_content.json` | Ledger, Rung 1 page, checklist.md | Causal addendum of the content task (criterion 7), executed after the run (`88147ee`), at commit `891ef46`; the two verdicts are published separately |
 | `results/exp4_standard.json` | README.md, RESULTS.md, paper, Rung 1 page, Rung 4 page, 02_skill-tree.md | Rung 4 standard |
 | `results/exp5_real_activations.json` | README.md, RESULTS.md, paper, rung index, Rung 5 page, 02_skill-tree.md | Rung 5 |
-| `results/exp5_sae_n64.json` | LEDGER.md, Rung 5 page, 02_skill-tree.md | Rung 5, ADR-0036 sweep: 64-feature dictionary |
-| `results/exp5_sae_n128.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0036 sweep: 128-feature dictionary |
-| `results/exp5_sae_n256.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0036 sweep: 256-feature dictionary |
-| `results/exp5_sae_n64_s43.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0038: 64-feature dictionary, SAE seed 43 |
-| `results/exp5_sae_n64_s44.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0038: 64-feature dictionary, SAE seed 44 |
-| `results/exp5_sae_n128_s43.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0038: 128-feature dictionary, SAE seed 43 |
-| `results/exp5_sae_n128_s44.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0038: 128-feature dictionary, SAE seed 44 |
-| `results/exp5_sae_n256_s43.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0038: 256-feature dictionary, SAE seed 43 |
-| `results/exp5_sae_n256_s44.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0038: 256-feature dictionary, SAE seed 44 |
+| `results/exp5_sae_n64.json` | Ledger, Rung 5 page, 02_skill-tree.md | Rung 5, ADR-0036 sweep: 64-feature dictionary |
+| `results/exp5_sae_n128.json` | Ledger, Rung 5 page | Rung 5, ADR-0036 sweep: 128-feature dictionary |
+| `results/exp5_sae_n256.json` | Ledger, Rung 5 page | Rung 5, ADR-0036 sweep: 256-feature dictionary |
+| `results/exp5_sae_n64_s43.json` | Ledger, Rung 5 page | Rung 5, ADR-0038: 64-feature dictionary, SAE seed 43 |
+| `results/exp5_sae_n64_s44.json` | Ledger, Rung 5 page | Rung 5, ADR-0038: 64-feature dictionary, SAE seed 44 |
+| `results/exp5_sae_n128_s43.json` | Ledger, Rung 5 page | Rung 5, ADR-0038: 128-feature dictionary, SAE seed 43 |
+| `results/exp5_sae_n128_s44.json` | Ledger, Rung 5 page | Rung 5, ADR-0038: 128-feature dictionary, SAE seed 44 |
+| `results/exp5_sae_n256_s43.json` | Ledger, Rung 5 page | Rung 5, ADR-0038: 256-feature dictionary, SAE seed 43 |
+| `results/exp5_sae_n256_s44.json` | Ledger, Rung 5 page | Rung 5, ADR-0038: 256-feature dictionary, SAE seed 44 |
 | `results/exp5_sae_dashboard.json` | Rung 5 page | Rung 5 SAE |
 | `results/gpt2_small_stage1.json` | Rung 7 page | Rung 7 stage 1: parity with the Hugging Face GPT-2 (gate). ADR-0034 |
 | `results/gpt2_small_stage2.json` | paper, rung index, Rung 7 page | Rung 7 stage 2: induction heads by attention mass. ADR-0034 |
 | `results/gpt2_small_stage3.json` | Rung 7 page | Rung 7 stage 3: causal use of the induction heads (FAIL, reported). ADR-0034 |
 | `results/gpt2_small_stage4.json` | Rung 7 page | Rung 7 stage 4: the indirect-object task. ADR-0034 |
 | `results/gpt2_small_stage5.json` | paper, Rung 7 page | Rung 7 stage 5: name movers against a random-triple control (FAIL, reported). ADR-0034 |
-| `results/gpt2_small_stage6.json` | LEDGER.md, Rung 7 page | Rung 7 stage 6: induction heads, mean ablation (FAIL, reported). ADR-0035 |
-| `results/gpt2_small_stage7.json` | LEDGER.md, paper, Rung 7 page | Rung 7 stage 7: name movers, mean ablation (FAIL, reported). ADR-0035 |
-| `results/gpt2_small_stage8.json` | LEDGER.md, paper, Rung 7 page | Rung 7 stage 8: direct effect of each head by one-hop path patching (PASS). ADR-0035 |
-| `results/exp5_sae_n64_m1.json` | LEDGER.md, paper, Rung 5 page | Rung 5 sweep, 64 features, source model seed 1. ADR-0041 |
-| `results/exp5_sae_n128_m1.json` | LEDGER.md, Rung 5 page | Rung 5 sweep, 128 features, source model seed 1. ADR-0041 |
-| `results/exp5_sae_n256_m1.json` | LEDGER.md, Rung 5 page | Rung 5 sweep, 256 features, source model seed 1. ADR-0041 |
-| `results/exp5_sae_n64_m2.json` | LEDGER.md, Rung 5 page | Rung 5 sweep, 64 features, source model seed 2. ADR-0041 |
-| `results/exp5_sae_n128_m2.json` | LEDGER.md, Rung 5 page | Rung 5 sweep, 128 features, source model seed 2. ADR-0041 |
-| `results/exp5_sae_n256_m2.json` | LEDGER.md, Rung 5 page | Rung 5 sweep, 256 features, source model seed 2. ADR-0041 |
-| `results/gpt2_atp_heads.json` | LEDGER.md, Rung 6 page | The ADR-0040 run repeated with both values of every head, for the Rung 6 figure |
-| `results/exp3_pentagon.json` | LEDGER.md, Rung 3 page | Rung 3 pentagon check, 3 seeds |
-| `results/exp5_sae_n64_s43_m1.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 43, no resampling (ADR-0043 baseline) |
-| `results/exp5_sae_n64_s44_m1.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 44, no resampling (ADR-0043 baseline) |
-| `results/exp5_sae_n64_m1_r200.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 42, resampling |
-| `results/exp5_sae_n64_s43_m1_r200.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 43, resampling |
-| `results/exp5_sae_n64_s44_m1_r200.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 44, resampling |
-| `results/exp5_sae_n64_r200.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0043: 64 features, model 0, resampling |
-| `results/exp5_sae_n64_m2_r200.json` | LEDGER.md, Rung 5 page | Rung 5, ADR-0043: 64 features, model 2, resampling |
-| `results/gpt2_l9h6_paths.json` | LEDGER.md, paper, Rung 6 page | Rung 6: direct, total and per-receiver effects of L9H6, L9H9 and L10H0. ADR-0042 |
-| `results/gpt2_atp.json` | README.md, LEDGER.md, RESULTS.md, paper, Rung 6 page, attribution-patching.md | Rung 6: attribution patching against exact activation patching on GPT-2 small, indirect-object task. ADR-0040 |
-| `results/pythia_ablation.json` | README.md, LEDGER.md, RESULTS.md, paper, Rung 1 page | Rung 1c causal test: mean ablation of the Pythia-70m induction head at steps 1000 and 143000. ADR-0039 |
-| `results/pythia_formation.json` | LEDGER.md, paper, Rung 1 page | Rung 1c: induction-head formation across Pythia-70m checkpoints. ADR-0037 |
-| `results/grokking_nanda_p113.json` | CONTEXT.md, README.md, LEDGER.md, RESULTS.md, essay, paper, rung index, Rung 2 page, 02_skill-tree.md | Rung 2 flagship |
-| `results/grokking_progress_p113.json` | README.md, LEDGER.md, RESULTS.md, paper, Rung 2 page | Rung 2, ADR-0044: restricted and excluded loss, 3 seeds, CPU |
-| `results/sae_copied_token.json` | README.md, LEDGER.md, RESULTS.md, paper, Rung 5 page | Rung 5, ADR-0055: share of features that follow the token about to be copied, against PCA |
-| `results/sae_features.json` | LEDGER.md, paper, Rung 5 page | Rung 5, ADR-0049: share of features explained by token or position, against PCA |
-| `results/sae_fidelity.json` | README.md, LEDGER.md, RESULTS.md, paper, Rung 5 page | Rung 5, ADR-0045: loss recovered of the 64-feature SAE and a PCA baseline, 3 source models |
-| `results/capstone_memorization.json` | README.md, LEDGER.md, RESULTS.md, paper, capstone page | Capstone, ADR-0047: modular train and held-out accuracy at 20 checkpoints per seed |
-| `results/gpt2_selfrepair.json` | README.md, LEDGER.md, RESULTS.md, Rung 7 page | Rung 7, ADR-0046: total against direct effect of the name movers and 12 controls |
-| `results/gpt2_repair_sources.json` | LEDGER.md, paper, Rung 7 page | Rung 7, ADR-0054: the hidden effect split into later heads, MLPs and LayerNorm, seeds 6 to 8 |
-| `results/gpt2_selfrepair_adr0048.json` | README.md, LEDGER.md, RESULTS.md, paper, Rung 7 page | Rung 7, ADR-0048: the self-repair test with the sign fixed, seeds 3 to 5 |
-| `results/grokking_p59_repo_energy.json` | LEDGER.md, Rung 2 page | Positive control P=59, 2/3 seeds sparse (MIXED) |
-| `results/grokking_repo_p113_energy.json` | LEDGER.md, essay, paper, Rung 2 page | Repo protocol P=113 |
-| `results/induction_content.json` | CONTEXT.md, LEDGER.md, paper, workshop paper, rung index, Rung 1 page, checklist.md | Content task run, 3 seeds x 3000 epochs — pre-registered verdict |
-| `results/induction_content_derisk_standard.json` | LEDGER.md | CPU de-risk, standard |
+| `results/gpt2_small_stage6.json` | Ledger, Rung 7 page | Rung 7 stage 6: induction heads, mean ablation (FAIL, reported). ADR-0035 |
+| `results/gpt2_small_stage7.json` | Ledger, paper, Rung 7 page | Rung 7 stage 7: name movers, mean ablation (FAIL, reported). ADR-0035 |
+| `results/gpt2_small_stage8.json` | Ledger, paper, Rung 7 page | Rung 7 stage 8: direct effect of each head by one-hop path patching (PASS). ADR-0035 |
+| `results/exp5_sae_n64_m1.json` | Ledger, paper, Rung 5 page | Rung 5 sweep, 64 features, source model seed 1. ADR-0041 |
+| `results/exp5_sae_n128_m1.json` | Ledger, Rung 5 page | Rung 5 sweep, 128 features, source model seed 1. ADR-0041 |
+| `results/exp5_sae_n256_m1.json` | Ledger, Rung 5 page | Rung 5 sweep, 256 features, source model seed 1. ADR-0041 |
+| `results/exp5_sae_n64_m2.json` | Ledger, Rung 5 page | Rung 5 sweep, 64 features, source model seed 2. ADR-0041 |
+| `results/exp5_sae_n128_m2.json` | Ledger, Rung 5 page | Rung 5 sweep, 128 features, source model seed 2. ADR-0041 |
+| `results/exp5_sae_n256_m2.json` | Ledger, Rung 5 page | Rung 5 sweep, 256 features, source model seed 2. ADR-0041 |
+| `results/gpt2_atp_heads.json` | Ledger, Rung 6 page | The ADR-0040 run repeated with both values of every head, for the Rung 6 figure |
+| `results/exp3_pentagon.json` | Ledger, Rung 3 page | Rung 3 pentagon check, 3 seeds |
+| `results/exp5_sae_n64_s43_m1.json` | Ledger, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 43, no resampling (ADR-0043 baseline) |
+| `results/exp5_sae_n64_s44_m1.json` | Ledger, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 44, no resampling (ADR-0043 baseline) |
+| `results/exp5_sae_n64_m1_r200.json` | Ledger, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 42, resampling |
+| `results/exp5_sae_n64_s43_m1_r200.json` | Ledger, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 43, resampling |
+| `results/exp5_sae_n64_s44_m1_r200.json` | Ledger, Rung 5 page | Rung 5, ADR-0043: 64 features, model 1, SAE seed 44, resampling |
+| `results/exp5_sae_n64_r200.json` | Ledger, Rung 5 page | Rung 5, ADR-0043: 64 features, model 0, resampling |
+| `results/exp5_sae_n64_m2_r200.json` | Ledger, Rung 5 page | Rung 5, ADR-0043: 64 features, model 2, resampling |
+| `results/gpt2_l9h6_paths.json` | Ledger, paper, Rung 6 page | Rung 6: direct, total and per-receiver effects of L9H6, L9H9 and L10H0. ADR-0042 |
+| `results/gpt2_atp.json` | README.md, Ledger, RESULTS.md, paper, Rung 6 page, attribution-patching.md | Rung 6: attribution patching against exact activation patching on GPT-2 small, indirect-object task. ADR-0040 |
+| `results/pythia_ablation.json` | README.md, Ledger, RESULTS.md, paper, Rung 1 page | Rung 1c causal test: mean ablation of the Pythia-70m induction head at steps 1000 and 143000. ADR-0039 |
+| `results/pythia_formation.json` | Ledger, paper, Rung 1 page | Rung 1c: induction-head formation across Pythia-70m checkpoints. ADR-0037 |
+| `results/grokking_nanda_p113.json` | CONTEXT.md, README.md, Ledger, RESULTS.md, essay, paper, rung index, Rung 2 page, 02_skill-tree.md | Rung 2 flagship |
+| `results/grokking_progress_p113.json` | README.md, Ledger, RESULTS.md, paper, Rung 2 page | Rung 2, ADR-0044: restricted and excluded loss, 3 seeds, CPU |
+| `results/sae_copied_token.json` | README.md, Ledger, RESULTS.md, paper, Rung 5 page | Rung 5, ADR-0055: share of features that follow the token about to be copied, against PCA |
+| `results/sae_features.json` | Ledger, paper, Rung 5 page | Rung 5, ADR-0049: share of features explained by token or position, against PCA |
+| `results/sae_fidelity.json` | README.md, Ledger, RESULTS.md, paper, Rung 5 page | Rung 5, ADR-0045: loss recovered of the 64-feature SAE and a PCA baseline, 3 source models |
+| `results/capstone_memorization.json` | README.md, Ledger, RESULTS.md, paper, capstone page | Capstone, ADR-0047: modular train and held-out accuracy at 20 checkpoints per seed |
+| `results/gpt2_selfrepair.json` | README.md, Ledger, RESULTS.md, Rung 7 page | Rung 7, ADR-0046: total against direct effect of the name movers and 12 controls |
+| `results/gpt2_repair_sources.json` | Ledger, paper, Rung 7 page | Rung 7, ADR-0054: the hidden effect split into later heads, MLPs and LayerNorm, seeds 6 to 8 |
+| `results/gpt2_selfrepair_adr0048.json` | README.md, Ledger, RESULTS.md, paper, Rung 7 page | Rung 7, ADR-0048: the self-repair test with the sign fixed, seeds 3 to 5 |
+| `results/grokking_p59_repo_energy.json` | Ledger, Rung 2 page | Positive control P=59, 2/3 seeds sparse (MIXED) |
+| `results/grokking_repo_p113_energy.json` | Ledger, essay, paper, Rung 2 page | Repo protocol P=113 |
+| `results/induction_content.json` | CONTEXT.md, Ledger, paper, workshop paper, rung index, Rung 1 page, checklist.md | Content task run, 3 seeds x 3000 epochs — pre-registered verdict |
+| `results/induction_content_derisk_standard.json` | Ledger | CPU de-risk, standard |
 | `results/induction_standard.json` | CONTEXT.md, README.md, RESULTS.md, essay, paper, rung index, Rung 1 page, 02_skill-tree.md | Rung 1 standard scale |
 | `results/induction_standard_emergence.json` | Rung 1 page | Emergence probe |
 | `results/induction_content_pre_seedfix.json` | paper, Rung 1 page | Rung 1b content task, as measured before the seeding fix (2026-11-16). Kept unedited; the live manifest is `results/induction_content.json` |

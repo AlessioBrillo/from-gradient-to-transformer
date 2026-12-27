@@ -306,9 +306,10 @@ def test_ledger_index_links_match_its_audit_headings() -> None:
     import re
 
     text = Path("portfolio/LEDGER.md").read_text(encoding="utf-8")
-    headings = [h for h in re.findall(r"^## (.+)$", text, flags=re.M) if re.match(r"\d{4}-", h)]
+    entries = Path("portfolio/LEDGER-ENTRIES.md").read_text(encoding="utf-8")
+    headings = [h for h in re.findall(r"^## (.+)$", entries, flags=re.M) if re.match(r"\d{4}-", h)]
     links = re.findall(
-        r"^\| \d{4}-\d{2}-\d{2} \| \[[^\]]+\]\(#([^)]+)\) \|$", text, flags=re.M
+        r"^\| \d{4}-\d{2}-\d{2} \| \[[^\]]+\]\(LEDGER-ENTRIES\.md#([^)]+)\) \|$", text, flags=re.M
     )
     assert links == [github_slugify(h, "-") for h in headings]
 
@@ -349,7 +350,7 @@ def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path)
 
 
 def test_long_pages_have_a_toc_and_github_compatible_heading_ids(site: Path) -> None:
-    ledger = (site / "portfolio" / "LEDGER.html").read_text(encoding="utf-8")
+    ledger = (site / "portfolio" / "LEDGER-ENTRIES.html").read_text(encoding="utf-8")
     assert 'class="toc"' in ledger
     results = (site / "portfolio" / "RESULTS.html").read_text(encoding="utf-8")
     assert 'id="summary"' in results

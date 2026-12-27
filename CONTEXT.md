@@ -16,7 +16,7 @@ Every public number traces to a committed run manifest.
 |---|---|
 | **Rung** | One experiment on the capstone ladder (1–7; ACDC, the original Rung 6, descoped 2026-08-01; Rung 6 is now attribution patching). Lives in `src/experiments/expN_*.py`. |
 | **Manifest** | `results/<experiment>.json` written by `src/results.py::ResultsManifest`. Carries seeds, args, per-seed metrics, aggregate (mean/std/min/max/n), wall clock, git SHA + dirty flag, device, param count. |
-| **Ledger** | `portfolio/LEDGER.md` — the Honesty Ledger. Audit findings, retractions, and pending items. The authority on what is true. |
+| **Ledger** | `portfolio/LEDGER.md` (summary and index) and `portfolio/LEDGER-ENTRIES.md` (the entries) — the Honesty Ledger. Audit findings, retractions, and pending items. The authority on what is true. |
 | **Claim** | Any public number. A claim is *backed* only if a `<!-- manifest: ... -->` tag in a tracked document resolves to a tracked, non-empty manifest. `make verify-claims` enforces this. |
 | **verify-claims** | `python -m src.results verify`. Enforces: tag resolves, manifest seeded, aggregate non-empty, figures exist and are tracked, every manifest is cited. It does **not** parse prose numbers; `scripts/docs_audit.py` checks the sentences around the tags against a pinned list of retracted claims. |
 | **Quick / Standard scale** | `--quick` is a smoke config (minutes, CPU). `--standard` is the canonical config recorded in the Makefile — the single source of truth for "standard scale". |
@@ -67,7 +67,7 @@ multi-head attention + KV cache), used by `exp6` (capstone). Rung 1 uses
 ```
 CONTEXT.md            ← this file
 docs/adr/             ← dated architecture/research decisions (0031 onward)
-portfolio/LEDGER.md   ← Honesty Ledger: the authority on what is true
+portfolio/LEDGER.md   ← Honesty Ledger: the authority on what is true; full text in LEDGER-ENTRIES.md
 portfolio/RESULTS.md  ← per-rung status and numbers
 src/results.py        ← manifests + verify-claims
 src/paper_numbers.py  ← every measured number of the paper against its manifest

@@ -464,6 +464,7 @@ def _main() -> None:
         default=[
             Path("portfolio/RESULTS.md"),
             Path("portfolio/LEDGER.md"),
+            Path("portfolio/LEDGER-ENTRIES.md"),
             *sorted(Path("portfolio/projects").glob("rung-*/index.md")),
         ],
     )

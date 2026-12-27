@@ -56,16 +56,3 @@ The current status of every rung, and what to trust in what order. The history o
 <!-- manifest: results/capstone_20k.json -->
 
 <!-- status:end -->
-
-## Detail per rung
-
-Each page gives the question, the answer, the mistake worth knowing and the limits:
-
-- [Rung 1](projects/rung-1-induction-heads/index.md)
-- [Rung 2](projects/rung-2-grokking/index.md)
-- [Rung 3](projects/rung-3-superposition/index.md)
-- [Rung 4](projects/rung-4-circuit-patching/index.md)
-- [Rung 5](projects/rung-5-sae/index.md)
-- [Rung 6](projects/rung-6-atp/index.md)
-- [Rung 7](projects/rung-7-gpt2-small/index.md)
-- [Capstone](projects/capstone/index.md)

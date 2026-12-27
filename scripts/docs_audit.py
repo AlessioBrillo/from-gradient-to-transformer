@@ -93,7 +93,7 @@ RETRACTED: list[dict[str, Any]] = json.loads(
     (Path(__file__).parent / "retracted.json").read_text(encoding="utf-8")
 )
 #: The record of corrections quotes them, and pre-registrations are frozen.
-RECORDS = ("portfolio/LEDGER.md", "docs/adr/", "results/")
+RECORDS = ("portfolio/LEDGER.md", "portfolio/LEDGER-ENTRIES.md", "docs/adr/", "results/")
 
 
 def _tracked(path: Path) -> bool:
@@ -125,9 +125,9 @@ CURRENT_FACING = (
     "README.md",
     "CONTEXT.md",
     "vault/07_capstone/checklist.md",
-    "portfolio/README.md",
     "portfolio/RESULTS.md",
     "portfolio/LEDGER.md",
+    "portfolio/LEDGER-ENTRIES.md",
     "portfolio/projects/README.md",
     "portfolio/projects/capstone/index.md",
     "portfolio/paper/main.tex",
@@ -421,6 +421,8 @@ def _short_name(rel: str) -> str:
         return f"Rung {rung[1]} page"
     names = {
         "portfolio/projects/capstone/index.md": "capstone page",
+        "portfolio/LEDGER.md": "Ledger",
+        "portfolio/LEDGER-ENTRIES.md": "Ledger",
         "portfolio/projects/README.md": "rung index",
         "portfolio/paper/main.tex": "paper",
         "portfolio/paper/workshop.tex": "workshop paper",

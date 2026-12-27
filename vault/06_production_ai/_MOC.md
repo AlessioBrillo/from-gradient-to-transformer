@@ -41,4 +41,4 @@ Index and links for this phase. Detailed topics/resources/exercises: see [[vault
 ## Links
 - ⬅️ [[vault/05_llm_engineering/_MOC|Phase 5 · LLM Engineering]]
 - ➡️ [[vault/07_capstone/_MOC|Phase 7 · Capstone: Train + Reverse-Engineer]]
-- 🔬 [[portfolio/README|Portfolio: Ship reproducible research]]
+- 🔬 [[portfolio/projects/README|The results: ship reproducible research]]
