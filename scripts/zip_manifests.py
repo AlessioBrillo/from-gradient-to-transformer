@@ -52,25 +52,6 @@ def write_manifest_zip(paths: Iterable[str | Path], archive: str | Path) -> Path
     return target
 
 
-def append_to_zip(paths: Iterable[str | Path], archive: str | Path) -> Path:
-    """Append ``paths`` to an existing archive, creating it when absent.
-
-    Refuses a name that is already in the archive: appending a second
-    ``content_verdict.json`` would silently shadow the first one.
-    """
-    files = _existing_files(paths)
-    target = Path(archive)
-    if not target.is_file():
-        return write_manifest_zip(files, target)
-    with zipfile.ZipFile(target, "a", compression=zipfile.ZIP_DEFLATED) as bundle:
-        present = set(bundle.namelist())
-        for path in files:
-            if path.name in present:
-                raise ValueError(f"{path.name} is already in {target}")
-            bundle.write(path, arcname=path.name)
-    return target
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Write a zip of manifest files without shell expansion."

@@ -11,11 +11,11 @@ created: 2026-08-21
 
 ## Purpose
 
-Execute the canonical P=113 grokking run (3 seeds, 5000 epochs each) on Colab GPU. This is the primary flagship experiment that has never run on GPU in this repository's history.
+Execute the canonical P=113 grokking run (3 seeds, 5000 epochs each) on Colab GPU. When this was written the run had never been done on a GPU; it was, on 2026-10-14, from `notebooks/kaggle_grokking_p113.ipynb`.
 
 ## Notebook
 
-`notebooks/colab_grokking_full_run.ipynb` — hardened for 3-seed execution with checkpointing, manifest generation, and figure export.
+[`colab_grokking_full_run.ipynb`](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v4.0.0/notebooks/colab_grokking_full_run.ipynb), at tag `v4.0.0` — hardened for 3-seed execution with checkpointing, manifest generation, and figure export.
 
 ## Pre-flight Checklist
 

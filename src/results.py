@@ -10,8 +10,7 @@ manifest by itself doesn't prevent that; `verify_claims()` / `make
 verify-claims` is the part that actually checks RESULTS.md's claims against
 what's on disk.
 
-Also closes three unchecked lines in checklists/reproducibility-checklist.md
-that are otherwise one field each: parameter count, training time, hardware.
+It also records parameter count, training time and hardware, one field each.
 
 Usage (inside an experiment's main()):
     from src.results import ResultsManifest
@@ -118,9 +117,7 @@ def same_commit(left: str, right: str) -> bool:
 
 
 def count_parameters(model: torch.nn.Module) -> int:
-    """Total trainable parameter count — one of the still-unchecked lines
-    in checklists/reproducibility-checklist.md ("Number of parameters
-    reported per experiment")."""
+    """Total trainable parameter count."""
     return sum(p.numel() for p in model.parameters())
 
 

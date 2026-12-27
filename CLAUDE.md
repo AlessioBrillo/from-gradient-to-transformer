@@ -50,7 +50,6 @@ make remote-dry-grokking    # validate the GPU notebook, push nothing
 make remote-run-grokking GPU_USER=<you>   # Rung 2 audit (issue #167)
 make remote-run-induction GPU_USER=<you>  # Rung 1/4/5 cascade (issue #169)
 make remote-run-capstone GPU_USER=<you>   # capstone 3x20k (issue #170)
-make remote-run-induction-content GPU_USER=<you>  # content-based induction task (issue #200)
 make remote-run-capstone-decay GPU_USER=<you>  # weight decay against interference (ADR-0050)
 make remote-pin PIN_FROM=<dir>            # validate + install downloaded manifests
 ```
@@ -69,7 +68,6 @@ This is **not** a distributable package — `pyproject.toml` has no
 
 ## Skills
 - `study-session` — full study workflow (research, create note/exercise/proof, update skill-tree, commit)
-- `phase-release` — complete a phase (verify checklist, update progress log, PR, wait for CI, tag, release)
 
 ## Agent skills
 

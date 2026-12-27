@@ -115,4 +115,4 @@ the old place.
 
 `grokking_p113_gpu_reanalysis.json` was written by `manifest_from_checkpoints.py`, at tag `v3.8.0`.
 
-`results/content_verdict.json` is derived (`make content-verdict`), not a record, and is not tracked.
+`results/content_verdict.json` is derived, not a record, and is not tracked. Its script, [`content_verdict.py`](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v4.0.0/src/experiments/content_verdict.py), is at tag `v4.0.0`.

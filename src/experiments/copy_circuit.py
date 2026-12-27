@@ -16,7 +16,7 @@ the best single head holds 0.146 of the content mass, under the 0.30 screen.
 The pre-registration says the *distribution over the heads* is the first
 thing to measure when that happens; this module is that measurement, and it
 is **secondary** — it characterises the mechanism, it does not decide the
-pre-registered verdict (see `src/experiments/content_verdict.py`).
+pre-registered verdict (`src/experiments/content_verdict.py`, at tag v4.0.0).
 
 Three numbers, in increasing strength
 --------------------------------------

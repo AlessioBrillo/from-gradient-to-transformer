@@ -21,7 +21,7 @@ re-running it by hand. A manifest doesn't replace that judgment, but it gives so
 a *mechanical* check to compare against, so the third time doesn't also require a full
 manual audit to catch.
 
-It also directly closes three lines in [[checklists/reproducibility-checklist]] that were
+It also directly closes three lines of that time's reproducibility checklist that were
 unchecked for lack of anywhere to record them: "Number of parameters reported per
 experiment," "Training time reported per experiment," "Hardware specifications reported per
 experiment" — each is one field on the manifest.
@@ -67,7 +67,6 @@ numbers in tables, and the status table is generated from the records. Numbers i
 - [[vault/06_production_ai/notes/multi-seed-experiment-design]]
 - [[vault/06_production_ai/notes/figure-provenance-and-evidence-gates]]
 - [[vault/06_production_ai/exercises/ex-02-results-manifest]]
-- [[checklists/reproducibility-checklist]]
 - [[portfolio/RESULTS]]
 - Code: `src/results.py`
 - Pineau et al., *Improving Reproducibility in Machine Learning Research*, JMLR 2021

@@ -86,9 +86,8 @@ results/remote/
 # manifests would then be committed by accident.
 results/*_seed[0-9]*.json
 results/content_verdict.json
-# The content verdict is a derived artifact (regenerated with
-# `make content-verdict` whenever the pinned manifests change). It is
-# deliberately NOT tracked: verify_claims loads every results/*.json as a
+# The content verdict is a derived artifact (its script is at tag v4.0.0).
+# It is deliberately NOT tracked: verify_claims loads every results/*.json as a
 # ResultsManifest, and the verdict JSON is not one.
 
 # CI / Coverage

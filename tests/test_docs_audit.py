@@ -149,7 +149,7 @@ class TestTheAuditFires:
 
         (Found by the Docker gate: the check treated every
         `results/*.json` prose mention as a manifest, so the audit failed
-        on any clone that had not run `make content-verdict`.)
+        on any clone that had not computed the verdict.)
         """
         # The exemption must come from .gitignore, not from the artifact
         # happening to be on this machine's disk.
