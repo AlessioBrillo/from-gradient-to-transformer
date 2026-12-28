@@ -137,3 +137,37 @@ def test_the_twins_run_from_training_to_record(tiny: Path, monkeypatch: pytest.M
     assert record["seeds"] == [100, 101] and record["args"]["weight_decay"] == 0.0
     assert record["aggregate"]["decay_weight_norm_at_1"]["mean"] > 0
     assert record["aggregate"]["decay_drives_drift_pass"]["mean"] == 0.0
+
+
+def test_a_stopped_measurement_continues_and_never_joins_other_weights_or_code(
+    tiny: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    state, measured = {"sha": "abc1234", "dirty": False, "stop_at": 2}, []
+    monkeypatch.setattr(origin, "git_provenance", lambda: (state["sha"], state["dirty"]))
+    origin.CKPT["grid"].write_bytes(b"weights")
+
+    def one(i: int) -> dict[str, float]:
+        if i == state["stop_at"]:
+            raise KeyboardInterrupt
+        measured.append(i)
+        return {"value": i / 3}
+
+    def run() -> list[int]:
+        measured.clear()
+        rows, _ = origin.in_pieces("grid", 4, one)
+        assert rows == [{"value": i / 3} for i in range(4)]
+        return list(measured)
+
+    with pytest.raises(KeyboardInterrupt):
+        run()
+    kept = next(tiny.glob("grid.*.jsonl"))
+    kept.write_text(kept.read_text() + '{"row": {"val')  # killed in the middle of a line
+    state["stop_at"] = -1
+    assert run() == [2, 3]
+    assert run() == []
+    state["dirty"] = True
+    assert run() == [0, 1, 2, 3]
+    state.update(dirty=False, sha="def5678")
+    assert run() == [0, 1, 2, 3]
+    origin.CKPT["grid"].write_bytes(b"other weights")
+    assert run() == [0, 1, 2, 3]

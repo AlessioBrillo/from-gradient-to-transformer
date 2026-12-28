@@ -7,11 +7,15 @@ Training needs a GPU, measuring does not:
     python -m src.experiments.exp16_circuit_origin train twins  # the census without weight decay
     python -m src.experiments.exp16_circuit_origin measure grid
     python -m src.experiments.exp16_circuit_origin measure twins
+
+Measuring writes each model down as it goes: if it is stopped, the same command continues.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import logging
 import math
 import time
@@ -41,7 +45,7 @@ from src.experiments.exp14_circuit_census import (
     train,
 )
 from src.experiments.runner import aggregate_metrics
-from src.results import ResultsManifest, count_parameters
+from src.results import ResultsManifest, count_parameters, git_provenance
 
 logger = logging.getLogger(__name__)
 
@@ -148,6 +152,31 @@ def load_run(path: Path) -> dict[str, Any]:
     return run
 
 
+def in_pieces(
+    kind: str, n: int, measure_one: Callable[[int], dict[str, float]]
+) -> tuple[list[dict[str, float]], float]:
+    """The rows of `n` models, and the seconds spent on those measured before this process.
+
+    Finished rows are kept beside the weights, under the hash of the weights and the commit, so
+    rows of other weights or other code are never joined. A dirty tree keeps nothing.
+    """
+    sha, dirty = git_provenance()
+    weights = hashlib.sha256(CKPT[kind].read_bytes()).hexdigest()[:12]
+    kept = CKPT[kind].with_suffix(f".{weights}.{sha}.jsonl")
+    lines = kept.read_text().splitlines(keepends=True) if kept.is_file() and not dirty else []
+    done = [json.loads(line) for line in lines if line.endswith("\n")]  # not a half-written one
+    earlier = sum(d["seconds"] for d in done)
+    if not dirty:
+        kept.write_text("".join(line for line in lines if line.endswith("\n")))
+    for i in range(len(done), n):
+        start = time.monotonic()
+        done.append({"row": measure_one(i), "seconds": time.monotonic() - start})
+        if not dirty:
+            with kept.open("a") as file:
+                file.write(json.dumps(done[-1]) + "\n")
+    return [d["row"] for d in done], earlier
+
+
 def save(kind: str, seeds: list[int], rows: list[dict[str, float]], run: dict[str, Any],
          args: dict[str, Any], start: float, notes: str) -> None:
     logger.info(notes)
@@ -166,8 +195,9 @@ def save(kind: str, seeds: list[int], rows: list[dict[str, float]], run: dict[st
 def measure_grid() -> int:
     start, instrument = time.monotonic(), Instrument(data_seed=GRID_DATA_SEED)
     load_known_gate(Instrument())
-    run, rows = load_run(CKPT["grid"]), []
-    for i in range(len(INITS) * len(STREAMS)):
+    run = load_run(CKPT["grid"])
+
+    def measure_one(i: int) -> dict[str, float]:
         intact, error = instrument.intact(model_from(run["states"][STOP], i))
         if error > GATE_ERROR:
             raise SystemExit("instrument gate failed: the split forward pass is not the model")
@@ -177,9 +207,11 @@ def measure_grid() -> int:
             row[f"keep_QK_at_{e}"] = accuracy_with(instrument, run["states"][e], i, "QK")
             row[f"copy_accuracy_at_{e}"] = accuracy_with(instrument, run["states"][e], i, "QKVD")
         row["value_free"] = float(row[f"keep_QK_at_{STOP}"] >= FREE)
-        rows.append(row)
         logger.info(f"{i + 1}: init {run['seeds'][i]}, data {run['streams'][i]}, "
                     f"without the value {row[f'keep_QK_at_{STOP}']:.2f}")
+        return row
+
+    rows, earlier = in_pieces("grid", len(INITS) * len(STREAMS), measure_one)
     copying = [r for r in rows if r["copies"]]
     problem = grid_problem(len(copying), np.array([r[f"keep_QK_at_{STOP}"] for r in copying]))
     if problem:
@@ -195,7 +227,7 @@ def measure_grid() -> int:
                     f"share_{name}_high": float(high)}
     save("grid", [int(a * 1000 + b) for a, b in zip(run["seeds"], run["streams"])],
          [{**r, **summary} for r in rows], run,
-         {"adr": "0056", "stopped_at": STOP, "data_seed": GRID_DATA_SEED}, start,
+         {"adr": "0056", "stopped_at": STOP, "data_seed": GRID_DATA_SEED}, start - earlier,
          f"{len(copying)} of {len(rows)} models copy, {np.nanmean(outcomes):.0%} value-free. "
          f"{ {k: round(v, 4) for k, v in summary.items()} }")
     return 0
@@ -206,8 +238,8 @@ def measure_twins() -> int:
     census, twins = load_known_gate(instrument), load_run(CKPT["twins"])
     if list(census["seeds"]) != list(twins["seeds"]):
         raise SystemExit("the twins do not have the seeds of the census")
-    rows = []
-    for i, seed in enumerate(twins["seeds"]):
+
+    def measure_one(i: int) -> dict[str, float]:
         row: dict[str, float] = {}
         for arm, run in (("decay", census), ("none", twins)):
             for e in (EARLY, EPOCHS):
@@ -229,9 +261,11 @@ def measure_twins() -> int:
                                   for a in ("decay", "none") for e in (EARLY, EPOCHS)))
         row["same_family_early"] = float((row[f"decay_keep_QK_at_{EARLY}"] >= FREE)
                                          == (row[f"none_keep_QK_at_{EARLY}"] >= FREE))
-        rows.append(row)
-        logger.info(f"seed {seed}: fall {row['decay_fall']:.2f} with decay, "
+        logger.info(f"seed {twins['seeds'][i]}: fall {row['decay_fall']:.2f} with decay, "
                     f"{row['none_fall']:.2f} without")
+        return row
+
+    rows, earlier = in_pieces("twins", len(twins["seeds"]), measure_one)
     pairs = [r for r in rows if r["counts"]]
     if len(pairs) < MIN_PAIRS:
         raise SystemExit(f"no verdict: only {len(pairs)} pairs count")
@@ -243,7 +277,7 @@ def measure_twins() -> int:
                "decay_drives_drift_pass": float(p < P_TWINS and only_decay > only_none)}
     save("twins", list(twins["seeds"]), [{**r, **summary} for r in rows], twins,
          {"adr": "0057", "census_torch": census["torch"], "census_git_sha": census["git_sha"]},
-         start, f"{len(pairs)} pairs count. {summary}")
+         start - earlier, f"{len(pairs)} pairs count. {summary}")
     return 0
 
 
