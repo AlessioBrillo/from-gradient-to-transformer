@@ -17,14 +17,15 @@ steps:
     image: ghcr.io/astral-sh/uv:python3.12-bookworm
     environment:
       UV_HTTP_TIMEOUT: '300'
-      # On the container's own disk: the workspace is a mounted Windows folder, which is slow.
-      UV_PROJECT_ENVIRONMENT: /venv
       # Kept between runs in the uv volume: with a cold cache mypy took 390 s, with this one 32 s.
       MYPY_CACHE_DIR: /root/.cache/uv/mypy-fgt
     volumes:
       - ci-uv:/root/.cache/uv
     commands:
       - apt-get update -q && apt-get install -y -q make
+      # Work on the container's own disk. Locally the workspace is a mounted Windows folder, where one
+      # `git status` takes a minute, and every test that saves a checkpoint runs it (231 s against 7).
+      - cp -r . /repo && cd /repo
       - uv sync --locked --all-extras
       - make lint vault-check typecheck test-cov check-refs docs-audit
       - uv run python -m src.results verify
