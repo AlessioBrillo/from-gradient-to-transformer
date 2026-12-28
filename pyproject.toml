@@ -38,6 +38,17 @@ dependencies = [
 # except clause. A dependency manifest should describe what the code uses,
 # not what the project might one day use.
 
+# On Linux `uv sync` installs the CPU build of torch: the gate, the Docker image and the GitHub
+# mirror have no GPU, and the CUDA libraries took 3.7 of the environment's 5.1 GB. For a local GPU:
+#   uv pip install --reinstall torch --index-url https://download.pytorch.org/whl/cu130
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
