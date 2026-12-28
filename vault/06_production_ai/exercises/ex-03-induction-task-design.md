@@ -52,7 +52,7 @@ output.** Standard scale: `seq_len=64`, `prefix_ratio=0.5` → `prefix_len=32`,
 
 **Step 4 — check the prediction against the actual code:**
 
-```python
+```pycon
 >>> from src.experiments.exp1_induction_heads import prefix_duplicate_probability
 >>> prefix_duplicate_probability(vocab_size=32, prefix_len=32)   # old standard default
 0.9999998106...

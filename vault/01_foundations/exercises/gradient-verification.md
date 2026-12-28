@@ -157,8 +157,7 @@ print("Part 3 PASSED ✓")
 Write a single function `gradient_check(f, grad_analytic, x)` that:
 1. Computes the numerical gradient using central differences.
 2. Computes the analytical gradient.
-3. Returns the relative error.
-4. Asserts the error is below 1e-7.
+3. Returns the relative error, which the caller asserts is below 1e-7.
 
 This is the pattern you will reproduce from memory in the proof.
 
@@ -181,7 +180,7 @@ def gradient_check(f, grad_analytic, x, h=1e-5, eps=1e-12):
     return error
 
 # Verify on all functions from Parts 1-3
-assert gradient_check(f_scalar, lambda x: np.array([f_scalar_grad_analytic(x[0])]), np.array([1.5])) < 1e-7
+assert gradient_check(lambda x: f_scalar(x[0]), lambda x: np.array([f_scalar_grad_analytic(x[0])]), np.array([1.5])) < 1e-7
 assert gradient_check(f_multi, f_multi_grad_analytic, np.array([1.0, 0.5])) < 1e-7
 
 # The softmax+CE gradient

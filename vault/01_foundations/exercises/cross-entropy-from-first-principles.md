@@ -29,11 +29,11 @@ q = [0.4, 0.4, 0.2]
            = 1.0549 nats
 
 3. Compute D_KL(p ‖ q).
-   D_KL = H(p, q) − H(p) = 1.0549 − 1.0297 = 0.0252 nats
+   D_KL = H(p, q) − H(p) = 1.0549 − 1.0297 ≈ 0.0253 nats (0.0252 if you subtract the rounded values)
 
 Or equivalently: D_KL = 0.5·ln(0.5/0.4) + 0.3·ln(0.3/0.4) + 0.2·ln(0.2/0.2)
-                     = 0.1116 + (−0.0864) + 0
-                     = 0.0252 nats
+                     = 0.1116 + (−0.0863) + 0
+                     = 0.0253 nats
 
 ## Part 2 — Verify in NumPy
 
@@ -135,7 +135,9 @@ preds_uncertain = np.array([
 
 print(f"Confident classifier CE: {classification_report(y_true, preds_confident):.4f}")
 print(f"Uncertain classifier CE: {classification_report(y_true, preds_uncertain):.4f}")
-print("The confident classifier has lower cross-entropy — better calibrated.")
+print("The confident classifier has lower cross-entropy: it is right and sure of it.")
+# Lower cross-entropy is not the same as better calibrated: calibration asks whether
+# answers given with probability 0.9 are right nine times in ten.
 ```
 
 ## What I learned doing it

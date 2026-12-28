@@ -178,7 +178,7 @@ ORDER BY total_spend DESC;
 ### Query 4 — Window Functions (ranking and time-series features)
 
 For each session, compute:
-- The user's total session duration rank within their own country (1 = highest duration).
+- The rank of its duration among all sessions of the same country (1 = longest).
 - The duration of the user's previous session (for detecting engagement trends).
 - Running total of pages viewed by the user over time.
 
@@ -220,7 +220,8 @@ WITH user_base AS (
         country,
         plan,
         signup_date,
-        CURRENT_DATE - signup_date AS days_since_signup
+        -- SQLite keeps dates as text: subtracting them directly subtracts the years.
+        CAST(julianday('now') - julianday(signup_date) AS INTEGER) AS days_since_signup
     FROM users
 ),
 
@@ -231,7 +232,7 @@ session_features AS (
         ROUND(AVG(duration_minutes), 2) AS avg_session_duration,
         ROUND(AVG(pages_viewed), 2) AS avg_pages_per_session,
         MAX(session_date) AS last_session_date,
-        CURRENT_DATE - MAX(session_date) AS days_since_last_session
+        CAST(julianday('now') - julianday(MAX(session_date)) AS INTEGER) AS days_since_last_session
     FROM sessions
     GROUP BY user_id
 ),
@@ -243,7 +244,7 @@ purchase_features AS (
         ROUND(AVG(amount), 2) AS avg_purchase_amount,
         ROUND(SUM(amount), 2) AS total_spend,
         MAX(purchase_date) AS last_purchase_date,
-        CURRENT_DATE - MAX(purchase_date) AS days_since_last_purchase,
+        CAST(julianday('now') - julianday(MAX(purchase_date)) AS INTEGER) AS days_since_last_purchase,
         COUNT(DISTINCT product_category) AS distinct_categories
     FROM purchases
     GROUP BY user_id
@@ -256,7 +257,7 @@ SELECT
     COALESCE(sf.avg_pages_per_session, 0) AS avg_pages_per_session,
     CASE
         WHEN sf.last_session_date IS NOT NULL THEN 1 ELSE 0
-    END AS has_recent_session,
+    END AS has_any_session,
     COALESCE(pf.purchase_count, 0) AS purchase_count,
     COALESCE(pf.avg_purchase_amount, 0) AS avg_purchase_amount,
     COALESCE(pf.total_spend, 0) AS total_spend,
@@ -264,12 +265,13 @@ SELECT
     CASE
         WHEN pf.days_since_last_purchase < 90 THEN 'active'
         WHEN pf.days_since_last_purchase < 365 THEN 'lapsed'
-        ELSE 'inactive'
+        WHEN pf.days_since_last_purchase IS NOT NULL THEN 'inactive'
+        ELSE 'never purchased'
     END AS purchase_recency_segment
 FROM user_base ub
 LEFT JOIN session_features sf ON ub.user_id = sf.user_id
 LEFT JOIN purchase_features pf ON ub.user_id = pf.user_id
-ORDER BY ub.total_spend DESC;
+ORDER BY total_spend DESC;
 ```
 
 **ML context**: This is the exact pattern you use in production to build a training set.
@@ -282,7 +284,7 @@ The `CASE WHEN` creates a categorical label (recency segment) directly in SQL.
 
 SQL window functions (`LAG`, `RANK`, `SUM(...) OVER`) are the most productive tool in the ML feature-engineering toolkit. A single window-function query replaces what would take 50+ lines of pandas with groupby/shift/merge chains — and it runs inside the database without moving data.
 
-The CTE pattern (base → behavioral → transactional → flat join) scales to any problem. Every production feature pipeline I have seen follows this decomposition, whether the query is 50 lines or 500.
+The CTE pattern (base → behavioral → transactional → flat join) scales to any problem.
 
 ## Linked skill
 - [[vault/00_meta/02_skill-tree]] → item: SQL + data pipeline basics

@@ -27,6 +27,9 @@ Each term $W_{unembed} \cdot \Delta^i$ is the contribution of layer $i$ to the f
 ## Implementation
 
 ```python
+import torch
+from src.models.decoder_only_transformer import DecoderOnlyTransformer
+
 @torch.no_grad()
 def logit_lens(model, x):
     """Apply logit lens at every layer."""
@@ -49,12 +52,8 @@ def logit_lens(model, x):
 At early layers, the logit lens often predicts high-frequency tokens (common words, punctuation). As information flows through later layers, the prediction sharpens toward the correct answer. This reveals the model's "reasoning chain."
 
 ### 2. Attention Head Contributions
-By zeroing a specific head's output and observing the logit lens change, you measure that head's contribution to the final prediction:
-```python
-clean_logits = trace_with_logit_lens(model, clean_input)
-ablated_logits = trace_with_logit_lens(model, ablated_input)
-diff = clean_logits - ablated_logits  # total effect: later layers have reacted to the ablation
-```
+By zeroing a specific head's output and observing the logit lens change, you measure that head's contribution to the final prediction: compare `logit_lens(model, x)` before and after removing the head. The difference is a total effect: later layers have reacted to the
+ablation. For the direct effect alone, project the head's own output.
 
 ### 3. Grokking Fourier Structure
 For grokking on modular addition: applying the logit lens to the residual stream at each layer shows how the model gradually separates the correct answer's logit from the others. In the Fourier basis, the logit lens reveals which frequencies are being constructed at each layer.
@@ -69,8 +68,9 @@ At position `i` where `token[i] == token[i - k]`, the logit lens at the second l
 
 ## Verification
 ```python
-# For a trained model on known task:
-model = DecoderOnlyTransformer(...)
+torch.manual_seed(0)
+model = DecoderOnlyTransformer(vocab_size=50, d_model=32, n_layers=2, n_heads=2).eval()
+test_input, correct_answer = torch.randint(0, 50, (1, 8)), 7  # use a trained model and its task
 logits = logit_lens(model, test_input)
 
 # How the correct answer's logit moves through the layers. It need not rise at every step:
@@ -78,11 +78,11 @@ logits = logit_lens(model, test_input)
 for key in logits:
     print(key, logits[key][0, correct_answer].item())
 # The one exact check: the last residual stream must give the model's own logits.
+assert torch.allclose(logits["blocks.1.resid_post"], model(test_input)[0][:, -1], atol=1e-5)
 ```
 
 ## Reference
 - nostalgebraist, "interpreting GPT: the logit lens," LessWrong, 2020
-- Nanda's TransformerLens demo: `LogitLens` utility
 
 **I have reconstructed this technique from memory without referring to notes.**
 

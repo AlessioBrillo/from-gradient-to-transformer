@@ -113,7 +113,7 @@ v_2d = A_wide @ v_3d  # what shape is this?
 
 ## Reflection questions
 
-1. If v·w = 0, the vectors are perpendicular (orthogonal). Geometrically, the projection of v onto w is zero — they share no component along each other's direction. In high dimensions, orthogonality means independence: knowing one tells you nothing about the other.
+1. If v·w = 0, the vectors are perpendicular (orthogonal). Geometrically, the projection of v onto w is zero — they share no component along each other's direction. Non-zero orthogonal vectors are linearly independent. That is not statistical independence, which is about random variables.
 
 2. Proj(Proj(v)) = Proj(v). Once you remove the perpendicular component and keep only the part along w, projecting again does nothing — the result is already on the w-line. This idempotence (P² = P) is the defining property of a projection matrix.
 
@@ -124,7 +124,7 @@ v_2d = A_wide @ v_3d  # what shape is this?
 ## What I learned doing it
 
 This exercise clarified the deep connection between dot products and geometric operations like projection and orthogonality. The change-of-basis section was the most valuable conceptually: converting a vector from standard to B-coordinates and back shows exactly what `B_inv @ v_standard` means geometrically.
-I now see that a neural network layer Wx + b is just a change of basis (W) plus a translation (b). The Frobenius norm of a weight matrix measures its overall "energy" — a concept that reappears in weight decay regularization.
+I now see that a neural network layer Wx + b is a linear map (W) plus a translation (b). It is a change of basis only when W is square and invertible. The Frobenius norm of a weight matrix measures its overall "energy" — a concept that reappears in weight decay regularization.
 
 ## Links
 - [[vault/01_foundations/notes/dot-products-and-duality]]

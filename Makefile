@@ -6,15 +6,14 @@
 	reproduce-exp3-geometry commitlint-head \
 	reproduce-gpt2 reproduce-gpt2-adr0035 reproduce-pythia reproduce-pythia-ablation reproduce-gpt2-atp reproduce-gpt2-l9h6 explorer gate-status vault-check reproduce-induction-batches reproduce-induction-fixed \
 	reproduce-induction-fresh reproduce-notebook \
-	reproduce-retune reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight \
 	remote-dry-grokking remote-run-grokking remote-run-induction remote-run-capstone remote-pin \
 	docs-audit reproduce-induction-content \
 	reproduce-induction-content-derisk reproduce-induction-content-derisk-fixed \
-	reproduce-induction-content-derisk-standard content-verdict \
-	remote-dry-induction-content remote-run-induction-content remote-dry-pythia-ablation remote-run-pythia-ablation \
+	reproduce-induction-content-derisk-standard \
+	remote-dry-pythia-ablation remote-run-pythia-ablation \
 	reproduce-sae-sweep reproduce-copy-channels reproduce-key-frequencies reproduce-grokking-progress \
 	reproduce-sae-fidelity reproduce-sae-features reproduce-selfrepair reproduce-capstone-memorization \
-	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs measure-circuit-census \
+	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs fetch-census measure-circuit-census \
 	reproduce-sae-copied-token reproduce-repair-sources
 
 # --- Shell ---
@@ -57,8 +56,8 @@ typecheck:
 ci-check: lint vault-check typecheck test-cov check-refs docs-audit verify-claims paper-check markdown-lint commitlint-new commitlint-head
 
 markdown-lint:
-	@echo "=== markdownlint (same invocation as the pipeline) ==="
-	npx --yes markdownlint-cli2@0.18 "**/*.md" "#.github" "#LICENSE" "#.venv" "#node_modules"
+	@echo "=== markdownlint (as in the pipeline, minus downloaded runs) ==="
+	npx --yes markdownlint-cli2@0.18 "**/*.md" "#.github" "#LICENSE" "#.venv" "#node_modules" "#results/remote"
 
 # Run commitlint@19 on a range: $(call commitlint,FROM)  (TO is always HEAD).
 define commitlint
@@ -199,29 +198,6 @@ reproduce-induction-content-exp4:
 		--counterfactual minimal-pair
 	@echo "exp4 addendum manifest written to results/exp4_content.json"
 
-# The content task's verdict (seven frozen criteria) joined across the exp1 and exp4 manifests.
-# Derived artifact, gitignored; without exp4_content.json criterion 7 is reported NOT MEASURED.
-content-verdict:
-	@echo "=== The content task's verdict (the seven pre-registered criteria) ==="
-	uv run python -m src.experiments.content_verdict --exp1 results/induction_content.json --exp4 results/exp4_content.json --output results/content_verdict.json
-
-# --- Capstone retune probes (500 steps from scratch, seed 0) ---
-# Too short to say anything: every task is at chance in every arm (Honesty Ledger, 2026-12-23).
-reproduce-retune: reproduce-retune-control reproduce-retune-offset reproduce-retune-reweight
-	@echo "Done. See results/probe_capstone_ab_*.json"
-
-reproduce-retune-control:
-	@echo "=== Capstone retune A/B: control (500 steps, probe manifest) ==="
-	uv run python -m src.experiments.exp6_capstone --seed 0 --steps 500 --warmup-steps 100 --checkpoint-every 500 --save-model --manifest-path results/probe_capstone_ab_control.json
-
-reproduce-retune-offset:
-	@echo "=== Capstone retune A/B: vocab-offset arm (500 steps) ==="
-	uv run python -m src.experiments.exp6_capstone --seed 0 --steps 500 --warmup-steps 100 --checkpoint-every 500 --save-model --vocab-offset 2048 --manifest-path results/probe_capstone_ab_offset.json
-
-reproduce-retune-reweight:
-	@echo "=== Capstone retune A/B: reweight arm (500 steps) ==="
-	uv run python -m src.experiments.exp6_capstone --seed 0 --steps 500 --warmup-steps 100 --checkpoint-every 500 --save-model --modular-weight 5.0 --induction-weight 0.5 --manifest-path results/probe_capstone_ab_reweight.json
-
 reproduce-induction:
 	@echo "=== Rung 1: Induction heads ==="
 	uv run python -m src.experiments.exp1_induction_heads
@@ -252,7 +228,12 @@ reproduce-sae:
 
 # --- Follow-up measurements (ADR-0044 to ADR-0051) ---
 # The ones that read checkpoints need the downloaded runs under results/remote/.
-# The training half needs a GPU: notebooks/kaggle_circuit_census.ipynb.
+# The training half needs a GPU: notebooks/kaggle_circuit_census.ipynb. Measuring takes about half an hour.
+# The weights are published with the release: `fetch-census` (44 MB, hash checked), then measure on
+# a CPU. The result is compared with the published record, number by number.
+fetch-census:
+	uv run python -m src.experiments.exp14_circuit_census fetch
+
 measure-circuit-census:
 	uv run python -m src.experiments.exp14_circuit_census measure
 
@@ -383,14 +364,6 @@ remote-run-grokking:
 remote-run-induction:
 	@echo "=== Rung 1/4/5: scaled induction run + head-validation cascade (GPU) ==="
 	uv run --extra remote python scripts/kaggle_run.py --notebook notebooks/kaggle_induction_standard.ipynb --branch $(GPU_BRANCH) --user $(GPU_USER) --poll --download
-
-remote-dry-induction-content:
-	@echo "=== Validate the content-based induction GPU notebook without pushing ==="
-	uv run python scripts/kaggle_run.py --notebook notebooks/kaggle_induction_content.ipynb --branch $(GPU_BRANCH) --dry-run
-
-remote-run-induction-content:
-	@echo "=== Rung 1: content-based induction task, 3 seeds x 3000 epochs (GPU, issue #200) ==="
-	uv run --extra remote python scripts/kaggle_run.py --notebook notebooks/kaggle_induction_content.ipynb --branch $(GPU_BRANCH) --user $(GPU_USER) --poll --download
 
 remote-dry-pythia-ablation:
 	@echo "=== Validate the Pythia ablation GPU notebook without pushing ==="

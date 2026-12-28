@@ -43,7 +43,9 @@ logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RESULTS_DIR = REPO_ROOT / "results"
-CLAIMS_FILES = [REPO_ROOT / "portfolio" / "RESULTS.md", REPO_ROOT / "portfolio" / "LEDGER.md"]
+CLAIMS_FILES = [
+    REPO_ROOT / "portfolio" / name for name in ("RESULTS.md", "LEDGER.md", "LEDGER-ENTRIES.md")
+]
 
 # Declared record profiles per experiment. Naming the record set in one place
 # prevents the silent-missing-file failure mode: a profile's `required` files

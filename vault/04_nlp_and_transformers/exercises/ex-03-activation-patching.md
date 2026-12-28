@@ -6,131 +6,95 @@ authorship: user
 # Exercise 03 — Activation Patching for Causal Circuit Verification
 
 ## Objective
-Implement activation patching — the causal intervention that is the gold standard in mechanistic interpretability. Replace activations at specific (layer, position) with counterfactual values and measure the change in model output. This is how you prove that a specific component is causally responsible for a behavior.
+Implement activation patching — a standard causal intervention in mechanistic interpretability. Replace activations at a specific (layer, position) with counterfactual values and measure the change in the model's output. It tests whether a component matters for a behaviour, instead of guessing from a pattern.
 
 ## Background
-Activation patching (also known as "causal tracing" or "interchange interventions") answers: *"Is this specific activation necessary for the model to produce the correct answer?"*
+Activation patching (also known as "causal tracing" or "interchange interventions") swaps an activation of one run for the
+same activation of another. There are two directions, and they answer different questions:
 
-The procedure:
-1. **Clean run**: forward pass on a clean input → logit difference for correct answer
-2. **Corrupted run**: forward pass on a corrupted input (e.g., wrong token at a key position) → logit difference drops
-3. **Patch**: forward pass with clean activations **replaced** by corrupted activations at a specific (layer, position) → logit difference recovery
+- **Denoising**: run the corrupted input, put one *clean* activation back. If the answer returns, that activation is *enough*
+  to restore it.
+- **Noising**: run the clean input, put one *corrupted* activation in. If the answer is lost, the clean value was *needed*.
 
-A high recovery (patching restores performance) means that component is causally important.
+Both need two inputs with known and different answers, and a metric that reads those two answers: the logit difference
+between them.
 
 ## Implementation
 
-### Step 1: Hook-Based Activation Caching
-Use the hook points in `DecoderOnlyTransformer` to cache activations at every layer.
+This code runs as shown, on an untrained model: it shows the mechanics, not a circuit.
 
 ```python
-model = DecoderOnlyTransformer(...)
-clean_logits, clean_cache = model(clean_input, return_cache=True)
-corrupted_logits, corrupted_cache = model(corrupted_input, return_cache=True)
-```
+import torch
+from src.models.decoder_only_transformer import DecoderOnlyTransformer
 
-Each cache entry has shape `(batch, seq_len, d_model)` at resid_pre/resid_post hooks.
+torch.manual_seed(0)
+model = DecoderOnlyTransformer(vocab_size=50, d_model=32, n_layers=2, n_heads=2).eval()
+clean, corrupted = torch.randint(0, 50, (2, 1, 10))
+answer, wrong = 7, 11  # in a real task: the right next token of each input
 
-### Step 2: Implement the Patching Function
-Replace a cached activation at a specific (layer, position) and measure the effect.
+def logit_diff(logits):
+    return (logits[0, -1, answer] - logits[0, -1, wrong]).item()
 
-```python
-def patch_activation(
-    model, clean_input, corrupted_cache, layer, position
-) -> float:
-    """Replace residual stream at (layer, position) with corrupted value."""
+@torch.no_grad()
+def denoise(layer, position):
+    """Corrupted run with the clean residual stream after `layer`, at one position."""
+    def hook(module, args, output):
+        x, kv = output
+        x = x.clone()
+        x[:, position] = clean_cache[f"blocks.{layer}.resid_post"][:, position]
+        return x, kv
+    handle = model.blocks[layer].register_forward_hook(hook)
+    try:
+        patched = logit_diff(model(corrupted)[0])
+    finally:
+        handle.remove()
+    return (patched - low) / (high - low)  # 0: nothing restored, 1: everything
 
-    def patching_hook(activations, hook):
-        # activations: (B, S, D)
-        activations[:, position, :] = corrupted_cache[hook.name][:, position, :]
-        return activations
+with torch.no_grad():
+    clean_logits, clean_cache = model(clean, return_cache=True)
+    corrupted_logits, _ = model(corrupted)
+high, low = logit_diff(clean_logits), logit_diff(corrupted_logits)
+heatmap = torch.tensor([[denoise(layer, p) for p in range(10)] for layer in range(2)])
+print(heatmap.round(decimals=2))
 
-    with model.hooks([(f"blocks.{layer}.resid_pre", patching_hook)]):
-        patched_logits = model(clean_input)
-
-    return logit_diff(patched_logits) / logit_diff(clean_logits)
-```
-
-### Step 3: Compute Logit Difference
-```python
-def logit_diff(logits, correct_answer, wrong_answer):
-    return logits[0, -1, correct_answer] - logits[0, -1, wrong_answer]
-```
-
-### Step 4: Build a Patching Heatmap
-For every (layer, position) combination, measure recovery. The result is a heatmap showing which components are causally important.
-
-```python
-results = {}
-for layer in range(n_layers):
-    for position in range(seq_len):
-        recovery = patch_activation(model, clean, corrupted, layer, position)
-        results[(layer, position)] = recovery
+# Known answer: after the last block only the last position reaches the last logits.
+assert torch.allclose(heatmap[1], torch.eye(10)[-1], atol=1e-4)
 ```
 
 ## Task: IOI Circuit Verification
-Test the activation patching on an Indirect Object Identification (IOI) task:
+Test the activation patching on an Indirect Object Identification (IOI) task, on GPT-2 small:
 
 **Template**: "When [A] and [B] went to the store, [A] gave a book to" → answer: "[B]"
 
-- **Clean input**: correct IOI sentence
-- **Corrupted input**: replace [B] with [A] (same as subject)
+- **Clean input**: the sentence above
+- **Corrupted input**: the same sentence with the second [A] replaced by [B], so the right answer becomes [A]
 
-Expected result (from Wang et al., 2023):
-- **Duplicate-token heads** (early layers): attend to repeated names — high patching effect at positions of A
-- **S-inhibition heads** (middle): suppress attention to A — high patching at the second occurrence of A
-- **Name-mover heads** (late): move B's information to the output position — high patching at the final position
-
-## Expected Pattern
-```
-Layer 3 ■■■□□□■■□□□□□□
-Layer 2 □□□□□□■■□□□□□□
-Layer 1 □□□□□□□□■■■□□□
-Layer 0 □□□□□□□□□□□□□□□
-         ↑position of first A    ↑position of B    ↑final answer position
-```
+What Wang et al. (2023) report:
+- **Duplicate-token heads** (early layers) act at the second occurrence of A, and notice that it is a repeat
+- **S-inhibition heads** (middle) write at the final position and turn the name movers away from A
+- **Name-mover heads** (late) act at the final position, attend to B and copy it
 
 ## Deliverables
 - Patching heatmap (layer × position) for the IOI task
 - Top-5 most important (layer, position) pairs with recovery values
 - One-sentence interpretation of the circuit: "The model uses heads at layers X-X for duplicate-token detection, Y for S-inhibition, and Z for name-moving"
 
-## Verification
-```python
-# A head that is causally important should have high patching recovery
-assert results[(important_layer, important_pos)] > 0.7
-
-# A head that is not part of the circuit should have low recovery
-assert results[(unimportant_layer, unimportant_pos)] < 0.2
-```
-
 ## Solution
 
-Full implementation in `src/experiments/exp4_circuit_patching.py` (530 lines). Approach:
+`run_activation_patching` in `src/experiments/exp4_circuit_patching.py` does the noising direction on `resid_mid`, through a
+hook on the attention module; `run_head_ablation` and `run_path_patching_to_logits` are the next two steps. What they found on
+the Rung 1 model is on the [Rung 4 page](../../../portfolio/projects/rung-4-circuit-patching/index.md), and the
+indirect-object task on GPT-2 small on the [Rung 7 page](../../../portfolio/projects/rung-7-gpt2-small/index.md).
 
-1. **Train**: DecoderOnlyTransformer on repeated-token prediction (same task as Rung 1).
-2. **Detect**: Compute attention patterns → find heads with diagonal+1 mass > 0.3.
-3. **Activation patching**: Patch `resid_mid` from corrupted (shuffled) → clean input via MLP pre-forward hooks. Measure logit-diff recovery = `(patched - clean) / (-clean)`.
-4. **Head ablation**: Zero the target head's slice before W_O via `head_mask` on the Attention module. Measure logit-diff drop.
-
-### Results on the capstone model
-
-| Component | Logit-diff recovery |
-|-----------|--------------------|
-| Layer 1, last position | 0.787 (strong — induction head) |
-| Layer 0, last position | 0.270 (moderate) |
-| Layer 0, mid positions | < 0.20 (weak) |
-
-### Running the experiment
-```bash
-python -m src.experiments.exp4_circuit_patching --quick
-# Quick test: 2 layers, 2 heads, d_model=32, 500 epochs
-```
+> **Corrected 2026-12-27.** This page mixed the two directions, called hooks that this model does not have, and gave a table of
+> recoveries (0.787, 0.270) from a patch retracted on 2026-08-01: it acted on the input of the MLP and never reached the residual
+> stream ([why](../../05_llm_engineering/proofs/intervention-validity.md)). The code above was rewritten with an AI assistant and
+> is executed as shown.
 
 ## Reference
 - Wang et al., "Interpretability in the Wild: a Circuit for IOI in GPT-2 small," ICLR 2023
 - Nanda's TransformerLens demo: activation patching notebook
-- Zhang & Nanda, "Interchange Interventions," 2023
+- Zhang & Nanda, "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods," ICLR 2024
 
 ## Links
 

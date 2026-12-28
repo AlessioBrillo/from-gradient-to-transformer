@@ -9,7 +9,7 @@ status table is in [RESULTS](../RESULTS.md); the corrections are in the [Honesty
 - [Rung 2: grokking](rung-2-grokking/index.md), a sparse circuit that a metric called dense
 - [Rung 7: GPT-2 small](rung-7-gpt2-small/index.md), why removing a head is a poor test
 
-**Supporting results.**
+**Supporting results.** Finished: no new experiments are planned on these five; the pages and records stay checked.
 
 - [Rung 3: superposition](rung-3-superposition/index.md)
 - [Rung 4: circuit patching](rung-4-circuit-patching/index.md)
@@ -17,11 +17,23 @@ status table is in [RESULTS](../RESULTS.md); the corrections are in the [Honesty
 - [Rung 6: attribution patching](rung-6-atp/index.md)
 - [Capstone: two tasks in one transformer](capstone/index.md)
 
+## Essays, paper and interactive pages
+
+- [Five times the measurement was wrong and the model was fine](../essay/five-times-the-measurement-was-wrong.md): start here
+- [The metric that called a circuit dense](../essay/the-metric-that-called-a-circuit-dense.md): test a metric on inputs whose answer you know
+- [A test that encodes the bug](../essay/a-test-that-encodes-the-bug.md): write tests from the definition, not from the code
+- [What a seed pins](../essay/what-a-seed-pins.md): a seed is a claim about a specific object
+- The [paper](https://alessiobrillo.github.io/from-gradient-to-transformer/paper.pdf), from [`main.tex`](../paper/main.tex)
+- [Cut the wires of thirty trained models](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/census.html),
+  [switch a model's frequencies off](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/grokking.html) and
+  [browse GPT-2's attention heads](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/index.html)
+
 ## The models
 
 Everything trained here is small and synthetic; no model trained here has seen natural language. The evidence is the
-run records in `results/`. Weights are not distributed, except for three Rung 1b models that the notebook
-[Break the instrument](../../notebooks/break_the_instrument.ipynb) opens.
+run records in `results/`. Weights are published for Rung 1b only: the thirty models of the
+census at five points of training (`make fetch-census`), and three models inside the notebook
+[Break the instrument](../../notebooks/break_the_instrument.ipynb).
 
 | Where | Model | Parameters | Trained on |
 |---|---|---|---|

@@ -17,7 +17,7 @@ Grokking (Power et al. 2022) is the phenomenon where a model memorizes the train
 
 **Weight decay is the engine.** Without it, grokking on this task is much slower or absent within ordinary budgets. Weight decay creates constant pressure toward lower-norm solutions — and the generalizing circuit (Fourier decomposition for modular addition) has lower norm than memorization.
 
-**AdamW vs Adam:** The decoupled weight decay in AdamW is critical because it applies weight decay *after* the adaptive gradient step, not as part of the L2 regularization. This means weight decay doesn't conflict with the adaptive learning rate.
+**AdamW vs Adam:** The decoupled weight decay in AdamW is critical because it shrinks the weights directly instead of adding an L2 term to the gradient, so the decay is never divided by the adaptive denominator. This means weight decay doesn't conflict with the adaptive learning rate.
 
 **What is not needed.** Nanda et al. use full-batch AdamW with a constant learning rate, no LayerNorm and no
 normalization of the embeddings. This repository's own protocol has a cosine schedule, LayerNorm and unit-norm

@@ -17,8 +17,7 @@ issue 168, the phase sweep, was descoped on 2026-11-20 and its code, last presen
 ```
 
 `--only` names the records explicitly. A long multi-seed run also writes
-one `results/<experiment>_seed<N>.json` per finished seed, and the content
-task writes `results/content_verdict.json`; those are valid JSON but they
+one `results/<experiment>_seed<N>.json` per finished seed; those are valid JSON but they
 are **not** the record, so the pinner must be told which files are. If a
 session died before the last seed, rebuild the multi-seed record first with
 `python -m src.experiments.merge_manifests --inputs <dir> --output
@@ -42,9 +41,7 @@ archive = write_manifest_zip(manifests, "induction_content_results.zip")
 
 `write_manifest_zip` refuses an empty file list, a missing file, and two
 files with the same basename, so a partial or silently-overwritten archive
-is impossible. The content notebook appends `results/content_verdict.json`
-to the same archive with `append_to_zip`, which refuses a name already
-present. See `tests/test_zip_manifests.py`.
+is impossible. See `tests/test_zip_manifests.py`.
 
 ## One-time host setup
 
@@ -76,16 +73,10 @@ present. See `tests/test_zip_manifests.py`.
   snippet to add; the commit stays human, after `verify-claims` is green.
 - **A cascade must name the model it analysed.** exp4 and exp5 record the
   loaded checkpoint in `source_provenance` (path, seed, epoch, commit,
-  dirty flag), and the content verdict refuses a checkpoint from another
-  seed, another commit, a dirty tree, or an epoch before exp1 finished.
+  dirty flag).
   `--source-epochs` / `--source-git-sha` (exp4) and `--source-model-seed`
   (exp5) are the flags the notebook fills from exp1's manifest; they are
   not optional discipline, they are checks the experiments enforce.
-- **A distributed circuit is reported, not promoted.** The content task's
-  verdict is the seven frozen per-head criteria. When no head is confirmed
-  but the behaviour copies, the report describes the group circuit as a
-  pre-specified secondary finding and the verdict stays NEGATIVE. The
-  headline is not rewritten to "a circuit".
 - **The notebooks are linted in CI** (`tests/test_remote_notebooks.py`)
   even though they cannot be *executed* there: modules must import, flags
   must exist in the parsers they claim, manifests must route under
@@ -95,12 +86,14 @@ present. See `tests/test_zip_manifests.py`.
 
 ## The jobs
 
+The content-task notebook of ADR-0033 (`kaggle_induction_content.ipynb`) and its verdict script are closed work, kept at
+[tag `v4.0.0`](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/v4.0.0/notebooks/kaggle_induction_content.ipynb); the training command is still `make reproduce-induction-content`.
+
 | Job | Notebook | What it answers | Budget |
 |-----|----------|-----------------|--------|
 | Grokking audit | `kaggle_grokking_p113.ipynb` | Does the Nanda-faithful protocol grok (job A)? Does the energy metric re-judge NO-GROK (job B)? | ~1–1.5h |
 | Induction cascade | `kaggle_induction_standard.ipynb` | Does a head emerge at large scale, then standard (issue #169)? With a confirmed head: exp4 ablation + path patching, exp5 real-activation SAE | ~2–3h |
 | Capstone | `kaggle_capstone_20k.ipynb` | The planned 3×20k-step joint run with full instrumentation (issue #170) | ~3.5 h (12501 s recorded for 3 seeds) + resume |
-| Content induction | `kaggle_induction_content.ipynb` | Does a **content-based** induction head form when the fixed-offset shortcut is removed (issue #200)? Full-budget run (it records `confirmed_epoch`), then the exp4/exp5 cascade on the same checkpoint, with the checkpoint's epoch/commit/seed checked. Writes per-seed recovery manifests and the verdict artifact. The 2026-10-25 addendum removed the separate emergence run; the 2026-11-01 addendum made the distributed circuit a secondary finding | ~3-4h |
 | Capstone decay | `kaggle_capstone_decay.ipynb` | Is it weight decay or the second task that keeps the capstone from generalizing (ADR-0050)? Three arms, no checkpoints | ~10.5 h in one session: run one arm per session if the limit is 9 h |
 | Capstone, joint arm | `kaggle_capstone_joint.ipynb` | The generalizing arm of ADR-0050 again, this time with its weights, for ADR-0053 | ~3.7 h |
 | Circuit census | `kaggle_circuit_census.ipynb` | How often does each circuit carry the content-based copy (ADR-0052)? Trains 60 or 30 small models together after a speed probe; labels are measured afterwards on a CPU | one session, set by the probe |

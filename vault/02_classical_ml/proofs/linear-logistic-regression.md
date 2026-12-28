@@ -23,7 +23,7 @@ Loss: L(w) = (1/n) ||Xw - y||² = (1/n)(Xw - y)ᵀ(Xw - y)
 
 Gradient: ∇_w L = (2/n) Xᵀ(Xw - y)
 
-Set to zero: XᵀXw = Xᵀy → w = (XᵀX)⁻¹ Xᵀy
+Set to zero: XᵀXw = Xᵀy → w = (XᵀX)⁻¹ Xᵀy, if the columns of X are linearly independent
 
 In practice, don't invert XᵀX directly — use SVD: X = UΣVᵀ → w = VΣ⁺Uᵀy where Σ⁺ inverts nonzero singular values.
 
@@ -44,9 +44,8 @@ Sigmoid + MSE produces a non-convex loss with vanishing gradients when σ(z) ≈
 The logistic regression decision function f(X) = Xw + b defines a linear boundary.
 A transformer's QK circuit computes QKᵀ — a matrix of dot products between queries and keys.
 Each query position "decides" which keys to attend to via this dot product,
-which is exactly a binary separation problem (softmax replaces sigmoid).
-The weight direction in input space is analogous to the projection direction
-defined by the Q and K weight matrices.
+and the softmax compares the keys with each other. For a fixed query the score is linear in the key, like f above;
+over both it is bilinear, xᵢᵀ W_QᵀW_K xⱼ, so this is an analogy and not the same problem.
 
 ## Outcome
 - [x] Passed → check the skill in [[vault/00_meta/02_skill-tree]]
@@ -55,4 +54,4 @@ defined by the Q and K weight matrices.
 ## Links
 
 - [[vault/01_foundations/proofs/chain-rule-and-gradient-check]] — chain rule derivation and numerical gradient verification that underpin the logistic regression gradient derivation.
-- [[vault/04_nlp_and_transformers/notes/qk-ov-circuits]] — the QK circuit's dot-product separation is the same geometry as the logistic regression decision boundary.
+- [[vault/04_nlp_and_transformers/notes/qk-ov-circuits]] — the QK circuit also scores with a dot product.

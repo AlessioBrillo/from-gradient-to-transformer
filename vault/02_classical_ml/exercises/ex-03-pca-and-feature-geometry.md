@@ -32,7 +32,7 @@ Using your `PCA` implementation in `src/models/pca.py`:
 ### 4. The SAE Bridge
 - PCA gives you orthogonal components, sorted by variance
 - A sparse autoencoder gives you overcomplete, sparse features
-- For the same 20-feature synthetic data, why would PCA struggle if features are not axis-aligned?
+- For the same 20-feature synthetic data, why would PCA struggle if there are more feature directions than dimensions, or if they are not orthogonal? (Rotated orthogonal features are no problem: PCA does not care about the axes.)
 - Write a note: "When PCA fails, SAEs are needed"
 
 ### MI Forward Link

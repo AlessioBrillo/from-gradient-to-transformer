@@ -121,6 +121,21 @@ class TestTheAuditFires:
             target.write_bytes(original)
         assert check_results_index() == []
 
+    def test_a_wrong_user_in_the_index_is_caught(self) -> None:
+        """Until 2026-12-27, 44 of 73 rows named RESULTS.md, which did not cite them."""
+        target = REPO_ROOT / "results/INDEX.md"
+        original = target.read_bytes()
+        row = "| `results/copy_channels.json` | "
+        assert row in original.decode("utf-8")
+        try:
+            target.write_bytes(
+                original.decode("utf-8").replace(row, row + "essay, ", 1).encode("utf-8")
+            )
+            problems = check_results_index()
+            assert any("copy_channels.json" in p for p in problems), problems
+        finally:
+            target.write_bytes(original)
+
     def test_a_document_naming_a_manifest_that_does_not_exist_is_caught(self) -> None:
         """The paper described the cells of a sweep that has never run, and
         named manifests that do not exist."""
@@ -149,7 +164,7 @@ class TestTheAuditFires:
 
         (Found by the Docker gate: the check treated every
         `results/*.json` prose mention as a manifest, so the audit failed
-        on any clone that had not run `make content-verdict`.)
+        on any clone that had not computed the verdict.)
         """
         # The exemption must come from .gitignore, not from the artifact
         # happening to be on this machine's disk.

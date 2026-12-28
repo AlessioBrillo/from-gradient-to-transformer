@@ -349,5 +349,20 @@
   "sentence": "The Rung 2 grokking verdict is under audit",
   "retracted": "2026-12-24",
   "because": "the audit ended on 2026-10-14: the sparse circuit is there (results/grokking_nanda_p113.json)"
+ },
+ {
+  "sentence": "0.787 (strong",
+  "retracted": "2026-12-27",
+  "because": "measured with a patch that never reached the residual stream (2026-08-01)"
+ },
+ {
+  "sentence": "induction_score = diag.mean",
+  "retracted": "2026-12-27",
+  "because": "it averages the attention on the previous token, the detector retracted on 2026-10-19"
+ },
+ {
+  "sentence": "XGBoost outperforms by 0.01",
+  "retracted": "2026-12-27",
+  "because": "no run produced the scores of that table"
  }
 ]

@@ -8,7 +8,7 @@ authorship: user
 # Exercise: Hook-Based Activation Capture
 
 ## Goal / skill it demonstrates
-Write a function that runs our `DecoderOnlyTransformer` with `return_cache=True`, collects every hook point, and extracts layer-wise activation norms — verifying that all 27 hook points fire with the correct shapes.
+Write a function that runs our `DecoderOnlyTransformer` with `return_cache=True`, collects every hook point, and extracts layer-wise activation norms — verifying that all the hook points fire with the correct shapes.
 
 ```python
 import torch
@@ -41,7 +41,9 @@ for i in range(model.n_layers):
     expected_keys.add(f"blocks.{i}.attn.attn_out")
     expected_keys.add(f"blocks.{i}.mlp_pre")
     expected_keys.add(f"blocks.{i}.mlp_out")
-assert set(cache.keys()) == expected_keys, f"Missing keys: {expected_keys - set(cache.keys())}"
+    expected_keys.add(f"blocks.{i}.attn.K_new")  # this step's K and V alone, for the KV cache
+    expected_keys.add(f"blocks.{i}.attn.V_new")
+assert set(cache.keys()) == expected_keys, f"Different keys: {expected_keys ^ set(cache.keys())}"
 
 print("Exercises passed:")
 print(f"  Cache has {len(cache)} hook points (expected {len(expected_keys)})")
@@ -63,13 +65,13 @@ print(f"Captured attn_out shape: {captured[0].shape}")
 ```
 
 ## What I learned doing it
-- 27 hook points fire per forward pass: 5 per block (resid_pre, resid_mid, resid_post, ln_attn, ln_mlp) + 4 per block from attn (Q, K, V, attn_probs, attn_out) + 3 from attn (attn_out is already counted) + 3 global (embed, ln_final, logits).
+- The number of hook points depends on the depth: 14 per block (5 in the residual stream and its norms, 7 in attention, 2 in the MLP) plus 3 global ones, so 45 for these three layers.
 - The cache dict pattern is simpler than `register_forward_hook` for our use case, but native PyTorch hooks work on any model without built-in cache support.
 
 ## Linked skill
 - [[vault/00_meta/02_skill-tree]] → Model Instrumentation: Hook-based activation capture
 
 ## See also
-- [[vault/05_llm_engineering/notes/01-transformer-lens-hooks|TransformerLens Hooks]] — the lesson whose 27 hook-point convention this exercise asserts the cache against
+- [[vault/05_llm_engineering/notes/01-transformer-lens-hooks|TransformerLens Hooks]] — the lesson whose hook-point convention this exercise asserts the cache against
 - [[vault/04_nlp_and_transformers/notes/activation-patching|Activation Patching]] — the causal method that consumes the cache these hook points build
 - [[vault/04_nlp_and_transformers/proofs/residual-stream-communication-channel|Residual Stream as a Communication Channel]] — what the resid_pre / mid / post entries normalised here are actually carrying between blocks

@@ -60,10 +60,10 @@ print(f"loss = {loss}")
 ```
 
 Verify your forward pass produces these exact values:
-- z1 = [0.9, 2.1, 1.2]
-- a1 = [0.7109, 0.8909, 0.7685] (rounded to 4 decimals)
-- z2 = 1.3567
-- loss = 0.3670
+- z1 = [1.0, 2.1, 1.2]
+- a1 = [0.7311, 0.8909, 0.7685] (rounded to 4 decimals)
+- z2 = 1.3878
+- loss = 0.3941
 
 ## Part 2 — Backward pass (manual chain rule)
 
@@ -113,10 +113,10 @@ print(f"db1 = {db1}")
 ```
 
 Verify your manual gradients:
-- dw2 = [0.6094, 0.7636, 0.6586]
-- db2 = 0.8567
-- dW1 = [[0.5513, 1.1026], [0.1828, 0.3656], [0.4485, 0.8971]]
-- db1 = [0.5513, 0.1828, 0.4485]
+- dw2 = [0.6490, 0.7909, 0.6823]
+- db2 = 0.8878
+- dW1 = [[0.1222, 0.2444], [0.0431, 0.0863], [0.0474, 0.0948]]
+- db1 = [0.1222, 0.0431, 0.0474]
 
 ## Part 3 — Verify with numerical gradient check
 
@@ -165,7 +165,7 @@ def compute_loss(params):
     z1 = W1 @ x + b1
     a1 = 1 / (1 + np.exp(-z1))
     z2 = w2 @ a1 + b2
-    return 0.5 * (z2 - y) ** 2
+    return float(np.sum(0.5 * (z2 - y) ** 2))  # b2 is an array of one element here
 
 
 # Package analytical gradients
@@ -190,13 +190,13 @@ All relative errors should be below 1e-7.
 ```python
 import torch
 
-x_t = torch.tensor([1.0, 2.0])
-y_t = torch.tensor(0.5)
+x_t = torch.tensor(x)  # float64, like the NumPy parameters
+y_t = torch.tensor(y)
 
 W1_t = torch.tensor(W1, requires_grad=True)
 b1_t = torch.tensor(b1, requires_grad=True)
 w2_t = torch.tensor(w2, requires_grad=True)
-b2_t = torch.tensor(b2, requires_grad=True)
+b2_t = torch.tensor(b2, dtype=torch.float64, requires_grad=True)
 
 # Forward
 z1_t = W1_t @ x_t + b1_t
@@ -207,8 +207,8 @@ loss_t = 0.5 * (z2_t - y_t) ** 2
 # Backward
 loss_t.backward()
 
-print(f"PyTorch dw2 error: {(w2_t.grad - dw2).abs().max().item():.2e}")
-print(f"PyTorch dW1 error: {(W1_t.grad - dW1).abs().max().item():.2e}")
+print(f"PyTorch dw2 error: {np.abs(w2_t.grad.numpy() - dw2).max():.2e}")
+print(f"PyTorch dW1 error: {np.abs(W1_t.grad.numpy() - dW1).max():.2e}")
 ```
 
 ## What I learned doing it

@@ -31,6 +31,8 @@ grokking happen (decoupled weight decay) can be seen rather than named.
 
 Code: `src/training/optim.py`. Tests: `tests/test_optim.py`.
 
+The body of `step`, for one parameter `p` with gradient `g`:
+
 ```python
 if self.decoupled:
     p.mul_(1.0 - self.lr * self.weight_decay)   # decay outside the denominator
@@ -63,8 +65,8 @@ property the proof below uses.
 
 ## Errata to a neighbouring note
 
-[[vault/03_deep_learning/notes/training-dynamics-and-grokking]] says AdamW applies the
-decay "after the adaptive gradient step". What defines it is not the order but
+[[vault/03_deep_learning/notes/training-dynamics-and-grokking]] used to say that AdamW applies the
+decay "after the adaptive gradient step" (corrected 2026-12-27). What defines it is not the order but
 that the decay never passes through the adaptive denominator; `torch.optim.AdamW`
 applies it before the moment update, as the code above does.
 

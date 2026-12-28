@@ -14,7 +14,7 @@ Index and links for this phase. Detailed topics/resources/exercises: see [[vault
 - [[vault/06_production_ai/notes/figure-provenance-and-evidence-gates|Figure Provenance and Evidence Gates]] — a figure must be tracked and cited, not merely present on disk.
 - [[vault/06_production_ai/notes/checkpoint-resume-durability|Checkpoint Resume Durability]] — the kill-drill requirement: resume must be bit-identical.
 - [[vault/06_production_ai/notes/descope-register|Descope Register]] — every Phase 5/6/7 breadth item, with a dated reason for why it is out of scope.
-- [[vault/06_production_ai/notes/gpu-colab-execution-protocol|GPU Colab Execution Protocol]] — the P=113 3-seed run that has never executed on GPU.
+- [[vault/06_production_ai/notes/gpu-colab-execution-protocol|GPU Colab Execution Protocol]] — how the P=113 run was first planned on Colab.
 
 > **Five capstone-research notes live in [[vault/07_capstone/_MOC|the Phase 7 MOC]], not here.**
 > The positive-control protocol, the microscope trial table, the scheduled
@@ -41,4 +41,4 @@ Index and links for this phase. Detailed topics/resources/exercises: see [[vault
 ## Links
 - ⬅️ [[vault/05_llm_engineering/_MOC|Phase 5 · LLM Engineering]]
 - ➡️ [[vault/07_capstone/_MOC|Phase 7 · Capstone: Train + Reverse-Engineer]]
-- 🔬 [[portfolio/README|Portfolio: Ship reproducible research]]
+- 🔬 [[portfolio/projects/README|The results: ship reproducible research]]

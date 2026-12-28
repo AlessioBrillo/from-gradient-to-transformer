@@ -24,7 +24,7 @@ Minimize f(x) subject to g(x) = 0.
 
 At the optimum x*, the gradient of f along the constraint surface must be zero, otherwise we could move along the surface to decrease f. The component of ∇f tangent to g(x) = 0 is the projection onto the tangent space of g. For this to vanish, ∇f must be normal to the constraint surface — i.e., parallel to ∇g:
 
-∇f(x*) = λ ∇g(x*)   for some scalar λ.
+∇f(x*) = λ ∇g(x*)   for some scalar λ (provided ∇g(x*) ≠ 0).
 
 The Lagrangian L(x, λ) = f(x) − λg(x) encodes both the gradient condition (∂L/∂x = 0 → ∇f = λ∇g) and the constraint (∂L/∂λ = 0 → g(x) = 0).
 
@@ -58,29 +58,20 @@ import numpy as np
 #   ∂L/∂λ = -(x + y - 2) = 0  →  λ/2 + λ/2 = 2  →  λ = 2
 # Solution: x = 1, y = 1, f_min = 2
 
-def solve_lagrange_2d(f, grad_f, g, grad_g):
-    """
-    Solve ∇f = λ∇g and g=0 for a 2D problem.
-    f: ℜ² → ℜ
-    g: ℜ² → ℜ (constraint, must be 0)
-    Returns x*, y*, λ.
-    """
-    # Analytical solution: specific to this problem
-    # General case would need a nonlinear solver
-    pass
-
-# Numerical verification with gradient descent on the Lagrangian
+# Numerical verification. The solution is a saddle of L: go down in x and y, up in λ.
+# With the wrong sign on λ the iteration runs away.
 x, y, lam = 0.0, 0.0, 0.0
 lr = 0.01
-for _ in range(1000):
+for _ in range(3000):
     L_x = 2 * x - lam
     L_y = 2 * y - lam
     L_lam = -(x + y - 2)
     x -= lr * L_x
     y -= lr * L_y
-    lam -= lr * L_lam
+    lam += lr * L_lam
 
 print(f"x = {x:.6f}, y = {y:.6f}, λ = {lam:.6f}, f = {x**2 + y**2:.6f}")
+assert max(abs(x - 1), abs(y - 1), abs(lam - 2)) < 1e-3
 ```
 
 ## Links

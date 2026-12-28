@@ -40,7 +40,8 @@ aggressively. Decoupling removes that dependence: every weight faces the same
 exercise measures the two variants diverging on a toy problem.
 
 **4. Why a lower-norm solution wins.** At equilibrium a weight survives only if
-its loss gradient balances the decay, `|dL/dw| ~ wd * |w|`. A solution that
+the adaptive step balances the decay, `|m_hat / sqrt(v_hat)| ~ wd * |w|` (with plain
+SGD the gradient itself would stand on the left). A solution that
 reaches low loss with a small norm (the Fourier circuit, which reuses a few
 frequencies for every input) needs less gradient support than one that stores
 each training example separately. Both fit the training set; only one is cheap
@@ -52,9 +53,11 @@ something this repository re-derives.
 - The two numbers in step 2 are arithmetic on the manifest's `args`.
 - That the run grokked is in the manifest: validation accuracy 0.9999 ± 0.0002 on
   3 of 3 seeds (see [[portfolio/RESULTS]]).
-- That decay *causes* the transition is **not** tested here. The repository has no
-  weight-decay ablation at P=113; the protocol-ablation sweep that would test it is
-  the open issue #168. Treat step 4 as the literature's explanation.
+- That decay *causes* the transition is **not** tested on this model. The sweep that would
+  have tested it (issue #168) was descoped on 2026-11-20. On another model, the capstone,
+  more decay does turn memorizing into generalizing when a second task is present
+  ([capstone](../../../portfolio/projects/capstone/index.md)). Treat step 4 as the
+  literature's explanation.
 
 ## Outcome
 

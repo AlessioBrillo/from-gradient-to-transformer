@@ -41,13 +41,15 @@ Write 3-4 sentences connecting ensemble methods to transformer circuits:
 
 ### 1. Decision Tree: Depth vs. Accuracy
 ```python
+from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 from src.data.datasets import make_classification, train_test_split
 from src.models.tree_model import DecisionTree
 
-X, y = make_classification(n_samples=500, n_features=8, n_informative=6, random_state=42)
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+Path("figures").mkdir(exist_ok=True)
+X, y = make_classification(n_samples=500, n_features=8, n_informative=6, seed=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, seed=42)
 
 depths = range(1, 21)
 train_scores, test_scores = [], []
@@ -59,37 +61,46 @@ for d in depths:
 
 plt.plot(depths, train_scores, label="Train")
 plt.plot(depths, test_scores, label="Test")
-plt.axvline(x=6, color="red", linestyle="--", alpha=0.5, label="Optimal depth ~6")
 plt.xlabel("max_depth"); plt.ylabel("Accuracy"); plt.legend()
 plt.savefig("figures/ex02_depth_vs_accuracy.png", dpi=150)
 ```
-Overfitting begins around depth 8-10: training accuracy continues rising while test accuracy plateaus or declines.
+Measured: test accuracy rises to 0.79 at depth 6 and 0.81 at depth 8, then stays at 0.79, while training accuracy goes from 0.94 to 1.00. Beyond depth 8 the tree only learns its training set. With 100 test points a difference of 0.02 is two points: do not read an "optimal depth" from it.
 
 ### 2. Feature Importance
 ```python
 tree = DecisionTree(max_depth=6)
 tree.fit(X_train, y_train)
-importances = tree.feature_importances()
-for i, imp in enumerate(importances):
-    print(f"Feature {i}: {imp:.3f}")
+
+def split_counts(node, counts):
+    """How often each feature is used for a split. `DecisionTree` has no importance method."""
+    if "value" not in node:
+        counts[node["feature"]] += 1
+        split_counts(node["left"], counts)
+        split_counts(node["right"], counts)
+    return counts
+
+counts = split_counts(tree.tree_, np.zeros(X.shape[1]))
+for i, share in enumerate(counts / counts.sum()):
+    print(f"Feature {i}: {share:.3f}")  # features 0 to 5 are the informative ones
 ```
 
 ### 3. Random Forest
 ```python
 from src.models.tree_model import RandomForest
 
-n_estimators_list = [10, 20, 50, 100, 200]
+n_estimators_list = [10, 20, 50]  # pure Python trees: about a second each
 rf_scores = []
 for n in n_estimators_list:
     rf = RandomForest(n_estimators=n, max_depth=10)
     rf.fit(X_train, y_train)
     rf_scores.append(np.mean(rf.predict(X_test) == y_test))
 
+plt.figure()
 plt.plot(n_estimators_list, rf_scores, marker="o")
 plt.xlabel("n_estimators"); plt.ylabel("Test Accuracy")
 plt.savefig("figures/ex02_forest_accuracy.png", dpi=150)
 ```
-Random forest reduces variance without increasing bias: it does not overfit as depth increases because each tree is trained on a different bootstrap sample with random feature subsets, decorrelating their errors.
+Measured: 0.84, 0.86 and 0.88 with 10, 20 and 50 trees, against 0.79 for one tree of the same depth. Averaging trees trained on different bootstrap samples and feature subsets reduces variance, at the price of slightly more bias per tree. Adding trees does not overfit; making each tree deeper still can, only less than with one tree.
 
 ### 4. sklearn Comparison
 ```python
@@ -97,7 +108,7 @@ from sklearn.ensemble import RandomForestClassifier
 sk_rf = RandomForestClassifier(n_estimators=100, max_depth=10, random_state=42)
 sk_rf.fit(X_train, y_train)
 sk_acc = np.mean(sk_rf.predict(X_test) == y_test)
-# Typical result: own RF ~0.86 vs sklearn ~0.88 — small gap due to optimizations
+print(f"sklearn: {sk_acc:.2f}")  # scikit-learn is not a dependency here: uv run --with scikit-learn
 ```
 
 ### MI Forward Link

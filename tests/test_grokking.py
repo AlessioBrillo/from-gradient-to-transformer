@@ -3,9 +3,12 @@
 import numpy as np
 import pytest
 import torch
+from torch.utils.data import DataLoader, TensorDataset
 
+from src.experiments import exp2_grokking
 from src.experiments.exp2_grokking import (
     FullBatchLoader,
+    ablate_frequencies,
     analyze_fourier_sparsity,
     apply_protocol,
     build_parser,
@@ -16,6 +19,7 @@ from src.experiments.exp2_grokking import (
     make_loaders,
     make_lr_scheduler,
     make_modular_addition_data,
+    run_ablation_sweep,
     run_single_seed,
     weight_norm_progress,
 )
@@ -596,3 +600,51 @@ class TestFullBatchLoader:
         assert isinstance(tl, FullBatchLoader) and isinstance(vl, FullBatchLoader)
         assert next(iter(tl))[0].shape[0] == len(train)
         assert next(iter(tl))[0].shape[0] == len(train)  # re-iterable every epoch
+
+
+class TestFrequencyAblation:
+    """The intervention behind "alone they are nearly enough, and without them nothing is left"."""
+
+    P = 13
+
+    def _planted(self) -> tuple[OneLayerTransformer, dict[int, torch.Tensor]]:
+        """A model whose number embedding is the sum of two known waves."""
+        torch.manual_seed(0)
+        model = OneLayerTransformer(modulus=self.P, d_model=16, n_heads=2, d_mlp=16)
+        n = torch.arange(self.P).float()[:, None]
+        waves = {
+            k: torch.cos(2 * np.pi * k * n / self.P) @ torch.randn(1, 16)
+            + torch.sin(2 * np.pi * k * n / self.P) @ torch.randn(1, 16)
+            for k in (2, 5)
+        }
+        model.embed.weight.data = waves[2] + waves[5]
+        return model, waves
+
+    def _loader(self) -> DataLoader:
+        x = torch.cartesian_prod(torch.arange(self.P), torch.arange(self.P))
+        return DataLoader(TensorDataset(x, x.sum(1) % self.P), batch_size=64)
+
+    def test_only_the_kept_wave_reaches_the_model_and_the_weights_come_back(self) -> None:
+        model, waves = self._planted()
+        before, seen = model.embed.weight.data.clone(), []
+        model.register_forward_pre_hook(lambda m, _: seen.append(m.embed.weight.data.clone()))
+        ablate_frequencies(model, self._loader(), [2, self.P - 2])  # a wave is a pair k, P - k
+        assert torch.allclose(seen[0].cpu(), waves[2], atol=1e-4)
+        assert torch.equal(model.embed.weight.data.cpu(), before.cpu())
+
+    def test_the_sweep_ranks_the_planted_waves_first(self) -> None:
+        model, _ = self._planted()
+        loader = self._loader()
+        fourier = fourier_decompose_embeddings(model.embed.weight.data.cpu(), self.P)
+        kept: list[list[int]] = []
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(
+                exp2_grokking, "ablate_frequencies", lambda m, d, f: kept.append(f) or 0.0
+            )
+            sweep = run_ablation_sweep(model, loader, fourier, self.P)
+        waves = {2, 5, self.P - 2, self.P - 5}
+        by_size = dict(zip(sweep["n_freqs"][1:], kept))
+        assert set(by_size[3]) < waves <= set(by_size[5])
+        without_top_five = kept[len(sweep["n_freqs"]) - 1 + sweep["n_removed"].index(5)]
+        assert not waves & set(without_top_five)
+        assert sweep["accuracies"][0] == 1 / self.P

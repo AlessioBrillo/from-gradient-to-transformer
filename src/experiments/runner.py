@@ -7,7 +7,7 @@ existing `src.reproducibility.set_seed`, called by each experiment's own
 training routine exactly as it already is for single-seed runs.
 
 Built 2026-08-02 (Micro-Phase 8, the Evidence Pass) because
-`checklists/reproducibility-checklist.md` claimed
+the reproducibility checklist of the time claimed
 "[x] Results reported as mean ± std over ≥3 seeds" while no experiment in
 `src/` had ever run more than one seed. See
 vault/06_production_ai/notes/multi-seed-experiment-design.md.

@@ -41,7 +41,7 @@ The numbers are on the [Rung 1 page](../../../portfolio/projects/rung-1-inductio
 ## What I learned
 
 - An attention pattern suggests a hypothesis; an intervention tests it.
-- "The" circuit for a behaviour may be one of several, chosen by the initial weights.
+- "The" circuit for a behaviour may be one of several, and which one appears changes with the seed.
 
 ## References
 - Olsson et al., *In-context Learning and Induction Heads* (2022)
@@ -50,6 +50,6 @@ The numbers are on the [Rung 1 page](../../../portfolio/projects/rung-1-inductio
 - Conmy et al., *Automated Circuit Discovery* (2023)
 
 ## See also
-- [[vault/04_nlp_and_transformers/notes/induction-heads|Induction Heads]] — the concrete circuit this eight-step pipeline identifies end to end
-- [[vault/04_nlp_and_transformers/notes/path-patching|Path Patching]] — Step 6's method for isolating one head-to-head edge out of the full patching result
-- [[vault/05_llm_engineering/proofs/intervention-validity|Intervention Validity]] — the site / counterfactual / metric checks that decide whether the Step 5 patching numbers mean anything
+- [[vault/04_nlp_and_transformers/notes/induction-heads|Induction Heads]] — the circuit one would expect here, and why a pattern is not enough
+- [[vault/04_nlp_and_transformers/notes/path-patching|Path Patching]] — how to isolate one head-to-head edge, a finer cut than step 4
+- [[vault/05_llm_engineering/proofs/intervention-validity|Intervention Validity]] — the site / counterfactual / metric checks that decide whether the numbers of steps 4 and 5 mean anything

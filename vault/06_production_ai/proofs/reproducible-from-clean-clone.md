@@ -19,8 +19,8 @@ This document provides the complete, timestamped transcript of the clean-clone r
 ### Step 1: Fresh Clone (2026-08-27 12:15:42)
 
 ```bash
-cd C:\Users\aless\AppData\Local\Temp
-git clone file:///C:/Users/aless/Documents/Projects/from-gradient-to-transformer test-clone
+cd %TEMP%
+git clone file:///<path to the repository> test-clone
 cd test-clone
 ```
 

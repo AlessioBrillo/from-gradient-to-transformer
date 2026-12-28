@@ -18,7 +18,7 @@ single-seed comparisons between methods routinely **flip** once re-run across se
 — the "better" method was sometimes just the luckier seed.
 
 This repository had exactly the gap Henderson et al. warn about, for a while in a way that
-was worse than silent: `checklists/reproducibility-checklist.md` had
+was worse than silent: the reproducibility checklist of the time had
 `[x] Results reported as mean ± std over ≥3 seeds` **checked**, while no experiment in
 `src/` ran more than one seed. A checked box that isn't true is the specific failure mode
 [[vault/00_meta/02_skill-tree]]'s own top rule warns against ("a checked box without proof is a
@@ -63,7 +63,6 @@ dictionary seeds and failed on another source model ([Rung 5](../../../portfolio
 ## Links
 - [[vault/06_production_ai/notes/results-manifests-and-provenance]]
 - [[vault/06_production_ai/exercises/ex-02-results-manifest]]
-- [[checklists/reproducibility-checklist]]
 - Code: `src/experiments/runner.py`
 - Henderson et al., *Deep Reinforcement Learning That Matters*, AAAI 2018
 - Pineau et al., *Improving Reproducibility in Machine Learning Research*, JMLR 2021

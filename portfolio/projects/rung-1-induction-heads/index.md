@@ -96,6 +96,8 @@ label is the smallest set of layer 2's inputs that is enough for copying. All th
 
 ![Left: copy accuracy of each model when layer 1 reaches layer 2 through some inputs only. Right: its label while it trains](../../figures/exp14_circuit_census.png)
 
+Try it: [cut an input of any of the thirty](https://alessiobrillo.github.io/from-gradient-to-transformer/explorer/census.html).
+
 - **No single circuit (PASS), and a rule written for one misses most (PASS):** it finds a head in 20% of models that all copy.
 - **The third verdict passed too easily.** Every model got a single label, but "all three" is nearly always available and
   explains nothing. The labels that do explain cover 83%.
@@ -122,6 +124,6 @@ Small models on synthetic tasks; whole-layer ablation, not single heads; one arc
 setting, so the shares belong to this case. A seed changes both the initial weights and the data. Every "0 of N heads" published before 2026-10-19 is retracted: the detector
 read the previous token. That and the seeding bug are in the [Honesty Ledger](../../LEDGER.md).
 
-**Reproduce:** `make reproduce-induction`, `make reproduce-copy-channels`, `make measure-circuit-census` (after its GPU
-notebook), `make reproduce-pythia`.
+**Reproduce:** `make reproduce-induction`, `make reproduce-copy-channels`, `make fetch-census measure-circuit-census` (the
+published weights, on a CPU), `make reproduce-pythia`.
 Background: [induction heads](../../../vault/04_nlp_and_transformers/notes/induction-heads.md).

@@ -119,7 +119,7 @@ for name, A in TRANSFORMATIONS.items():
 
 1. **Scale_x**: `[[3,0],[0,1]]` — (0, 1) is also an eigenvector with eigenvalue 1. The y-direction is unchanged, so it is trivially an eigenvector: A·(0,1) = 1·(0,1). Every vector on an axis of a diagonal matrix is an eigenvector.
 
-2. **Shear**: `[[1,1.5],[0,1]]` has det = 1, meaning area **is** preserved. A shear skews the shape but the parallelogram formed by the transformed basis vectors has the same area as the unit square. Visually the shape looks stretched but the determinant tells you the area did not change — the horizontal shear trades width for height.
+2. **Shear**: `[[1,1.5],[0,1]]` has det = 1, meaning area **is** preserved. A shear skews the shape but the parallelogram formed by the transformed basis vectors has the same area as the unit square. Visually the shape looks stretched but the determinant tells you the area did not change — a horizontal shear slides each row sideways, so the base and the height stay the same.
 
 3. **Squish**: `np.linalg.inv` fails because det = 0. The second column is 2× the first column (linearly dependent). The column space is 1D — a line through the origin. Many different inputs map to the same output (every point on a line parallel to the null space collapses to the same result). No unique inverse exists because information is destroyed.
 

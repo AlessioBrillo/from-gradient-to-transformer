@@ -53,6 +53,9 @@ Example that makes this concrete: "Show each employee's salary alongside their d
 
 ### 2. Complex CTE from memory
 
+PostgreSQL syntax: there `CURRENT_DATE - a_date` is a number of days. In SQLite dates are text and the same line subtracts
+the years; use `julianday()`.
+
 ```sql
 WITH user_attributes AS (
     SELECT

@@ -27,7 +27,7 @@ A = U Σ Vᵀ
 
 where UᵀU = I, VᵀV = I, and Σ is diagonal with σ₁ ≥ σ₂ ≥ … ≥ σᵣ > 0.
 
-Geometric interpretation: every linear transformation is a rotation (Vᵀ), followed by a coordinate-wise scaling (Σ), followed by another rotation (U). This is the most complete description possible — no matrix escapes the SVD.
+Geometric interpretation: every linear transformation is a rotation or reflection (Vᵀ), followed by a coordinate-wise scaling (Σ), followed by another rotation or reflection (U). This is the most complete description possible — no matrix escapes the SVD.
 
 The columns of V (right singular vectors) form an orthonormal basis for the row space of A. The columns of U (left singular vectors) form an orthonormal basis for the column space. The null space of A is spanned by the columns of V corresponding to zero singular values (if r < n).
 

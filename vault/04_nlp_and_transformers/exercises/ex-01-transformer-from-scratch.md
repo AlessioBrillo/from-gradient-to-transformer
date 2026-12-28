@@ -6,7 +6,7 @@ authorship: user
 # Exercise 01 — Build a Decoder-Only Transformer from Scratch
 
 ## Objective
-Implement a complete decoder-only transformer in PyTorch with RoPE positional encoding, Pre-RMSNorm, causal multi-head attention, and autoregressive generation. This is the model that powers GPT, Claude, and every modern LLM — and it will be the analysis vehicle for all MI work in the capstone.
+Implement a complete decoder-only transformer in PyTorch with RoPE positional encoding, Pre-RMSNorm, causal multi-head attention, and autoregressive generation. This is the family of architectures behind GPT and most modern LLMs — and it will be the analysis vehicle for all MI work in the capstone.
 
 ## Prerequisites
 - Phase 3 micrograd exercise (backprop understanding)
@@ -14,6 +14,8 @@ Implement a complete decoder-only transformer in PyTorch with RoPE positional en
 - Positional encoding intuition (why absolute position isn't enough)
 
 ## Core Implementation
+
+The Python blocks of steps 1 to 4 are skeletons to fill in, not code to run.
 
 ### Step 1: RMSNorm
 Implement Pre-RMSNorm instead of LayerNorm. RMSNorm only scales by the RMS of activations (no mean-centering). It's the modern standard (Gemma, Llama, etc.) and is scale-invariant by construction.
@@ -65,7 +67,7 @@ class Attention(nn.Module):
         # Output projection: W_O @ output
 ```
 
-**Verify**: All attention mass should be in the lower triangle (including diagonal). Mass above diagonal should be < 0.01.
+**Verify**: All attention mass should be in the lower triangle (including diagonal). Mass above the diagonal should be exactly 0.
 
 ### Step 4: MLP Block
 Two-layer MLP with ReLU activation (grokking standard).
@@ -102,13 +104,17 @@ Embed → (Block × N) → RMSNorm → Unembed
 | MLP activation | ReLU | Grokking standard |
 | Attention | MHA | One independent head = one circuit component |
 | Weight tying | Optional | Common for small models |
-| Embedding norm | Optional | Critical for grokking (Nanda canonical) |
+| Normalization for grokking | None | The Nanda protocol uses no LayerNorm at all (Rung 2 has its own model) |
 
 ## Verification
 
 ```python
+import torch
+from src.models.decoder_only_transformer import DecoderOnlyTransformer
+
 model = DecoderOnlyTransformer(vocab_size=100, d_model=128, n_layers=4, n_heads=4, max_seq_len=256)
 x = torch.randint(0, 100, (4, 32))
+y = torch.randint(0, 100, (4, 32))
 logits, cache = model(x, return_cache=True)
 
 assert logits.shape == (4, 32, 100)  # correct output shape
@@ -121,15 +127,15 @@ assert all(p.grad is not None for p in model.parameters())
 # Causal mask
 attn_probs = cache['blocks.0.attn.attn_probs']
 upper = torch.triu(torch.ones(32, 32), diagonal=1)
-assert (attn_probs[0, 0] * upper).sum() < 0.01
+assert (attn_probs[0, 0] * upper).sum() == 0
 
 # Generation
-generated = model.generate(input_ids, max_new_tokens=20, temperature=0.8, top_k=10)
+generated = model.generate(x[:, :8], max_new_tokens=20, temperature=0.8, top_k=10)
 ```
 
 ## Solution
 
-The complete implementation lives at `src/models/decoder_only_transformer.py` (355 lines). Architecture:
+The complete implementation lives at `src/models/decoder_only_transformer.py`. Architecture:
 
 | Component | Implementation |
 |-----------|---------------|
@@ -138,20 +144,11 @@ The complete implementation lives at `src/models/decoder_only_transformer.py` (3
 | **Attention** | `Attention` — MHA with causal mask, RoPE, optional KV caching, head_mask for ablation |
 | **MLP** | `MLP` — ReLU activation, two linear projections, dropout |
 | **TransformerBlock** | Pre-RMSNorm → Attn → Residual → Pre-RMSNorm → MLP → Residual |
-| **DecoderOnlyTransformer** | Embed → N blocks → ln_final → unembed, 27 cache entries per forward pass |
+| **DecoderOnlyTransformer** | Embed → N blocks → ln_final → unembed, with a cache of every intermediate activation |
 
 The cache dict captures activations at every sublayer (`resid_pre`, `ln_attn`, `Q/K/V/probs/out`, `resid_mid`, `ln_mlp`, `mlp_pre`, `mlp_out`, `resid_post`, `hook_ln_final`, `hook_logits`) — enabling QK/OV decomposition, logit lens, and activation patching without architecture changes.
 
-### Verification
-```python
-# All tests pass in tests/test_decoder_only_transformer.py
-# Key assertions:
-# - Shape: (B, S, vocab_size) output
-# - Gradients flow through all parameters
-# - Causal mask: upper triangular attention < 0.01
-# - Generation: outputs (B, S+new_tokens) tensor
-# - Cache: all 27 expected keys present
-```
+The tests are in `tests/test_decoder_only_transformer.py` and `tests/test_attention_reference.py`: output shape, gradient flow, causal mask, generation with and without the cache, and equality with PyTorch's own attention.
 
 ## Deliverables
 - `src/models/decoder_only_transformer.py` with the complete implementation
@@ -163,7 +160,7 @@ This model is the analysis vehicle for everything that follows. The hook points 
 - **QK/OV decomposition**: extract Q, K, V, and attention probabilities per head
 - **Logit lens**: project residual stream at each layer through the unembedding
 - **Activation patching**: replace cached activations with counterfactual values
-- **Induction head detection**: find the diagonal+1 attention pattern
+- **Induction head detection**: find attention to the token after the previous occurrence
 
 **Don't move on until generating works and hook points capture all intermediate activations.**
 

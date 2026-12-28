@@ -58,19 +58,20 @@ def _collect(root: Path) -> tuple[list[Path], set[str]]:
     """Markdown files plus every resolvable link target name."""
     md_files: list[Path] = []
     known: set[str] = set()
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
-        if any(part in SKIP_DIRS for part in path.parts):
-            continue
-        if path.relative_to(root).parts[:2] == ("results", "remote"):
-            continue
-        rel = path.relative_to(root)
-        known.add(rel.with_suffix("").as_posix())
-        known.add(rel.as_posix())
-        known.add(path.stem)
-        if path.suffix == ".md":
-            md_files.append(path)
+    for folder, subfolders, names in root.walk():
+        # Pruned before the walk enters them: .venv alone holds tens of thousands of files.
+        subfolders[:] = [
+            d for d in subfolders
+            if d not in SKIP_DIRS and (folder / d).relative_to(root).parts != ("results", "remote")
+        ]
+        for name in names:
+            path = folder / name
+            rel = path.relative_to(root)
+            known.add(rel.with_suffix("").as_posix())
+            known.add(rel.as_posix())
+            known.add(path.stem)
+            if path.suffix == ".md":
+                md_files.append(path)
     return md_files, known
 
 

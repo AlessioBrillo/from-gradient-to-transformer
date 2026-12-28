@@ -16,7 +16,7 @@ Every public number traces to a committed run manifest.
 |---|---|
 | **Rung** | One experiment on the capstone ladder (1–7; ACDC, the original Rung 6, descoped 2026-08-01; Rung 6 is now attribution patching). Lives in `src/experiments/expN_*.py`. |
 | **Manifest** | `results/<experiment>.json` written by `src/results.py::ResultsManifest`. Carries seeds, args, per-seed metrics, aggregate (mean/std/min/max/n), wall clock, git SHA + dirty flag, device, param count. |
-| **Ledger** | `portfolio/LEDGER.md` — the Honesty Ledger. Audit findings, retractions, and pending items. The authority on what is true. |
+| **Ledger** | `portfolio/LEDGER.md` (summary and index) and `portfolio/LEDGER-ENTRIES.md` (the entries) — the Honesty Ledger. Audit findings, retractions, and pending items. The authority on what is true. |
 | **Claim** | Any public number. A claim is *backed* only if a `<!-- manifest: ... -->` tag in a tracked document resolves to a tracked, non-empty manifest. `make verify-claims` enforces this. |
 | **verify-claims** | `python -m src.results verify`. Enforces: tag resolves, manifest seeded, aggregate non-empty, figures exist and are tracked, every manifest is cited. It does **not** parse prose numbers; `scripts/docs_audit.py` checks the sentences around the tags against a pinned list of retracted claims. |
 | **Quick / Standard scale** | `--quick` is a smoke config (minutes, CPU). `--standard` is the canonical config recorded in the Makefile — the single source of truth for "standard scale". |
@@ -25,7 +25,7 @@ Every public number traces to a committed run manifest.
 | **Induction head** | An attention head attending from the current query `q` to the token **after the previous occurrence of the current token** — on this repo's `prefix + prefix` task, the key `q-(L-1)`. Detected by the shared detector (`src/experiments/induction_detection.py`): induction mass ≥ 0.3 **and** a K-composition score ≥ 0.4 with an earlier layer. The previous "diag+1" detector measured `q-1` (the previous token) and the "0/8" counts it produced were retracted on 2026-10-19 — see the Honesty Ledger. |
 | **Prefix-copying head** | What the standard-scale run actually found (2026-10-20): 3 heads per seed with a copy-offset mass of 0.81, all in the first layer, K-composition 0.08 — and the dissociation probe puts the copy on the **fixed offset**, not on the previous occurrence of the same token. On a perfectly periodic task the two are the same function in-distribution; only the probe (a second half that is a permuted copy of the prefix) can tell them apart, and it says the copy is positional. |
 | **Variable-distance task** | The content-based task of ADR-0033: a key of distinct tokens, verbatim copy blocks whose source windows and positions are resampled per sequence, so the distance between a token and its previous occurrence changes from block to block. The best single fixed offset explains 0.155–0.165 of its copy queries (measured on the run), so a fixed-offset head cannot solve it and the content hypothesis is testable. `src/experiments/induction_tasks.py`. Run on GPU 2026-11-09 and again 2026-11-17 after the seeding fix: the copy is content-based on 3/3 seeds (0.9968–0.9997 against the fixed-offset baseline), the per-head confirmation fires on 0/3 seeds (it fired on 1/3 before the fix), and the circuit differs between seeds (see **Relay**). |
-| **Two verdicts** | The content task publishes **two** verdicts, never one: the **pre-registered** one (the training run alone — criterion 7 was not part of it) and the **causal addendum** (the same run plus the cascade that measures criterion 7, executed later, at another commit, and declared as such in the artifact's provenance). `src/experiments/content_verdict.py`, schema `content-verdict/2`. |
+| **Two verdicts** | The content task publishes **two** verdicts, never one: the **pre-registered** one (the training run alone — criterion 7 was not part of it) and the **causal addendum** (the same run plus the cascade that measures criterion 7, executed later, at another commit, and declared as such in the artifact's provenance). `src/experiments/content_verdict.py` at tag `v4.0.0`, schema `content-verdict/2`. |
 | **Copy query** | A position `q` where "copy the token that followed the previous occurrence" is the right answer: `tokens[q+1] == tokens[prev(q)+1]`. Derived from the tokens alone, so the detector never has to trust the generator. |
 | **Superposition** | More features than dimensions, represented as non-orthogonal directions. Rung 3 reproduces its phase transition (10/20 features represented when dense, 20/20 when sparse). |
 | **k₉₀ / k₉₉** | Number of Fourier frequencies needed to hold 90% / 99% of the embedding energy. `k_99_percent` in old manifests is the retracted L1-mass variant. |
@@ -45,7 +45,7 @@ Status is not repeated here: the generated table in `portfolio/RESULTS.md` is th
 | Rung | Module |
 |---|---|
 | 1 Prefix-copying heads | `src/experiments/exp1_induction_heads.py` |
-| 1b Copy circuits | `src/experiments/exp13_copy_channels.py`, verdict in `content_verdict.py` |
+| 1b Copy circuits | `src/experiments/exp13_copy_channels.py` |
 | 1b Circuit census (ADR-0052) | `src/experiments/exp14_circuit_census.py` |
 | 1c Formation in Pythia-70m | `src/experiments/exp8_pythia_formation.py`, ablation in `exp9_pythia_ablation.py` |
 | 2 Grokking (flagship) | `src/experiments/exp2_grokking.py`, `exp2_frequency.py`, `exp2_progress.py` |
@@ -67,16 +67,15 @@ multi-head attention + KV cache), used by `exp6` (capstone). Rung 1 uses
 ```
 CONTEXT.md            ← this file
 docs/adr/             ← dated architecture/research decisions (0031 onward)
-portfolio/LEDGER.md   ← Honesty Ledger: the authority on what is true
+portfolio/LEDGER.md   ← Honesty Ledger: the authority on what is true; full text in LEDGER-ENTRIES.md
 portfolio/RESULTS.md  ← per-rung status and numbers
 src/results.py        ← manifests + verify-claims
 src/paper_numbers.py  ← every measured number of the paper against its manifest
 results/history/      ← records no current page rests on, still checked
 src/experiments/      ← one module per rung
 scripts/              ← plotting, site build, external-run pinning, vault checks
-configs/              ← YAML configs for exp6 and the phase-diagram sweep
-checklists/           ← reproducibility checklist
-vault/vault/                ← study notes, exercises, proofs and the capstone plan (07_capstone)
+configs/              ← YAML config for exp6
+vault/                ← study notes, exercises, proofs and the capstone plan (07_capstone)
 ```
 
 ## Conventions that bite

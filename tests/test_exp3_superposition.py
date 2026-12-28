@@ -13,11 +13,16 @@ the pre-rewrite `ToyAutoencoder`/`SparseFeatureDataset`, which had no
 n_dimensions -> n_features (an expansion, not a compression).
 """
 
+import json
+import sys
+
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 import torch
 
 from src.data.loaders import batched_loader
+from src.experiments import exp3_superposition
 from src.experiments.exp3_superposition import (
     SparseFeatureDataset,
     ToyAutoencoder,
@@ -220,3 +225,27 @@ class TestPentagonGeometry:
     def test_compute_feature_angles_requires_2d(self) -> None:
         with pytest.raises(ValueError):
             compute_feature_angles(np.zeros((3, 5)))
+
+
+@pytest.mark.parametrize(
+    ("mode", "record", "metric"),
+    [
+        (["--seeds", "0,1"], "exp3_superposition.json", "n_represented"),
+        (["--sweep-seeds", "0,1"], "exp3_superposition_sweep.json", None),
+        (["--geometry-check", "--sweep-seeds", "0,1"], "exp3_pentagon.json", None),
+    ],
+)
+def test_each_mode_runs_from_the_command_to_its_record(
+    mode: list[str], record: str, metric: str | None, tmp_path, monkeypatch
+) -> None:
+    """`make reproduce-superposition` and its siblings, at toy size, in an empty folder."""
+    plt.switch_backend("Agg")  # no window
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["exp3", "--n-features", "6", "--n-dimensions", "2",
+                                      "--epochs", "2", "--num-samples", "200",
+                                      "--batch-size", "64", *mode])
+    exp3_superposition.main()
+    saved = json.loads((tmp_path / "results" / record).read_text(encoding="utf-8"))
+    assert saved["seeds"] == [0, 1] and len(saved["per_seed_metrics"]) == 2
+    assert all(stats["n"] == 2 for stats in saved["aggregate"].values())
+    assert metric is None or metric in saved["aggregate"]

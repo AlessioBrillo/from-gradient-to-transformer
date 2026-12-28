@@ -37,7 +37,7 @@ My `exp3_superposition.py` did something else. `SparseFeatureDataset` generated 
 features, then **immediately embedded them into `n_dimensions` space itself**, using its own
 random matrix `W_gt`:
 
-```python
+```text
 # old code
 W = rng.standard_normal((n_features, n_dimensions))   # the dataset's own compression
 embedded = features @ W                                 # ALREADY compressed to R^n_dimensions
@@ -121,6 +121,9 @@ None of these four would have passed against the pre-rewrite code: it had no
 `compute_feature_recovery` function does not even exist post-rewrite.
 
 ## Limitations — what this note does *not* prove
+
+> **As of 2026-08-02.** Since then the committed sweep ran on three seeds (10 of 20 features when dense, 20 of 20 when rare) and
+> the pentagon was checked, also on three seeds: see the [Rung 3 page](../../../portfolio/projects/rung-3-superposition/index.md).
 
 - The side-by-side numbers above are from a **diagnostic script**, not the committed
   experiment's own `--quick`/full sweep with its actual argparse defaults and plotting

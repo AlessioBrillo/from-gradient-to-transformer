@@ -156,6 +156,10 @@ DESCRIPTIONS = {
         "models let you catch them. The status of every result."
     ),
     "portfolio/LEDGER.md": (
+        "What went wrong in this repository, sorted by kind of mistake, with the habit that "
+        "catches each and an index of every correction."
+    ),
+    "portfolio/LEDGER-ENTRIES.md": (
         "Every audit that caught a real problem in this repository, newest first, "
         "with what was wrong and what changed in the record."
     ),
@@ -178,9 +182,9 @@ DESCRIPTIONS = {
 }
 PUBLISHED_GLOBS = [
     "README.md",
-    "portfolio/README.md",
     "portfolio/RESULTS.md",
     "portfolio/LEDGER.md",
+    "portfolio/LEDGER-ENTRIES.md",
     "portfolio/projects/README.md",
     "portfolio/projects/*/index.md",
     "portfolio/essay/*.md",
@@ -190,6 +194,8 @@ PUBLISHED_GLOBS = [
 #: Pages merged into others: the old address keeps working.
 REDIRECTS = {
     "docs/journey.html": "portfolio/LEDGER.html",
+    "portfolio/index.html": "portfolio/projects/index.html",
+    "portfolio/essay/index.html": "portfolio/projects/index.html",
     "portfolio/model-card.html": "portfolio/projects/index.html",
     "portfolio/essay/grokking-dense-attractor.html":
         "portfolio/essay/the-metric-that-called-a-circuit-dense.html",
@@ -240,7 +246,7 @@ PRIMARY_NAV = [
 READER_NAV = [
     ("For researchers", "docs/for-researchers.html"),
     ("For learners", "docs/for-learners.html"),
-    ("Essays", "portfolio/essay/index.html"),
+    ("Essays", "portfolio/essay/five-times-the-measurement-was-wrong.html"),
     ("Rungs", "portfolio/projects/index.html"),
     ("ADRs", "docs/adr/index.html"),
 ]
@@ -563,7 +569,7 @@ def _footer_html(root_prefix: str, version: str, doi: str = "") -> str:
         f'<p><a href="{REPO_URL}">Source on GitHub</a> · '
         f'<a href="{REPO_URL}/releases">Releases</a> · '
         f'<a href="{REPO_URL}/blob/main/CITATION.cff">Citation</a> · '
-        f'<a href="{root_prefix}portfolio/index.html">Portfolio index</a></p>\n'
+        f'<a href="{root_prefix}portfolio/projects/index.html">All pages</a></p>\n'
         f'<p>Written and maintained by '
         f'<a href="{GITHUB_PROFILE_URL}">Alessio Brillo</a> · '
         f'<a href="{DISCUSSIONS_URL}">Discussions</a> · '
@@ -879,6 +885,9 @@ def build_site(out: Path, root: Path = Path(".")) -> None:
     explorer = root / "portfolio" / "explorer"
     if explorer.exists():
         shutil.copytree(explorer, out / "explorer", dirs_exist_ok=True)
+        census = root / "results" / "circuit_census.json"
+        if census.exists():  # census.html reads the run record itself
+            shutil.copy(census, out / "explorer" / "census.json")
         for page in (out / "explorer").glob("*.html"):
             text = page.read_text(encoding="utf-8")
             page.write_text(text.replace("{{VERSION}}", _esc(version)), encoding="utf-8")

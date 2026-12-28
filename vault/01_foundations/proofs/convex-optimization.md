@@ -40,16 +40,16 @@ A matrix is positive semidefinite if all its eigenvalues are ≥ 0. For a 1D fun
 
 **Binary cross-entropy** (as a function of logit z): L(z) = −y log σ(z) − (1−y) log(1 − σ(z)). The second derivative L''(z) = σ(z)(1 − σ(z)) > 0 for all finite z. Convex in the logit space.
 
-**Neural network loss** (two hidden layers): L(W₁, W₂) = (σ(W₂σ(W₁x)) − y)². The Hessian contains terms proportional to W₁W₂ and products of activations — it is indefinite (has both positive and negative eigenvalues). Not convex.
+**Neural network loss** (one hidden layer): L(W₁, W₂) = (σ(W₂σ(W₁x)) − y)². The two weight matrices multiply each other, and swapping two hidden units leaves the loss unchanged: there are several separate minima with worse points between them, which a convex function cannot have. Not convex.
 
-The practical consequence: for linear models (logistic regression, linear SVM), gradient descent converges to the global minimum regardless of initialization. For neural networks, initialization, learning rate, and architecture choices determine which local minimum you land in.
+The practical consequence: for linear models (logistic regression, linear SVM), gradient descent converges to the global minimum regardless of initialization. For neural networks, initialization, learning rate, and architecture choices determine where you end up.
 
 ### 3. Code from memory
 
 ```python
 import numpy as np
 
-def hessian_convex_check(f, x, eps=1e-5):
+def hessian_convex_check(f, x, eps=1e-4):
     """Check convexity at point x by examining Hessian eigenvalues."""
     n = len(x)
     H = np.zeros((n, n))
@@ -65,7 +65,7 @@ def hessian_convex_check(f, x, eps=1e-5):
             H[i, j] = (f(x_pp) + f(x_mm) - f(x_pm) - f(x_mp)) / (4 * eps ** 2)
             H[j, i] = H[i, j]
     eigvals = np.linalg.eigvalsh(H)
-    is_convex = np.all(eigvals >= -1e-8)
+    is_convex = np.all(eigvals >= -1e-6)  # finite differences are not exact
     return is_convex, eigvals
 
 # Test: MSE loss for simple linear regression

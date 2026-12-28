@@ -3,18 +3,23 @@
 The models, the label, the gate and the three verdicts were fixed in the ADR before this code was
 written. Training needs a GPU, measuring does not:
 
-    python -m src.experiments.exp14_circuit_census train      # probe the speed, then train
-    python -m src.experiments.exp14_circuit_census measure    # label, judge, write the manifest
+    python -m src.experiments.exp14_circuit_census fetch      # download the published weights
+    python -m src.experiments.exp14_circuit_census measure    # label, judge, compare to the record
+
+`train` makes `checkpoints/circuit_census.pt` on a GPU; `pack` joins it with the six known models of
+the gate into the one file that is published.
 """
 
 from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import logging
 import math
 import time
+import urllib.request
 from collections import Counter
 from collections.abc import Callable, Iterable
 from itertools import combinations
@@ -51,6 +56,11 @@ KNOWN = {  # (run, seed): the label stated in the ADR
 # -----------------------------------------------------------------------------------------
 TRAIN_DATA_SEED = 52
 CKPT = Path("checkpoints/circuit_census.pt")
+WEIGHTS = Path("checkpoints/census_weights.pt")
+WEIGHTS_URL = ("https://github.com/AlessioBrillo/from-gradient-to-transformer/releases/download/"
+               "v4.1.0/census_weights.pt")
+WEIGHTS_SHA256 = "18d290f4eedba6edbd479f3429c128c23a2f4eff33aa67f3eb45600288e68fc1"
+RECORD = Path("results/circuit_census.json")
 SUBSETS = ["".join(c) for n in range(4) for c in combinations("QKV", n)]
 LABELS = [s or "empty" for s in SUBSETS] + ["ambiguous", "none"]
 State = dict[str, torch.Tensor]
@@ -179,7 +189,7 @@ def train(seeds: list[int], epochs: int, snapshots: Iterable[int], device: torch
             torch.save({"seeds": seeds, "epochs": epochs, "states": saved,
                         "first_copy_epoch": first_copy.tolist(), "git_sha": sha,
                         "git_dirty": dirty, "device": str(device),
-                        "torch": torch.__version__, "seconds": time.monotonic() - start}, path)
+                        "torch": str(torch.__version__), "seconds": time.monotonic() - start}, path)
             logger.info(f"epoch {epoch}: {int((first_copy > 0).sum())} models copy, "
                         f"{(time.monotonic() - start) / 3600:.2f} h")
 
@@ -249,11 +259,40 @@ def model_from(state: State, index: int | None = None) -> AttentionOnlyTransform
     return model.eval()
 
 
-def known_models_gate(instrument: Instrument) -> None:
+def pack(census: Path, out: Path) -> str:
+    """Join the census and the six known models, weights only, and return the hash of the file."""
+    # Our own training output: the one place that needs the unsafe loader.
+    run = torch.load(census, map_location="cpu", weights_only=False)
+    known = {f"{name}/{seed}": torch.load(REMOTE.format(name, seed), map_location="cpu",
+                                          weights_only=False)["model"] for name, seed in KNOWN}
+    torch.save({"census": {**run, "torch": str(run["torch"])}, "known": known}, out)
+    return hashlib.sha256(out.read_bytes()).hexdigest()
+
+
+def fetch(url: str, out: Path, sha256: str) -> None:
+    """Download the published weights; a file with another hash is not kept."""
+    if not out.is_file() or hashlib.sha256(out.read_bytes()).hexdigest() != sha256:
+        with urllib.request.urlopen(url) as response:
+            data = response.read()
+        if hashlib.sha256(data).hexdigest() != sha256:
+            raise SystemExit(f"{url} does not have the expected hash: not saved")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(data)
+    logger.info(f"{out}: hash as published")
+
+
+def different_from_record(rows: list[dict[str, float]], record: Path) -> list[str]:
+    """Metrics of a new measurement that differ from the published ones by more than 0.001."""
+    published = json.loads(record.read_text(encoding="utf-8"))
+    return [f"seed {seed}: {k} is {new[k]:.4f}, published {old[k]:.4f}"
+            for seed, new, old in zip(published["seeds"], rows, published["per_seed_metrics"])
+            for k in old if k != "gate_max_error" and abs(new[k] - old[k]) > 1e-3]
+
+
+def known_models_gate(instrument: Instrument, known: dict[str, State]) -> None:
     """The label of the six known models must be the one written in the ADR."""
     for (run, seed), expected in KNOWN.items():
-        state = torch.load(REMOTE.format(run, seed), map_location="cpu", weights_only=False)
-        model = model_from(state["model"])
+        model = model_from(known[f"{run}/{seed}"])
         got, error = smallest_sufficient(instrument.subsets(model)), instrument.intact(model)[1]
         logger.info(f"known {run} seed {seed}: {got}, split error {error:.1e}")
         if got != expected or error > GATE_ERROR:
@@ -299,8 +338,9 @@ def manifest_rows(measured: list[dict[str, Any]], first_copy: list[int]) -> list
 
 def measure(path: Path, out: Path) -> int:
     start, instrument = time.monotonic(), Instrument()
-    known_models_gate(instrument)
-    run = torch.load(path, map_location="cpu", weights_only=False)
+    weights = torch.load(path, map_location="cpu", weights_only=True)
+    known_models_gate(instrument, weights["known"])
+    run = weights["census"]
     if run["git_dirty"]:
         raise SystemExit("the models were trained on a dirty tree: no verdict")
     cache = path.with_suffix(".measured.json")  # an interrupted measurement resumes here
@@ -334,18 +374,30 @@ def measure(path: Path, out: Path) -> int:
     )
     manifest.save(out)
     logger.info(manifest.notes)
+    if out != RECORD:
+        problems = different_from_record(rows, RECORD)
+        logger.info("\n".join(problems) or f"every number is the one published in {RECORD}")
+        return int(bool(problems))
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["train", "measure"])
-    parser.add_argument("--checkpoint", type=Path, default=CKPT)
-    parser.add_argument("--manifest-path", type=Path, default=Path("results/circuit_census.json"))
+    parser.add_argument("command", choices=["train", "pack", "fetch", "measure"])
+    parser.add_argument("--checkpoint", type=Path, default=CKPT, help="output of `train`")
+    parser.add_argument("--weights", type=Path, default=WEIGHTS)
+    parser.add_argument("--manifest-path", type=Path,
+                        default=Path("results/probe_circuit_census.json"))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
     if args.command == "measure":
-        return measure(args.checkpoint, args.manifest_path)
+        return measure(args.weights, args.manifest_path)
+    if args.command == "fetch":
+        fetch(WEIGHTS_URL, args.weights, WEIGHTS_SHA256)
+        return 0
+    if args.command == "pack":
+        logger.info(f"{args.weights}: sha256 {pack(args.checkpoint, args.weights)}")
+        return 0
     if not torch.cuda.is_available():
         raise SystemExit("training the census needs a GPU: see docs/agents/gpu-runs.md")
     device = torch.device("cuda")
