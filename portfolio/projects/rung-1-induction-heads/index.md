@@ -106,6 +106,25 @@ Try it: [cut an input of any of the thirty](https://alessiobrillo.github.io/from
 - **Circuits move while the behaviour stays.** Eleven models change label after epoch 250, when they already copy, and in all
   eleven the query enters. Also not predicted: it needs its own test.
 
+### What decides the family: the weights or the data?
+
+[ADR-0056](../../../docs/adr/0056-what-decides-the-circuit.md) crossed 12 initial weights with 10 streams of training data and
+trained the 120 models to epoch 250, where the family can already be read. All copy, and 44% do without the value.
+
+| Cause | Verdict | p | Share of the variance, 95% interval |
+|---|---|---|---|
+| Initial weights | **PASS** | 0.0001 | 42% [16–74] |
+| Training data | **FAIL** | 0.89 | 0% [0–17] |
+
+<!-- manifest: results/circuit_origin.json -->
+
+![Copy accuracy without the value for each pair of initial weights and training data](../../figures/exp16_circuit_origin.png)
+
+- **The weights bias the choice; they do not always make it.** Five of the twelve give the same family with every stream. The
+  other seven give one family with some streams and the other with the rest.
+- **No stream favours a family by itself.** The FAIL does not say that the data is irrelevant: it may matter in
+  combination with the weights. What is left over belongs to the pair or to the order in which a GPU sums, and no pair was trained twice.
+
 ## In a model trained on text
 
 In Pythia-70m a head goes from no induction attention at step 512 to 0.951 at step 1000 and also matches
@@ -121,7 +140,7 @@ times ([ADR-0039](../../../docs/adr/0039-pythia-induction-head-ablation.md)). On
 ## Limits
 
 Small models on synthetic tasks; whole-layer ablation, not single heads; one architecture and one
-setting, so the shares belong to this case. A seed changes both the initial weights and the data. Every "0 of N heads" published before 2026-10-19 is retracted: the detector
+setting, so the shares belong to this case. The 120 models were read at epoch 250, not at the end. Every "0 of N heads" published before 2026-10-19 is retracted: the detector
 read the previous token. That and the seeding bug are in the [Honesty Ledger](../../LEDGER.md).
 
 **Reproduce:** `make reproduce-induction`, `make reproduce-copy-channels`, `make fetch-census measure-circuit-census` (the

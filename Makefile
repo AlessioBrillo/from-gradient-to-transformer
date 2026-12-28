@@ -306,6 +306,7 @@ figures:
 	# The three figures drawn only from tracked manifests are written straight into the curated set.
 	uv run python scripts/plot_sae_sweep.py
 	uv run python scripts/plot_circuit_census.py
+	uv run python scripts/plot_circuit_origin.py
 	uv run python scripts/plot_pythia_formation.py
 	uv run python scripts/plot_gpt2_atp.py
 	@echo "Experiment figures regenerated in figures/; the three manifest plots in portfolio/figures/."
