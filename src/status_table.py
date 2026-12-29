@@ -87,7 +87,8 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
             f"Of 30 models that all copy, {m.mean(census, 'label_KV', '.0%')} relay the token "
             "through layer 1 and the rest do it otherwise; a rule written for one circuit "
             "finds it in "
-            f"{m.mean(census, 'old_rule_confirms', '.0%')}. The initial weights bias which one forms; "
+            f"{m.mean(census, 'old_rule_confirms', '.0%')}. "
+            "The initial weights bias which one forms; "
             f"{m.mean('circuit_drift', 'decay_drifts', '.0%')} later drift, and "
             f"{m.mean('circuit_drift', 'none_drifts', '.0%')} without weight decay",
         ),
