@@ -97,7 +97,7 @@ The content-task notebook of ADR-0033 (`kaggle_induction_content.ipynb`) and its
 | Capstone decay | `kaggle_capstone_decay.ipynb` | Is it weight decay or the second task that keeps the capstone from generalizing (ADR-0050)? Three arms, no checkpoints | ~10.5 h in one session: run one arm per session if the limit is 9 h |
 | Capstone, joint arm | `kaggle_capstone_joint.ipynb` | The generalizing arm of ADR-0050 again, this time with its weights, for ADR-0053 | ~3.7 h |
 | Circuit census | `kaggle_circuit_census.ipynb` | How often does each circuit carry the content-based copy (ADR-0052)? Trains 60 or 30 small models together after a speed probe; labels are measured afterwards on a CPU | one session, set by the probe |
-| Circuit origin | `kaggle_circuit_origin.ipynb` | Do the weights or the data decide the circuit (ADR-0056, `KIND="grid"`)? Does weight decay make it drift (ADR-0057, `KIND="twins"`)? Does it move a circuit that has formed (ADR-0058, `KIND="branch-decay"` and `"branch-none"`)? | 2.8 h, 8.5 h, about 7 h each |
+| Circuit origin | `kaggle_circuit_origin.ipynb` | Do the weights or the data decide the circuit (ADR-0056, `KINDS=["grid"]`)? Does weight decay make it drift (ADR-0057, `KINDS=["twins"]`)? Does it move a circuit that has formed (ADR-0058, `KINDS=["branch-decay", "branch-none"]`)? | 2.8 h, 8.5 h, about 7.5 h (both arms in one session, one T4 each) |
 | Pythia ablation | `kaggle_pythia_ablation.ipynb` | Is the induction head found in Pythia-70m causally used (ADR-0039)? Two checkpoints, mean and zero ablation, 20 random-head controls | a few minutes |
 
 Kaggle free: ~30 GPU-hours/week, ~9h sessions. Colab free: T4, variable
