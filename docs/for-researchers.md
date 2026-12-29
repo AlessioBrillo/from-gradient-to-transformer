@@ -35,8 +35,9 @@ GPT-2, and the full indirect-object circuit (stage 8 is one-hop direct path patc
   PARTIAL to NEGATIVE) and moved two Rung 4 numbers by more than their error
   bar; see the 2026-11-12 entry of the
   [Honesty Ledger](../portfolio/LEDGER.md) and its 2026-11-17 addendum.
-- **Rung 1b.** The two families of circuits and their change during training were seen in the census, not predicted. They
-  need a rule fixed first and new models.
+- **Rung 1b.** ADR-0057 removed weight decay from the first step, and that also changed which circuit formed. Whether decay moves a
+  circuit that has settled needs both arms to start from the same weights at epoch 250. ADR-0056 trained no pair twice, so
+  the noise of the GPU is not measured.
 - **"K-composition score".** The metric of that name in the manifests measures composition through the query.
   See the 2026-12-23 entry of the [Honesty Ledger](../portfolio/LEDGER.md).
 - **Phase diagram.** The protocol-ablation sweep (issue #168) was descoped on 2026-11-20
@@ -70,6 +71,7 @@ make reproduce-gpt2             # Rung 7, GPT-2 small; ~15 minutes on CPU, needs
 make reproduce-pythia           # Rung 1c, 20 Pythia-70m checkpoints; ~1 hour, mostly a 6 GB download
 make reproduce-pythia-ablation  # Rung 1c causal test, two checkpoints; minutes on a GPU
 make fetch-census measure-circuit-census  # Rung 1b census: published weights, about half an hour on a CPU, compared with the record
+make fetch-circuit-origin measure-circuit-origin  # Rung 1b, what decides the circuit: published weights, about 15 minutes
 make reproduce-copy-channels    # Rung 1b circuits, on downloaded checkpoints; under a minute
 ```
 

@@ -15,10 +15,13 @@ Where the work stands. The scientific status of every rung is in
 
 ## Open
 
-- Two patterns of the circuit census (ADR-0052) were not predicted: the two families, and circuits that change during
-  training. The next version asks what decides the first and what drives the second, under rules fixed first.
+- Rung 1b: does weight decay move a circuit that has already settled? ADR-0057 could not separate that from its effect on which
+  circuit forms. It needs thirty models branched at epoch 250.
 - Rungs 3 to 6 and the capstone are finished: no new experiments are planned on them.
-- `portfolio/paper/workshop.tex` is a draft; no 2027 call was open when it was written.
+- `portfolio/paper/workshop.tex` is a draft. A fitting call is open:
+  [Workshop on Interpretability in Progress, ICLR 2027](https://science-of-unfinished-models.github.io/), 5 or 9 pages, due 2027-02-01. It
+  does not allow AI-generated papers and asks for disclosure of AI use: much of this draft's prose was written with a coding agent, so the
+  owner has to write the submitted text.
 - The Phase 4 gate proof and the nine exercises written by the assistant have to be solved by the owner
   ([your turn](../vault/00_meta/07_your-turn.md)).
 - Several exercises and proofs labelled `user` had their code rewritten in the review of 2026-12-27 (each says so). Whether

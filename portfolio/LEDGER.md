@@ -43,6 +43,7 @@ Almost every entry is one of six mistakes. The date is the entry where it was fo
 | 2026-12-23 | Checked numbers make the text right | The paper contradicted its own figure |
 | 2026-12-24 | Copying by content is one circuit, or two | Thirty models, two families, and circuits that move while the behaviour stays |
 | 2026-12-27 | A retraction removes the mistake | Two withdrawn instruments were still the solutions of two exercises |
+| 2026-12-29 | The seed picks the circuit | The initial weights bias it, and weight decay decides which circuits are there to pick |
 
 Most rows are the same event: a claim passed its checks because no check looked at the thing claimed.
 
@@ -50,6 +51,7 @@ Most rows are the same event: a claim passed its checks because no check looked 
 
 | Date | Audit |
 |------|-------|
+| 2026-12-29 | [ADR-0057 run record: without weight decay the circuits stop moving, and most of the second family never forms](LEDGER-ENTRIES.md#2026-12-29--adr-0057-run-record-without-weight-decay-the-circuits-stop-moving-and-most-of-the-second-family-never-forms) |
 | 2026-12-28 | [ADR-0056 run record: the initial weights bias which circuit copies, and no training stream does on its own](LEDGER-ENTRIES.md#2026-12-28--adr-0056-run-record-the-initial-weights-bias-which-circuit-copies-and-no-training-stream-does-on-its-own) |
 | 2026-12-27 | [The exercises still taught two withdrawn instruments, and the record index named documents that did not cite it](LEDGER-ENTRIES.md#2026-12-27--the-exercises-still-taught-two-withdrawn-instruments-and-the-record-index-named-documents-that-did-not-cite-it) |
 | 2026-12-24 | [ADR-0053 run record: a few frequencies carry most of the capstone's addition, and the rule fails by a few points](LEDGER-ENTRIES.md#2026-12-24--adr-0053-run-record-a-few-frequencies-carry-most-of-the-capstones-addition-and-the-rule-fails-by-a-few-points) |

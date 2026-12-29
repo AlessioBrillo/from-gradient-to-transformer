@@ -14,6 +14,7 @@
 	reproduce-sae-sweep reproduce-copy-channels reproduce-key-frequencies reproduce-grokking-progress \
 	reproduce-sae-fidelity reproduce-sae-features reproduce-selfrepair reproduce-capstone-memorization \
 	remote-run-capstone-decay markdown-lint commitlint-new hooks reproduce-induction-content-exp4 check-refs fetch-census measure-circuit-census \
+	fetch-circuit-origin measure-circuit-origin \
 	reproduce-sae-copied-token reproduce-repair-sources
 
 # --- Shell ---
@@ -236,6 +237,16 @@ fetch-census:
 
 measure-circuit-census:
 	uv run python -m src.experiments.exp14_circuit_census measure
+
+# ADR-0056 and ADR-0057: 177 MB of published weights, then about fifteen minutes on a CPU. Measuring rewrites
+# the two records, so `git diff results/` shows any number that differs. If stopped, it continues.
+fetch-circuit-origin: fetch-census
+	uv run python -m src.experiments.exp16_circuit_origin fetch grid
+	uv run python -m src.experiments.exp16_circuit_origin fetch twins
+
+measure-circuit-origin:
+	uv run python -m src.experiments.exp16_circuit_origin measure grid
+	uv run python -m src.experiments.exp16_circuit_origin measure twins
 
 reproduce-copy-channels:
 	uv run python -m src.experiments.exp13_copy_channels

@@ -104,7 +104,7 @@ Try it: [cut an input of any of the thirty](https://alessiobrillo.github.io/from
 - **Two families** (above and below the line). In 22 models nothing works without the value; in 8 the value is not needed.
   Seen in the data, not predicted.
 - **Circuits move while the behaviour stays.** Eleven models change label after epoch 250, when they already copy, and in all
-  eleven the query enters. Also not predicted: it needs its own test.
+  eleven the query enters. Also not predicted.
 
 ### What decides the family: the weights or the data?
 
@@ -118,12 +118,31 @@ trained the 120 models to epoch 250, where the family can already be read. All c
 
 <!-- manifest: results/circuit_origin.json -->
 
-![Copy accuracy without the value for each pair of initial weights and training data](../../figures/exp16_circuit_origin.png)
-
 - **The weights bias the choice; they do not always make it.** Five of the twelve give the same family with every stream. The
   other seven give one family with some streams and the other with the rest.
 - **No stream favours a family by itself.** The FAIL does not say that the data is irrelevant: it may matter in
   combination with the weights. What is left over belongs to the pair or to the order in which a GPU sums, and no pair was trained twice.
+
+### What makes the circuit move?
+
+[ADR-0057](../../../docs/adr/0057-weight-decay-and-the-drift.md) trained the thirty models again with the same seeds and no weight
+decay. A model *drifts* if its accuracy without the query falls by at least 0.2 between epochs 250 and 3000.
+
+| Thirty pairs, all copy | With weight decay 0.1 | Without |
+|---|---|---|
+| Models that drift | 10 | 1 |
+| Models that do without the value at epoch 250 | 8 | 1 |
+| Models where the old rule finds a head | 6 | 0 |
+
+<!-- manifest: results/circuit_drift.json -->
+
+![Left: copy accuracy without the value for each pair of initial weights and data. Right: how far each circuit moves with and without weight decay](../../figures/exp16_circuit_origin.png)
+
+- **Weight decay drives the drift (PASS):** ten pairs drift only with it, one only without, p = 0.012.
+- **It acts early too, and this was not predicted.** In seven pairs the twin without decay is already in the other family at epoch 250, and six
+  of the ten drifting models are among them. There the two arms do not compare one circuit with and without decay, but two circuits. In
+  the 23 pairs that start in the same family, 4 drift with decay and 1 without: too few to say.
+- **So the setting chooses which circuits are seen.** Without decay 29 of 30 models need the value.
 
 ## In a model trained on text
 
@@ -140,9 +159,10 @@ times ([ADR-0039](../../../docs/adr/0039-pythia-induction-head-ablation.md)). On
 ## Limits
 
 Small models on synthetic tasks; whole-layer ablation, not single heads; one architecture and one
-setting, so the shares belong to this case. The 120 models were read at epoch 250, not at the end. Every "0 of N heads" published before 2026-10-19 is retracted: the detector
+setting, so the shares belong to this case. The 120 models were read at epoch 250, not at the end. The arm with
+weight decay had been seen before the rule on drift was written. Every "0 of N heads" published before 2026-10-19 is retracted: the detector
 read the previous token. That and the seeding bug are in the [Honesty Ledger](../../LEDGER.md).
 
 **Reproduce:** `make reproduce-induction`, `make reproduce-copy-channels`, `make fetch-census measure-circuit-census` (the
-published weights, on a CPU), `make reproduce-pythia`.
+published weights, on a CPU), `make fetch-circuit-origin measure-circuit-origin` (the same), `make reproduce-pythia`.
 Background: [induction heads](../../../vault/04_nlp_and_transformers/notes/induction-heads.md).

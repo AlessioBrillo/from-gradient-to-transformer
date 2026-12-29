@@ -68,6 +68,9 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
     expect(m.stats("capstone_wd01_solo", "final_modular_acc")["min"] >= 0.9, True, "ADR-0050")
     expect(m.stats("sae_copied_token", "adr0055_pass")["min"] == 1, True, "ADR-0055 verdict")
     expect(m.stats(census, "no_single_circuit_pass")["min"] == 1, True, "ADR-0052 verdict")
+    expect(m.stats("circuit_origin", "init_matters_pass")["min"] == 1, True, "ADR-0056 weights")
+    expect(m.stats("circuit_origin", "data_matters_pass")["max"] == 0, True, "ADR-0056 data")
+    expect(m.stats("circuit_drift", "decay_drives_drift_pass")["min"] == 1, True, "ADR-0057")
     expect(m.stats(census, "copies")["min"] == 1, True, "ADR-0052: every model copies")
     return [
         (
@@ -84,7 +87,9 @@ def rows(m: Manifests) -> list[tuple[str, str, str, str]]:
             f"Of 30 models that all copy, {m.mean(census, 'label_KV', '.0%')} relay the token "
             "through layer 1 and the rest do it otherwise; a rule written for one circuit "
             "finds it in "
-            f"{m.mean(census, 'old_rule_confirms', '.0%')}",
+            f"{m.mean(census, 'old_rule_confirms', '.0%')}. The initial weights bias which one forms; "
+            f"{m.mean('circuit_drift', 'decay_drifts', '.0%')} later drift, and "
+            f"{m.mean('circuit_drift', 'none_drifts', '.0%')} without weight decay",
         ),
         (
             f"[1c Pythia-70m]({projects}/rung-1-induction-heads/index.md)",

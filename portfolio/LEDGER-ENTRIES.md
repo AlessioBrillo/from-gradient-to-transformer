@@ -7,6 +7,35 @@ tags: [portfolio, results]
 Every audit in full, newest first, as written on its date. The summary, by kind of mistake, and the index are in the
 [Honesty Ledger](LEDGER.md).
 
+## 2026-12-29 — ADR-0057 run record: without weight decay the circuits stop moving, and most of the second family never forms
+
+<!-- manifest: results/circuit_drift.json -->
+<!-- manifest: results/circuit_census.json -->
+
+The thirty twins were trained on a Kaggle T4 at `7b531dc` with the torch version of the census (2.11.0+cu130) and measured on a CPU at `30b18f3`.
+All gates pass and all 30 pairs count.
+
+| | With weight decay 0.1 (the census) | Without |
+|---|---|---|
+| Models that drift | 10 | 1 |
+| Drift only in this arm | 10 | 1 |
+| Do without the value at epoch 250 | 8 | 1 |
+| Old rule finds a head | 6 | 0 |
+| Norm of the weights at epochs 250 and 3000 | 35, 31 | 150, 182 |
+
+- **PASS: p = 0.012 against 0.05.** Fewer circuits move without weight decay.
+- **What the design did not foresee.** It assumed that the twins would start from the same circuit and then differ. In seven pairs of 30
+  they are already in different families at epoch 250, always in the same direction: the model needs the value once decay is removed. Six of the
+  ten drifting models are in those pairs. For them the verdict compares two circuits, not one circuit under two conditions.
+- **The clean comparison is too small.** In the 23 pairs that start in the same family, 4 drift with decay and 1 without. That agrees with
+  the verdict and cannot establish it alone.
+- **What can be said.** Weight decay is needed for most of the drift in this setting. Part of the way it acts is by
+  deciding, before epoch 250, which family forms. The second part was seen in the data and is descriptive.
+- **What it changes elsewhere.** The shares of ADR-0052 and the grid of ADR-0056 belong to weight decay 0.1.
+
+**What it says about the method.** A treatment given from the first step changes the starting point of a measure that begins later. To ask what
+moves a settled circuit, both arms have to share the weights at epoch 250 and differ only after it.
+
 ## 2026-12-28 — ADR-0056 run record: the initial weights bias which circuit copies, and no training stream does on its own
 
 <!-- manifest: results/circuit_origin.json -->

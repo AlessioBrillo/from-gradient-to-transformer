@@ -5,6 +5,7 @@ Training needs a GPU, measuring does not:
 
     python -m src.experiments.exp16_circuit_origin train grid   # 12 weights x 10 data streams
     python -m src.experiments.exp16_circuit_origin train twins  # the census without weight decay
+    python -m src.experiments.exp16_circuit_origin fetch grid   # the published weights
     python -m src.experiments.exp16_circuit_origin measure grid
     python -m src.experiments.exp16_circuit_origin measure twins
 
@@ -38,6 +39,7 @@ from src.experiments.exp14_circuit_census import (
     WEIGHTS,
     Instrument,
     State,
+    fetch,
     known_models_gate,
     model_from,
     projected_hours,
@@ -60,6 +62,9 @@ TWINS = tuple(range(FIRST_SEED, FIRST_SEED + SMALL))
 EARLY, DRIFT, MIN_PAIRS, P_TWINS = 250, 0.2, 25, 0.05
 # -----------------------------------------------------------------------------------------
 CKPT = {"grid": Path("checkpoints/circuit_grid.pt"), "twins": Path("checkpoints/circuit_twins.pt")}
+URL = "https://github.com/AlessioBrillo/from-gradient-to-transformer/releases/download/v5.0.0/"
+SHA256 = {"grid": "2dbf01c51b13685d69ee96d1f8dc830dd9b4383b5fa323efbfa420876376f8d2",
+          "twins": "04cb99bffc93794cfdc7696b0732f04407b5755e06d038d9be6880205ca4080b"}
 OUT = {"grid": Path("results/circuit_origin.json"), "twins": Path("results/circuit_drift.json")}
 
 
@@ -301,12 +306,15 @@ def train_on_gpu(kind: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["train", "measure"])
+    parser.add_argument("command", choices=["train", "fetch", "measure"])
     parser.add_argument("kind", choices=["grid", "twins"])
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
     if args.command == "train":
         return train_on_gpu(args.kind)
+    if args.command == "fetch":
+        fetch(URL + CKPT[args.kind].name, CKPT[args.kind], SHA256[args.kind])
+        return 0
     return measure_grid() if args.kind == "grid" else measure_twins()
 
 
