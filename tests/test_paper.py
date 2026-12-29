@@ -1,4 +1,4 @@
-"""Static checks on portfolio/paper/main.tex.
+"""Static checks on both papers, portfolio/paper/main.tex and workshop.tex.
 
 There is no LaTeX toolchain on the author's machine or on most contributors'
 (see archive/process/gate-debt.md's LaTeX row), so `make paper` degrades to a
@@ -26,14 +26,14 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-PAPER = REPO_ROOT / "portfolio" / "paper" / "main.tex"
-BIB = REPO_ROOT / "portfolio" / "paper" / "references.bib"
+PAPER_DIR = REPO_ROOT / "portfolio" / "paper"
+PAPERS = ("main.tex", "workshop.tex")
+BIB = PAPER_DIR / "references.bib"
 
 
-@pytest.fixture(scope="module")
-def tex() -> str:
-    assert PAPER.exists(), f"paper source missing: {PAPER}"
-    return PAPER.read_text(encoding="utf-8")
+@pytest.fixture(scope="module", params=PAPERS)
+def tex(request: pytest.FixtureRequest) -> str:
+    return (PAPER_DIR / request.param).read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -78,8 +78,8 @@ def test_braces_are_balanced(tex: str) -> None:
         elif ch == "}":
             depth -= 1
             minimum = min(minimum, depth)
-    assert depth == 0, f"unbalanced braces in main.tex (final depth {depth})"
-    assert minimum == 0, f"main.tex closes a brace that was never opened (depth {minimum})"
+    assert depth == 0, f"unbalanced braces in the paper (final depth {depth})"
+    assert minimum == 0, f"the paper closes a brace that was never opened (depth {minimum})"
 
 
 def test_environments_are_closed(tex: str) -> None:
@@ -97,13 +97,14 @@ def test_every_citation_key_exists(tex: str, bib_keys: set[str]) -> None:
         for key in m.group(1).split(","):
             if key.strip():
                 used.add(key.strip())
-    assert used, "main.tex cites nothing — references.bib would be dead weight"
+    assert used, "the paper cites nothing — references.bib would be dead weight"
     missing = sorted(used - bib_keys)
     assert not missing, f"cited but not in references.bib: {missing}"
 
 
-def test_no_bib_entry_is_uncited(tex: str, bib_keys: set[str]) -> None:
-    """An entry nobody cites is a dangling promise of provenance."""
+def test_no_bib_entry_is_uncited(bib_keys: set[str]) -> None:
+    """An entry neither paper cites is a dangling promise of provenance."""
+    tex = "".join((PAPER_DIR / name).read_text(encoding="utf-8") for name in PAPERS)
     used = set()
     for m in re.finditer(r"\\cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{([^}]+)\}", tex):
         used.update(k.strip() for k in m.group(1).split(",") if k.strip())
@@ -138,7 +139,7 @@ def test_figures_exist(tex: str) -> None:
     for target in targets:
         base = target.rsplit(".", 1)[0]
         for ext in (".png", ".pdf", ".jpg"):
-            candidate = (PAPER.parent / (base + ext)).resolve()
+            candidate = (PAPER_DIR / (base + ext)).resolve()
             if candidate.exists():
                 assert candidate.is_file()
                 break
