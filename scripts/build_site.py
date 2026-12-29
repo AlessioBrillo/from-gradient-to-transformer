@@ -159,6 +159,10 @@ DESCRIPTIONS = {
         "Pre-registration: thirty twins trained without weight decay, to ask whether decay makes "
         "a circuit move while the behaviour stays."
     ),
+    "docs/adr/0058-decay-on-a-settled-circuit.md": (
+        "Pre-registration: 28 trained models continued with and without weight decay from the "
+        "same weights, to ask whether decay moves a circuit that has formed."
+    ),
     "portfolio/RESULTS.md": (
         "Thesis: interpretability measurements go wrong in a few recurring ways, and small "
         "models let you catch them. The status of every result."
