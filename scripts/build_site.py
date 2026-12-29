@@ -151,6 +151,14 @@ DESCRIPTIONS = {
         "Asks whether the features of a sparse autoencoder follow the token the model is about "
         "to copy, the label an earlier test left out."
     ),
+    "docs/adr/0056-what-decides-the-circuit.md": (
+        "Pre-registration: 120 models, twelve initial weights by ten data streams, to ask which "
+        "of the two decides how a model copies."
+    ),
+    "docs/adr/0057-weight-decay-and-the-drift.md": (
+        "Pre-registration: thirty twins trained without weight decay, to ask whether decay makes "
+        "a circuit move while the behaviour stays."
+    ),
     "portfolio/RESULTS.md": (
         "Thesis: interpretability measurements go wrong in a few recurring ways, and small "
         "models let you catch them. The status of every result."

@@ -7,6 +7,59 @@ tags: [portfolio, results]
 Every audit in full, newest first, as written on its date. The summary, by kind of mistake, and the index are in the
 [Honesty Ledger](LEDGER.md).
 
+## 2026-12-29 — ADR-0057 run record: without weight decay the circuits stop moving, and most of the second family never forms
+
+<!-- manifest: results/circuit_drift.json -->
+<!-- manifest: results/circuit_census.json -->
+
+The thirty twins were trained on a Kaggle T4 at `7b531dc` with the torch version of the census (2.11.0+cu130) and measured on a CPU at `30b18f3`.
+All gates pass and all 30 pairs count.
+
+| | With weight decay 0.1 (the census) | Without |
+|---|---|---|
+| Models that drift | 10 | 1 |
+| Drift only in this arm | 10 | 1 |
+| Do without the value at epoch 250 | 8 | 1 |
+| Old rule finds a head | 6 | 0 |
+| Norm of the weights at epochs 250 and 3000 | 35, 31 | 150, 182 |
+
+- **PASS: p = 0.012 against 0.05.** Fewer circuits move without weight decay.
+- **What the design did not foresee.** It assumed that the twins would start from the same circuit and then differ. In seven pairs of 30
+  they are already in different families at epoch 250, always in the same direction: the model needs the value once decay is removed. Six of the
+  ten drifting models are in those pairs. For them the verdict compares two circuits, not one circuit under two conditions.
+- **The clean comparison is too small.** In the 23 pairs that start in the same family, 4 drift with decay and 1 without. That agrees with
+  the verdict and cannot establish it alone.
+- **What can be said.** Weight decay is needed for most of the drift in this setting. Part of the way it acts is by
+  deciding, before epoch 250, which family forms. The second part was seen in the data and is descriptive.
+- **What it changes elsewhere.** The shares of ADR-0052 and the grid of ADR-0056 belong to weight decay 0.1.
+
+**What it says about the method.** A treatment given from the first step changes the starting point of a measure that begins later. To ask what
+moves a settled circuit, both arms have to share the weights at epoch 250 and differ only after it.
+
+## 2026-12-28 — ADR-0056 run record: the initial weights bias which circuit copies, and no training stream does on its own
+
+<!-- manifest: results/circuit_origin.json -->
+
+The 120 models were trained on a Kaggle GPU at `7b531dc` and measured on a CPU at `f4a069e`. Between the two commits the measuring code
+only learned to continue after being stopped; the rules are those of the ADR. All gates pass: 120 of 120 models copy (114 needed), two lie
+between the families (six allowed), the split pass equals the model, the six known labels come out.
+
+| Question | p | Bar | Verdict | Share of the variance, 95% interval |
+|---|---|---|---|---|
+| Do the initial weights matter? | 0.0001 | 0.025 | **PASS** | 42% [16–74] |
+| Does the data matter? | 0.89 | 0.025 | **FAIL** | 0% [0–17] |
+
+- **The weights bias the family.** Three of the twelve never give a model that does without the value and two always do, whatever the
+  stream. The other seven give between 3 and 7 of 10.
+- **The FAIL is about a stream on its own.** Between 4 and 7 of the 12 models of a stream do without the value: no stream pushes
+  all weights the same way. The data may still matter in combination with the weights, which this test does not ask.
+- **What is not explained.** More than half of the variance belongs to the pair or to chance. A GPU does not sum in a fixed order, and
+  no cell was trained twice, so the two cannot be separated.
+- **Read early.** Of the models that already copy, 47 of 48 are in their epoch-250 family at epoch 50, 115 of 118 at epoch 100 and 119
+  of 120 at epoch 150. That it stays until epoch 3000 rests on the census.
+- **The share is not the one of the census:** 44% do without the value here and 8 of 30 there. With twelve weights, five of
+  them fixed, the share depends on which weights were drawn.
+
 ## 2026-12-27 — The exercises still taught two withdrawn instruments, and the record index named documents that did not cite it
 
 Two parts of the repository were outside every check: the exercises and proofs of the study notes, which the December review

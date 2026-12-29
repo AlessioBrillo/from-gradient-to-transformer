@@ -28,7 +28,7 @@ and the model was fine:
 
 | Rung | Question | Verdict | Key result |
 |---|---|---|---|
-| [1b Copying, no shortcut](portfolio/projects/rung-1-induction-heads/index.md) | Which circuit copies a token when the distance varies? | **No single one (PASS)** | Of 30 models that all copy, 57% relay the token through layer 1 and the rest do it otherwise; a rule written for one circuit finds it in 20% |
+| [1b Copying, no shortcut](portfolio/projects/rung-1-induction-heads/index.md) | Which circuit copies a token when the distance varies? | **No single one (PASS)** | Of 30 models that all copy, 57% relay the token through layer 1 and the rest do it otherwise; a rule written for one circuit finds it in 20%. The initial weights bias which one forms; 33% later drift, and 3% without weight decay |
 | [2 Grokking](portfolio/projects/rung-2-grokking/index.md) | Does the sparse Fourier circuit of Nanda et al. appear? | **Reproduced** | 5.7 of 56 frequencies hold 90% of the energy; alone they give 99.3% accuracy, and without them 1.3% |
 | [7 GPT-2 small](portfolio/projects/rung-7-gpt2-small/index.md) | Do the instruments work on a real pretrained model? | **Yes; the 4 removal rules FAIL** | Removing the heads that matter barely shows, because later heads compensate: 86% of the name movers' direct effect is hidden |
 
@@ -42,6 +42,8 @@ and the model was fine:
 <!-- manifest: results/capstone_wd01_solo.json -->
 <!-- manifest: results/sae_copied_token.json -->
 <!-- manifest: results/circuit_census.json -->
+<!-- manifest: results/circuit_origin.json -->
+<!-- manifest: results/circuit_drift.json -->
 <!-- manifest: results/induction_standard.json -->
 <!-- manifest: results/exp4_standard.json -->
 <!-- manifest: results/pythia_ablation.json -->

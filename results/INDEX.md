@@ -10,6 +10,8 @@ Two records are used by nothing today and are kept because older documents refer
 | Record | Used by | What it is |
 |---|---|---|
 | `results/circuit_census.json` | README.md, Ledger, RESULTS.md, essay, paper, workshop paper, Rung 1 page | Rung 1b, ADR-0052: which inputs of layer 2 are enough to copy, 30 models, with their labels while training |
+| `results/circuit_origin.json` | README.md, Ledger, RESULTS.md, workshop paper, Rung 1 page | Rung 1b, ADR-0056: which family copies at epoch 250, for 12 initial weights crossed with 10 data streams, 120 models |
+| `results/circuit_drift.json` | README.md, Ledger, RESULTS.md, workshop paper, Rung 1 page | Rung 1b, ADR-0057: how far the circuit moves from epoch 250 to 3000, the 30 census models and their twins without weight decay |
 | `results/copy_channels.json` | Ledger, paper, Rung 1 page | Rung 1b, ADR-0051: which input of layer 2 carries the copy, 3 published models |
 | `results/grokking_key_frequencies.json` | README.md, Ledger, RESULTS.md, essay, paper, Rung 2 page | Rung 2: accuracy with and without the key frequencies, 6 models; descriptive |
 | `results/capstone_causal_frequencies.json` | Ledger, paper, capstone page | Capstone, ADR-0053: accuracy with and without the frequencies that matter, 3 seeds |

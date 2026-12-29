@@ -128,7 +128,7 @@ def test_a_tiny_census_runs_from_training_to_manifest(
     ckpt, packed, out = tmp_path / "c.pt", tmp_path / "w.pt", tmp_path / "m.json"
     monkeypatch.setattr(census, "RECORD", out)
     census.train([100, 101], 2, (1, 2), CPU, ckpt, steps_per_epoch=1)
-    monkeypatch.setattr(census.Instrument.__init__, "__defaults__", (8,))
+    monkeypatch.setattr(census.Instrument.__init__, "__defaults__", (8, 1052))
     census.pack(ckpt, packed)
     assert census.measure(packed, out) == 0
     record = json.loads(out.read_text())
