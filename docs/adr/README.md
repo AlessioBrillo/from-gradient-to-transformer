@@ -30,6 +30,8 @@
 | [0055](0055-sae-features-and-the-copied-token.md) | Rung 5: do the dictionary features follow the token about to be copied? |
 | [0056](0056-what-decides-the-circuit.md) | Rung 1b: do the initial weights or the data decide which circuit copies? |
 | [0057](0057-weight-decay-and-the-drift.md) | Rung 1b: does weight decay make a copy circuit drift while the behaviour stays? |
+| [0058](0058-decay-on-a-settled-circuit.md) | Rung 1b: does weight decay move a copy circuit that has already formed? |
+| [0059](0059-weights-marked-dirty-by-their-own-logs.md) | Rung 1b: may two files marked dirty by their own logs be used? |
 
 Numbers 0011-0022 and 0026 were never written (see ADR-0031). All ledgers up to 0030 are
 historical and closed, and were moved to the process archive on 2026-11-16; read them as a

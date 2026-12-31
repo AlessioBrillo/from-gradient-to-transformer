@@ -1,13 +1,16 @@
-"""Rung 1b: what decides which circuit copies, and what makes it drift? (ADR-0056, ADR-0057)
+"""Rung 1b: what decides which circuit copies, and what makes it drift? (ADR-0056 to ADR-0058)
 
-The models, the measures and the verdicts were fixed in the two ADRs before this code was written.
+The models, the measures and the verdicts were fixed in the three ADRs before this code was written.
 Training needs a GPU, measuring does not:
 
     python -m src.experiments.exp16_circuit_origin train grid   # 12 weights x 10 data streams
     python -m src.experiments.exp16_circuit_origin train twins  # the census without weight decay
+    python -m src.experiments.exp16_circuit_origin train branch-decay  # 28 models of the grid, on
+    python -m src.experiments.exp16_circuit_origin train branch-none   # from epoch 250
     python -m src.experiments.exp16_circuit_origin fetch grid   # the published weights
     python -m src.experiments.exp16_circuit_origin measure grid
     python -m src.experiments.exp16_circuit_origin measure twins
+    python -m src.experiments.exp16_circuit_origin measure branch
 
 Measuring writes each model down as it goes: if it is stopped, the same command continues.
 """
@@ -16,11 +19,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import logging
 import math
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -36,6 +40,7 @@ from src.experiments.exp14_circuit_census import (
     GATE_ERROR,
     SMALL,
     SNAPSHOTS,
+    STEPS_PER_EPOCH,
     WEIGHTS,
     Instrument,
     State,
@@ -60,12 +65,26 @@ PERMUTATIONS, P_GRID = 10_000, 0.025
 # --- Frozen by ADR-0057 ------------------------------------------------------------------
 TWINS = tuple(range(FIRST_SEED, FIRST_SEED + SMALL))
 EARLY, DRIFT, MIN_PAIRS, P_TWINS = 250, 0.2, 25, 0.05
+# --- Frozen by ADR-0058 ------------------------------------------------------------------
+BRANCH_SEED, BRANCH_SNAPSHOTS = 1058, (250, 300, 500, 1000, 2000, 3000)
+MIN_BRANCH_PAIRS, MIN_DRIFTING, P_BRANCH = 24, 6, 0.05
+BRANCH_DECAY = {"branch-decay": 0.1, "branch-none": 0.0}
 # -----------------------------------------------------------------------------------------
-CKPT = {"grid": Path("checkpoints/circuit_grid.pt"), "twins": Path("checkpoints/circuit_twins.pt")}
-URL = "https://github.com/AlessioBrillo/from-gradient-to-transformer/releases/download/v5.0.0/"
+CKPT = {k: Path(f"checkpoints/circuit_{k.replace('-', '_')}.pt")
+        for k in ("grid", "twins", "branch-decay", "branch-none")}
+RELEASES = "https://github.com/AlessioBrillo/from-gradient-to-transformer/releases/download/"
+URL = {k: f"{RELEASES}{tag}/" for k, tag in (("grid", "v5.0.0"), ("twins", "v5.0.0"),
+                                             ("branch-decay", "v5.1.0"),
+                                             ("branch-none", "v5.1.0"))}
 SHA256 = {"grid": "2dbf01c51b13685d69ee96d1f8dc830dd9b4383b5fa323efbfa420876376f8d2",
-          "twins": "04cb99bffc93794cfdc7696b0732f04407b5755e06d038d9be6880205ca4080b"}
-OUT = {"grid": Path("results/circuit_origin.json"), "twins": Path("results/circuit_drift.json")}
+          "twins": "04cb99bffc93794cfdc7696b0732f04407b5755e06d038d9be6880205ca4080b",
+          "branch-decay": "34b7ddc72ef583ff97161be505ec9a765d02a6dbbdcbb8466dd24d44def26040",
+          "branch-none": "4b91d46645eafce1dd2b0cce8355b36c88429c40d54eb8b29d12317186ff875e"}
+# ADR-0059: marked dirty only by the logs of their own run, and repeated by a clean one.
+ACCEPTED_DIRTY = frozenset({"34b7ddc72ef583ff97161be505ec9a765d02a6dbbdcbb8466dd24d44def26040",
+                            "4b91d46645eafce1dd2b0cce8355b36c88429c40d54eb8b29d12317186ff875e"})
+OUT = {"grid": Path("results/circuit_origin.json"), "twins": Path("results/circuit_drift.json"),
+       "branch": Path("results/circuit_settled.json")}
 
 
 def grid_batches(device: torch.device, streams: tuple[int, ...], per_stream: int,
@@ -124,6 +143,22 @@ def sign_test(only_first: int, only_second: int) -> float:
     return float(min(1.0, 2 * sum(math.comb(n, i) for i in range(k, n + 1)) / 2**n))
 
 
+def flip_test(differences: list[float]) -> float:
+    """Two-sided exact p-value of the sum when the sign of each difference is arbitrary."""
+    signs = np.array(list(itertools.product((1, -1), repeat=len(differences))))
+    return float((np.abs(signs @ np.array(differences)) >= abs(sum(differences)) - 1e-12).mean())
+
+
+def branch_points(cells: list[dict[str, float]]) -> list[int]:
+    """The grid models to continue: per initialization two that do without the value, one not."""
+    chosen = []
+    for init in INITS:
+        mine = sorted((c["data_seed"], i) for i, c in enumerate(cells) if c["init_seed"] == init)
+        for family, n in ((1.0, 2), (0.0, 1)):
+            chosen += [i for _, i in mine if cells[i]["value_free"] == family][:n]
+    return chosen
+
+
 def grid_problem(copying: int, free: np.ndarray) -> str | None:
     """Why the grid gives no verdict, or None. `free`: accuracies without the value."""
     blurred = int(((free > BLUR[0]) & (free < BLUR[1])).sum())
@@ -152,13 +187,13 @@ def load_known_gate(instrument: Instrument) -> dict[str, Any]:
 
 def load_run(path: Path) -> dict[str, Any]:
     run: dict[str, Any] = torch.load(path, map_location="cpu", weights_only=True)
-    if run["git_dirty"]:
+    if run["git_dirty"] and hashlib.sha256(path.read_bytes()).hexdigest() not in ACCEPTED_DIRTY:
         raise SystemExit("the models were trained on a dirty tree: no verdict")
     return run
 
 
 def in_pieces(
-    kind: str, n: int, measure_one: Callable[[int], dict[str, float]]
+    kinds: Iterable[str], n: int, measure_one: Callable[[int], dict[str, float]]
 ) -> tuple[list[dict[str, float]], float]:
     """The rows of `n` models, and the seconds spent on those measured before this process.
 
@@ -166,8 +201,9 @@ def in_pieces(
     rows of other weights or other code are never joined. A dirty tree keeps nothing.
     """
     sha, dirty = git_provenance()
-    weights = hashlib.sha256(CKPT[kind].read_bytes()).hexdigest()[:12]
-    kept = CKPT[kind].with_suffix(f".{weights}.{sha}.jsonl")
+    files = [CKPT[k] for k in kinds]
+    weights = hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:12]
+    kept = files[0].with_suffix(f".{weights}.{sha}.jsonl")
     lines = kept.read_text().splitlines(keepends=True) if kept.is_file() and not dirty else []
     done = [json.loads(line) for line in lines if line.endswith("\n")]  # not a half-written one
     earlier = sum(d["seconds"] for d in done)
@@ -216,7 +252,7 @@ def measure_grid() -> int:
                     f"without the value {row[f'keep_QK_at_{STOP}']:.2f}")
         return row
 
-    rows, earlier = in_pieces("grid", len(INITS) * len(STREAMS), measure_one)
+    rows, earlier = in_pieces(["grid"], len(INITS) * len(STREAMS), measure_one)
     copying = [r for r in rows if r["copies"]]
     problem = grid_problem(len(copying), np.array([r[f"keep_QK_at_{STOP}"] for r in copying]))
     if problem:
@@ -238,6 +274,33 @@ def measure_grid() -> int:
     return 0
 
 
+def pair_row(instrument: Instrument, decay: dict[str, Any], none: dict[str, Any],
+             i: int) -> dict[str, float]:
+    """Model `i` with and without weight decay: how far its circuit moves after epoch 250."""
+    row: dict[str, float] = {}
+    for arm, run in (("decay", decay), ("none", none)):
+        for e in (EARLY, EPOCHS):
+            intact, error = instrument.intact(model_from(run["states"][e], i))
+            if error > GATE_ERROR:
+                raise SystemExit("instrument gate failed: the split pass is not the model")
+            row[f"{arm}_copy_accuracy_at_{e}"] = intact
+            for keep in ("KV", "QK"):
+                row[f"{arm}_keep_{keep}_at_{e}"] = accuracy_with(
+                    instrument, run["states"][e], i, keep)
+            row[f"{arm}_weight_norm_at_{e}"] = math.sqrt(
+                sum(float(v[i].pow(2).sum()) for v in run["states"][e].values()))
+        before, after = (row[f"{arm}_keep_KV_at_{e}"] for e in (EARLY, EPOCHS))
+        row[f"{arm}_fall"] = before - after
+        row[f"{arm}_drifts"] = float(row[f"{arm}_fall"] >= DRIFT)
+        row[f"{arm}_old_rule_confirms"] = float(
+            instrument.old_rule(model_from(run["states"][EPOCHS], i)))
+    row["counts"] = float(all(row[f"{a}_copy_accuracy_at_{e}"] >= COPIES
+                              for a in ("decay", "none") for e in (EARLY, EPOCHS)))
+    logger.info(f"model {i}: fall {row['decay_fall']:.2f} with decay, "
+                f"{row['none_fall']:.2f} without")
+    return row
+
+
 def measure_twins() -> int:
     start, instrument = time.monotonic(), Instrument()
     census, twins = load_known_gate(instrument), load_run(CKPT["twins"])
@@ -245,32 +308,12 @@ def measure_twins() -> int:
         raise SystemExit("the twins do not have the seeds of the census")
 
     def measure_one(i: int) -> dict[str, float]:
-        row: dict[str, float] = {}
-        for arm, run in (("decay", census), ("none", twins)):
-            for e in (EARLY, EPOCHS):
-                intact, error = instrument.intact(model_from(run["states"][e], i))
-                if error > GATE_ERROR:
-                    raise SystemExit("instrument gate failed: the split pass is not the model")
-                row[f"{arm}_copy_accuracy_at_{e}"] = intact
-                for keep in ("KV", "QK"):
-                    row[f"{arm}_keep_{keep}_at_{e}"] = accuracy_with(
-                        instrument, run["states"][e], i, keep)
-                row[f"{arm}_weight_norm_at_{e}"] = math.sqrt(
-                    sum(float(v[i].pow(2).sum()) for v in run["states"][e].values()))
-            before, after = (row[f"{arm}_keep_KV_at_{e}"] for e in (EARLY, EPOCHS))
-            row[f"{arm}_fall"] = before - after
-            row[f"{arm}_drifts"] = float(row[f"{arm}_fall"] >= DRIFT)
-            row[f"{arm}_old_rule_confirms"] = float(
-                instrument.old_rule(model_from(run["states"][EPOCHS], i)))
-        row["counts"] = float(all(row[f"{a}_copy_accuracy_at_{e}"] >= COPIES
-                                  for a in ("decay", "none") for e in (EARLY, EPOCHS)))
+        row = pair_row(instrument, census, twins, i)
         row["same_family_early"] = float((row[f"decay_keep_QK_at_{EARLY}"] >= FREE)
                                          == (row[f"none_keep_QK_at_{EARLY}"] >= FREE))
-        logger.info(f"seed {twins['seeds'][i]}: fall {row['decay_fall']:.2f} with decay, "
-                    f"{row['none_fall']:.2f} without")
         return row
 
-    rows, earlier = in_pieces("twins", len(twins["seeds"]), measure_one)
+    rows, earlier = in_pieces(["twins"], len(twins["seeds"]), measure_one)
     pairs = [r for r in rows if r["counts"]]
     if len(pairs) < MIN_PAIRS:
         raise SystemExit(f"no verdict: only {len(pairs)} pairs count")
@@ -286,12 +329,72 @@ def measure_twins() -> int:
     return 0
 
 
+def measure_branch() -> int:
+    start, instrument = time.monotonic(), Instrument(data_seed=BRANCH_SEED)
+    load_known_gate(Instrument())
+    decay, none, grid = (load_run(CKPT[k]) for k in ("branch-decay", "branch-none", "grid"))
+    for name, w in grid["states"][STOP].items():
+        for run in (decay, none):
+            if not torch.equal(run["states"][EARLY][name], w[run["grid_index"]]):
+                raise SystemExit("the arms do not start from the weights of the grid")
+
+    def measure_one(i: int) -> dict[str, float]:
+        row = {"init_seed": float(decay["seeds"][i]), "data_seed": float(decay["streams"][i]),
+               **pair_row(instrument, decay, none, i)}
+        row["value_free"] = float(row[f"decay_keep_QK_at_{EARLY}"] >= FREE)
+        for e in BRANCH_SNAPSHOTS[1:-1]:
+            for arm, run in (("decay", decay), ("none", none)):
+                for keep in ("KV", "QK"):
+                    row[f"{arm}_keep_{keep}_at_{e}"] = accuracy_with(
+                        instrument, run["states"][e], i, keep)
+        return row
+
+    rows, earlier = in_pieces(["branch-decay", "branch-none"], len(decay["seeds"]), measure_one)
+    pairs = [r for r in rows if r["counts"]]
+    drifting = [sum(r[f"{arm}_drifts"] for r in pairs) for arm in ("decay", "none")]
+    if len(pairs) < MIN_BRANCH_PAIRS or drifting[0] < MIN_DRIFTING:
+        raise SystemExit(f"no verdict: {len(pairs)} pairs count, {drifting[0]:.0f} drift")
+    differences = [sum(r["decay_drifts"] - r["none_drifts"] for r in pairs if r["init_seed"] == s)
+                   for s in INITS]
+    p = flip_test(differences)
+    summary = {"flip_test_p": p, "drift_with_decay": drifting[0], "drift_without": drifting[1],
+               "decay_moves_settled_pass": float(p < P_BRANCH and sum(differences) > 0)}
+    save("branch", [int(r["init_seed"] * 1000 + r["data_seed"]) for r in rows],
+         [{**r, **summary} for r in rows], decay,
+         {"adr": "0058", "data_seed": BRANCH_SEED,
+          "train_git_dirty": decay["git_dirty"], "weight_decay_none": none["weight_decay"],
+          "none_git_sha": none["git_sha"], "none_torch": none["torch"],
+          "none_seconds": none["seconds"]}, start - earlier,
+         f"{len(pairs)} pairs count. {summary}")
+    return 0
+
+
+def continue_grid(kind: str, device: torch.device, steps_per_epoch: int = STEPS_PER_EPOCH) -> None:
+    """Continue the chosen models of the grid from epoch 250, with the weight decay of `kind`."""
+    grid = load_run(CKPT["grid"])
+    record = json.loads(OUT["grid"].read_text(encoding="utf-8"))
+    chosen, generator = branch_points(record["per_seed_metrics"]), torch.Generator(device)
+    generator.manual_seed(BRANCH_SEED)
+
+    def draw() -> torch.Tensor:
+        return sample_tokens(len(chosen) * BATCH, generator, device).view(len(chosen), BATCH, -1)
+
+    train([grid["seeds"][i] for i in chosen], EPOCHS, BRANCH_SNAPSHOTS, device, CKPT[kind],
+          steps_per_epoch, weight_decay=BRANCH_DECAY[kind], draw=draw, begin=STOP,
+          start_from={k: v[chosen] for k, v in grid["states"][STOP].items()},
+          extra={"streams": [grid["streams"][i] for i in chosen], "grid_index": chosen})
+
+
 def train_on_gpu(kind: str) -> int:
     if not torch.cuda.is_available():
         raise SystemExit("training needs a GPU: see docs/agents/gpu-runs.md")
     device = torch.device("cuda")
     if kind == "twins":
         train(list(TWINS), EPOCHS, SNAPSHOTS, device, CKPT[kind], weight_decay=0.0)
+        return 0
+    if kind in BRANCH_DECAY:
+        fetch(URL["grid"] + CKPT["grid"].name, CKPT["grid"], SHA256["grid"])
+        continue_grid(kind, device)
         return 0
     n = len(INITS) * len(STREAMS)
     hours = projected_hours(n, device) * STOP / EPOCHS
@@ -307,15 +410,17 @@ def train_on_gpu(kind: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["train", "fetch", "measure"])
-    parser.add_argument("kind", choices=["grid", "twins"])
+    parser.add_argument("kind", choices=["grid", "twins", "branch", *BRANCH_DECAY])
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(message)s")
+    if args.kind not in (OUT if args.command == "measure" else CKPT):
+        parser.error(f"{args.command} does not take {args.kind}")
     if args.command == "train":
         return train_on_gpu(args.kind)
     if args.command == "fetch":
-        fetch(URL + CKPT[args.kind].name, CKPT[args.kind], SHA256[args.kind])
+        fetch(URL[args.kind] + CKPT[args.kind].name, CKPT[args.kind], SHA256[args.kind])
         return 0
-    return measure_grid() if args.kind == "grid" else measure_twins()
+    return {"grid": measure_grid, "twins": measure_twins, "branch": measure_branch}[args.kind]()
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ The Kaggle notebooks are linted in CI by `tests/test_remote_notebooks.py`.
 | [kaggle_capstone_decay.ipynb](kaggle_capstone_decay.ipynb) | Capstone: weight decay against interference, three arms (ADR-0050) | `make remote-run-capstone-decay GPU_USER=<you>` |
 | [kaggle_capstone_joint.ipynb](kaggle_capstone_joint.ipynb) | Capstone: the joint arm of ADR-0050 with its weights, for ADR-0053 | `python -m src.experiments.exp6_frequency` on its output |
 | [kaggle_circuit_census.ipynb](kaggle_circuit_census.ipynb) | Rung 1b: 60 models trained together, to count their circuits (ADR-0052) | `make measure-circuit-census` on its output |
-| [kaggle_circuit_origin.ipynb](kaggle_circuit_origin.ipynb) | Rung 1b: 120 models to ask what decides the circuit (ADR-0056), 30 to ask what makes it drift (ADR-0057) | `python -m src.experiments.exp16_circuit_origin measure grid` (or `twins`) on its output |
+| [kaggle_circuit_origin.ipynb](kaggle_circuit_origin.ipynb) | Rung 1b: 120 models to ask what decides the circuit (ADR-0056), 30 to ask what makes it drift (ADR-0057), 28 continued with and without weight decay (ADR-0058) | `python -m src.experiments.exp16_circuit_origin measure grid` (or `twins`, `branch`) on its output |
 
 The notebook of the content task (ADR-0033) and an older Colab copy of the grokking run are at tag `v4.0.0`.
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -108,8 +109,9 @@ def tiny(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
         "INITS": (200, 201), "STREAMS": (300, 301, 302), "GRID_SNAPSHOTS": (1, 2), "STOP": 2,
         "EARLY": 1, "EPOCHS": 2, "COPIES": 0.0, "MIN_COPYING": 0, "SHARE_RANGE": (0.0, 1.0),
         "MIN_PAIRS": 1, "PERMUTATIONS": 20,
-        "CKPT": {k: tmp_path / f"{k}.pt" for k in ("grid", "twins")},
-        "OUT": {k: tmp_path / f"{k}.json" for k in ("grid", "twins")},
+        "CKPT": {k: tmp_path / f"{k}.pt" for k in origin.CKPT},
+        "OUT": {k: tmp_path / f"{k}.json" for k in origin.OUT},
+        "BRANCH_SNAPSHOTS": (2, 3, 4), "MIN_BRANCH_PAIRS": 1, "MIN_DRIFTING": 0,
     }.items():
         monkeypatch.setattr(origin, name, value)
     return tmp_path
@@ -154,7 +156,7 @@ def test_a_stopped_measurement_continues_and_never_joins_other_weights_or_code(
 
     def run() -> list[int]:
         measured.clear()
-        rows, _ = origin.in_pieces("grid", 4, one)
+        rows, _ = origin.in_pieces(["grid"], 4, one)
         assert rows == [{"value": i / 3} for i in range(4)]
         return list(measured)
 
@@ -171,3 +173,76 @@ def test_a_stopped_measurement_continues_and_never_joins_other_weights_or_code(
     assert run() == [0, 1, 2, 3]
     origin.CKPT["grid"].write_bytes(b"other weights")
     assert run() == [0, 1, 2, 3]
+
+
+def test_the_flip_test_is_exact_and_two_sided() -> None:
+    assert origin.flip_test([1.0] * 6 + [0.0] * 6) == 2 / 2**6
+    assert origin.flip_test([1.0] * 5 + [0.0] * 7) == 2 / 2**5 > origin.P_BRANCH
+    assert origin.flip_test([-1.0] * 6) == 2 / 2**6
+    assert origin.flip_test([0.0] * 12) == 1.0
+
+
+def test_the_branch_starts_from_the_models_the_adr_names() -> None:
+    cells = json.loads(Path("results/circuit_origin.json").read_text())["per_seed_metrics"]
+    chosen = [cells[i] for i in origin.branch_points(cells)]
+    assert len(chosen) == 28 and sum(c["value_free"] for c in chosen) == 18
+    assert {c["init_seed"] for c in chosen} == set(origin.INITS)
+    pairs = [(c["init_seed"], c["data_seed"]) for c in chosen]
+    assert pairs[:4] == [(200, 300), (201, 302), (201, 303), (201, 300)]
+
+
+def test_continuing_keeps_the_weights_and_the_learning_rate_of_the_schedule(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rates: list[float] = []
+    step = census.Group.step
+
+    def watched(group: census.Group, tokens: torch.Tensor) -> None:
+        rates.append(group.optimizer.param_groups[0]["lr"])
+        step(group, tokens)
+
+    monkeypatch.setattr(census.Group, "step", watched)
+    whole, rest = tmp_path / "whole.pt", tmp_path / "rest.pt"
+    census.train([100, 101], 4, (2, 4), CPU, whole, steps_per_epoch=1)
+    at_2 = torch.load(whole, weights_only=True)["states"][2]
+    census.train([100, 101], 4, (2, 4), CPU, rest, steps_per_epoch=1, start_from=at_2, begin=2)
+    assert rates[4:] == rates[2:4]
+    states = torch.load(rest, weights_only=True)["states"]
+    assert all(torch.equal(states[2][k], at_2[k]) for k in at_2)
+    assert any(not torch.equal(states[4][k], at_2[k]) for k in at_2)
+
+
+def test_the_branch_runs_from_the_grid_to_record(tiny: Path,
+                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(origin, "load_known_gate", lambda _i: {})
+    monkeypatch.setattr(origin, "EARLY", 2)
+    monkeypatch.setattr(origin, "EPOCHS", 4)
+    census.train([200, 201] * 3, 4, (1, 2), CPU, origin.CKPT["grid"], steps_per_epoch=1, stop=2,
+                 extra={"streams": [300, 300, 301, 301, 302, 302]})
+    cells = [{"init_seed": i, "data_seed": s, "value_free": float(s < 302)}
+             for s in (300, 301, 302) for i in (200, 201)]
+    origin.OUT["grid"].write_text(json.dumps({"per_seed_metrics": cells}))
+    for kind in origin.BRANCH_DECAY:
+        origin.continue_grid(kind, CPU, steps_per_epoch=1)
+    assert origin.measure_branch() == 0
+    record = json.loads((tiny / "branch.json").read_text())
+    assert record["seeds"] == [200300, 200301, 200302, 201300, 201301, 201302]
+    first = record["per_seed_metrics"][0]
+    assert first["decay_keep_KV_at_2"] == first["none_keep_KV_at_2"]
+    assert first["decay_weight_norm_at_4"] < first["none_weight_norm_at_4"]
+    moved = torch.load(origin.CKPT["branch-none"], weights_only=True)
+    next(iter(moved["states"][2].values()))[0] += 1
+    torch.save(moved, origin.CKPT["branch-none"])
+    with pytest.raises(SystemExit, match="do not start"):
+        origin.measure_branch()
+
+
+def test_dirty_weights_are_refused_unless_their_hash_was_accepted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "w.pt"
+    torch.save({"git_dirty": True}, path)
+    with pytest.raises(SystemExit, match="dirty"):
+        origin.load_run(path)
+    monkeypatch.setattr(origin, "ACCEPTED_DIRTY", {hashlib.sha256(path.read_bytes()).hexdigest()})
+    assert origin.load_run(path)["git_dirty"]

@@ -15,8 +15,7 @@ Where the work stands. The scientific status of every rung is in
 
 ## Open
 
-- Rung 1b: does weight decay move a circuit that has already settled? ADR-0057 could not separate that from its effect on which
-  circuit forms. It needs thirty models branched at epoch 250.
+- Rung 1b: why do the circuits that do without the value drift, and does the restart of ADR-0058 contribute? No rule fixed yet.
 - Rungs 3 to 6 and the capstone are finished: no new experiments are planned on them.
 - `portfolio/paper/workshop.tex` is a draft. A fitting call is open:
   [Workshop on Interpretability in Progress, ICLR 2027](https://science-of-unfinished-models.github.io/), 5 or 9 pages, due 2027-02-01. It

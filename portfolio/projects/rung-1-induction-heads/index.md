@@ -144,6 +144,27 @@ decay. A model *drifts* if its accuracy without the query falls by at least 0.2 
   the 23 pairs that start in the same family, 4 drift with decay and 1 without: too few to say.
 - **So the setting chooses which circuits are seen.** Without decay 29 of 30 models need the value.
 
+### Does decay move a circuit that has formed?
+
+[ADR-0058](../../../docs/adr/0058-decay-on-a-settled-circuit.md) continued 28 models of the grid from epoch 250, each twice from the same
+weights on the same data: with weight decay 0.1 and with none.
+
+| 28 pairs, all copy | With decay | Without |
+|---|---|---|
+| Models that drift by epoch 3000 | 14 | 13 |
+| Among the 18 that do without the value | 13 | 13 |
+| Among the 10 that need it | 1 | 0 |
+| Models where the old rule finds a head | 17 | 14 |
+
+<!-- manifest: results/circuit_settled.json -->
+
+- **FAIL (p = 1.0): no sign that decay moves a circuit that is already there.** Removed after epoch 250, it changes almost nothing,
+  although the weights then grow to a norm of 101 instead of 30.
+- **So the reading of ADR-0057 has to be narrower.** Its difference came from training without decay from the first step, which
+  forms other circuits. It does not show that decay pushes a formed one.
+- **Drift belongs to one family.** It was seen in the census, and here on models not looked at past epoch 250. No verdict was fixed for it.
+- **A limit.** Both arms restart with an empty optimizer, and drift came sooner than in the census. The restart may itself move circuits.
+
 ## In a model trained on text
 
 In Pythia-70m a head goes from no induction attention at step 512 to 0.951 at step 1000 and also matches

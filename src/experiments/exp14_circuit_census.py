@@ -166,14 +166,21 @@ def census_size(hours: Callable[[int], float]) -> int:
 def train(seeds: list[int], epochs: int, snapshots: Iterable[int], device: torch.device,
           path: Path, steps_per_epoch: int = STEPS_PER_EPOCH, weight_decay: float = WEIGHT_DECAY,
           stop: int | None = None, draw: Callable[[], torch.Tensor] | None = None,
-          extra: dict[str, Any] | None = None) -> None:
+          extra: dict[str, Any] | None = None, start_from: State | None = None,
+          begin: int = 0) -> None:
     """Train the group and save its weights at every snapshot, in one file.
 
     `stop` ends the run early without changing the learning-rate schedule. `draw` replaces the
     source of the batches: `(models, batch, length)` tokens for each step. `extra` is saved too.
+    `start_from` continues saved weights from the end of epoch `begin`, with an empty optimizer.
     """
     sha, dirty = git_provenance()
     group = Group(seeds, epochs, device, weight_decay)
+    if start_from is not None:
+        for name, p in group.params.items():
+            p.copy_(start_from[name])
+    for _ in range(begin):
+        group.schedule.step()
     generator = torch.Generator(device).manual_seed(TRAIN_DATA_SEED)
     probe = make_task_batch(SPEC, 128, DATA_SEED + 1)
     x = probe.tokens[:, :-1].to(device)
@@ -181,6 +188,8 @@ def train(seeds: list[int], epochs: int, snapshots: Iterable[int], device: torch
     answers = probe.tokens.to(device)[rows, pos + 1]
     first_copy = torch.full((len(seeds),), -1, dtype=torch.long)
     saved: dict[int, State] = {}
+    if begin:
+        saved[begin] = {k: v.cpu().clone() for k, v in group.params.items()}
     start = time.monotonic()
     path.parent.mkdir(parents=True, exist_ok=True)
     if draw is None:
@@ -188,7 +197,7 @@ def train(seeds: list[int], epochs: int, snapshots: Iterable[int], device: torch
             tokens = sample_tokens(len(seeds) * BATCH, generator, device)
             return tokens.view(len(seeds), BATCH, -1)
 
-    for epoch in range(1, (stop or epochs) + 1):
+    for epoch in range(begin + 1, (stop or epochs) + 1):
         for _ in range(steps_per_epoch):
             group.step(draw())
         group.schedule.step()
