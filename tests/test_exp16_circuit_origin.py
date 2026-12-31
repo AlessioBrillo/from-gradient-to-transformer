@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -234,3 +235,14 @@ def test_the_branch_runs_from_the_grid_to_record(tiny: Path,
     torch.save(moved, origin.CKPT["branch-none"])
     with pytest.raises(SystemExit, match="do not start"):
         origin.measure_branch()
+
+
+def test_dirty_weights_are_refused_unless_their_hash_was_accepted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "w.pt"
+    torch.save({"git_dirty": True}, path)
+    with pytest.raises(SystemExit, match="dirty"):
+        origin.load_run(path)
+    monkeypatch.setattr(origin, "ACCEPTED_DIRTY", {hashlib.sha256(path.read_bytes()).hexdigest()})
+    assert origin.load_run(path)["git_dirty"]

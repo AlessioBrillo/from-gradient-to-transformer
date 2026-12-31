@@ -75,6 +75,9 @@ CKPT = {k: Path(f"checkpoints/circuit_{k.replace('-', '_')}.pt")
 URL = "https://github.com/AlessioBrillo/from-gradient-to-transformer/releases/download/v5.0.0/"
 SHA256 = {"grid": "2dbf01c51b13685d69ee96d1f8dc830dd9b4383b5fa323efbfa420876376f8d2",
           "twins": "04cb99bffc93794cfdc7696b0732f04407b5755e06d038d9be6880205ca4080b"}
+# ADR-0059: marked dirty only by the logs of their own run, and repeated by a clean one.
+ACCEPTED_DIRTY = frozenset({"34b7ddc72ef583ff97161be505ec9a765d02a6dbbdcbb8466dd24d44def26040",
+                            "4b91d46645eafce1dd2b0cce8355b36c88429c40d54eb8b29d12317186ff875e"})
 OUT = {"grid": Path("results/circuit_origin.json"), "twins": Path("results/circuit_drift.json"),
        "branch": Path("results/circuit_settled.json")}
 
@@ -179,7 +182,7 @@ def load_known_gate(instrument: Instrument) -> dict[str, Any]:
 
 def load_run(path: Path) -> dict[str, Any]:
     run: dict[str, Any] = torch.load(path, map_location="cpu", weights_only=True)
-    if run["git_dirty"]:
+    if run["git_dirty"] and hashlib.sha256(path.read_bytes()).hexdigest() not in ACCEPTED_DIRTY:
         raise SystemExit("the models were trained on a dirty tree: no verdict")
     return run
 
@@ -353,7 +356,8 @@ def measure_branch() -> int:
                "decay_moves_settled_pass": float(p < P_BRANCH and sum(differences) > 0)}
     save("branch", [int(r["init_seed"] * 1000 + r["data_seed"]) for r in rows],
          [{**r, **summary} for r in rows], decay,
-         {"adr": "0058", "data_seed": BRANCH_SEED, "weight_decay_none": none["weight_decay"],
+         {"adr": "0058", "data_seed": BRANCH_SEED,
+          "train_git_dirty": decay["git_dirty"], "weight_decay_none": none["weight_decay"],
           "none_git_sha": none["git_sha"], "none_torch": none["torch"],
           "none_seconds": none["seconds"]}, start - earlier,
          f"{len(pairs)} pairs count. {summary}")
