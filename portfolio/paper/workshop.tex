@@ -30,7 +30,8 @@ common circuit appears in \measured{57}{circuit_census:label_KV:mean:pct}\% of t
 a head in \measured{20}{circuit_census:old_rule_confirms:mean:pct}\%, although the behaviour is the same in all. The circuits fall into two families, and eleven models change circuit during training while they
 keep copying. Two further experiments ask why. In $120$ models that cross twelve initial weights with ten streams of data, the weights bias
 the family and no stream does so on its own. In thirty twins trained without weight decay, $1$ circuit drifts instead of $10$; but the twins
-often form another circuit from the start, so decay acts before there is a circuit to move. All rules were fixed before
+often form another circuit from the start, so decay acts before there is a circuit to move. Indeed, in $28$ trained models continued from the same weights with and without
+decay, drift is as common either way. All rules were fixed before
 the runs.
 \end{abstract}
 
@@ -127,8 +128,16 @@ without, and never in both of a pair (exact sign test, $p=\measured{0.012}{circu
 The design had a flaw that the data show. I expected the twins to start from the same circuit. In seven pairs they are already in different families at
 epoch $250$, always because the model without decay needs the value, and six of the ten drifting models are in those pairs (dashed in
 Figure~\ref{fig:origin}, right). In the $23$ pairs that start alike, $4$ drift with decay and $1$ without, which agrees and proves little. So
-decay is needed for most of the drift, and part of its effect comes earlier: without it $29$ of $30$ models need the value, against
-$22$ with it. This second effect was not predicted. To isolate the first, both arms should share the weights at epoch $250$.
+part of the effect of decay comes before epoch $250$: without it $29$ of $30$ models need the value, against $22$ with it. This was not
+predicted.
+
+% manifest: results/circuit_settled.json
+\paragraph{A circuit that has formed.} To separate the two effects, $28$ models of the grid were continued from epoch $250$, each twice from
+the same weights and on the same data, with decay $0.1$ and with none. The unit of the test is the initialization. With decay
+$\measured{14}{circuit_settled:drift_with_decay:mean}$ models drift and without it $\measured{13}{circuit_settled:drift_without:mean}$
+($p=\measured{1.0}{circuit_settled:flip_test_p:mean}$): \textbf{the rule fails.} The difference of the twins therefore does not show that decay
+moves a formed circuit. Drift is in the family that does without the value, $13$ of $18$ models against $1$ and $0$ of $10$, which no rule had fixed.
+Both arms restart with an empty optimizer, which may itself move circuits.
 
 \begin{figure}[htbp]
 \centering
@@ -168,8 +177,8 @@ prose, and nobody outside has reproduced it.
 \section{What to take from it}
 
 ``No circuit found'' is a statement about the rule until the rule has been shown to see the alternatives. Report a circuit with the number of
-retrained models in which it was found, with the point of training at which it was read, and with the weight decay: here each of the three
-changed the answer.
+retrained models in which it was found, with the point of training at which it was read, and with the weight decay it was trained with from the
+start: here each of the three changed the answer.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

@@ -7,6 +7,33 @@ tags: [portfolio, results]
 Every audit in full, newest first, as written on its date. The summary, by kind of mistake, and the index are in the
 [Honesty Ledger](LEDGER.md).
 
+## 2026-12-31 — ADR-0058 run record: on a circuit that has formed, drift is as common without weight decay as with it
+
+<!-- manifest: results/circuit_settled.json -->
+
+The two arms were trained in one Kaggle session, one T4 each, from tag `adr-0058-run` (`f53e9cb`), and measured on a CPU at `d5e448b`.
+
+**The weights were first refused.** The notebook wrote its two logs inside the clone before training, so both files were marked as trained on
+a dirty tree. My short test run had not written those logs and could not catch it. All 566 tracked files on Kaggle equalled the tag.
+[ADR-0059](../docs/adr/0059-weights-marked-dirty-by-their-own-logs.md), written before any accuracy was measured, asked for a clean run to repeat
+both arms to epoch 300 bit for bit. It did: 17 tensors of 17, both arms, both saved epochs. The two files are accepted by hash, and the record
+says `train_git_dirty`.
+
+| | With weight decay 0.1 | Without |
+|---|---|---|
+| Models that drift | 14 | 13 |
+| Norm of the weights at epoch 3000 | 30 | 101 |
+
+- **FAIL: p = 1.0 against 0.05.** 28 pairs count and 14 drift with decay, so the question could be asked. At this rate of drift the rule would very
+  likely have passed if removing decay had cut it to a quarter.
+- **What it takes back.** The entry of 2026-12-29 said that weight decay is needed for most of the drift. That was read from a comparison
+  whose arms had already formed different circuits. On circuits that have formed, decay makes no visible difference.
+- **What was not predicted.** The family of no model changed from the one at epoch 250 at any saved epoch, in either arm. Drift is in
+  the models that do without the value: 13 of 18, against 1 and 0 of 10.
+- **Limits.** The restart empties the optimizer, and models drifted sooner than in the census, so the restart may contribute to both arms.
+- **About the noise of the GPU.** The check also shows that 50 epochs of training repeat bit for bit on this hardware. It bears on ADR-0056,
+  where the variance that neither weights nor data explain is then unlikely to be the order of the sums. It was not tested over 250 epochs.
+
 ## 2026-12-29 — ADR-0057 run record: without weight decay the circuits stop moving, and most of the second family never forms
 
 <!-- manifest: results/circuit_drift.json -->

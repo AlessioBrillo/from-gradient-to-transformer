@@ -238,15 +238,18 @@ fetch-census:
 measure-circuit-census:
 	uv run python -m src.experiments.exp14_circuit_census measure
 
-# ADR-0056 and ADR-0057: 177 MB of published weights, then about fifteen minutes on a CPU. Measuring rewrites
-# the two records, so `git diff results/` shows any number that differs. If stopped, it continues.
+# ADR-0056 to ADR-0058: 271 MB of published weights, then about half an hour on a CPU. Measuring rewrites
+# the three records, so `git diff results/` shows any number that differs. If stopped, it continues.
 fetch-circuit-origin: fetch-census
 	uv run python -m src.experiments.exp16_circuit_origin fetch grid
 	uv run python -m src.experiments.exp16_circuit_origin fetch twins
+	uv run python -m src.experiments.exp16_circuit_origin fetch branch-decay
+	uv run python -m src.experiments.exp16_circuit_origin fetch branch-none
 
 measure-circuit-origin:
 	uv run python -m src.experiments.exp16_circuit_origin measure grid
 	uv run python -m src.experiments.exp16_circuit_origin measure twins
+	uv run python -m src.experiments.exp16_circuit_origin measure branch
 
 reproduce-copy-channels:
 	uv run python -m src.experiments.exp13_copy_channels

@@ -72,9 +72,14 @@ BRANCH_DECAY = {"branch-decay": 0.1, "branch-none": 0.0}
 # -----------------------------------------------------------------------------------------
 CKPT = {k: Path(f"checkpoints/circuit_{k.replace('-', '_')}.pt")
         for k in ("grid", "twins", "branch-decay", "branch-none")}
-URL = "https://github.com/AlessioBrillo/from-gradient-to-transformer/releases/download/v5.0.0/"
+RELEASES = "https://github.com/AlessioBrillo/from-gradient-to-transformer/releases/download/"
+URL = {k: f"{RELEASES}{tag}/" for k, tag in (("grid", "v5.0.0"), ("twins", "v5.0.0"),
+                                             ("branch-decay", "v5.1.0"),
+                                             ("branch-none", "v5.1.0"))}
 SHA256 = {"grid": "2dbf01c51b13685d69ee96d1f8dc830dd9b4383b5fa323efbfa420876376f8d2",
-          "twins": "04cb99bffc93794cfdc7696b0732f04407b5755e06d038d9be6880205ca4080b"}
+          "twins": "04cb99bffc93794cfdc7696b0732f04407b5755e06d038d9be6880205ca4080b",
+          "branch-decay": "34b7ddc72ef583ff97161be505ec9a765d02a6dbbdcbb8466dd24d44def26040",
+          "branch-none": "4b91d46645eafce1dd2b0cce8355b36c88429c40d54eb8b29d12317186ff875e"}
 # ADR-0059: marked dirty only by the logs of their own run, and repeated by a clean one.
 ACCEPTED_DIRTY = frozenset({"34b7ddc72ef583ff97161be505ec9a765d02a6dbbdcbb8466dd24d44def26040",
                             "4b91d46645eafce1dd2b0cce8355b36c88429c40d54eb8b29d12317186ff875e"})
@@ -388,7 +393,7 @@ def train_on_gpu(kind: str) -> int:
         train(list(TWINS), EPOCHS, SNAPSHOTS, device, CKPT[kind], weight_decay=0.0)
         return 0
     if kind in BRANCH_DECAY:
-        fetch(URL + CKPT["grid"].name, CKPT["grid"], SHA256["grid"])
+        fetch(URL["grid"] + CKPT["grid"].name, CKPT["grid"], SHA256["grid"])
         continue_grid(kind, device)
         return 0
     n = len(INITS) * len(STREAMS)
@@ -413,7 +418,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "train":
         return train_on_gpu(args.kind)
     if args.command == "fetch":
-        fetch(URL + CKPT[args.kind].name, CKPT[args.kind], SHA256[args.kind])
+        fetch(URL[args.kind] + CKPT[args.kind].name, CKPT[args.kind], SHA256[args.kind])
         return 0
     return {"grid": measure_grid, "twins": measure_twins, "branch": measure_branch}[args.kind]()
 

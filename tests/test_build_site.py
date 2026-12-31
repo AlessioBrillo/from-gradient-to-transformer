@@ -217,7 +217,7 @@ def test_home_page_has_schema_jsonld_with_version_and_author(site: Path) -> None
     assert "WebPage" in types and "SoftwareSourceCode" in types
     software = types["SoftwareSourceCode"]
     assert software["author"]["url"] == "https://github.com/AlessioBrillo"
-    assert software["version"] == "5.0.0"
+    assert software["version"] == "5.1.0"
     assert software["codeRepository"] == REPO_URL
     assert "identifier" not in software  # no DOI until Zenodo mints one
     adr = (site / "docs/adr/0040-gpt2-attribution-patching.html").read_text(
@@ -325,7 +325,7 @@ def test_every_page_has_nav_skip_link_footer_and_current_page_marker(site: Path)
         assert 'id="content"' in text, rel
         assert 'aria-label="Primary"' in text, rel
         assert 'aria-label="For readers"' in text, rel
-        assert "v5.0.0" in text and "MIT License" in text, rel
+        assert "v5.1.0" in text and "MIT License" in text, rel
         assert "Written and maintained by" in text, rel
         assert f'href="{GITHUB_PROFILE_URL}">Alessio Brillo</a>' in text, rel
         assert "{{VERSION}}" not in text, rel
